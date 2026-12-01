@@ -277,8 +277,6 @@ html[data-briefing="on"] .map-legend { top: 72px; right: 12px; left: auto; botto
 @media (max-width: 640px) {
   .theatre-bar { padding: 6px 12px; gap: 6px 8px; }
   .tb-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  /* The hidden title holds a home link: shown while it has keyboard focus, so focus is never out of sight. */
-  .tb-title:focus-within { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
   .tb-where { flex: 1 1 auto; order: 1; }
   .theatre-bar .sys-switch { flex: 1 1 150px; min-width: 0; order: 3; }
   .theatre-bar .sys-switch .eyebrow { display: none; }

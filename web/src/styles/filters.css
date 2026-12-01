@@ -73,6 +73,8 @@
 /* Where the records this list does not hold are (a country page's Cause filter). */
 .rf-def-note { margin: 6px 0 0; color: var(--text-dim); max-width: 34em; }
 .rf-def-note button.linkish { font-size: inherit; }
+/* In the phone sheet every control is a finger-sized target, this inline one too. */
+.rf-sheet .rf-def-note button.linkish { min-height: 44px; display: inline-flex; align-items: center; }
 
 @media (max-width: 600px) {
   .record-export { margin-left: 0; }

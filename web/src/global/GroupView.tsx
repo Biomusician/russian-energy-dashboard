@@ -282,7 +282,9 @@ export default function GroupView({ id }: { id: string }) {
       let at: SectionId = SECTIONS[0].id;
       for (const s of SECTIONS) {
         const el = document.getElementById(s.anchor);
-        if (el && (atEnd || el.getBoundingClientRect().top - top <= 96)) at = s.id;
+        // A section held back while the files load (`hidden`) has no box: its top reads as 0, which
+        // would mark the last section as the one in view.
+        if (el && !el.hidden && (atEnd || el.getBoundingClientRect().top - top <= 96)) at = s.id;
       }
       setCurrent(at);
     };
@@ -290,7 +292,7 @@ export default function GroupView({ id }: { id: string }) {
     page.addEventListener("scroll", onScroll, { passive: true });
     update();
     return () => { page.removeEventListener("scroll", onScroll); if (frame) window.cancelAnimationFrame(frame); };
-  }, [ctx]);
+  }, [ctx, pending]);
 
   const tell = ctx ? tellLines({
     label: ctx.label,
