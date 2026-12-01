@@ -331,6 +331,10 @@ against the code and fixed, each with a refusal test and mutants (`T-1`–`T-6` 
 
 With these, **1,012 mutants**. The complete campaign was rerun on the final tree (`24db80a`):
 **1,012 attempted, 1,012 caught**, zero survivors, zero invalid anchors, zero errors, baseline green.
+After the production fixes (PR-1, two mutants; PR-2, four) the campaign held **1,018 mutants**,
+rerun complete on the fix tree: **1,018 attempted, 1,018 caught**, zero survivors, zero invalid
+anchors, zero errors, baseline green. (This paragraph was meant to land with `f2f6740`; the edit
+that carried it did not apply, and run 1 restored it.)
 
 ## 26. Performance
 

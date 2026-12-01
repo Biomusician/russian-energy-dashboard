@@ -74,9 +74,14 @@ Released 21 November 2026 (`2ace8f4`, then `f2f6740` for the CI and production r
 - **The ribbon's honesty figures** stand at the headline's typeface and weight (F-4), and "capacity
   quantified" counts MW or Mt/yr figures, with observed per-event effects counted apart
   (`incidents_with_reported_effect`, never scored).
-- **Mutation campaign:** 1,012 mutants. The last red team (review §25, T-1–T-6) found code no mutant touched: read a new gate rule's refusal test before trusting a green campaign. `--only PREFIX` runs a subset for spot checks; a
+- **Mutation campaign:** 1,030 mutants (1,018 at the iteration-23 release, all caught; 12 more for
+  the run-1 checks, `--only RUN1`). The last red team (review §25, T-1–T-6) found code no mutant touched: read a new gate rule's refusal test before trusting a green campaign. `--only PREFIX` runs a subset for spot checks; a
   release gate runs all. Do not branch-switch or commit while it runs: its tests read the repo's git
   state through `EDM_GIT_ROOT`.
+- **The gate and the release checks live in the repo** (run 1, branch `run/01-durable-checks`):
+  `scripts/gate.py` (what CI runs, in CI's order), `scripts/verify_production.py` and
+  `scripts/safety_scan.py`; every command is in CLAUDE.md, "Commands". Before run 1 they existed
+  only in a session scratchpad, and that gate ran pytest without `--strict-markers`.
 - **Next-day refresh simulation** needs a clock shim (a `sitecustomize.py` on `PYTHONPATH` that
   patches `datetime.date.today`); a subclass shim must keep `isinstance(real_date, date)` true or
   the embargo code fails in a way production never would. Simulate on `main`, not a branch: a branch

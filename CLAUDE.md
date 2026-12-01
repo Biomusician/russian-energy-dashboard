@@ -4,6 +4,42 @@
 
 Project-level rules. These override `~/.claude/CLAUDE.md` where they conflict.
 
+## Commands
+
+PowerShell, from the repository root. Python is always `.venv\Scripts\python.exe`; Node is not on
+PATH, so npm goes through `scripts\npm.cmd`, which finds `tools\node` itself.
+
+| What | Command |
+|---|---|
+| **Gate** (all CI checks, CI's order, ~26 min) | `.venv\Scripts\python.exe scripts\gate.py` |
+| Gate, quick (pytest, typecheck, vitest) | `.venv\Scripts\python.exe scripts\gate.py --quick` |
+| Gate, one step | `.venv\Scripts\python.exe scripts\gate.py --only build` (steps: pytest, typecheck, vitest, build-tsc, build, e2e) |
+| Full Python suite | `.venv\Scripts\python.exe -m pytest` |
+| One test file | `.venv\Scripts\python.exe -m pytest tests\test_run_checks.py` |
+| One test by name | `.venv\Scripts\python.exe -m pytest tests\test_whats_new.py -k pr2_the_baseline` |
+| Repository lints only | `.venv\Scripts\python.exe -m pytest -m repo_hygiene` |
+| What the daily refresh gates on | `.venv\Scripts\python.exe -m pytest -m "not repo_hygiene and not needs_raw_cache"` |
+| Typecheck | `cd web; ..\scripts\npm.cmd run typecheck` |
+| Frontend unit tests | `cd web; ..\scripts\npm.cmd run test` |
+| One browser test file | `cd web; ..\scripts\npm.cmd run e2e:only -- e2e/home.e2e.ts` (tests `web\dist`: build first) |
+| Mutation subset | `.venv\Scripts\python.exe scripts\mutation_campaign.py --only RUN1` (mutants whose name starts with the prefix) |
+| Full mutation campaign (release) | `.venv\Scripts\python.exe scripts\mutation_campaign.py` (hours; never commit while it runs) |
+| Safety sweep of the payload | `.venv\Scripts\python.exe scripts\safety_scan.py` (reports, never decides) |
+| Production serves the commit | `.venv\Scripts\python.exe scripts\verify_production.py --live` (or a SHA; read-only GETs) |
+| Dev server (port 5178) | `cd web; ..\scripts\npm.cmd run dev` (the `dashboard` entry in `.claude/launch.json`) |
+
+Each gate step's full output is in `web\.gate-logs\`. Set `PYTHONIOENCODING=utf-8` before running
+other Python by hand (see Encoding below); the scripts above handle their own output.
+
+## How a run works
+
+- One goal per run, on its own `run/NN-slug` branch from `origin/main`.
+- Done means `scripts\gate.py` exits 0 **and** the run's own stated criteria hold, each with evidence.
+- A run ends with a diff for review on its branch: never a push, never a merge into `main`
+  (a push to `main` deploys production; that decision is the owner's).
+- No payload, curated-data or scoring change unless the run's goal names one.
+- Every correction the owner makes becomes a line in this file, so the next run starts from it.
+
 ## What this is
 
 An open-source-only dashboard tracking publicly reported degradation of energy
@@ -242,7 +278,7 @@ contain spaces; quote them.
 | Python | `.venv\Scripts\python.exe` | 3.13. **Never** bare `python` — three are on PATH |
 | Node | `scripts\node.cmd` | v24, portable, not on PATH, gitignored |
 | npm | `scripts\npm.cmd` | 11.17 |
-| Dev server | `cd web && ..\scripts\npm.cmd run dev` | port 5178 |
+| Dev server | `cd web; ..\scripts\npm.cmd run dev` | port 5178 |
 
 ### Encoding — this bites silently
 
