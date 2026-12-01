@@ -62,7 +62,8 @@ def link_states():
     """URL -> state, and the check date per file, from the committed link-health records."""
     states, checked = {}, {}
     for name, rel in (("country_systems", "systems/source_link_health.json"),
-                      ("impact_layer", "global_impacts/link_health.json")):
+                      ("impact_layer", "global_impacts/link_health.json"),
+                      ("theatre", "theatre_link_health.json")):
         path = CURATED / rel
         if path.exists():
             d = load(path)

@@ -1,5 +1,6 @@
 """Check every citation URL, slowly: the country systems (iteration 18; all twelve since 20) or,
-with --impacts, the global impact layer and the Gulf regional context (iteration 22).
+with --impacts, the global impact layer and the Gulf regional context (iteration 22), or, with
+--theatre, the theatre's published events (iteration 24; never checked before).
 
     .venv\\Scripts\\python.exe scripts\\check_source_links.py
     .venv\\Scripts\\python.exe scripts\\check_source_links.py --impacts [--local PATH]
@@ -83,6 +84,11 @@ PUBLIC = ROOT / "data" / "curated" / "systems" / "source_link_health.json"
 IMPACTS_CURATED = ROOT / "data" / "curated" / "global_impacts"
 IMPACTS_PUBLIC = IMPACTS_CURATED / "link_health.json"
 IMPACTS_LOCAL = ROOT / "data" / "candidates" / "impacts22" / "link_check.json"
+# The theatre (iteration 24): its citations had never been checked. The published events are the
+# build's merge of the strike table and the curated incidents, so the URLs come from the served file.
+THEATRE_INCIDENTS = ROOT / "data" / "processed" / "incidents.json"
+THEATRE_PUBLIC = ROOT / "data" / "curated" / "theatre_link_health.json"
+THEATRE_LOCAL = ROOT / "data" / "candidates" / "theatre_link_check.json"
 # Every country system. The seven Gulf systems added in iteration 19 were first checked in 20.
 SYSTEMS = ("ae", "bh", "ca", "cn", "in", "iq", "ir", "kw", "om", "qa", "sa", "us")
 CHECKED = os.environ.get("EDM_CHECK_DATE") or __import__("datetime").date.today().isoformat()
@@ -328,6 +334,8 @@ def _arg(name):
 
 
 def main():
+    if "--theatre" in sys.argv:
+        return main_theatre(Path(_arg("--local")) if _arg("--local") else THEATRE_LOCAL)
     if "--impacts" in sys.argv:
         return main_impacts(Path(_arg("--local")) if _arg("--local") else IMPACTS_LOCAL)
     urls = cited_urls()
@@ -611,6 +619,46 @@ def main_impacts(local):
     print(json.dumps({k: summary[k] for k in ("by_corpus", "blocked_hosts_top10", "unchecked")}, indent=1))
     print(f"{len(summary['dead'])} dead, {len(summary['deleted'])} deleted, {len(hits)} redirect-safety hits; "
           f"details in {summary_path}", file=sys.stderr)
+
+
+# --- the theatre (iteration 24) -------------------------------------------------------------------
+
+THEATRE_NOTE = ("One automated visit to each cited page. Blocked means the site refused an automated visitor, "
+                "not that the page is gone; an error is the check failing, not the page. Dead means not found "
+                "(404, 410, or no such host). Deleted means the page itself says its content was removed. "
+                "A redirect stays redirected: a citation to a site's home page is a separate, known limitation.")
+
+
+def theatre_urls(path=THEATRE_INCIDENTS):
+    incidents = json.loads(path.read_text(encoding="utf-8"))
+    return sorted({s["url"] for i in incidents for s in (i.get("sources") or []) if s.get("url")})
+
+
+def theatre_public(results, urls):
+    """{checked, note, counts, link_states}: each cited URL's state and nothing else (no title, hash
+    or final address leaves the local file), in the impact layer's vocabulary, which keeps
+    `deleted` and keeps a redirect as `redirected` (the strict definition of dead)."""
+    allowed = impact_states()
+    states = dict(sorted((u, results[u]["state"]) for u in urls if u in results and results[u]["state"] in allowed))
+    return {"checked": CHECKED, "note": THEATRE_NOTE, "counts": dict(sorted(Counter(states.values()).items())),
+            "link_states": states}
+
+
+def main_theatre(local):
+    urls = theatre_urls()
+    previous = json.loads(local.read_text(encoding="utf-8")) if local.exists() else {}
+    if "--states-only" in sys.argv:
+        if not previous:
+            sys.exit(f"--states-only needs a previous run's results in {local}")
+        results = previous
+    else:
+        results = check_all(urls, previous, retry_only="--retry-errors" in sys.argv,
+                            save=lambda res: _write_local(local, res))
+        classify_redirects(results, gone_is_dead=False)
+        _write_local(local, results)
+    public = theatre_public(results, urls)
+    THEATRE_PUBLIC.write_bytes((json.dumps(public, ensure_ascii=False, indent=1) + "\n").encode("utf-8"))
+    print("theatre", public["counts"], file=sys.stderr)
 
 
 if __name__ == "__main__":
