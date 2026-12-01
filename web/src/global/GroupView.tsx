@@ -147,6 +147,15 @@ export default function GroupView({ id }: { id: string }) {
   }, [id]);
 
   const group = manifest ? groupBySlug(manifest, id)?.group : undefined;
+  // Until the files the first screen describes have arrived (or failed), the page body is held back
+  // (iteration 24, perf finding 1). Drawn as each file landed, the sections were pushed a screen down
+  // when the overview and map stage arrived above them (a layout shift of 0.77 to 0.84 on desktop),
+  // and the overview's "What this view tells you" grew when the impact and regional files turned its
+  // "Loading." answers into sentences (0.13 more at 1024 px). Revealed at once, nothing on screen
+  // moves. The three files are fetched in parallel from the start; a group whose manifest names no
+  // context file does not wait for one.
+  const contextPending = !ctx && !ctxFailed && !(manifest && (!group || !group.context));
+  const pending = contextPending || layer.impacts.state === "loading" || layer.regional.state === "loading";
   useEffect(() => { document.title = `Energy Disruption Monitor — ${group?.label ?? "regional"} overview`; }, [group]);
 
   // The map is coloured only once a reader chooses a metric; until then it is geography. The table,
@@ -335,7 +344,7 @@ export default function GroupView({ id }: { id: string }) {
       </div>
       <main className="global-main">
         <SectionNav current={current} onGo={goTo} />
-        {ctx && (
+        {ctx && !pending && (
           <section className="group-top group-section" id="sec-overview" aria-label="What this view is">
             <p className="group-purpose">
               <strong>{ctx.label}:</strong> national energy figures for {ctx.systems.length} countries, for context, each
@@ -350,9 +359,10 @@ export default function GroupView({ id }: { id: string }) {
           </section>
         )}
         {ctxFailed && <p className="warn-text" role="alert">The regional context could not be loaded. Each country's own page still works.</p>}
+        {pending && <p className="dim group-loading" role="status">Loading the regional overview…</p>}
 
         <PanelBoundary label="The regional energy context">
-        {ctx && m && metricId && (
+        {ctx && m && metricId && !pending && (
           <section aria-label="Regional energy context" className="group-context group-section" id="sec-energy">
             {/* The section's own heading, for the heading outline only: its h3s ("National figures")
                 otherwise followed the page's h1 directly (iteration 21). The map says it visually. */}
@@ -564,7 +574,7 @@ export default function GroupView({ id }: { id: string }) {
         )}
         </PanelBoundary>
 
-        <div className="group-section" id="sec-systems">
+        <div className="group-section" id="sec-systems" hidden={pending}>
         <h2 className="level-head" tabIndex={-1}>Monitored systems in this view</h2>
         <section aria-label="Monitored systems in this view" className="sys-cards">
           {shown.map((s) => (
@@ -596,7 +606,7 @@ export default function GroupView({ id }: { id: string }) {
         </section>
         </div>
 
-        <section className="group-section" id="sec-impacts" aria-labelledby="sec-impacts-h">
+        <section className="group-section" id="sec-impacts" aria-labelledby="sec-impacts-h" hidden={pending}>
         <h2 className="level-head" id="sec-impacts-h" tabIndex={-1}>Reported impacts</h2>
         <p className="small section-lead">Two reviewed sets of records, kept apart: impact records (energy and essential civilian services, with
           cause, attribution and evidence confidence), and below them the country systems' own reviewed energy events.</p>
@@ -634,7 +644,7 @@ export default function GroupView({ id }: { id: string }) {
         </PanelBoundary>
         </section>
 
-        <section className="group-section" id="sec-services" aria-labelledby="sec-services-h">
+        <section className="group-section" id="sec-services" aria-labelledby="sec-services-h" hidden={pending}>
           <h2 className="level-head" id="sec-services-h" tabIndex={-1}>Cyber &amp; civilian services</h2>
           <PanelBoundary label="Cyber and civilian services">
             <ServicesSection impacts={layer.impacts} members={shownIds} />
@@ -642,14 +652,14 @@ export default function GroupView({ id }: { id: string }) {
         </section>
 
         {/* The one section that may carry aggregate wording about the strait and shipping (§10). */}
-        <section className="group-section" id="sec-context" aria-labelledby="sec-context-h">
+        <section className="group-section" id="sec-context" aria-labelledby="sec-context-h" hidden={pending}>
           <h2 className="level-head" id="sec-context-h" tabIndex={-1}>Gulf &amp; Hormuz context</h2>
           <PanelBoundary label="The regional context">
             <ContextSection regional={layer.regional} groupId={groupKey} />
           </PanelBoundary>
         </section>
 
-        <section className="group-section" id="sec-coverage" aria-labelledby="sec-coverage-h">
+        <section className="group-section" id="sec-coverage" aria-labelledby="sec-coverage-h" hidden={pending}>
           <h2 className="level-head" id="sec-coverage-h" tabIndex={-1}>Research coverage</h2>
           <PanelBoundary label="Research coverage">
             <CoverageSection impacts={layer.impacts} systems={shown} />
