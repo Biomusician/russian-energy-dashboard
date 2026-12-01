@@ -19,6 +19,7 @@ export const DISRUPTION = "disruption";
 export const IT_OUTAGE = "it_outage_affecting_operations";
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+const ISO_MONTH = /^\d{4}-\d{2}$/;
 
 /** The disruptions of a payload, in the served order. A record of any other kind that reached the
  *  list is left out: only a disruption is ever in a timeline or a count. */
@@ -144,34 +145,66 @@ export function endDay(r: ImpactRecord): string {
   return `${r.date.slice(0, 4)}-12-31`;
 }
 
-/** The date as the sources give it: a month-precision date is shown as a month, never as a day. */
-export function impactDateText(r: ImpactRecord): string {
-  const start = r.date_precision === "month" ? fmtDate(r.date.slice(0, 7)) : r.date_precision === "year" ? r.date.slice(0, 4) : fmtDate(r.date);
-  return r.date_end && ISO_DAY.test(r.date_end) && r.date_end !== r.date ? `${start} – ${fmtDate(r.date_end)}` : start;
+/** A served end date the card can show: a day, or a month where the source gives only the month.
+ *  Anything else (a year, prose) is not shown as an end. */
+function observedEnd(r: ImpactRecord): string | null {
+  return r.date_end && (ISO_DAY.test(r.date_end) || ISO_MONTH.test(r.date_end)) ? r.date_end : null;
 }
 
-/** What an impact record says about recovery, in the country pages' vocabulary (UX-05, iteration
- *  24). The red team could not answer "was recovery researched?" for an impact record: the card
- *  said nothing, and the only words were a service line's "no end date in the opened sources".
- *  The layer has no recovery-research step (methodology §4: `date_end` is an observed end, and
- *  nothing else is recorded), so a record without an end is "not yet researched", never
- *  "researched, none found"; an abstracted record publishes no later status at all; an attempt
- *  reports no disruption of the service to recover from. */
+/** The date as the sources give it: a month-precision date is shown as a month, never as a day.
+ *  An end the source gives only by month is shown as that month (it used to be dropped). */
+export function impactDateText(r: ImpactRecord): string {
+  const start = r.date_precision === "month" ? fmtDate(r.date.slice(0, 7)) : r.date_precision === "year" ? r.date.slice(0, 4) : fmtDate(r.date);
+  const end = observedEnd(r);
+  return end && end !== r.date ? `${start} – ${fmtDate(end)}` : start;
+}
+
+/** Where on the card a reader finds what the sources say happened after the onset: the two
+ *  elements the card actually has, named as the card labels them. */
+function whereRestorationIsDescribed(r: ImpactRecord): string | null {
+  const effect = r.effect ? "Reported effect" : null;
+  const duration = r.civilian_service_impact.some((s) => s.duration_text && !isAbsenceWord(s.duration_text))
+    ? "the duration under Civilian-service impact" : null;
+  return effect && duration ? `${effect} and ${duration}` : effect ?? duration;
+}
+
+/** What an impact record says about recovery (UX-05, iteration 24, revised after review).
+ *
+ *  The layer records one recovery fact: `date_end`, an observed end that a cited source reports
+ *  (methodology §4). There is no separate search for a later restoration report, but the reviewers
+ *  did read the cited sources, and an effect may describe a partial or complete return in their
+ *  words. So a record without an end is neither "not yet researched" (Help: nobody looked) nor
+ *  "researched, none found": it says no cited source gives an end, points to the elements that
+ *  describe what the sources do say, and says no further search was made.
+ *
+ *  An abstracted record publishes no later status at all. A record of the incident class reports
+ *  no disruption of the service itself, but billing or customer systems may have been affected and
+ *  a source may give when that ended, so its line says the service had nothing to recover from
+ *  and shows any sourced end, never "nothing to recover from" for the incident as a whole. */
 export function impactRecoveryLine(r: ImpactRecord): { label: string; state: string; text: string } {
   if (isAbstracted(r)) {
     return { label: "Later status", state: "Not published",
       text: "A record held at country level never publishes a later status." };
   }
+  const end = observedEnd(r);
+  const byMonth = !!end && ISO_MONTH.test(end);
+  const when = end ? `${byMonth ? "in" : "on"} ${fmtDate(end)}` : "";
+  const where = whereRestorationIsDescribed(r);
+  const noSearch = "Impact records get no separate search for a later report";
   if (r.record_kind !== DISRUPTION) {
-    return { label: "Recovery", state: "Not applicable",
-      text: "No disruption of the service itself is reported, so there is nothing to recover from." };
+    if (end) {
+      return { label: "Recovery", state: `Ended ${fmtDate(end)}`,
+        text: `No disruption of the service itself is reported. A cited source reports that what it describes${where ? ` (${where})` : ""} ended ${when}: an observed end, not an estimate.` };
+    }
+    return { label: "Recovery", state: "Service: not applicable",
+      text: `No disruption of the service itself is reported, so there is no service restoration to record. Anything else affected, such as billing or customer systems, is described${where ? ` under ${where}` : " in the summary"}; no cited source gives when that ended. ${noSearch}.` };
   }
-  if (r.date_end && ISO_DAY.test(r.date_end)) {
-    return { label: "Recovery", state: `Ended ${fmtDate(r.date_end)}`,
-      text: "A cited source reports when the disruption ended: an observed end, not an estimate." };
+  if (end) {
+    return { label: "Recovery", state: `Ended ${fmtDate(end)}`,
+      text: `A cited source reports that the disruption ended ${when}${byMonth ? " (the month only)" : ""}: an observed end, not an estimate.` };
   }
-  return { label: "Recovery", state: "Not yet researched",
-    text: "No end date is recorded from the cited sources (any restoration a source describes is in the service line), and impact records carry no separate research into restoration. That is not a finding that the disruption continued." };
+  return { label: "Recovery", state: "No end date in the cited sources",
+    text: `No cited source gives the day the disruption ended.${where ? ` What the sources say about restoration, if anything, is under ${where}.` : ""} ${noSearch} of full restoration, so this is not a finding that the disruption continued, nor that no such report exists.` };
 }
 
 function daysBetween(from: string, to: string): number {

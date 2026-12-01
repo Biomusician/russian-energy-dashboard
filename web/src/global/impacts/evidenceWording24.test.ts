@@ -3,7 +3,8 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { attributionCapText } from "./AttributionLine";
 import { confidenceLimitText } from "./ConfidenceChip";
-import { impactRecoveryLine } from "./model";
+import { impactDateText, impactRecoveryLine } from "./model";
+import { registerVocabularies } from "./vocab";
 import { uniformConfidenceNote } from "../evidence";
 import type { Attribution, ConfidenceMethod, EvidenceConfidence, ImpactRecord, ImpactsPayload } from "./types";
 
@@ -15,6 +16,8 @@ const read = <T,>(name: string): T => JSON.parse(readFileSync(fileURLToPath(new 
 const payload = read<ImpactsPayload>("impacts.json");
 const method = read<ConfidenceMethod>("evidence_confidence.json");
 const all: ImpactRecord[] = [...payload.records, ...(payload.attempts ?? [])];
+// The served absence words, as the page registers them: an absence word is not a description.
+registerVocabularies(payload.vocabularies);
 
 function conf(over: Partial<EvidenceConfidence> & { basis?: string }): EvidenceConfidence {
   const { basis = "reviewed", ...rest } = over;
@@ -52,20 +55,54 @@ describe("the abstraction rule names the records it covers (UX-03)", () => {
 });
 
 describe("an impact record says what its recovery state is (UX-05)", () => {
-  it("abstracted: no later status; attempt: not applicable; an observed end; otherwise not yet researched", () => {
+  it("abstracted: no later status; an observed end by day or by month", () => {
     const abstracted = all.find((r) => r.publication_policy === "country_abstracted")!;
     expect(impactRecoveryLine(abstracted)).toMatchObject({ label: "Later status", state: "Not published" });
-    const attempt = (payload.attempts ?? [])[0];
-    expect(impactRecoveryLine(attempt).state).toBe("Not applicable");
     const plain = payload.records.find((r) => r.publication_policy === "standard" && r.record_kind === "disruption")!;
     const ended = impactRecoveryLine({ ...plain, date_end: "2024-03-02" });
     expect(ended.state).toBe("Ended 2 Mar 2024");
     expect(ended.text).toMatch(/observed end, not an estimate/);
-    const open = impactRecoveryLine({ ...plain, date_end: null });
-    expect(open.state).toBe("Not yet researched");
-    // Never "researched, none found": the layer has no recovery-research step.
-    expect(open.text).toMatch(/no separate research into restoration/);
-    expect(`${open.state} ${open.text}`).not.toMatch(/no public evidence|none was found/i);
+    // Review finding: a month-precision end ("2023-08") fell through to "Not yet researched".
+    const byMonth = { ...plain, date: "2022-07", date_precision: "month", date_end: "2023-08" };
+    expect(impactRecoveryLine(byMonth).state).toBe("Ended Aug 2023");
+    expect(impactRecoveryLine(byMonth).text).toMatch(/ended in Aug 2023 \(the month only\)/);
+    expect(impactDateText(byMonth)).toBe("Jul 2022 – Aug 2023");
+  });
+
+  it("no end: says no cited source gives one, points to the card's own elements, never 'not yet researched'", () => {
+    // Review finding: a record whose Reported effect describes a return said "Not yet researched",
+    // which Help defines as nobody having looked, and pointed to a "service line" the card does not have.
+    const plain = payload.records.find((r) => r.publication_policy === "standard" && r.record_kind === "disruption")!;
+    const open = impactRecoveryLine({ ...plain, date_end: null,
+      effect: "The line was reconnected by 14:30 but power took more than six hours to return to all affected areas.",
+      civilian_service_impact: [] });
+    expect(open.state).toBe("No end date in the cited sources");
+    expect(`${open.state} ${open.text}`).not.toMatch(/not yet researched|no public evidence|none was found|service line/i);
+    expect(open.text).toMatch(/is under Reported effect\./);
+    expect(open.text).toMatch(/not a finding that the disruption continued/);
+    const withDuration = impactRecoveryLine({ ...plain, date_end: null, effect: "Power was lost.",
+      civilian_service_impact: [{ service: "electricity", geographic_scope: "regional", affected: null,
+        duration_text: "about six hours", source_refs: [] }] });
+    expect(withDuration.text).toMatch(/under Reported effect and the duration under Civilian-service impact\./);
+    // An absence word in the duration is not a description of restoration.
+    const absent = impactRecoveryLine({ ...plain, date_end: null, effect: "Power was lost.",
+      civilian_service_impact: [{ service: "electricity", geographic_scope: "regional", affected: null,
+        duration_text: "not_researched", source_refs: [] }] });
+    expect(absent.text).not.toMatch(/Civilian-service impact/);
+  });
+
+  it("an incident with no service disruption never says there was nothing to recover from, and keeps a sourced end", () => {
+    // Review finding: billing or customer systems may have been affected, and the Nova Scotia Power
+    // record's sourced end (2026-03-31) was discarded behind "nothing to recover from".
+    const attempt = { ...(payload.attempts ?? [])[0], date: "2025-04-25", date_precision: "day", date_end: null };
+    const open = impactRecoveryLine(attempt);
+    expect(open.state).toBe("Service: not applicable");
+    expect(open.text).not.toMatch(/nothing to recover/);
+    expect(open.text).toMatch(/such as billing or customer systems/);
+    const ended = impactRecoveryLine({ ...attempt, date_end: "2026-03-31" });
+    expect(ended.state).toBe("Ended 31 Mar 2026");
+    expect(ended.text).toMatch(/^No disruption of the service itself is reported\. A cited source reports/);
+    expect(ended.text).toMatch(/ended on 31 Mar 2026: an observed end, not an estimate\./);
   });
 
   it("an abstracted record's line carries no restart, repair or operating word", () => {
