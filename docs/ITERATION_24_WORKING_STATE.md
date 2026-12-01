@@ -85,7 +85,12 @@ UX baseline: pending (wave 1b).
 - `24-10` (`e315468`): SR-02, theatre source types no longer paired with addresses by position; record-level `source_types`.
 - `24-11` (`deb84fa`): the last three US encyclopedia-era holds (iteration 20) published again after blind review, confirmation and a one-field correction round (US 119 → 122).
 - `24-12` (`dd8713d`): ten published impact records corrected after a three-role correction round (7 translations, 3 origin groupings; evidence category moves: 2 down, 1 up); the import refuses a correction to a non-schema source field.
-- Owner packets: `docs/ITERATION_24_OWNER_PACKETS.md` (`6eaa6fc`).
+- Owner packets: `docs/ITERATION_24_OWNER_PACKETS.md` (`6eaa6fc`; OQ-24-17 added with 24-14).
+- `24-13` (`6e1c73c`): SR-04, the Urengoy theatre record cites the AP article, not AP's home page.
+- `24-14` (`1a13c7b`): SR-08/09 source roles through review; six quotes made verbatim; Milton FL and Keystone Kansas held (OQ-24-17; US 122 → 120); `aggregator` is its own family; country link file pruned on import.
+- `24-15` (`ceb5731`): XL-05 mutation anchor; strict holds lifted by re-sourcing allowed in the test.
+- `24-16` (`710e2d7`): absence semantics merged (AB-01..07, 10-12): "not measured", never a bare 0; index byte-identical.
+- `24-17` (merge + `5438d5f`): coverage pages and research-log corrections (dated notes, one evidence standard for six Gulf lanes; pages tested against the logs).
 - `24-08` (`e236103`): What's New said "regional context revised" on every daily refresh since 2026-11-23 (it compared the growing `age_days`); it never saw attempts at all (so 24-07's withdrawal was silent until fixed); a month-shaped impact end date ended at its start month in three readers.
 - Studies (local reports in `data/candidates/i24/`, owner packets to follow): recovery horizon (no class has enough completed cases to estimate a horizon; M1's 150-vs-47 compares a single-facility reading with a fleet-survival reading); refinery basis (a uniform basis covers 10 of 34 refineries only; Afipsky conversion artifact and TANECO stale vintage are scored inputs → owner); coverage matrix (87 lanes, ranked 78-item queue, 14 doc/log inconsistencies).
 
@@ -152,6 +157,8 @@ which the import cannot recover. The stamps were restored from git.
 A record held at the confirmation round leaves its episode (`apply_reviews --confirm`); a later correction round that accepts it does not put it back. Re-add the episode membership explicitly (this pass: Florida Helene).
 
 ## Tests run
+
+- 2026-12-01: FULL GATE PASS on `5438d5f` (after 24-16/24-17): pytest 2,213 passed / 2 skipped; typecheck; vitest 754; build-tsc; build; Playwright 564/564 (27m47s).
 
 - 2026-12-01: tests/test_iteration24.py 17 passed; impact, What's New and iteration-22/23 impact suites passed; vitest atlas 24 passed; typecheck passed (each fix, before its commit).
 
