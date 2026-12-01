@@ -224,7 +224,9 @@ def test_the_schema_is_stable():
     assert set(report["targets"][0]) == {"corpus", "system", "record_id", "citation_index", "citation_ref", "check",
                                          "claim", "priority", "why", "detail"}
     for corpus, by_check in report["summary"].items():
-        assert set(by_check) == set(audit.CHECKS) - set(audit.NOT_APPLICABLE[corpus])
+        # Static not-applicable checks plus those with no input data in this run (listed with a reason).
+        assert set(by_check) == set(audit.CHECKS) - set(report["coverage"][corpus]["checks_not_applicable"])
+        assert set(audit.NOT_APPLICABLE[corpus]) <= set(report["coverage"][corpus]["checks_not_applicable"])
         assert all(set(c) == set(audit.PRIORITIES) for c in by_check.values())
 
 
@@ -281,3 +283,23 @@ def test_there_is_no_score_total_or_ranking():
     targets = audit.build()["targets"]
     keys = [(audit.CORPORA.index(t["corpus"]), t["system"] or "", t["record_id"]) for t in targets]
     assert keys == sorted(keys)
+
+
+def test_a_check_without_input_data_is_listed_not_available_never_zero():
+    """Independent review, iteration 24: page_date_disagrees showed 0/0/0 for the theatre and the
+    impact layer, whose link checkers record no page dates: 'checked, nothing found' for 715 URLs
+    nobody compared. Every check shown as applicable must have input data in that corpus."""
+    sca = audit
+    report = sca.build()
+    page_dates = sca.page_stated_dates()
+    states, _ = sca.link_health()
+    corpora = sca.load_corpora()
+    for corpus in sca.CORPORA:
+        shown = set(report["summary"][corpus])
+        urls = {s.get("url") for _, _, r in corpora.get(corpus) or [] for s in r.get("sources") or []}
+        if "page_date_disagrees" in shown:
+            assert urls & set(page_dates), corpus
+        else:
+            assert "page_date_disagrees" in report["coverage"][corpus]["checks_not_applicable"], corpus
+        if "only_support_link_gone" in shown:
+            assert states.get(corpus) is not None, corpus

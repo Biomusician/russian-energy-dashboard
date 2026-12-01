@@ -415,7 +415,21 @@ def record_targets(corpus, system, rid, record, states, page_dates):
 # The report
 # --------------------------------------------------------------------------
 
-def coverage(corpus, rows, states, checked, ref):
+def unavailable(corpus, rows, states, page_dates):
+    """Checks that could run on this corpus in principle but have no input data in this run.
+    Listing them as zero would read as "checked, nothing found" (independent review of this tool,
+    iteration 24): the theatre and impact link checkers publish no page-stated dates, and a corpus
+    with no link-health file has no link states to read."""
+    urls = {s.get("url") for _, _, r in rows for s in r.get("sources") or []}
+    out = {}
+    if not urls & set(page_dates or {}):
+        out["page_date_disagrees"] = "no page-stated dates are recorded for this corpus's citations"
+    if states.get(corpus) is None:
+        out["only_support_link_gone"] = "no link-health file for this corpus"
+    return out
+
+
+def coverage(corpus, rows, states, checked, ref, not_applicable=None):
     cites = [s for _, _, r in rows for s in r.get("sources") or []]
     return {
         "records": len(rows),
@@ -426,7 +440,7 @@ def coverage(corpus, rows, states, checked, ref):
                        if checked[corpus] else "not recorded: no link-health file for this corpus"),
         "citations_link_unchecked": (sum(1 for s in cites if s.get("url") not in states[corpus])
                                      if states[corpus] is not None else len(cites)),
-        "checks_not_applicable": dict(sorted(NOT_APPLICABLE[corpus].items())),
+        "checks_not_applicable": dict(sorted((not_applicable or NOT_APPLICABLE[corpus]).items())),
     }
 
 
@@ -440,10 +454,11 @@ def build(ref=None, corpora=None, published=None, states=None, checked=None, pag
         states, checked = link_health()
     checked = checked or {c: None for c in CORPORA}
     page_dates = page_stated_dates() if page_dates is None else page_dates
-    targets, not_served, cover = [], {}, {}
+    targets, not_served, cover, na = [], {}, {}, {}
     for corpus in CORPORA:
         rows = corpora.get(corpus) or []
-        cover[corpus] = coverage(corpus, rows, states, checked, ref)
+        na[corpus] = {**NOT_APPLICABLE[corpus], **unavailable(corpus, rows, states, page_dates)}
+        cover[corpus] = coverage(corpus, rows, states, checked, ref, na[corpus])
         not_served[corpus] = sum(1 for _, rid, _ in rows if rid not in published)
         for system, rid, record in rows:
             if rid in published:
@@ -451,7 +466,7 @@ def build(ref=None, corpora=None, published=None, states=None, checked=None, pag
     targets.sort(key=lambda t: (CORPORA.index(t["corpus"]), t["system"] or "", t["record_id"],
                                 -1 if t["citation_index"] is None else t["citation_index"],
                                 list(CHECKS).index(t["check"]), t["claim"] or ""))
-    summary = {c: {k: {p: 0 for p in PRIORITIES} for k in CHECKS if k not in NOT_APPLICABLE[c]} for c in CORPORA}
+    summary = {c: {k: {p: 0 for p in PRIORITIES} for k in CHECKS if k not in na[c]} for c in CORPORA}
     for t in targets:
         summary[t["corpus"]][t["check"]][t["priority"]] += 1
     return {
