@@ -307,8 +307,10 @@ test.describe("Gulf country systems", () => {
       const passes = (sys.research_log.passes as { kind: string; outcome?: Record<string, number> }[]).filter((p) => p.kind === "systematic");
       const outcome = passes[passes.length - 1]?.outcome;
       if (outcome?.candidates) {
-        await expect(ribbon).toContainText(`looked at ${outcome.candidates} candidate records`);
-        if (outcome.held > 0) await expect(ribbon).toContainText(`${outcome.held} of them are not shown`);
+        // Iteration 24 (UX-15): the sentence names the latest pass, so its counts are not read as the published total's.
+        await expect(ribbon).toContainText(`In the latest research pass`);
+        await expect(ribbon).toContainText(`${outcome.candidates} candidate ${outcome.candidates === 1 ? "record was" : "records were"} looked at`);
+        if (outcome.held > 0) await expect(ribbon).toContainText(`${outcome.held} ${outcome.held === 1 ? "is" : "are"} not shown`);
       }
 
       // Tiny states need usable bounds: the map shows the country, not empty sea.

@@ -85,19 +85,8 @@ export function confidenceWord(r: { evidence_confidence?: Confidence }): string 
 
 // ---- a link to one record -------------------------------------------------------------------------
 
-const ANCHOR = "impact-";
-
-/** The id of a record's card on the page, and so the fragment that links to it. */
-export function impactAnchor(impactId: string): string {
-  return `${ANCHOR}${impactId}`;
-}
-
-/** The record a fragment names, or null. */
-export function recordFromAnchor(hash: string): string | null {
-  let h = hash.startsWith("#") ? hash.slice(1) : hash;
-  try { h = decodeURIComponent(h); } catch { /* not a record link */ }
-  return h.startsWith(ANCHOR) && h.length > ANCHOR.length ? h.slice(ANCHOR.length) : null;
-}
+// Kept with the impact model since iteration 24: the atlas and the country tab link records too.
+export { impactAnchor, recordFromAnchor } from "./impacts/model";
 
 /** What a record's cause is called beside a service line: one word for cyber, one for an IT
  *  failure, otherwise the served cause label. */

@@ -2054,6 +2054,21 @@ def _iso_a2(props):
     return None
 
 
+def world_name(props):
+    """The country name the world layer carries. Natural Earth's NAME is a map label and abbreviates
+    to fit ("Bosnia and Herz.", "Dem. Rep. Congo", "S. Sudan"); a hover card, a list or a search result
+    spells it out, from NAME_LONG. NAME_LONG is not preferred wholesale: "Russian Federation" and
+    "Republic of Korea" are not the site's names, so only an abbreviated label is replaced.
+
+    The one place this rule lives (iteration 24, UX-16). Every name the site shows for a country is
+    read from this layer: the impact layer's, and the national-context table's, which used to apply a
+    copy of the rule to admin-0 itself."""
+    name = props.get("NAME")
+    if "." in (name or "") and props.get("NAME_LONG"):
+        return props["NAME_LONG"]
+    return name
+
+
 def build_world(admin1, admin0):
     """A light admin-0 world for the global home.
 
@@ -2085,7 +2100,7 @@ def build_world(admin1, admin0):
         if g is None:
             continue   # specks below a dashboard pixel at world zoom
         feats.append({"type": "Feature",
-                      "properties": {"a3": a3, "name": p.get("NAME"), "a2": _iso_a2(p),
+                      "properties": {"a3": a3, "name": world_name(p), "a2": _iso_a2(p),
                                      "system_id": None if a3 in disputed_a3 else owner.get(a3),
                                      "status": "disputed" if a3 in disputed_a3 else "normal"},
                       "geometry": geo.round_coords(g, 2)})
@@ -2466,7 +2481,7 @@ def build(theatre_snapshot):
     write_json(outputs.processed() / "global" / "world.geojson", world)
     states = load_campaigns().get("system_states") or {}
     restricted = frozenset(sid for sid in systems.COUNTRY_SYSTEMS if (states.get(sid) or {}).get("state") in RESTRICTING_STATES)
-    context = global_context.build(world, admin0, restricted=restricted)
+    context = global_context.build(world, restricted=restricted)
     all_events = {}
     for sid in systems.COUNTRY_SYSTEMS:
         ev = read_json(outputs.processed() / systems.root(sid) / "events.json")

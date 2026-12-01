@@ -34,6 +34,24 @@ export function withoutHighlight(style: maplibregl.StyleSpecification): maplibre
 }
 
 const FIT_PADDING = 24;
+// The bottom edge of the zoom row (map.css `.map-tools`: 8 px from the top, 44 px buttons).
+const TOOLS_CLEAR = 8 + 44;
+
+/** The padding for a fit. With `clearTools` the map is framed below the zoom row, which is drawn
+ *  over the map's top-left corner. The other sides keep their padding: taking it from the bottom
+ *  instead cut the tip of South America off a phone's world map.
+ *
+ *  On a phone the world map cannot zoom out far enough to honour the padding (it renders one world,
+ *  so the world always fills the width), and MapLibre moves the centre instead: the world slides
+ *  down by half the difference between top and bottom padding, which puts the frame's 78°N edge
+ *  at the row's lower edge and keeps Tierra del Fuego in. Alaska and mainland Canada are then clear
+ *  of the row; the Arctic islands north of about 77°N still reach under it. Measured at 375 px: a
+ *  larger offset, or a taller map, moved the world at most 8 px further, because the view is
+ *  already near the top edge of the projection. */
+function fitPadding(base: number, clearTools: boolean): number | maplibregl.PaddingOptions {
+  if (!clearTools) return base;
+  return { top: Math.max(base, TOOLS_CLEAR), bottom: base, left: base, right: base };
+}
 // How far from a marker's centre a click still means it, in CSS pixels.
 const MARKER_REACH = 12;
 const NONE = "\u0000";
@@ -132,6 +150,10 @@ export interface SimpleMapProps {
   loadingData?: boolean;
   /** Where the same information is without the map, said if the map cannot be drawn. */
   alternative?: string;
+  /** Frame the map below the zoom row instead of under it (iteration 24 review, UX-16): on a phone
+   *  the world map's top-left corner, where the row sits, is Alaska and Canada, and a tapped
+   *  Canada's outline ran under the buttons. */
+  clearTools?: boolean;
 }
 
 /** Follow an in-page link to a table that may sit inside a closed disclosure. */
@@ -168,7 +190,7 @@ export default function SimpleMap(props: SimpleMapProps) {
         container: box.current,
         style: EMPTY_STYLE,
         bounds: props.bounds,
-        fitBoundsOptions: { padding: FIT_PADDING },
+        fitBoundsOptions: { padding: fitPadding(FIT_PADDING, !!props.clearTools) },
         attributionControl: false,
         maxZoom: 8,
         dragRotate: false,
@@ -361,11 +383,11 @@ export default function SimpleMap(props: SimpleMapProps) {
     if (!m || !props.fitTo) return;
     // A phone-width map keeps little padding, or a group's smallest member is a few pixels wide.
     const padding = m.getContainer().clientWidth < 600 ? FIT_PADDING / 2 : FIT_PADDING * 2;
-    m.fitBounds(props.fitTo, { padding, maxZoom: 5.5, duration: reducedMotion() ? 0 : 600 });
+    m.fitBounds(props.fitTo, { padding: fitPadding(padding, !!props.clearTools), maxZoom: 5.5, duration: reducedMotion() ? 0 : 600 });
   }, [fitKey]);  // eslint-disable-line react-hooks/exhaustive-deps
 
   const zoomBy = (d: number) => { const m = map.current; if (m) (d > 0 ? m.zoomIn() : m.zoomOut()); };
-  const reset = () => map.current?.fitBounds(latest.current.bounds, { padding: FIT_PADDING });
+  const reset = () => map.current?.fitBounds(latest.current.bounds, { padding: fitPadding(FIT_PADDING, !!latest.current.clearTools) });
   const retry = () => { dispatch({ type: "retry" }); setAttempt((a) => a + 1); };
 
   return (

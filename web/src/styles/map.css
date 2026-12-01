@@ -52,6 +52,8 @@
 /* Legend swatches the older legend lacked: an outline-only mark for the selection. */
 .map-legend-mini i.sel-swatch { background: transparent !important; border: 2px solid #2ad4ee !important; }
 .map-legend-mini i.member-swatch { border: 2px solid #f4f7fb; }
+/* What the map shows when the tab beside it lists something else (a country's impact tab). */
+.map-legend-mini .map-legend-scope { flex-basis: 100%; color: var(--text); border-left: 2px solid var(--amber); padding-left: 6px; }
 
 @media print {
   .map-tools, .map-empty-note { display: none !important; }

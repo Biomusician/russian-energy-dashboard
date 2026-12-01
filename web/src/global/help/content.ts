@@ -94,11 +94,11 @@ export const HELP_SECTIONS: HelpSection[] = [
     blocks: [
       { kind: "list", items: [
         "“Why?” beside an evidence-confidence category lists the reasons and the parts of the method that produced it.",
-        "“Link to this record” gives an address that opens the page at that record. Use it to cite or share a single record.",
+        "“Link to this record” gives an address that opens the page at that record, clearing any filter that would hide it. Use it to cite or share a single record. Country records and impact records, in the Impact atlas and on a country's impact tab, each have one. A record kept under the attack-campaign safeguards has none where its address could identify a facility.",
         "Country pages are split into tabs, listed below. “Why no score” explains why the country has no index.",
         "On the Russia, Belarus & Crimea page, “Why this number?” opens the Evidence Inspector: every factor behind the index, the data-quality notes, and a list of what the page cannot tell you. While it is open, the page's address keeps it, and the panel's own “copy link” button copies an address that reopens it; a link copied after drilling into a sector or a facility reopens the panel where it was first opened. A panel opened straight on a facility or an event is not kept in the address.",
         "Compare sets a few systems side by side on what can fairly be compared: research coverage, source checks, reporting environment and context. It never compares counts or scores.",
-        "“Copy view link” copies an address that reopens exactly the current view, filters included.",
+        "“Copy view link”, in the bar at the top of a page, copies an address that reopens that view: the page, its tab, its section and its filters. The one exception is the filters on a country's “Impact records (not scored)” tab: they stay on the page, so the link opens that tab with every record shown. The link does not carry a country chosen on the home map, which opens the home page as it first appears. The Russia, Belarus & Crimea page has no “Copy view link”: its address bar already carries the map's mode, layers, filters and position, but not an open “Why this number?” panel.",
         "“Learn more” beside an explanation opens the matching section of this page.",
       ] },
       { kind: "derived", key: "country.tabs" },

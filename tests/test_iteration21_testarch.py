@@ -287,17 +287,23 @@ def test_compare_a_failed_file_says_so_and_a_loading_one_says_loading(tmp_path_f
 
 @needs_bundler
 @needs_payload
-def test_compare_sourcing_shares_are_never_rounded_to_none_or_all(tmp_path_factory):
-    """One record in thirty is 'fewer than 1 in 10', never 'about 0 in 10'; 29 in 30 is never 'all'."""
+def test_compare_sourcing_row_sets_no_figure_beside_another(tmp_path_factory):
+    """Iteration 24 (UX-14): sourcing figures side by side read as a grade of sourcing quality, so the
+    row says where each system describes its sourcing and carries no figure at all. A system with no
+    published record still says so, distinct from one that is described."""
     sys_ = _systems()["us"]
     sys_["source_health"] = {**sys_["source_health"], "events": 30, "citations": 60, "single_origin_events": 1,
                              "events_with_first_party_source": 29}
+    empty = {**_systems()["ca"], "source_health": {**_systems()["ca"]["source_health"], "events": 0}}
     out = run_ts(tmp_path_factory, COMPARE, COLUMNS_JS + """
       const row = cmp.compareRows(cols(["us", "ca"], true), null, input.manifest).find((r) => r.id === "sourcing");
-      return row.cells[0].text;
-    """, {"manifest": _manifest(), "systems": {"us": sys_, "ca": _systems()["ca"]}})
-    assert "fewer than 1 in 10 rest on a single publisher (independence not reviewed)" in out, out
-    assert "more than 9 in 10 cite a first-party source" in out, out
+      return row.cells.map((c) => [c.text, c.detail ?? ""]);
+    """, {"manifest": _manifest(), "systems": {"us": sys_, "ca": empty}})
+    described, none = out
+    for text, detail in out:
+        assert not any(ch.isdigit() for ch in text + detail), (text, detail)
+    assert "Sources & data quality" in described[0], described
+    assert none[0] == "No published records to describe", none
 
 
 @needs_bundler

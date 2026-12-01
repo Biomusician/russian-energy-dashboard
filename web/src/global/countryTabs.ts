@@ -86,6 +86,21 @@ export function withTab(search: string, tab: Tab): string {
   return kept.join("&");
 }
 
+/** The tab an address fragment opens on its own, or null when it opens none: a record's link
+ *  (`#impact-<id>` the impact tab, `#ev-<key>` the published record) or a tab's (`#tab-research`,
+ *  `#tab-method`). The page drops such a fragment when the reader picks another tab: the default
+ *  tab is never written as `tab=`, so the fragment would otherwise reopen its own tab from the
+ *  address of the one on screen (iteration 24 review). The prefixes are the ones `impactAnchor`
+ *  and `eventAnchor` write; a test holds them together. */
+export function fragmentTab(hash: string): Tab | null {
+  const h = hash.startsWith("#") ? hash.slice(1) : hash;
+  if (h.startsWith("impact-") && h.length > "impact-".length) return "impacts";
+  if (h.startsWith("ev-") && h.length > "ev-".length) return "events";
+  if (h === "tab-research") return "research";
+  if (h === "tab-method") return "method";
+  return null;
+}
+
 /** The link that opens one tab of one system: a real address, so it can be copied or opened in a
  *  new window. */
 export function tabHref(systemId: string, tab: Tab): string {

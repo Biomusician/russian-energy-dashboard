@@ -16,7 +16,7 @@ import { NO_SCORE_NOT_ZERO, RESEARCH_PREVIEW_DEFINITION, RESEARCH_PREVIEW_LABEL,
 import { LearnMore } from "./help/LearnMore";
 import { confidenceOptions, eventAnchor } from "./evidence";
 import { ConfidenceSummary } from "./ConfidenceSummary";
-import { laneLine } from "./laneCoverage";
+import { coveredThroughLine, heldLineText, laneLine, latestLanes } from "./laneCoverage";
 import { PLACEMENT_LABEL } from "./placement";
 import { loadContext, rowForSystem, type EnergyContext } from "./context";
 import { NationalFigures } from "./WorldContext";
@@ -31,13 +31,13 @@ import { CountryNav } from "./GlobalNav";
 import { registerCountryRegions } from "./searchIndex";
 import { RecordFilterBar } from "./RecordFilterBar";
 import {
-  applyFilters, activeFilters, decodeFilters, describeFilters, encodeFilters, filterQueryOf, hidingFilters, withoutFilters,
+  applyFilters, activeFilters, decodeFilters, describeFilters, encodeFilters, filterQueryOf, hidingFilters, linkClearedNote, withoutFilters,
   type FilterState,
 } from "./recordFilters";
 import { countryExport, countryFilters, countrySearch, exportOrder, type CountryFilters } from "./countryFilters";
 import { downloadBlob as downloadFile } from "../download";
 import {
-  DEFAULT_TAB, TAB_LABEL, regionalGroupFor, resolveTab, tabFromSearch, tabsFor, withTab, type RegionalGroup, type Tab,
+  DEFAULT_TAB, TAB_LABEL, fragmentTab, regionalGroupFor, resolveTab, tabFromSearch, tabsFor, withTab, type RegionalGroup, type Tab,
 } from "./countryTabs";
 import { CountryOverview } from "./OverviewBlock";
 import { listedPresence, sourceCheckLine, type ListedPresence } from "./countryOverview";
@@ -45,6 +45,7 @@ import { REVIEWERS_SAME_MODEL } from "./reviewText";
 import { CountryImpacts, impactPresence, useCountryImpacts } from "./CountryImpacts";
 import { CountryRegional } from "./CountryRegional";
 import { loadConfidenceMethod } from "./impacts";
+import { recordFromAnchor } from "./impacts/model";
 import { impactExportSummary } from "./countryImpactModel";
 import "../styles/countryOverview.css";
 import { ImpactBriefButton } from "./impacts/brief/ImpactBriefButton";
@@ -81,6 +82,8 @@ function initialAnchor(): string | null {
  *  the page opens, and only when the address carries no `tab=`; any other value opens the default tab. */
 function initialTab(): Tab {
   const t = window.location.hash.slice(1);
+  // A link to one impact record (`#impact-<id>`, iteration 24) opens the tab that lists it.
+  if (recordFromAnchor(t)) return "impacts";
   return t === "tab-research" ? "research" : t === "tab-method" ? "method" : DEFAULT_TAB;
 }
 
@@ -199,7 +202,16 @@ export default function CountryView({ id }: { id: string }) {
   // screen or more below the overview.
   const detailsRef = useRef<HTMLElement | null>(null);
   const [jump, setJump] = useState(0);
-  const openTab = (t: Tab) => { setTab(t); setJump((n) => n + 1); };
+  // The reader picks a tab. A fragment that opens another tab (a record's link, `#tab-research`) is
+  // dropped first: the default tab is not written as `tab=`, so `?sys=ca#impact-…` would reopen
+  // the impact tab from the address of the tab on screen (iteration 24 review).
+  const pickTab = (t: Tab) => {
+    const owner = fragmentTab(window.location.hash);
+    if (owner && owner !== t) window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+    setTab(t);
+  };
+  // A control inside a tab that opens another unmounts itself, so focus moves to the new tab's panel.
+  const openTab = (t: Tab) => { pickTab(t); setJump((n) => n + 1); };
   useEffect(() => {
     if (jump === 0) return;
     detailsRef.current?.scrollIntoView({ block: "start" });
@@ -232,7 +244,11 @@ export default function CountryView({ id }: { id: string }) {
   const [anchor, setAnchor] = useState<string | null>(initialAnchor);
   useEffect(() => {
     // A link to another record of the same country changes only the hash: no reload, no remount.
-    const onHash = () => setAnchor(initialAnchor());
+    // An impact record's link opens its tab, where the list itself shows the record.
+    const onHash = () => {
+      setAnchor(initialAnchor());
+      if (recordFromAnchor(window.location.hash)) setTab("impacts");
+    };
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
@@ -247,9 +263,8 @@ export default function CountryView({ id }: { id: string }) {
     if (filters && decoded) {
       const hiding = hidingFilters(target, filters.defs, decoded.state, today);
       if (hiding.length > 0) {
-        const labels = filters.defs.filter((d) => hiding.includes(d.id)).map((d) => d.label);
         setFilterQuery(encodeFilters(filters.defs, withoutFilters(decoded.state, hiding)));
-        setClearedNote(`The linked record was hidden by the ${labels.join(" and ")} ${labels.length === 1 ? "filter" : "filters"}, so ${labels.length === 1 ? "that filter was" : "those filters were"} cleared to show it.`);
+        setClearedNote(linkClearedNote(filters.defs, hiding));
       }
     }
     // After the list has rendered, with the record in it.
@@ -471,7 +486,7 @@ export default function CountryView({ id }: { id: string }) {
             idProp="code"
             selected={validRegion}
             fill={fillFor(scale) as maplibregl.ExpressionSpecification}
-            onPick={(code) => { setRegion((cur) => (cur === code ? null : code)); setTab("events"); }}
+            onPick={(code) => { setRegion((cur) => (cur === code ? null : code)); pickTab("events"); }}
             ariaLabel={`Map of ${sys.name} by ${sys.geography.unit_label}. Select one to list its events.`}
             emptyMessage={scale.thresholds.length === 0 ? `No record is placed in any ${sys.geography.unit_label}, so nothing is shaded. An unshaded map is not a quiet country.` : null}
             attribution="Boundaries: Natural Earth (public domain), line of actual control. Events: cited public reporting."
@@ -490,7 +505,7 @@ export default function CountryView({ id }: { id: string }) {
           ) : (
           <label className="small region-select">Show one {sys.geography.unit_label}{" "}
             <select aria-label={`Choose a ${sys.geography.unit_label}`} value={validRegion ?? ""}
-              onChange={(e) => { setRegion(e.target.value || null); setTab("events"); }}>
+              onChange={(e) => { setRegion(e.target.value || null); pickTab("events"); }}>
               <option value="">All</option>
               {bundle.regions.features
                 .map((f) => f.properties as { code?: string; name?: string } | null)
@@ -501,6 +516,14 @@ export default function CountryView({ id }: { id: string }) {
           </label>
           )}
           <div className="map-legend-mini">
+            {/* Beside the impact tab the shading would read as the impact records' places (iteration 24,
+                UX-12): it is the country's own published record, and the impact records are not on it. */}
+            {tab === "impacts" && (
+              <span className="small map-legend-scope" role="note">
+                This map shows only the published energy disruptions of {inSentence(sys.name)}, not the impact records
+                listed beside it. Impact records are not drawn on this map; each record gives its own place.
+              </span>
+            )}
             <span className="eyebrow">Qualifying events recorded per {sys.geography.unit_label}</span>
             <span><i style={{ background: NO_EVENTS }} /> none recorded</span>
             {scale.labels.map((label, i) => (
@@ -523,14 +546,14 @@ export default function CountryView({ id }: { id: string }) {
         </section>
 
         <section className="country-side panel" aria-label="Details" id="country-details" tabIndex={-1} ref={detailsRef}>
-          <TabRow tabs={tabs} tab={tab} onTab={setTab} />
+          <TabRow tabs={tabs} tab={tab} onTab={pickTab} />
           {/* Keyed on the tab: a tab that fails costs that tab, and the others still open. */}
           <PanelBoundary key={tab} label={`The ${TAB_LABEL[tab]} tab`}>
           {tab === "events" && (
             <EventsPanel
               events={events} region={validRegion} regionName={regionName}
               regionStatus={regionStatus} onClear={() => setRegion(null)} bundle={bundle}
-              ctx={ctx} onTab={setTab} target={target?.event_id ?? null}
+              ctx={ctx} onTab={openTab} target={target?.event_id ?? null}
               filters={filters!} filterState={decoded!.state} onFilters={setFilters} today={today}
               filterNotes={[...(clearedNote ? [clearedNote] : []), ...decoded!.notes]}
             />
@@ -598,6 +621,7 @@ function ResearchStatus({ sys }: { sys: CountrySystem }) {
   const late = staleSources(used, today);
   const overdue = rf.next_due != null && rf.next_due < today;
   const blocked = (rf.lane_states ?? {}).blocked_by_source ?? 0;
+  const covered = coveredThroughLine(latestLanes(sys.research_log.passes));
   return (
     <div className="research-status" aria-label="Research status">
       {/* Two questions, two labelled answers (iteration 20, §68): how much of the planned search is
@@ -616,6 +640,8 @@ function ResearchStatus({ sys }: { sys: CountrySystem }) {
           <span className="dim">Research period {fmtDate(rf.coverage_window[0])} – {fmtDate(rf.coverage_window[1])};
             last worked on {fmtDate(rf.last_systematic_pass)}{overdue ? "; a new pass is due" : ""}.</span>
         )}
+        {/* The research period is the plan; this is how far each group got (iteration 24, UX-08). */}
+        {covered && <span className="dim rs-covered"> {covered}</span>}
       </div>
       <div className="eyebrow rs-health-head">Source health <span className="dim">· whether the source registry was re-checked on schedule</span> <LearnMore anchor="source-health" /></div>
       <div className="small">
@@ -692,7 +718,14 @@ function EventsPanel({ events, region, regionName, regionStatus, onClear, bundle
   const filterBar = scope.length > 0 && (
     <>
       <RecordFilterBar defs={filters.defs} state={filterState} onChange={onFilters} records={scope} shown={shown.length}
-                       today={today} noun={noun} notes={filterNotes} fixed={filters.fixed}>
+                       today={today} noun={noun} notes={filterNotes} fixed={filters.fixed}
+                       defNotes={{ cause: (
+                         // A reader looking for a cyber incident found only this list's causes and no hint
+                         // that the impact tab holds other records (iteration 24, UX-12). No claim that it does.
+                         <>These are the causes of this page's published records. Records kept under the impact layer's broader
+                           rule, cyber incidents included, are listed separately under{" "}
+                           <button type="button" className="linkish" onClick={() => onTab("impacts")}>{TAB_LABEL.impacts}</button>.</>
+                       ) }}>
         <span className="record-export" role="group" aria-label="Download the records shown">
           <button type="button" className="ghost" onClick={() => save("csv")} disabled={shown.length === 0}
                   aria-label={`Download CSV of the ${shown.length} ${shown.length === 1 ? "record" : "records"} shown`}>Download CSV</button>
@@ -820,14 +853,7 @@ function HeldLine({ sys }: { sys: CountryBundle["system"] }) {
   }
   const o = last?.outcome;
   if (!o || !o.candidates) return null;
-  const held = o.held ?? 0;
-  return (
-    <span className="held-line">
-      {" "}The latest research pass looked at {o.candidates} candidate records for this country;{" "}
-      {held > 0 ? `${held} of them are not shown because a reviewer, the publication rules or an undecided rule question holds them back` : "none is held back"},
-      and the rest were rejected, duplicates, out of scope or published. See the Research coverage tab.
-    </span>
-  );
+  return <span className="held-line"> {heldLineText(o, last.date, sys.event_summary.recorded_events)}</span>;
 }
 
 function SectorsPanel({ bundle }: { bundle: CountryBundle }) {

@@ -34,6 +34,22 @@ export function useTheatreName(): string {
   return name;
 }
 
+/** The width below which theatre.css hides the bar's title (its phone block). Kept equal to it. */
+const TITLE_HIDDEN = "(max-width: 640px)";
+
+function usePhoneTitle(): boolean {
+  const [phone, setPhone] = useState(() => typeof window !== "undefined" && !!window.matchMedia?.(TITLE_HIDDEN).matches);
+  useEffect(() => {
+    if (!window.matchMedia) return;
+    const mq = window.matchMedia(TITLE_HIDDEN);
+    const on = () => setPhone(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return phone;
+}
+
 export interface TheatreTool {
   label: string;
   /** What the button reads while its panel is open, so the reader sees what is on. */
@@ -54,6 +70,7 @@ export default function TheatreBar({
   // CSS and the tools are always shown, so this flag only matters where the toggle exists.
   const [toolsOpen, setToolsOpen] = useState(false);
   const toolsRef = useRef<HTMLDivElement | null>(null);
+  const phone = usePhoneTitle();
 
   const toggleRef = useRef<HTMLButtonElement | null>(null);
   // Closing the folded menu hides the button that had focus. Without this the focus fell to
@@ -83,7 +100,19 @@ export default function TheatreBar({
   return (
     <div className="theatre-bar">
       <div className="tb-where">
-        <h1 className="tb-title">Energy Disruption Monitor</h1>
+        {/* The brand goes home here too, as it does in every other view's bar (iteration 24, UX-16).
+            On a phone the title is visually hidden and the Home crumb beside it is the way back: a
+            link there would be an invisible first Tab stop, so the title stays plain text. */}
+        <h1 className="tb-title">
+          {phone ? "Energy Disruption Monitor" : (
+            <a className="tb-home" href="?" aria-label="Energy Disruption Monitor, home"
+               onClick={(e) => {
+                 if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                 e.preventDefault();
+                 navigate(null);
+               }}>Energy Disruption Monitor</a>
+          )}
+        </h1>
         <nav aria-label="Breadcrumb" className="tb-crumbs">
           <a href="?" onClick={(e) => { e.preventDefault(); navigate(null); }}
              title="Overview of every monitored system">Home</a>

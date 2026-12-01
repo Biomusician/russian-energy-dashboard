@@ -75,6 +75,12 @@ export const IMPACT_CORPUS_LINE =
   "Reviewed impact records from a separate, non-scored corpus. They are not part of this country's published "
   + "energy-disruption record and enter no count or index.";
 
+/** Said beside the impact tab's filters while one is on. Those filters are not in the address (the
+ *  address's filter keys belong to the country's own published record), so a copied view link opens
+ *  the tab unfiltered; Help says the same (iteration 24 review). */
+export const IMPACT_FILTERS_NOT_IN_LINK =
+  "These filters are not kept in the page's address: a copied view link opens this tab with every impact record shown.";
+
 /** Why an event can be in the impact tab and not in the country's own record (iteration 22 closure).
  *
  *  Iteration 23 (XL-07, C11): this used to give the impact layer's broader contract as the reason,
