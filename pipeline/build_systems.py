@@ -2265,7 +2265,7 @@ def precision_statement(names_by_system, aggregating=False, events_by_system=Non
     regional = [s for s, p in policy.items() if p.get("kinetic") != "country"]
     out = ["Each country's own policy sets where its records are placed."]
     if attacks:
-        out.append(f"An attack or sabotage record is placed for the country only in {_names(attacks)}; "
+        out.append(f"A kinetic-attack or physical-sabotage record is placed for the country only in {_names(attacks)}; "
                    "their other records are placed by first-level region at most.")
     if every:
         out.append(f"{_names(every)} places every record for the country only.")

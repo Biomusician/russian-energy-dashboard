@@ -113,10 +113,10 @@ export function tellLines(f: TellFacts): TellLine[] {
         "Records grouped by the service affected (electricity, water, telecommunications, healthcare, transport and others), in each source's own units.",
         "None in the current reviewed corpus for these countries. That is not a finding that no service was affected.") },
     { id: "causes", section: "services", question: "What is cyber, what is kinetic, what is something else?",
-      answer: "Every record names one reported cause. A cyber record is a malicious act through computer systems; an IT failure is not an attack and is labelled apart; an armed attack is published for the country only." },
+      answer: "Every record names one reported cause. A cyber record is a malicious act through computer systems; an IT failure is not an attack and is labelled apart; an armed attack or physical sabotage is published for the country only, while a cyber record may name the operator and a first-level region and gives the broad mechanism only." },
     { id: "certainty", section: "impacts", question: "How certain are the claims?",
       answer: "Each record carries an evidence confidence and, separately, how firmly anyone is publicly said to be responsible. Neither is a probability or a measure of severity." },
     { id: "withheld", section: "coverage", question: "What is withheld?",
-      answer: "For an attack: the place, facility, operator, method, headline and any later status. For everything: coordinates and anything finer than a first-level region. Nothing here orders countries by any figure." },
+      answer: "For a kinetic attack or physical sabotage: the place, facility, operator, method, headline and any later status. For everything: coordinates and anything finer than a first-level region. Nothing here orders countries by any figure." },
   ];
 }

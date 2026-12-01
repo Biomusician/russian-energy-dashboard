@@ -129,7 +129,7 @@ export function ImpactInspector({ record, id, onClose, headingLevel = 4 }: { rec
       <ul className="imp-sources">
         {r.sources.map((s) => <SourceRow key={s.ref} s={s} headlines={headlines} />)}
       </ul>
-      {!headlines && <p className="dim">Source headlines are not shown for an attack or sabotage record.</p>}
+      {!headlines && <p className="dim">Source headlines are not shown for a record held at country level, as every kinetic-attack or physical-sabotage record is.</p>}
 
       <H>Evidence confidence: {confidenceLabel(r.evidence_confidence)}</H>
       {r.evidence_confidence && r.evidence_confidence.category != null

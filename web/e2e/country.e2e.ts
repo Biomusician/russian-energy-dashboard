@@ -1,5 +1,5 @@
 import { test, expect } from "./fixtures";
-import { countLine, eventAnchor, originSummary } from "../src/global/evidence";
+import { countLine, eventAnchor, originSummary, reviewedOrigins } from "../src/global/evidence";
 import { EMPTY_CORPUS_LEAD, RESEARCH_PREVIEW_DEFINITION } from "../src/global/countryCopy";
 import type { CountryEvent } from "../src/global/manifest";
 
@@ -38,7 +38,7 @@ test.describe("event cards", () => {
       const e = byAnchor.get(c.id);
       expect(e, `card ${c.id} matches no served record`).toBeTruthy();
       const o = originSummary(e!);
-      expect(c.count).toBe(countLine(o));
+      expect(c.count).toBe(countLine(o, reviewedOrigins(e!)));
       expect(c.date).not.toBe("");
       expect(c.tags).toBe(2);
       expect(c.placement).not.toBe("");
@@ -49,7 +49,7 @@ test.describe("event cards", () => {
     expect(checked).toBe(events.length);
     // The page's own totals agree with the published source health.
     expect(shown.filter((c) => c.discovery).length).toBe(sys.source_health.discovery_only_events);
-    const single = shown.filter((c) => / · 1 originating statement$/.test(c.count)).length;
+    const single = shown.filter((c) => / · 1 publisher( · |$)/.test(c.count)).length;
     expect(single).toBe(sys.source_health.single_origin_events);
     expect(app.errors).toEqual([]);
   });
@@ -82,7 +82,7 @@ test.describe("evidence inspector", () => {
     await expect(panel).toBeVisible();
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
     for (const h of ["Why this record is included", "Where the report came from",
-      "How many separate originating statements are cited", "What this report does not establish", "Review"]) {
+      "How many distinct publishers are cited", "What this report does not establish", "Review"]) {
       await expect(panel.getByRole("heading", { name: h, exact: true })).toBeVisible();
     }
     // Plain words by default: no clause number until the reader asks for the technical detail.

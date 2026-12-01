@@ -57,13 +57,6 @@ export const GLOSSARY: GlossaryEntry[] = [
     see: "attribution",
   },
   {
-    id: "attempt",
-    term: "Attempt (no reported service disruption)",
-    aliases: ["attempt", "attempted attack", "foiled", "no service impact"],
-    plain: "A clearly documented attempt on an essential service where no effect on the service was reported. Attempts are listed in their own section and are never counted with disruptions.",
-    see: "impact-records",
-  },
-  {
     id: "attributed",
     term: "Attributed",
     aliases: ["formal attribution", "attributed attack"],
@@ -167,6 +160,14 @@ export const GLOSSARY: GlossaryEntry[] = [
     aliases: ["impact record country", "not monitored", "impact layer only", "atlas only"],
     plain: "A country that appears only in the impact atlas, because a reviewed impact record names it. It is not one of the monitored systems.",
     see: "product-types",
+  },
+  {
+    // Id kept: Help links and searches already point at "attempt" (the record kind's name in the data).
+    id: "attempt",
+    term: "Incident with no reported disruption of the service itself",
+    aliases: ["attempt", "attempted attack", "foiled", "no service impact", "no reported service disruption", "billing", "data theft"],
+    plain: "A malicious incident, documented by the operator or an official body, in which no source reports the service itself (power, fuel, water, telecoms, transport) disrupted, or a function used to deliver it degraded for a meaningful time. Billing, customer, website or other business systems may have been affected and data may have been taken, so it does not mean the attack failed. These are listed in their own section and never counted with disruptions. The record kind is still named attempt in the data files.",
+    see: "impact-records",
   },
   {
     id: "monitored-system",

@@ -10,7 +10,7 @@ import {
   AttributionLine, ContextTimeline, ImpactCard, loadImpacts, loadRegionalContext,
   type ImpactRecord, type ImpactResearch, type ImpactsPayload, type RegionalContext,
 } from "./impacts";
-import { impactDateText, isItFailure, isMaliciousCause, placeText } from "./impacts/model";
+import { ATTEMPTS_SECTION_NOTE, impactDateText, isItFailure, isMaliciousCause, placeText } from "./impacts/model";
 import { labelOf, lowerLabel } from "./impacts/vocab";
 import { contextDescribes } from "./impacts/brief/briefInputs";
 import {
@@ -215,9 +215,9 @@ function ImpactRecords({ payload, members, memberCount }: { payload: ImpactsPayl
       )}
       {attempts.length > 0 && (
         <div className="impact-attempts">
-          <h3>{payload.attempts_label ?? "Attempts with no reported service disruption"}</h3>
-          <p className="small dim">Documented attempts that sources say did not interrupt a service. Listed apart, and never counted with the records above.</p>
-          <ol className="impact-list" aria-label="Attempts with no reported service disruption">
+          <h3>{payload.attempts_label ?? "Incidents with no reported disruption of the service itself"}</h3>
+          <p className="small dim">{ATTEMPTS_SECTION_NOTE}</p>
+          <ol className="impact-list" aria-label="Incidents with no reported disruption of the service itself">
             {attempts.map((r) => <li key={r.impact_id}><ImpactCard record={r} /></li>)}
           </ol>
         </div>
@@ -435,7 +435,7 @@ function Families({ research, caption }: { research: ImpactResearch; caption: st
 }
 
 export const WITHHELD = [
-  "For an attack or sabotage record: the place, the facility, the operator, the method, the source's headline and any later status. The record is the country's and nothing finer.",
+  "For a kinetic-attack or physical-sabotage record: the place, the facility, the operator, the method, the source's headline and any later status. The record is the country's and nothing finer.",
   "For every record: coordinates and anything finer than a first-level region.",
   "For every country here: the restart, repair, operating rate or remaining capacity of an attacked facility is neither researched nor published.",
   "For the regional context: only aggregate, dated statements are kept, with no status and nothing about any single asset.",

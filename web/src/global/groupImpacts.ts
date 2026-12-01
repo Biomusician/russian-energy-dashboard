@@ -15,6 +15,7 @@ import {
 } from "./impacts/model";
 import type { ContextEntry, ImpactRecord, ImpactsPayload, RegionalContext, VocabEntry } from "./impacts/types";
 import { optionsPresent, type FilterDef, type FilterOption } from "./recordFilters";
+import { uniformConfidenceNote } from "./evidence";
 
 /** The group's disruptions: every record of a member system, in the served order. */
 export function groupRecords(payload: ImpactsPayload, members: readonly string[]): ImpactRecord[] {
@@ -67,7 +68,7 @@ export function groupImpactFilters(records: readonly ImpactRecord[], vocab: Impa
   categories.sort((a, b) => a.label.localeCompare(b.label, "en"));
   categories.push({ value: NOT_ASSESSED, label: NOT_ASSESSED_LABEL });
   add("confidence", "Evidence confidence", categories, (r) => [confidenceBucket(r.evidence_confidence)],
-    (o) => `All records have one evidence confidence: ${o.label}.`);
+    (o) => `All records have one evidence confidence: ${o.label}.${uniformConfidenceNote(records, o.label)}`);
   return { defs, fixed };
 }
 

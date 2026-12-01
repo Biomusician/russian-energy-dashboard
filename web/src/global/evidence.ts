@@ -121,12 +121,29 @@ export function originLabel(origin: string): string {
   return origin.startsWith("wire:") ? `${origin.slice(5)} (wire service)` : origin;
 }
 
-export function countLine(s: OriginSummary): string {
+/** The card's evidence line (UX-04, iteration 24). The count above is mechanical: a wire service a
+ *  citation names, otherwise the website. Nobody checked whether two outlets relay one statement,
+ *  so it is a count of distinct publishers and is said as one. It used to read "3 originating
+ *  statements" while the same card's "Why?" said "3 distinct publishers cited; whether they relay
+ *  one statement was not reviewed". "Originating statements" is reserved for a count a reviewer
+ *  established: `reviewed`, the record's evidence-confidence count where its basis is "reviewed". */
+export function countLine(s: OriginSummary, reviewed: number | null = null): string {
   const p = `${s.pages} cited ${s.pages === 1 ? "page" : "pages"}`;
-  const o = s.origins.length === 0
-    ? "no originating statement"
-    : `${s.origins.length} originating ${s.origins.length === 1 ? "statement" : "statements"}`;
-  return `${p} · ${o}`;
+  const n = s.origins.length;
+  const o = n === 0 ? "no original publisher"
+    : n === 1 ? "1 publisher"
+    : `${n} distinct publishers (independence not reviewed)`;
+  const r = reviewed == null ? ""
+    : ` · ${reviewed} originating ${reviewed === 1 ? "statement" : "statements"}, as established on review`;
+  return `${p} · ${o}${r}`;
+}
+
+/** The reviewed count of originating statements a record's evidence confidence carries, or null
+ *  where its basis is "publishers" (not reviewed) or it carries none. */
+export function reviewedOrigins(e: object): number | null {
+  const c = eventConfidence(e);
+  if (!c || !isAssessed(c)) return null;
+  return c.components.origins?.basis === "reviewed" ? c.components.origins.count : null;
 }
 
 // ---- placement and publication safeguards ------------------------------------------------------
@@ -282,7 +299,7 @@ export function recoveryNotEstablished(e: CountryEvent): string {
       if (r.kind === "supply_unaffected_statement" || r.kind === "no_supply_lost")
         return "A statement about supply was found, not a report about the facility itself.";
       if (r.kind === "partial_restart" || r.kind === "partial_restoration")
-        return "An observed report of a partial return was found; full return is not established.";
+        return "An observed report of a partial return was found; full return is not established. The recovery note says whether a report of full return was searched for.";
       if (r.kind === "service_restored") return "An observed report that service was restored was found; physical repair is not implied.";
       return "An observed report of a return to service was found.";
     default:
@@ -420,6 +437,24 @@ export function confidenceCounts(sys: CountrySystem, events: readonly CountryEve
   return bucketsPresent(events, summaryOrder(sys) ?? []).map((o) => ({
     ...o, n: events.filter((e) => confidenceBucket(e) === o.value).length,
   }));
+}
+
+type CapView = { category?: unknown; cap?: unknown; components?: { origins?: { basis?: unknown } } } | null | undefined;
+
+/** Said after "All records have one evidence confidence: X." when no record's origins were reviewed
+ *  (UX-13, iteration 24). A uniform Moderate read as equal evidence; on Canada's page 15 of 27
+ *  records would have scored higher and are held at Moderate because nobody has checked whether
+ *  their publishers relay one statement. "The most such a record can be" is said only where a
+ *  record is actually held there (`cap`), so the ceiling is read from the data, never assumed.
+ *  Empty when any record's origins were reviewed. */
+export function uniformConfidenceNote(records: readonly object[], label: string): string {
+  const cs = records.map((r) => served(r) as CapView).filter((c) => c && typeof c.category === "string");
+  if (cs.length === 0 || !cs.every((c) => c!.components?.origins?.basis === "publishers")) return "";
+  const held = cs.filter((c) => c!.cap === "origins_not_reviewed").length;
+  if (held === 0) return " No record here has had the independence of its sources reviewed.";
+  return ` No record here has had the independence of its sources reviewed, and ${label} is the most such a record can be: `
+    + `${held} of the ${cs.length} ${held === 1 ? "is" : "are"} held at ${label} by that rule, so the shared category is partly `
+    + "that limit, not equal evidence.";
 }
 
 /** The sentence that travels with the per-country summary, wherever it is shown. */

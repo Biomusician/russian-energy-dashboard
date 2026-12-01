@@ -26,6 +26,15 @@ export function disruptions(payload: ImpactsPayload): ImpactRecord[] {
   return payload.records.filter((r) => r.record_kind === DISRUPTION);
 }
 
+/** Beside every list of `attempt_no_service_impact` records (UX-02, iteration 24). "Attempt" read as
+ *  "the attack failed", and nothing said which service was meant, when the class holds incidents
+ *  that stopped billing or took data while supply continued (methodology §3.1). The kind and what
+ *  qualifies for it are unchanged: these are only the words a reader sees. */
+export const ATTEMPTS_SECTION_NOTE =
+  "No source reports the service itself disrupted in these incidents. Billing, customer, website or other business "
+  + "systems may have been affected, and data may have been taken: it does not mean the attack failed. Listed apart, "
+  + "and never counted with disruptions.";
+
 /** The documented attempts: listed apart, never counted. */
 export function attempts(payload: ImpactsPayload): ImpactRecord[] {
   return [...(payload.attempts ?? []), ...payload.records.filter((r) => r.record_kind !== DISRUPTION)];
@@ -139,6 +148,30 @@ export function endDay(r: ImpactRecord): string {
 export function impactDateText(r: ImpactRecord): string {
   const start = r.date_precision === "month" ? fmtDate(r.date.slice(0, 7)) : r.date_precision === "year" ? r.date.slice(0, 4) : fmtDate(r.date);
   return r.date_end && ISO_DAY.test(r.date_end) && r.date_end !== r.date ? `${start} – ${fmtDate(r.date_end)}` : start;
+}
+
+/** What an impact record says about recovery, in the country pages' vocabulary (UX-05, iteration
+ *  24). The red team could not answer "was recovery researched?" for an impact record: the card
+ *  said nothing, and the only words were a service line's "no end date in the opened sources".
+ *  The layer has no recovery-research step (methodology §4: `date_end` is an observed end, and
+ *  nothing else is recorded), so a record without an end is "not yet researched", never
+ *  "researched, none found"; an abstracted record publishes no later status at all; an attempt
+ *  reports no disruption of the service to recover from. */
+export function impactRecoveryLine(r: ImpactRecord): { label: string; state: string; text: string } {
+  if (isAbstracted(r)) {
+    return { label: "Later status", state: "Not published",
+      text: "A record held at country level never publishes a later status." };
+  }
+  if (r.record_kind !== DISRUPTION) {
+    return { label: "Recovery", state: "Not applicable",
+      text: "No disruption of the service itself is reported, so there is nothing to recover from." };
+  }
+  if (r.date_end && ISO_DAY.test(r.date_end)) {
+    return { label: "Recovery", state: `Ended ${fmtDate(r.date_end)}`,
+      text: "A cited source reports when the disruption ended: an observed end, not an estimate." };
+  }
+  return { label: "Recovery", state: "Not yet researched",
+    text: "No end date is recorded from the cited sources (any restoration a source describes is in the service line), and impact records carry no separate research into restoration. That is not a finding that the disruption continued." };
 }
 
 function daysBetween(from: string, to: string): number {
@@ -290,7 +323,7 @@ export function notEstablished(r: ImpactRecord): string[] {
   }
   if (r.effect_specificity !== "quantified") out.push("A figure for the effect. No cited source quantifies it.");
   if (r.dispute) out.push(`${labelOf("dispute_about", r.dispute.about)}: credible sources disagree, and this site does not choose.`);
-  if (isAbstracted(r)) out.push("Where in the country it happened, what was affected there, or its later state. These are not published for an attack or sabotage record.");
+  if (isAbstracted(r)) out.push("Where in the country it happened, what was affected there, or its later state. These are not published for a record held at country level, as every kinetic-attack or physical-sabotage record is.");
   out.push("How severe or important the disruption was. Evidence confidence describes the evidence, not the event.");
   out.push("The state of the service today. The record describes what was reported at the time.");
   return out;

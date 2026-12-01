@@ -1428,8 +1428,8 @@ def link_problems(link_states, events_doc, context_doc):
 
 SCOPE_STATEMENT = (
     "Reviewed, publicly reported disruptions to energy systems and essential civilian services, from 2022 to the "
-    "present. An attack or sabotage record is published for the country only, in every country; any other record "
-    "at country or first-level-region precision, never finer. Each record says what service was affected, what kind "
+    "present. A kinetic-attack or physical-sabotage record is published for the country only, in every country; a "
+    "cyber record, like any other, at country or first-level-region precision, never finer. Each record says what service was affected, what kind "
     "of cause is reported, who is publicly said to be responsible and how firmly, and how strong the public evidence is.")
 CAVEATS = (
     "This is not a census. Disclosure laws differ, operators may not disclose, conflicts distort reporting and media "
@@ -1439,8 +1439,9 @@ CAVEATS = (
     "Nothing here is scored. No record enters any index, any country system's event count or any research assessment.",
     "A country that appears only here is not a monitored system: no index, no research-maturity claim, and no implied "
     "complete record for that country.",
-    "An attack or sabotage record is published for the country only, with no place, operator, method, headline or "
-    "later status.",
+    "A kinetic-attack or physical-sabotage record is published for the country only, with no place, operator, method, "
+    "headline or later status. Cyber records follow the cyber rules instead: outside the countries under the "
+    "attack-campaign rule one may name the operator and a first-level region, and it gives the broad mechanism only.",
     "Evidence confidence describes the sources a record cites, not everything published about the event. It is "
     "not a probability, not severity and not a statement about how important any infrastructure is.",
 )

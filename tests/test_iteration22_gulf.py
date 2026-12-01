@@ -142,7 +142,7 @@ def _payload(members):
     ]
     return {
         "schema_version": 1, "as_of": "2026-11-19", "scope_statement": "Reviewed, publicly reported disruptions.",
-        "caveats": ["This is not a census."], "empty_reason": None, "attempts_label": "ATTEMPT — NO REPORTED SERVICE DISRUPTION",
+        "caveats": ["This is not a census."], "empty_reason": None, "attempts_label": "INCIDENT — NO REPORTED DISRUPTION OF THE SERVICE ITSELF",
         "vocabularies": _vocabularies(),
         "research": {"window": {"start": "2022-01-01", "end": "present"}, "status": "expanding corpus",
                      "source_families": [{"family": "Synthetic operator statements", "method": "Written by hand.", "window": "2022 to 2026",

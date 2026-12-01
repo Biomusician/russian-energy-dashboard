@@ -211,7 +211,7 @@ function placementCell(col: CompareColumn): Cell {
       }
       if (pp?.kinetic === "country") {
         return value(`Attack records: ${PLACEMENT_LABEL.national_safeguarded.toLowerCase()}. Other records: ${PLACEMENT_LABEL.one_region.toLowerCase()} (${unit}) at most`,
-          "An attack or sabotage record has no region, facility or operator. Other records are placed no more precisely than one first-level region.",
+          "A kinetic-attack or physical-sabotage record has no region, facility or operator. Other records are placed no more precisely than one first-level region.",
           [`Attacks: ${PLACEMENT_LABEL.national_safeguarded.toLowerCase()}`, `Other records: ${PLACEMENT_LABEL.one_region.toLowerCase()} at most`]);
       }
       // Some systems call their first-level unit simply "region"; "One region (region)" says nothing.
@@ -241,7 +241,7 @@ function sourcingCell(col: CompareColumn): Cell {
       return value("No published records to describe", "That describes this dataset, not the country: a record not found is not a disruption that did not happen.");
     }
     const parts = [`${(sh.citations / sh.events).toFixed(1)} citations per published record`];
-    if (sh.single_origin_events != null) parts.push(`${inTen(sh.single_origin_events, sh.events)} rest on a single originating statement`);
+    if (sh.single_origin_events != null) parts.push(`${inTen(sh.single_origin_events, sh.events)} rest on a single publisher (independence not reviewed)`);
     parts.push(`${inTen(sh.events_with_first_party_source, sh.events)} cite a first-party source`);
     return value(parts.join("; "),
       `${sh.origin_rule ?? ""} First-party here means: ${sh.first_party_roles.join(", ")}${sh.first_party_excludes ? `, excluding ${sh.first_party_excludes}` : ""}.`.trim());
@@ -340,7 +340,7 @@ export function compareRows(cols: CompareColumn[], ctx: EnergyContext | null, ma
       basisNote: "Which channels report disruption in this system. It shapes what can be found there; it is not a quality grade.",
       cells: cols.map((c) => value(labelFor(ENVIRONMENT_LABEL, c.entry.reporting_environment), envText(c.entry.reporting_environment))) },
     { id: "sourcing", label: "How its published records are sourced", basis: "within",
-      basisNote: "Citations and originating statements behind this system's own records. A description of this record, not of the country's reporting, and not a comparison between columns.",
+      basisNote: "Citations and publishers behind this system's own records. A description of this record, not of the country's reporting, and not a comparison between columns.",
       cells: cols.map(sourcingCell) },
     { id: "source_checks", label: "Registered sources last checked", basis: "within",
       basisNote: "The vintage of this system's source checks. Sources checked on schedule say nothing about how much of the search is done.",

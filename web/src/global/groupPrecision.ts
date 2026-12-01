@@ -1,7 +1,7 @@
 /** How precisely a regional group's records are placed, in words (iteration 22 closure).
  *
  *  Three different things, never blurred into one "first-level region at most":
- *  - an attack or sabotage record is placed at country level, and in the global impact layer
+ *  - a kinetic-attack or physical-sabotage record is placed at country level, and in the global impact layer
  *    always, whatever the country;
  *  - a system whose `attack_records_placed` is "admin1" (served: the earlier rule, kept under the
  *    project's current decision) places attack records by first-level region on its own page;
@@ -38,7 +38,7 @@ export function precisionRulesText(systems: readonly { name: string; attack_reco
   const earlier = systems.filter((s) => s.attack_records_placed === "admin1").map((s) => s.name);
   const whole = systems.filter((s) => s.other_records_placed === "country").map((s) => s.name);
   const body = [
-    "An attack or sabotage record is placed for the country as a whole, with no region, facility or operator, because in a small or concentrated system a region and a kind of facility together can name one site.",
+    "A kinetic-attack or physical-sabotage record is placed for the country as a whole, with no region, facility or operator, because in a small or concentrated system a region and a kind of facility together can name one site.",
     "In the impact records on this page that holds for every country, always.",
     earlier.length > 0
       ? `${listNames(earlier)} ${earlier.length === 1 ? "places its" : "place their"} own attack records by first-level region, with the facility named, on ${earlier.length === 1 ? "its own country page" : "their own country pages"}: the earlier rule, kept under the project's current decision.`

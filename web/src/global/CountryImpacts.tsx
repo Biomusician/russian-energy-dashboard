@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { CountrySystem } from "./manifest";
 import { ImpactCard, loadImpacts, type ImpactRecord, type ImpactsPayload } from "./impacts";
 import { confidenceMethod, labelOf, useImpactVocab } from "./impacts/vocab";
+import { ATTEMPTS_SECTION_NOTE } from "./impacts/model";
 import { RecordFilterBar } from "./RecordFilterBar";
 import { NO_FILTERS, activeFilters, applyFilters, describeFilters, type FilterState } from "./recordFilters";
 import { countryImpacts, impactFiles, impactFilters, impactOrder } from "./countryImpactModel";
@@ -135,7 +136,7 @@ function ImpactList({ sys, payload, records, attempts, today }: {
       {attempts.length > 0 && (
         <section className="impact-attempts" aria-labelledby="impact-attempts-title">
           <h3 className="eyebrow" id="impact-attempts-title">{payload.attempts_label ?? labelOf("record_kinds", "attempt_no_service_impact")}</h3>
-          <p className="small dim">Documented attempts with no reported service disruption. Listed apart, and never counted with the records above.</p>
+          <p className="small dim">{ATTEMPTS_SECTION_NOTE}</p>
           <ol className="event-list impact-list">
             {impactOrder(attempts).map((r) => <li key={r.impact_id} className="event-item"><ImpactCard record={r} /></li>)}
           </ol>

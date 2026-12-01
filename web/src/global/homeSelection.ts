@@ -316,7 +316,7 @@ export function cardFor(key: string, idx: WorldIndex | null, m: Manifest, featur
   if (state === "attempt_only") {
     return {
       ...base,
-      lines: [notSearched, "The Impact Atlas lists documented attempts separately; an attempt is not a disruption.", ...occ.lines],
+      lines: [notSearched, "The Impact Atlas lists, separately, incidents here in which the service itself was not reported disrupted (billing, customer or business systems may have been); such an incident is not a disruption.", ...occ.lines],
       // Unfiltered: the atlas ignores a country filter that matches no disruption.
       actions: [{ label: "Open the Impact Atlas", href: impactsHref(), ret: "card:impacts" }, ...occ.actions],
       contextA3: key,

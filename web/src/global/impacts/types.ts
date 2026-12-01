@@ -68,6 +68,10 @@ export interface EvidenceConfidence {
   score: number | null;
   /** Why there is no category, where there is none. */
   reason?: string | null;
+  /** What held the category below its score, where something did: "origins_not_reviewed" (the
+   *  publishers were not checked for relaying one statement) or "unverified_only". Optional:
+   *  payloads built before it carry none. */
+  cap?: string | null;
   disputed: boolean;
   components: {
     directness: { tier: string | null; points: number };
@@ -316,6 +320,9 @@ export interface ConfidenceMethod {
     official_bases?: string[];
     first_party_bases?: string[];
     technical_bases?: string[];
+    /** The most each status allows ("ASSESSED": "MODERATE"), and the sentence that says why. */
+    status_ceiling?: Record<string, string>;
+    status_ceiling_note?: string;
     labels: Record<string, string>;
     meanings: Record<string, string>;
   };

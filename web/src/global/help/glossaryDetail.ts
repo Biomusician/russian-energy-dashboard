@@ -49,7 +49,7 @@ export const GLOSSARY_DETAIL: Record<string, GlossaryDetail> = {
     served: (m) => definition(m, "attribution_statuses", "ASSESSED"),
   },
   "attempt": {
-    detail: "Only attempts documented in an official or operator statement qualify. They are kept apart so that the timeline and every count describe real interruptions of a service, not intrusions that were stopped.",
+    detail: "Only incidents documented in an official or operator statement qualify. They are kept apart so that the timeline and every count describe interruptions of the service itself, or of a function used to deliver it, and not incidents that reached only billing, customer or business systems while supply continued. A record in the timeline whose supply continued is there because a function used to deliver the service was degraded for days, or was formally recognised as affected: one test, applied to both lists.",
     served: (m) => definition(m, "record_kinds", "attempt_no_service_impact"),
   },
   "attributed": {

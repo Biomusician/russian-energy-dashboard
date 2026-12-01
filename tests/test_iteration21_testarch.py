@@ -296,7 +296,7 @@ def test_compare_sourcing_shares_are_never_rounded_to_none_or_all(tmp_path_facto
       const row = cmp.compareRows(cols(["us", "ca"], true), null, input.manifest).find((r) => r.id === "sourcing");
       return row.cells[0].text;
     """, {"manifest": _manifest(), "systems": {"us": sys_, "ca": _systems()["ca"]}})
-    assert "fewer than 1 in 10 rest on a single originating statement" in out, out
+    assert "fewer than 1 in 10 rest on a single publisher (independence not reviewed)" in out, out
     assert "more than 9 in 10 cite a first-party source" in out, out
 
 

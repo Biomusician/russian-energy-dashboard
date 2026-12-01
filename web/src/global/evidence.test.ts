@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   PLAIN_BASIS, PLAIN_BASIS_VERSION, capacityFigure, countLine, eventAnchor, eventOrigins, headlinesAllowed, isOpaqueAttackId,
-  notEstablished, originSummary, originTotals, placementKind, plainBasis, registeredDomain, sourceOrigin,
+  notEstablished, originSummary, originTotals, placementKind, plainBasis, registeredDomain, reviewedOrigins, sourceOrigin,
 } from "./evidence";
 import { EMPTY_CORPUS_LEAD, RESEARCH_PREVIEW_DEFINITION, noScorePlain } from "./countryCopy";
 import type { CountryEvent, CountrySystem } from "./manifest";
@@ -29,7 +29,7 @@ describe("originating statements mirror the pipeline rule", () => {
       { url: "https://www.theglobeandmail.com/y", publisher: "Globe and Mail / Reuters" },
     ] };
     expect([...eventOrigins(e)]).toEqual(["wire:Reuters"]);
-    expect(countLine(originSummary(e))).toBe("2 cited pages · 1 originating statement");
+    expect(countLine(originSummary(e))).toBe("2 cited pages · 1 publisher");
   });
 
   it("Wikipedia and content aggregators count as no origin", () => {
@@ -38,7 +38,26 @@ describe("originating statements mirror the pipeline rule", () => {
     expect(sourceOrigin({ url: "https://www.indexbox.io/blog/x" })).toBeNull();
     const s = originSummary({ sources: [{ url: "https://en.wikipedia.org/wiki/X", publisher: "Wikipedia" }] });
     expect(s).toMatchObject({ pages: 1, origins: [], discoveryOnly: true });
-    expect(countLine(s)).toBe("1 cited page · no originating statement");
+    expect(countLine(s)).toBe("1 cited page · no original publisher");
+  });
+
+  it("an unreviewed count is distinct publishers, never originating statements (UX-04)", () => {
+    // The Alberta wildfire card said "3 originating statements" beside a Why? that said they were not reviewed.
+    const e = { sources: [
+      { url: "https://www.cp24.com/a", publisher: "Canadian Press (via CP24)" },
+      { url: "https://www.cbc.ca/b", publisher: "CBC News" },
+      { url: "https://www.insurancejournal.com/c", publisher: "Bloomberg (via Insurance Journal)" },
+    ] };
+    const line = countLine(originSummary(e));
+    expect(line).toBe("3 cited pages · 3 distinct publishers (independence not reviewed)");
+    expect(line).not.toMatch(/originating/);
+    expect(reviewedOrigins({ ...e, evidence_confidence: { category: "MODERATE", label: "Moderate", reasons: [],
+      components: { origins: { count: 3, points: 25, basis: "publishers" } } } })).toBeNull();
+    const reviewed = reviewedOrigins({ ...e, evidence_confidence: { category: "HIGH", label: "High", reasons: [],
+      components: { origins: { count: 2, points: 16, basis: "reviewed" } } } });
+    expect(reviewed).toBe(2);
+    expect(countLine(originSummary(e), reviewed)).toBe(
+      "3 cited pages · 3 distinct publishers (independence not reviewed) · 2 originating statements, as established on review");
   });
 
   it("a short publisher word is matched as a whole word, never inside another", () => {

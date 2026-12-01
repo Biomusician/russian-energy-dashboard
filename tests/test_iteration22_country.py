@@ -177,7 +177,7 @@ def test_country_impact_records_never_change_the_published_record_count(tmp_path
         if n > 0:
             assert r["withThem"]["published"].startswith(f"{n} reviewed energy-disruption record"), sid
         line = next(k["line"] for k in r["withThem"]["known"] if k["tab"] == "impacts")
-        assert line == "987 reviewed impact records and 3 documented attempts, in a separate, non-scored corpus.", sid
+        assert line == "987 reviewed impact records and 3 incidents with no reported disruption of the service itself, in a separate, non-scored corpus.", sid
         if n > 0:
             assert str(n + 987) not in r["text"] and str(n + 990) not in r["text"], f"{sid}: the two corpora were added up"
         else:
@@ -339,7 +339,9 @@ def test_country_campaign_covered_records_gain_the_chip_and_nothing_else(tmp_pat
     assert "Evidence confidence: High" in out["with"]
     # Only the chip and its disclosure are added.
     # Only the chip, its disclosure and the line that it does not cover the cause are added.
-    from_chip = ("Evidence confidence: High Why? Evidence confidence: High Evidence confidence covers whether this happened "
+    # The limit beside the category (iteration 24, UX-13): this record's origins are publishers, not reviewed.
+    from_chip = ("Evidence confidence: High (independence of the sources not reviewed) Why? Evidence confidence: High "
+                 "Evidence confidence covers whether this happened "
                  "and the reported effect. It does not cover the cause or who was responsible.")
     assert out["with"].replace(from_chip, "").split() == out["without"].split()
 

@@ -193,8 +193,8 @@
     {"id": "civilian_environmental", "label": "Civilian and environmental effects", "definition": "A dated statement about broad civilian or environmental consequences."}
   ],
   "record_kinds": [
-    {"id": "disruption", "label": "Disruption", "definition": "A real interruption or degradation of a service, non-trivial in scale or duration."},
-    {"id": "attempt_no_service_impact", "label": "ATTEMPT — NO REPORTED SERVICE DISRUPTION", "definition": "A clearly documented attempt with no reported effect on the service. Never counted with disruptions."}
+    {"id": "disruption", "label": "Disruption", "definition": "A real interruption or degradation of a service, non-trivial in scale or duration. It includes a control or operational function used to deliver the service that was degraded for days, or formally recognised as affected, even where end-user supply continued."},
+    {"id": "attempt_no_service_impact", "label": "INCIDENT — NO REPORTED DISRUPTION OF THE SERVICE ITSELF", "definition": "Malicious activity, documented by the operator or an official body, with no report that the service itself (power, fuel, water, telecoms, transport) was disrupted, or that an operational function used to deliver it was degraded for a meaningful time. Billing, customer, website or other business systems may have been affected and data taken, so it does not mean the attack failed; never counted with disruptions."}
   ],
   "absence_words": [
     {"id": "unknown", "label": "Unknown", "definition": "Researched; public sources do not say."},
@@ -244,7 +244,7 @@
   ],
   "publication_policies": [
     {"id": "standard", "label": "Standard", "definition": "Published at country or first-level-region precision."},
-    {"id": "country_abstracted", "label": "Country level only", "definition": "Published for the country only, with no place, operator, method, headline or later status. Every attack or sabotage record is."}
+    {"id": "country_abstracted", "label": "Country level only", "definition": "Published for the country only, with no place, operator, method, headline or later status; every kinetic-attack or physical-sabotage record is, in every country, and a reviewer may hold another record at this level. A cyber record is not covered by this rule: outside the countries under the attack-campaign rule it may name the operator and a first-level region, and it gives only the broad mechanism, such as ransomware."}
   ],
   "link_states": [
     {"id": "reachable", "label": "Reachable", "definition": "The page loaded at the last automated check."},
