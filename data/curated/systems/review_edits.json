@@ -4134,6 +4134,748 @@
         "(IESO storm summary, not stated as a simultaneous peak)"
       ],
       "reason": "An encyclopedia is a discovery aid, never the source of a published figure (iteration 23, analyst red team AN-05)."
+    },
+    {
+      "event_id": "us-2024-09-11-hurricane-francine-gulf-shut-ins",
+      "field": "effect",
+      "set": "BSEE estimated that about 38.56% of current Gulf of Mexico oil production (674,833 barrels per day) and 48.77% of natural gas production (907 million cubic feet per day) were shut in on 11 Sep 2024; in its daily estimates the oil share peaked at 41.85% (13 Sep) and gas at 53.32% (12 Sep).",
+      "reason": "Blind review, role(s) lane: lane: figures restated from the primary; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2024-09-11-hurricane-francine-gulf-shut-ins",
+      "field": "threshold_basis",
+      "set": "Clause 7: the offshore regulator reported about 38.56% of Gulf of Mexico oil production (674,833 barrels per day) shut in on 11 Sep 2024.",
+      "reason": "Blind review, role(s) lane: lane: the basis cites the primary's figure; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2024-09-11-hurricane-francine-gulf-shut-ins",
+      "field": "capacity_affected",
+      "set": {
+        "value": 38.56,
+        "value_min": null,
+        "value_max": null,
+        "qualifier": "about",
+        "measure": "affected",
+        "unit": "percent of current Gulf of Mexico oil production",
+        "source_says": "approximately 38.56% of the current oil production"
+      },
+      "reason": "Blind review, role(s) lane: lane: the primary's figure in the iteration-20 capacity shape; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2024-09-11-hurricane-francine-gulf-shut-ins",
+      "field": "recovery",
+      "set": {
+        "research_status": "EVIDENCE_FOUND",
+        "kind": "partial_restart",
+        "date": "2024-09-17",
+        "evidence": "BSEE's final update (17 Sep 2024): about 5.62% of Gulf of Mexico oil production and 9.68% of gas production still shut in. BSEE issued no later statement and no completion figure.",
+        "url": "https://www.bsee.gov/newsroom/latest-news/statements-and-releases/press-releases/final-update-bsee-monitors-gulf-of"
+      },
+      "reason": "Blind review, role(s) lane: lane: recovery re-sourced to the primary; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2024-09-11-hurricane-francine-gulf-shut-ins",
+      "field": "sources",
+      "set": [
+        {
+          "url": "https://www.bsee.gov/newsroom/latest-news/statements-and-releases/press-releases/bsee-monitors-gulf-of-mexico-oil-and-73",
+          "publisher": "Bureau of Safety and Environmental Enforcement (BSEE)",
+          "date": "2024-09-11",
+          "language": "en",
+          "source_role": "regulator",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://www.bsee.gov/newsroom/latest-news/statements-and-releases/press-releases/bsee-monitors-gulf-of-mexico-oil-and-74",
+          "publisher": "BSEE",
+          "date": "2024-09-12",
+          "language": "en",
+          "source_role": "regulator",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://www.bsee.gov/newsroom/latest-news/statements-and-releases/press-releases/bsee-monitors-gulf-of-mexico-oil-and-75",
+          "publisher": "BSEE",
+          "date": "2024-09-13",
+          "language": "en",
+          "source_role": "regulator",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://www.bsee.gov/newsroom/latest-news/statements-and-releases/press-releases/final-update-bsee-monitors-gulf-of",
+          "publisher": "BSEE",
+          "date": "2024-09-17",
+          "language": "en",
+          "source_role": "regulator",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        }
+      ],
+      "reason": "Blind review, role(s) lane: lane: re-sourced to primaries the lane opened; replaces the encyclopedia citation; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2024-09-11-hurricane-francine-loop-closure",
+      "field": "effect",
+      "set": "The Louisiana Offshore Oil Port was closed to vessel traffic.",
+      "reason": "Blind review, role(s) lane: lane: figures restated from the primary; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2024-09-11-hurricane-francine-loop-closure",
+      "field": "threshold_basis",
+      "set": "Clause 2: Reuters reported on 11 Sep 2024 that the terminal was closed to vessel traffic.",
+      "reason": "Blind review, role(s) lane, A: A: 'suspending its operations' is an inference the opened source does not state"
+    },
+    {
+      "event_id": "us-2024-09-11-hurricane-francine-loop-closure",
+      "field": "recovery",
+      "set": {
+        "research_status": "EVIDENCE_FOUND",
+        "kind": "service_restored",
+        "date": "2024-09-13",
+        "evidence": "Reuters reported, citing the US Coast Guard, that the port was back in service without restrictions on 13 Sep 2024.",
+        "url": "https://gcaptain.com/gulf-of-mexico-oil-industry-reawakens-after-francine-shut-ins"
+      },
+      "reason": "Blind review, role(s) lane: lane: recovery re-sourced to the primary; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2024-09-11-hurricane-francine-loop-closure",
+      "field": "sources",
+      "set": [
+        {
+          "url": "https://gcaptain.com/louisiana-energy-hubs-crop-exports-disrupted-ahead-of-francine/",
+          "publisher": "gCaptain (Reuters: Parraga, Seba, Polansek)",
+          "date": "2024-09-11",
+          "language": "en",
+          "source_role": "media",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://gcaptain.com/gulf-of-mexico-oil-industry-reawakens-after-francine-shut-ins",
+          "publisher": "gCaptain (Reuters: Parraga, McCartney)",
+          "date": "2024-09-13",
+          "language": "en",
+          "source_role": "media",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        }
+      ],
+      "reason": "Blind review, role(s) lane: lane: re-sourced to primaries the lane opened; replaces the encyclopedia citation; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2024-09-27-hurricane-helene-south-carolina-outages",
+      "field": "threshold_basis",
+      "set": "Clause 5: DOE reports a peak of 1,372,295 customers without power in South Carolina.",
+      "reason": "Blind review, role(s) lane: lane: the basis cites the primary's figure; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2024-09-27-hurricane-helene-south-carolina-outages",
+      "field": "capacity_affected",
+      "set": {
+        "value": 1372295,
+        "value_min": null,
+        "value_max": null,
+        "qualifier": "exact",
+        "measure": "affected",
+        "unit": "customers",
+        "source_says": "South Carolina: Peak Storm Outages 1,372,295"
+      },
+      "reason": "Blind review, role(s) lane: lane: the primary's figure in the iteration-20 capacity shape; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2024-09-27-hurricane-helene-south-carolina-outages",
+      "field": "sources",
+      "set": [
+        {
+          "url": "https://www.energy.gov/sites/default/files/2024-10/Hurricane%20Helene%20Situation%20Report%208.pdf",
+          "publisher": "US Department of Energy (CESER)",
+          "date": "2024-10-04",
+          "language": "en",
+          "source_role": "government",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://www.energy.gov/sites/default/files/2024-10/Hurricane%20Helene%20Situation%20Report%2011.pdf",
+          "publisher": "US Department of Energy (CESER)",
+          "date": "2024-10-07",
+          "language": "en",
+          "source_role": "government",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://www.energy.gov/sites/default/files/2024-10/Hurricane%20Helene%20Situation%20Report%2014.pdf",
+          "publisher": "US Department of Energy (CESER)",
+          "date": "2024-10-11",
+          "language": "en",
+          "source_role": "government",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        }
+      ],
+      "reason": "Blind review, role(s) lane, A: lane primaries, plus role A's addition of DOE Situation Report 14 (opened by A), which the recovery evidence cites"
+    },
+    {
+      "event_id": "us-2024-09-27-hurricane-helene-georgia-outages",
+      "field": "effect",
+      "set": "Peak storm outages in Georgia reached 1,100,015 customers.",
+      "reason": "Blind review, role(s) lane: lane: figures restated from the primary; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2024-09-27-hurricane-helene-georgia-outages",
+      "field": "threshold_basis",
+      "set": "Clause 5: DOE reports a peak of 1,100,015 customers without power in Georgia.",
+      "reason": "Blind review, role(s) lane: lane: the basis cites the primary's figure; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2024-09-27-hurricane-helene-georgia-outages",
+      "field": "capacity_affected",
+      "set": {
+        "value": 1100015,
+        "value_min": null,
+        "value_max": null,
+        "qualifier": "exact",
+        "measure": "affected",
+        "unit": "customers",
+        "source_says": "Georgia: Peak Storm Outages 1,100,015"
+      },
+      "reason": "Blind review, role(s) lane: lane: the primary's figure in the iteration-20 capacity shape; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2024-09-27-hurricane-helene-georgia-outages",
+      "field": "sources",
+      "set": [
+        {
+          "url": "https://www.energy.gov/sites/default/files/2024-10/Hurricane%20Helene%20Situation%20Report%208.pdf",
+          "publisher": "US Department of Energy (CESER)",
+          "date": "2024-10-04",
+          "language": "en",
+          "source_role": "government",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://www.energy.gov/sites/default/files/2024-10/Hurricane%20Helene%20Situation%20Report%2011.pdf",
+          "publisher": "US Department of Energy (CESER)",
+          "date": "2024-10-07",
+          "language": "en",
+          "source_role": "government",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://www.energy.gov/sites/default/files/2024-10/Hurricane%20Helene%20Situation%20Report%2015.pdf",
+          "publisher": "US Department of Energy (CESER)",
+          "date": "2024-10-15",
+          "language": "en",
+          "source_role": "government",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        }
+      ],
+      "reason": "Blind review, role(s) lane: lane: re-sourced to primaries the lane opened; replaces the encyclopedia citation; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2024-09-27-hurricane-helene-north-carolina-outages",
+      "field": "effect",
+      "set": "Peak storm outages in North Carolina reached 1,004,273 customers.",
+      "reason": "Blind review, role(s) lane: lane: figures restated from the primary; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2024-09-27-hurricane-helene-north-carolina-outages",
+      "field": "threshold_basis",
+      "set": "Clause 5: DOE reports a peak of 1,004,273 customers without power in North Carolina.",
+      "reason": "Blind review, role(s) lane: lane: the basis cites the primary's figure; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2024-09-27-hurricane-helene-north-carolina-outages",
+      "field": "capacity_affected",
+      "set": {
+        "value": 1004273,
+        "value_min": null,
+        "value_max": null,
+        "qualifier": "exact",
+        "measure": "affected",
+        "unit": "customers",
+        "source_says": "North Carolina: Peak Storm Outages 1,004,273"
+      },
+      "reason": "Blind review, role(s) lane: lane: the primary's figure in the iteration-20 capacity shape; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2024-09-27-hurricane-helene-north-carolina-outages",
+      "field": "sources",
+      "set": [
+        {
+          "url": "https://www.energy.gov/sites/default/files/2024-10/Hurricane%20Helene%20Situation%20Report%208.pdf",
+          "publisher": "US Department of Energy (CESER)",
+          "date": "2024-10-04",
+          "language": "en",
+          "source_role": "government",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://www.energy.gov/sites/default/files/2024-10/Hurricane%20Helene%20Situation%20Report%2011.pdf",
+          "publisher": "US Department of Energy (CESER)",
+          "date": "2024-10-07",
+          "language": "en",
+          "source_role": "government",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://www.energy.gov/sites/default/files/2024-10/Hurricane%20Helene%20Situation%20Report%2015.pdf",
+          "publisher": "US Department of Energy (CESER)",
+          "date": "2024-10-15",
+          "language": "en",
+          "source_role": "government",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        }
+      ],
+      "reason": "Blind review, role(s) lane: lane: re-sourced to primaries the lane opened; replaces the encyclopedia citation; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2024-09-26-hurricane-helene-florida-outages",
+      "field": "effect",
+      "set": "Peak storm outages in Florida reached 1,323,821 customers.",
+      "reason": "Blind review, role(s) lane: lane: figures restated from the primary; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2024-09-26-hurricane-helene-florida-outages",
+      "field": "threshold_basis",
+      "set": "Clause 5: DOE reports a peak of 1,323,821 customers without power in Florida.",
+      "reason": "Blind review, role(s) lane: lane: the basis cites the primary's figure; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2024-09-26-hurricane-helene-florida-outages",
+      "field": "capacity_affected",
+      "set": {
+        "value": 1323821,
+        "value_min": null,
+        "value_max": null,
+        "qualifier": "exact",
+        "measure": "affected",
+        "unit": "customers",
+        "source_says": "Florida: Peak Storm Outages 1,323,821"
+      },
+      "reason": "Blind review, role(s) lane: lane: the primary's figure in the iteration-20 capacity shape; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2024-09-26-hurricane-helene-florida-outages",
+      "field": "sources",
+      "set": [
+        {
+          "url": "https://www.energy.gov/sites/default/files/2024-10/Hurricane%20Helene%20Situation%20Report%208.pdf",
+          "publisher": "US Department of Energy (CESER)",
+          "date": "2024-10-04",
+          "language": "en",
+          "source_role": "government",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://www.floridapsc.com/pscfiles/HurricaneReport/Helene_09-27-24_0901_AM.pdf",
+          "publisher": "Florida Public Service Commission",
+          "date": "2024-09-26",
+          "language": "en",
+          "source_role": "regulator",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        }
+      ],
+      "reason": "Blind review, role(s) lane: lane: re-sourced to primaries the lane opened; replaces the encyclopedia citation; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2024-11-19-bomb-cyclone-washington-outages",
+      "field": "date_end",
+      "set": null,
+      "reason": "Blind review, role(s) lane: lane: the 20 Nov end date was unsupported (customers still out on 25 Nov); accepted by all three roles"
+    },
+    {
+      "event_id": "us-2024-11-19-bomb-cyclone-washington-outages",
+      "field": "asset_class",
+      "set": "system_wide",
+      "reason": "Blind review, role(s) lane: lane: a customer-outage record, not a transmission-line record; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2024-11-19-bomb-cyclone-washington-outages",
+      "field": "summary",
+      "set": "A bomb cyclone brought damaging winds to Washington state starting 19 Nov 2024.",
+      "reason": "Blind review, role(s) A: A: no opened source says 'Northeast Pacific' or gives a 19-20 Nov range"
+    },
+    {
+      "event_id": "us-2024-11-19-bomb-cyclone-washington-outages",
+      "field": "effect",
+      "set": "At the storm's peak, 135,000 customers of one county utility lost power (county emergency proclamation). A second utility's 25 Nov release reported about 21,000 of its affected customers still without power.",
+      "reason": "Blind review, role(s) lane, A: A: drops the unsourced 'larger utility' comparison and ties the 21,000 to the release's own time; utilities kept abstracted with A's own stated alternative, since a county name is finer than admin-1 and role B removed it in iteration 17"
+    },
+    {
+      "event_id": "us-2024-11-19-bomb-cyclone-washington-outages",
+      "field": "threshold_basis",
+      "set": "Clause 5: at the storm's peak, 135,000 customers of one county utility lost power (county emergency proclamation).",
+      "reason": "Blind review, role(s) lane: lane: the basis cites the primary's figure; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2024-11-19-bomb-cyclone-washington-outages",
+      "field": "capacity_affected",
+      "set": {
+        "value": 135000,
+        "value_min": null,
+        "value_max": null,
+        "qualifier": "about",
+        "measure": "affected",
+        "unit": "customers",
+        "source_says": "at the storm's peak, 135,000 ... customers lost power"
+      },
+      "reason": "Blind review, role(s) lane, A: A: 135,000 is a rounded figure in both sources, not an exact count"
+    },
+    {
+      "event_id": "us-2024-11-19-bomb-cyclone-washington-outages",
+      "field": "recovery",
+      "set": {
+        "research_status": "EVIDENCE_FOUND",
+        "kind": "partial_restoration",
+        "date": "2024-11-25",
+        "evidence": "On 25 Nov a county utility had restored power to 99% of the customers who lost it, and a larger utility to 97% of its affected customers, with about 21,000 still out. No completion statement.",
+        "url": "https://www.pse.com/en/press-release/details/Power-restored-to-nearly-all-PSE-customers"
+      },
+      "reason": "Blind review, role(s) lane: lane: recovery re-sourced to the primary; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2024-11-19-bomb-cyclone-washington-outages",
+      "field": "sources",
+      "set": [
+        {
+          "url": "https://www.snohomishcountywa.gov/DocumentCenter/View/127607/Emergency-Proclamation-Windstorm-November-2024",
+          "publisher": "Snohomish County Executive Office",
+          "date": "2024-11-26",
+          "language": "en",
+          "source_role": "government",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://www.heraldnet.com/2024/11/25/99-of-snohomish-pud-customers-have-power-back/",
+          "publisher": "The Herald (Everett)",
+          "date": "2024-11-25",
+          "language": "en",
+          "source_role": "media",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://www.pse.com/en/press-release/details/Power-restored-to-nearly-all-PSE-customers",
+          "publisher": "Puget Sound Energy",
+          "date": "2024-11-25",
+          "language": "en",
+          "source_role": "operator",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        }
+      ],
+      "reason": "Blind review, role(s) lane: lane: re-sourced to primaries the lane opened; replaces the encyclopedia citation; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2026-01-24-winter-storm-fern-tennessee-outages",
+      "field": "date",
+      "set": "2026-01-25",
+      "reason": "Blind review, role(s) A: A: Flash Report #1 shows normal outage levels on 24 Jan; the first qualifying figure is 1 p.m. on 25 Jan (event_id unchanged; a rename is the owner's)"
+    },
+    {
+      "event_id": "us-2026-01-24-winter-storm-fern-tennessee-outages",
+      "field": "summary",
+      "set": "Freezing rain and sleet from Winter Storm Fern caused significant ice impacts and widespread power outages across Tennessee in late January 2026.",
+      "reason": "Blind review, role(s) A: A: no opened source gives a 23-27 Jan range, and the reports describe freezing rain and sleet, not snow"
+    },
+    {
+      "event_id": "us-2026-01-24-winter-storm-fern-tennessee-outages",
+      "field": "effect",
+      "set": "More than 309,000 customers were without power statewide in Tennessee at 1 p.m. on 25 Jan 2026, and more than 219,979 at 1 p.m. on 26 Jan.",
+      "reason": "Blind review, role(s) lane: lane: figures restated from the primary; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2026-01-24-winter-storm-fern-tennessee-outages",
+      "field": "threshold_basis",
+      "set": "Clause 5: the state emergency agency reported more than 309,000 customers without power statewide at 1 p.m. on 25 Jan 2026.",
+      "reason": "Blind review, role(s) lane: lane: the basis cites the primary's figure; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2026-01-24-winter-storm-fern-tennessee-outages",
+      "field": "capacity_affected",
+      "set": {
+        "value": null,
+        "value_min": 309000,
+        "value_max": null,
+        "qualifier": "at_least",
+        "measure": "affected",
+        "unit": "customers",
+        "source_says": "more than 309,000 customers are without power statewide"
+      },
+      "reason": "Blind review, role(s) lane: lane: the primary's figure in the iteration-20 capacity shape; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2026-01-24-winter-storm-fern-tennessee-outages",
+      "field": "recovery",
+      "set": {
+        "research_status": "EVIDENCE_FOUND",
+        "kind": "partial_restoration",
+        "date": "2026-02-06",
+        "evidence": "TEMA Flash Report #15: more than 2,500 customers still without power statewide at 1:30 p.m. on 6 Feb 2026. No completion statement.",
+        "url": "https://www.tn.gov/tema/news/2026/2/6/flash-report--15---winter-weather.html"
+      },
+      "reason": "Blind review, role(s) lane: lane: recovery re-sourced to the primary; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2026-01-24-winter-storm-fern-tennessee-outages",
+      "field": "sources",
+      "set": [
+        {
+          "url": "https://www.tn.gov/tema/news/2026/1/25/flash-report--2---winter-weather.html",
+          "publisher": "Tennessee Emergency Management Agency (TEMA)",
+          "date": "2026-01-25",
+          "language": "en",
+          "source_role": "government",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://www.tn.gov/tema/news/2026/1/26/flash-report--4---winter-weather.html",
+          "publisher": "Tennessee Emergency Management Agency (TEMA)",
+          "date": "2026-01-26",
+          "language": "en",
+          "source_role": "government",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://www.tn.gov/tema/news/2026/1/27/flash-report--5---winter-weather.html",
+          "publisher": "Tennessee Emergency Management Agency (TEMA)",
+          "date": "2026-01-27",
+          "language": "en",
+          "source_role": "government",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://www.tn.gov/tema/news/2026/2/6/flash-report--15---winter-weather.html",
+          "publisher": "Tennessee Emergency Management Agency (TEMA)",
+          "date": "2026-02-06",
+          "language": "en",
+          "source_role": "government",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        }
+      ],
+      "reason": "Blind review, role(s) lane: lane: re-sourced to primaries the lane opened; replaces the encyclopedia citation; accepted by all three roles"
+    },
+    {
+      "event_id": "ca-2022-09-24-fiona-nova-scotia",
+      "field": "summary",
+      "set": "Fiona, reported by Nova Scotia Power as Hurricane Fiona, struck Nova Scotia on 24 September 2022, causing outages across the Nova Scotia Power system.",
+      "reason": "Blind review, role(s) C: C: name the storm as the cited operator does (Hurricane Fiona) without asserting its meteorological status; lane's removal of the 80% Wikipedia figure kept."
+    },
+    {
+      "event_id": "ca-2022-09-24-fiona-nova-scotia",
+      "field": "hazard_name",
+      "set": "Hurricane Fiona (2022)",
+      "reason": "Blind review, role(s) C: C: hazard_name is the cited sources' own name; 'Post-tropical storm' came from the removed encyclopedia source."
+    },
+    {
+      "event_id": "ca-2022-09-24-fiona-nova-scotia",
+      "field": "effect",
+      "set": "Nova Scotia Power reported more than 400,000 customers without power across Nova Scotia on 24 September 2022, of the more than 525,000 customers it serves, and said about 415,000 customers lost power during the storm.",
+      "reason": "Blind review, role(s) lane: Lane re-sourcing: Nova Scotia figures from Nova Scotia Power releases replace the Wikipedia/Maritimes figure; accepted unchanged by A, B and C."
+    },
+    {
+      "event_id": "ca-2022-09-24-fiona-nova-scotia",
+      "field": "threshold_basis",
+      "set": "Loss of supply to >=100,000 customers: more than 400,000 customers without power at one time (Nova Scotia Power, 24 September 2022).",
+      "reason": "Blind review, role(s) lane: Lane re-sourcing: clause 5 met on NSP's at-one-time count of more than 400,000 customers; accepted unchanged."
+    },
+    {
+      "event_id": "ca-2022-09-24-fiona-nova-scotia",
+      "field": "capacity_affected",
+      "set": {
+        "value": 400000,
+        "value_min": null,
+        "value_max": null,
+        "qualifier": "more than",
+        "measure": "affected",
+        "unit": "customers",
+        "source_says": "currently more than 400,000 customers without power across Nova Scotia (Nova Scotia Power, 24 September 2022)"
+      },
+      "reason": "Blind review, role(s) lane: Lane re-sourcing: restores a sourced at-one-time customer figure (NSP, 24 Sep 2022); accepted unchanged."
+    },
+    {
+      "event_id": "ca-2022-09-24-fiona-nova-scotia",
+      "field": "recovery",
+      "set": {
+        "research_status": "EVIDENCE_FOUND",
+        "kind": "partial_restoration",
+        "date": "2022-10-05",
+        "evidence": "Nova Scotia Power said on 5 October 2022 that over 98% of the customers affected by Fiona had been restored, with about 2,300 active outages remaining, about 1,850 of them single-customer outages; it said the majority of the remaining customers were expected to be restored by Sunday (9 October 2022).",
+        "url": "https://nspower.ca/about-us/press-releases/2022/10/05/ns-power-hurricane-fiona-update-wednesday"
+      },
+      "reason": "Blind review, role(s) lane, A: Lane: partial restoration from NSP's 5 Oct 2022 release; A: evidence states the 1,850 single-customer count and the expected date NSP gave for the majority of the remaining customers."
+    },
+    {
+      "event_id": "ca-2022-09-24-fiona-nova-scotia",
+      "field": "sources",
+      "set": [
+        {
+          "url": "https://nspower.ca/about-us/press-releases/2022/09/24/nova-scotia-power-hurricane-fiona-update",
+          "publisher": "Nova Scotia Power",
+          "date": "2022-09-24",
+          "language": "en",
+          "source_role": "operator",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://nspower.ca/about-us/press-releases/2022/09/26/ns-power-hurricane-fiona-update",
+          "publisher": "Nova Scotia Power",
+          "date": "2022-09-26",
+          "language": "en",
+          "source_role": "operator",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://nspower.ca/about-us/press-releases/2022/09/27/ns-power-hurricane-fiona-update-historic-storm-response-effort",
+          "publisher": "Nova Scotia Power",
+          "date": "2022-09-27",
+          "language": "en",
+          "source_role": "operator",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://nspower.ca/about-us/press-releases/2022/10/05/ns-power-hurricane-fiona-update-wednesday",
+          "publisher": "Nova Scotia Power",
+          "date": "2022-10-05",
+          "language": "en",
+          "source_role": "operator",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://nserbt.ca/sites/default/files/NSUARB%20Board%20Decision%20-%20Nova%20Scotia%20Power%20Inc%20M11411.pdf",
+          "publisher": "Nova Scotia Utility and Review Board",
+          "date": "2024-06-27",
+          "language": "en",
+          "source_role": "regulator",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://www.nhc.noaa.gov/archive/text/TCDAT2/2022/TCDAT2.202209240846.txt",
+          "publisher": "US National Hurricane Center",
+          "date": "2022-09-24",
+          "language": "en",
+          "source_role": "government",
+          "title_original": "Post-Tropical Cyclone Fiona Discussion Number 40",
+          "title_en": null,
+          "opened": true
+        }
+      ],
+      "reason": "Blind review, role(s) lane, A: Lane: five NSP and NSUARB sources (all opened) replace CBC, CTV and Wikipedia; A: adds the NHC discussion of 24 Sep 2022, opened by A."
+    },
+    {
+      "event_id": "us-2024-09-26-hurricane-helene-florida-outages",
+      "field": "sources",
+      "set": [
+        {
+          "url": "https://www.energy.gov/sites/default/files/2024-10/Hurricane%20Helene%20Situation%20Report%208.pdf",
+          "publisher": "US Department of Energy (CESER)",
+          "date": "2024-10-04",
+          "language": "en",
+          "source_role": "government",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://www.floridapsc.com/pscfiles/HurricaneReport/Helene_09-27-24_0901_AM.pdf",
+          "publisher": "Florida Public Service Commission",
+          "date": "2024-09-26",
+          "language": "en",
+          "source_role": "regulator",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://www.energy.gov/sites/default/files/2024-10/Hurricane%20Helene%20Situation%20Report%2011.pdf",
+          "publisher": "US Department of Energy (CESER)",
+          "date": "2024-10-07",
+          "language": "en",
+          "source_role": "government",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        }
+      ],
+      "reason": "Blind review, role(s) A: confirmation objection (role A): the recovery sentence cites DOE Situation Report 11; the report, opened by the lane, is cited again"
+    },
+    {
+      "event_id": "us-2024-11-19-bomb-cyclone-washington-outages",
+      "field": "recovery",
+      "set": {
+        "research_status": "EVIDENCE_FOUND",
+        "kind": "partial_restoration",
+        "date": "2024-11-25",
+        "evidence": "On 25 Nov a county utility had restored power to 99% of the customers who lost it, and a second utility to 97% of its affected customers, with about 21,000 still out. No completion statement.",
+        "url": "https://www.pse.com/en/press-release/details/Power-restored-to-nearly-all-PSE-customers"
+      },
+      "reason": "Blind review, role(s) A: confirmation objection (role A): 'a larger utility' is a comparison no opened source makes; 'a second utility' matches the effect text"
+    },
+    {
+      "event_id": "ca-2022-09-24-fiona-nova-scotia",
+      "field": "capacity_affected",
+      "set": {
+        "value": 400000,
+        "value_min": null,
+        "value_max": null,
+        "qualifier": "at_least",
+        "measure": "affected",
+        "unit": "customers",
+        "source_says": "currently more than 400,000 customers without power across Nova Scotia (Nova Scotia Power, 24 September 2022)"
+      },
+      "reason": "Lead normalisation (iteration 24): the reviewed text 'more than 400,000' written in the contract's qualifier vocabulary (at_least); no change of meaning."
     }
   ]
 }

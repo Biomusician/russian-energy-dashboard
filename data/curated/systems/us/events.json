@@ -957,6 +957,478 @@
       "hazard_name": "Hurricane Beryl (2024)"
     },
     {
+      "event_id": "us-2024-09-11-hurricane-francine-gulf-shut-ins",
+      "date": "2024-09-11",
+      "date_precision": "day",
+      "date_end": null,
+      "region_code": null,
+      "geography_precision": "country",
+      "regions_affected": [],
+      "facility_name": null,
+      "facility_name_local": null,
+      "operator": null,
+      "asset_class": "upstream_production",
+      "cause": "natural_hazard",
+      "summary": "Hurricane Francine forced offshore Gulf of Mexico operators to shut in production and evacuate staff.",
+      "effect": "BSEE estimated that about 38.56% of current Gulf of Mexico oil production (674,833 barrels per day) and 48.77% of natural gas production (907 million cubic feet per day) were shut in on 11 Sep 2024; in its daily estimates the oil share peaked at 41.85% (13 Sep) and gas at 53.32% (12 Sep).",
+      "inclusion_basis": "reported_effect",
+      "criterion_met": 7,
+      "threshold_basis": "Clause 7: the offshore regulator reported about 38.56% of Gulf of Mexico oil production (674,833 barrels per day) shut in on 11 Sep 2024.",
+      "capacity_affected": {
+        "value": 38.56,
+        "value_min": null,
+        "value_max": null,
+        "qualifier": "about",
+        "measure": "affected",
+        "unit": "percent of current Gulf of Mexico oil production",
+        "source_says": "approximately 38.56% of the current oil production"
+      },
+      "sources": [
+        {
+          "url": "https://www.bsee.gov/newsroom/latest-news/statements-and-releases/press-releases/bsee-monitors-gulf-of-mexico-oil-and-73",
+          "publisher": "Bureau of Safety and Environmental Enforcement (BSEE)",
+          "date": "2024-09-11",
+          "language": "en",
+          "source_role": "regulator",
+          "opened": true
+        },
+        {
+          "url": "https://www.bsee.gov/newsroom/latest-news/statements-and-releases/press-releases/bsee-monitors-gulf-of-mexico-oil-and-74",
+          "publisher": "BSEE",
+          "date": "2024-09-12",
+          "language": "en",
+          "source_role": "regulator",
+          "opened": true
+        },
+        {
+          "url": "https://www.bsee.gov/newsroom/latest-news/statements-and-releases/press-releases/bsee-monitors-gulf-of-mexico-oil-and-75",
+          "publisher": "BSEE",
+          "date": "2024-09-13",
+          "language": "en",
+          "source_role": "regulator",
+          "opened": true
+        },
+        {
+          "url": "https://www.bsee.gov/newsroom/latest-news/statements-and-releases/press-releases/final-update-bsee-monitors-gulf-of",
+          "publisher": "BSEE",
+          "date": "2024-09-17",
+          "language": "en",
+          "source_role": "regulator",
+          "opened": true
+        }
+      ],
+      "recovery": {
+        "research_status": "EVIDENCE_FOUND",
+        "kind": "partial_restart",
+        "date": "2024-09-17",
+        "evidence": "BSEE's final update (17 Sep 2024): about 5.62% of Gulf of Mexico oil production and 9.68% of gas production still shut in. BSEE issued no later statement and no completion figure.",
+        "url": "https://www.bsee.gov/newsroom/latest-news/statements-and-releases/press-releases/final-update-bsee-monitors-gulf-of"
+      },
+      "review": {
+        "reviewed_at": "2026-12-01",
+        "threshold_version": "2026-10-30.1",
+        "review_status": "blind_reviewed",
+        "primary_review_complete": true,
+        "independent_review_complete": true,
+        "reviewer_count": 4,
+        "disposition": "corrected",
+        "source_count": 4,
+        "sources_opened_by_reviewer": 5,
+        "process": "Found by a research lane; then reviewed blind by three independent reviewers, none of whom saw the researcher's rationale or each other: one opened the sources and checked identity, date, region, threshold and every figure; one checked the text for placement finer than first-level region, inventories, dependency and status wording; one checked class, cause, hazard name, episode and duplicates. Published only because all three accepted it; their corrections were reconciled into this text.",
+        "source_access": "at least one source read",
+        "roles": {
+          "evidence": "accept",
+          "safety": "accept",
+          "taxonomy": "accept"
+        }
+      },
+      "hazard_name": "Hurricane Francine (2024)"
+    },
+    {
+      "event_id": "us-2024-09-11-hurricane-francine-loop-closure",
+      "date": "2024-09-11",
+      "date_precision": "day",
+      "date_end": null,
+      "region_code": "US-LA",
+      "geography_precision": "admin1",
+      "regions_affected": [],
+      "facility_name": "Louisiana Offshore Oil Port (LOOP)",
+      "facility_name_local": null,
+      "operator": "LOOP LLC",
+      "asset_class": "oil_terminal",
+      "cause": "natural_hazard",
+      "summary": "The Louisiana Offshore Oil Port was closed during Hurricane Francine.",
+      "effect": "The Louisiana Offshore Oil Port was closed to vessel traffic.",
+      "inclusion_basis": "reported_effect",
+      "criterion_met": 2,
+      "threshold_basis": "Clause 2: Reuters reported on 11 Sep 2024 that the terminal was closed to vessel traffic.",
+      "capacity_affected": null,
+      "sources": [
+        {
+          "url": "https://gcaptain.com/louisiana-energy-hubs-crop-exports-disrupted-ahead-of-francine/",
+          "publisher": "gCaptain (Reuters: Parraga, Seba, Polansek)",
+          "date": "2024-09-11",
+          "language": "en",
+          "source_role": "media",
+          "opened": true
+        },
+        {
+          "url": "https://gcaptain.com/gulf-of-mexico-oil-industry-reawakens-after-francine-shut-ins",
+          "publisher": "gCaptain (Reuters: Parraga, McCartney)",
+          "date": "2024-09-13",
+          "language": "en",
+          "source_role": "media",
+          "opened": true
+        }
+      ],
+      "recovery": {
+        "research_status": "EVIDENCE_FOUND",
+        "kind": "service_restored",
+        "date": "2024-09-13",
+        "evidence": "Reuters reported, citing the US Coast Guard, that the port was back in service without restrictions on 13 Sep 2024.",
+        "url": "https://gcaptain.com/gulf-of-mexico-oil-industry-reawakens-after-francine-shut-ins"
+      },
+      "review": {
+        "reviewed_at": "2026-12-01",
+        "threshold_version": "2026-10-30.1",
+        "review_status": "blind_reviewed",
+        "primary_review_complete": true,
+        "independent_review_complete": true,
+        "reviewer_count": 4,
+        "disposition": "corrected",
+        "source_count": 2,
+        "sources_opened_by_reviewer": 2,
+        "process": "Found by a research lane; then reviewed blind by three independent reviewers, none of whom saw the researcher's rationale or each other: one opened the sources and checked identity, date, region, threshold and every figure; one checked the text for placement finer than first-level region, inventories, dependency and status wording; one checked class, cause, hazard name, episode and duplicates. Published only because all three accepted it; their corrections were reconciled into this text.",
+        "source_access": "at least one source read",
+        "roles": {
+          "evidence": "accept_with_correction",
+          "safety": "accept",
+          "taxonomy": "accept"
+        }
+      },
+      "hazard_name": "Hurricane Francine (2024)"
+    },
+    {
+      "event_id": "us-2024-09-27-hurricane-helene-south-carolina-outages",
+      "date": "2024-09-27",
+      "date_precision": "day",
+      "date_end": null,
+      "region_code": "US-SC",
+      "geography_precision": "admin1",
+      "regions_affected": [],
+      "facility_name": null,
+      "facility_name_local": null,
+      "operator": null,
+      "asset_class": "system_wide",
+      "cause": "natural_hazard",
+      "summary": "Hurricane Helene caused widespread power outages in South Carolina in late September 2024.",
+      "effect": "Peak outages in South Carolina: more than 1.3 million.",
+      "inclusion_basis": "reported_effect",
+      "criterion_met": 5,
+      "threshold_basis": "Clause 5: DOE reports a peak of 1,372,295 customers without power in South Carolina.",
+      "capacity_affected": {
+        "value": 1372295,
+        "value_min": null,
+        "value_max": null,
+        "qualifier": "exact",
+        "measure": "affected",
+        "unit": "customers",
+        "source_says": "South Carolina: Peak Storm Outages 1,372,295"
+      },
+      "sources": [
+        {
+          "url": "https://www.energy.gov/sites/default/files/2024-10/Hurricane%20Helene%20Situation%20Report%208.pdf",
+          "publisher": "US Department of Energy (CESER)",
+          "date": "2024-10-04",
+          "language": "en",
+          "source_role": "government",
+          "opened": true
+        },
+        {
+          "url": "https://www.energy.gov/sites/default/files/2024-10/Hurricane%20Helene%20Situation%20Report%2011.pdf",
+          "publisher": "US Department of Energy (CESER)",
+          "date": "2024-10-07",
+          "language": "en",
+          "source_role": "government",
+          "opened": true
+        },
+        {
+          "url": "https://www.energy.gov/sites/default/files/2024-10/Hurricane%20Helene%20Situation%20Report%2014.pdf",
+          "publisher": "US Department of Energy (CESER)",
+          "date": "2024-10-11",
+          "language": "en",
+          "source_role": "government",
+          "opened": true
+        }
+      ],
+      "recovery": {
+        "research_status": "EVIDENCE_FOUND",
+        "kind": "partial_restoration",
+        "date": "2024-10-07",
+        "evidence": "DOE Situation Report 11: 53,185 South Carolina customers still out at 10 a.m. EDT on 7 Oct 2024, 96% restored from the storm peak; Report 14 (11 Oct) had dropped the state from its table with fewer than 10,000 out. No completion statement.",
+        "url": "https://www.energy.gov/sites/default/files/2024-10/Hurricane%20Helene%20Situation%20Report%2011.pdf"
+      },
+      "review": {
+        "reviewed_at": "2026-12-01",
+        "threshold_version": "2026-10-30.1",
+        "review_status": "blind_reviewed",
+        "primary_review_complete": true,
+        "independent_review_complete": true,
+        "reviewer_count": 4,
+        "disposition": "corrected",
+        "source_count": 3,
+        "sources_opened_by_reviewer": 3,
+        "process": "Found by a research lane; then reviewed blind by three independent reviewers, none of whom saw the researcher's rationale or each other: one opened the sources and checked identity, date, region, threshold and every figure; one checked the text for placement finer than first-level region, inventories, dependency and status wording; one checked class, cause, hazard name, episode and duplicates. Published only because all three accepted it; their corrections were reconciled into this text.",
+        "source_access": "at least one source read",
+        "roles": {
+          "evidence": "accept_with_correction",
+          "safety": "accept",
+          "taxonomy": "accept"
+        }
+      },
+      "hazard_name": "Hurricane Helene (2024)"
+    },
+    {
+      "event_id": "us-2024-09-27-hurricane-helene-georgia-outages",
+      "date": "2024-09-27",
+      "date_precision": "day",
+      "date_end": null,
+      "region_code": "US-GA",
+      "geography_precision": "admin1",
+      "regions_affected": [],
+      "facility_name": null,
+      "facility_name_local": null,
+      "operator": null,
+      "asset_class": "system_wide",
+      "cause": "natural_hazard",
+      "summary": "Hurricane Helene caused widespread power outages in Georgia in late September 2024.",
+      "effect": "Peak storm outages in Georgia reached 1,100,015 customers.",
+      "inclusion_basis": "reported_effect",
+      "criterion_met": 5,
+      "threshold_basis": "Clause 5: DOE reports a peak of 1,100,015 customers without power in Georgia.",
+      "capacity_affected": {
+        "value": 1100015,
+        "value_min": null,
+        "value_max": null,
+        "qualifier": "exact",
+        "measure": "affected",
+        "unit": "customers",
+        "source_says": "Georgia: Peak Storm Outages 1,100,015"
+      },
+      "sources": [
+        {
+          "url": "https://www.energy.gov/sites/default/files/2024-10/Hurricane%20Helene%20Situation%20Report%208.pdf",
+          "publisher": "US Department of Energy (CESER)",
+          "date": "2024-10-04",
+          "language": "en",
+          "source_role": "government",
+          "opened": true
+        },
+        {
+          "url": "https://www.energy.gov/sites/default/files/2024-10/Hurricane%20Helene%20Situation%20Report%2011.pdf",
+          "publisher": "US Department of Energy (CESER)",
+          "date": "2024-10-07",
+          "language": "en",
+          "source_role": "government",
+          "opened": true
+        },
+        {
+          "url": "https://www.energy.gov/sites/default/files/2024-10/Hurricane%20Helene%20Situation%20Report%2015.pdf",
+          "publisher": "US Department of Energy (CESER)",
+          "date": "2024-10-15",
+          "language": "en",
+          "source_role": "government",
+          "opened": true
+        }
+      ],
+      "recovery": {
+        "research_status": "EVIDENCE_FOUND",
+        "kind": "partial_restoration",
+        "date": "2024-10-15",
+        "evidence": "DOE Situation Report 15: 10,009 Georgia customers still out at 12:30 p.m. EDT on 15 Oct 2024, 99% restored from the storm peak; the report says timelines for complete restoration or rebuild in some areas were still to be determined.",
+        "url": "https://www.energy.gov/sites/default/files/2024-10/Hurricane%20Helene%20Situation%20Report%2015.pdf"
+      },
+      "review": {
+        "reviewed_at": "2026-12-01",
+        "threshold_version": "2026-10-30.1",
+        "review_status": "blind_reviewed",
+        "primary_review_complete": true,
+        "independent_review_complete": true,
+        "reviewer_count": 4,
+        "disposition": "corrected",
+        "source_count": 3,
+        "sources_opened_by_reviewer": 3,
+        "process": "Found by a research lane; then reviewed blind by three independent reviewers, none of whom saw the researcher's rationale or each other: one opened the sources and checked identity, date, region, threshold and every figure; one checked the text for placement finer than first-level region, inventories, dependency and status wording; one checked class, cause, hazard name, episode and duplicates. Published only because all three accepted it; their corrections were reconciled into this text.",
+        "source_access": "at least one source read",
+        "roles": {
+          "evidence": "accept",
+          "safety": "accept",
+          "taxonomy": "accept"
+        }
+      },
+      "hazard_name": "Hurricane Helene (2024)"
+    },
+    {
+      "event_id": "us-2024-09-27-hurricane-helene-north-carolina-outages",
+      "date": "2024-09-27",
+      "date_precision": "day",
+      "date_end": null,
+      "region_code": "US-NC",
+      "geography_precision": "admin1",
+      "regions_affected": [],
+      "facility_name": null,
+      "facility_name_local": null,
+      "operator": null,
+      "asset_class": "system_wide",
+      "cause": "natural_hazard",
+      "summary": "Hurricane Helene caused widespread power outages in North Carolina in late September 2024.",
+      "effect": "Peak storm outages in North Carolina reached 1,004,273 customers.",
+      "inclusion_basis": "reported_effect",
+      "criterion_met": 5,
+      "threshold_basis": "Clause 5: DOE reports a peak of 1,004,273 customers without power in North Carolina.",
+      "capacity_affected": {
+        "value": 1004273,
+        "value_min": null,
+        "value_max": null,
+        "qualifier": "exact",
+        "measure": "affected",
+        "unit": "customers",
+        "source_says": "North Carolina: Peak Storm Outages 1,004,273"
+      },
+      "sources": [
+        {
+          "url": "https://www.energy.gov/sites/default/files/2024-10/Hurricane%20Helene%20Situation%20Report%208.pdf",
+          "publisher": "US Department of Energy (CESER)",
+          "date": "2024-10-04",
+          "language": "en",
+          "source_role": "government",
+          "opened": true
+        },
+        {
+          "url": "https://www.energy.gov/sites/default/files/2024-10/Hurricane%20Helene%20Situation%20Report%2011.pdf",
+          "publisher": "US Department of Energy (CESER)",
+          "date": "2024-10-07",
+          "language": "en",
+          "source_role": "government",
+          "opened": true
+        },
+        {
+          "url": "https://www.energy.gov/sites/default/files/2024-10/Hurricane%20Helene%20Situation%20Report%2015.pdf",
+          "publisher": "US Department of Energy (CESER)",
+          "date": "2024-10-15",
+          "language": "en",
+          "source_role": "government",
+          "opened": true
+        }
+      ],
+      "recovery": {
+        "research_status": "EVIDENCE_FOUND",
+        "kind": "partial_restoration",
+        "date": "2024-10-15",
+        "evidence": "DOE Situation Report 15: 13,104 North Carolina customers still out at 12:30 p.m. EDT on 15 Oct 2024, 99% restored from the storm peak; the report says timelines for complete restoration or rebuild in some areas were still to be determined.",
+        "url": "https://www.energy.gov/sites/default/files/2024-10/Hurricane%20Helene%20Situation%20Report%2015.pdf"
+      },
+      "review": {
+        "reviewed_at": "2026-12-01",
+        "threshold_version": "2026-10-30.1",
+        "review_status": "blind_reviewed",
+        "primary_review_complete": true,
+        "independent_review_complete": true,
+        "reviewer_count": 4,
+        "disposition": "corrected",
+        "source_count": 3,
+        "sources_opened_by_reviewer": 3,
+        "process": "Found by a research lane; then reviewed blind by three independent reviewers, none of whom saw the researcher's rationale or each other: one opened the sources and checked identity, date, region, threshold and every figure; one checked the text for placement finer than first-level region, inventories, dependency and status wording; one checked class, cause, hazard name, episode and duplicates. Published only because all three accepted it; their corrections were reconciled into this text.",
+        "source_access": "at least one source read",
+        "roles": {
+          "evidence": "accept",
+          "safety": "accept",
+          "taxonomy": "accept"
+        }
+      },
+      "hazard_name": "Hurricane Helene (2024)"
+    },
+    {
+      "event_id": "us-2024-09-26-hurricane-helene-florida-outages",
+      "date": "2024-09-26",
+      "date_precision": "day",
+      "date_end": null,
+      "region_code": "US-FL",
+      "geography_precision": "admin1",
+      "regions_affected": [],
+      "facility_name": null,
+      "facility_name_local": null,
+      "operator": null,
+      "asset_class": "system_wide",
+      "cause": "natural_hazard",
+      "summary": "Hurricane Helene caused widespread power outages in Florida in late September 2024.",
+      "effect": "Peak storm outages in Florida reached 1,323,821 customers.",
+      "inclusion_basis": "reported_effect",
+      "criterion_met": 5,
+      "threshold_basis": "Clause 5: DOE reports a peak of 1,323,821 customers without power in Florida.",
+      "capacity_affected": {
+        "value": 1323821,
+        "value_min": null,
+        "value_max": null,
+        "qualifier": "exact",
+        "measure": "affected",
+        "unit": "customers",
+        "source_says": "Florida: Peak Storm Outages 1,323,821"
+      },
+      "sources": [
+        {
+          "url": "https://www.energy.gov/sites/default/files/2024-10/Hurricane%20Helene%20Situation%20Report%208.pdf",
+          "publisher": "US Department of Energy (CESER)",
+          "date": "2024-10-04",
+          "language": "en",
+          "source_role": "government",
+          "opened": true
+        },
+        {
+          "url": "https://www.floridapsc.com/pscfiles/HurricaneReport/Helene_09-27-24_0901_AM.pdf",
+          "publisher": "Florida Public Service Commission",
+          "date": "2024-09-26",
+          "language": "en",
+          "source_role": "regulator",
+          "opened": true
+        },
+        {
+          "url": "https://www.energy.gov/sites/default/files/2024-10/Hurricane%20Helene%20Situation%20Report%2011.pdf",
+          "publisher": "US Department of Energy (CESER)",
+          "date": "2024-10-07",
+          "language": "en",
+          "source_role": "government",
+          "opened": true
+        }
+      ],
+      "recovery": {
+        "research_status": "EVIDENCE_FOUND",
+        "kind": "partial_restoration",
+        "date": "2024-10-04",
+        "evidence": "DOE Situation Report 8: 10,103 Florida customers still out at 10 a.m. EDT on 4 Oct 2024, 99.2% restored from the storm peak (near-complete, not total). DOE Report 11 (7 Oct) lists Florida among the states removed from its table with less than 10,000 customers out. No completion statement.",
+        "url": "https://www.energy.gov/sites/default/files/2024-10/Hurricane%20Helene%20Situation%20Report%208.pdf"
+      },
+      "review": {
+        "reviewed_at": "2026-12-01",
+        "threshold_version": "2026-10-30.1",
+        "review_status": "blind_reviewed",
+        "primary_review_complete": true,
+        "independent_review_complete": true,
+        "reviewer_count": 4,
+        "disposition": "corrected",
+        "source_count": 3,
+        "sources_opened_by_reviewer": 3,
+        "process": "Found by a research lane; then reviewed blind by three independent reviewers, none of whom saw the researcher's rationale or each other: one opened the sources and checked identity, date, region, threshold and every figure; one checked the text for placement finer than first-level region, inventories, dependency and status wording; one checked class, cause, hazard name, episode and duplicates. Published only because all three accepted it; their corrections were reconciled into this text.",
+        "source_access": "at least one source read",
+        "roles": {
+          "evidence": "accept",
+          "safety": "accept",
+          "taxonomy": "accept"
+        }
+      },
+      "hazard_name": "Hurricane Helene (2024)"
+    },
+    {
       "event_id": "us-2024-10-09-hurricane-milton-florida-outages",
       "date": "2024-10-09",
       "date_precision": "day",
@@ -1029,6 +1501,86 @@
       "hazard_name": "Hurricane Milton (2024)"
     },
     {
+      "event_id": "us-2024-11-19-bomb-cyclone-washington-outages",
+      "date": "2024-11-19",
+      "date_precision": "day",
+      "date_end": null,
+      "region_code": "US-WA",
+      "geography_precision": "admin1",
+      "regions_affected": [],
+      "facility_name": null,
+      "facility_name_local": null,
+      "operator": null,
+      "asset_class": "system_wide",
+      "cause": "natural_hazard",
+      "summary": "A bomb cyclone brought damaging winds to Washington state starting 19 Nov 2024.",
+      "effect": "At the storm's peak, 135,000 customers of one county utility lost power (county emergency proclamation). A second utility's 25 Nov release reported about 21,000 of its affected customers still without power.",
+      "inclusion_basis": "reported_effect",
+      "criterion_met": 5,
+      "threshold_basis": "Clause 5: at the storm's peak, 135,000 customers of one county utility lost power (county emergency proclamation).",
+      "capacity_affected": {
+        "value": 135000,
+        "value_min": null,
+        "value_max": null,
+        "qualifier": "about",
+        "measure": "affected",
+        "unit": "customers",
+        "source_says": "at the storm's peak, 135,000 ... customers lost power"
+      },
+      "sources": [
+        {
+          "url": "https://www.snohomishcountywa.gov/DocumentCenter/View/127607/Emergency-Proclamation-Windstorm-November-2024",
+          "publisher": "Snohomish County Executive Office",
+          "date": "2024-11-26",
+          "language": "en",
+          "source_role": "government",
+          "opened": true
+        },
+        {
+          "url": "https://www.heraldnet.com/2024/11/25/99-of-snohomish-pud-customers-have-power-back/",
+          "publisher": "The Herald (Everett)",
+          "date": "2024-11-25",
+          "language": "en",
+          "source_role": "media",
+          "opened": true
+        },
+        {
+          "url": "https://www.pse.com/en/press-release/details/Power-restored-to-nearly-all-PSE-customers",
+          "publisher": "Puget Sound Energy",
+          "date": "2024-11-25",
+          "language": "en",
+          "source_role": "operator",
+          "opened": true
+        }
+      ],
+      "recovery": {
+        "research_status": "EVIDENCE_FOUND",
+        "kind": "partial_restoration",
+        "date": "2024-11-25",
+        "evidence": "On 25 Nov a county utility had restored power to 99% of the customers who lost it, and a second utility to 97% of its affected customers, with about 21,000 still out. No completion statement.",
+        "url": "https://www.pse.com/en/press-release/details/Power-restored-to-nearly-all-PSE-customers"
+      },
+      "review": {
+        "reviewed_at": "2026-12-01",
+        "threshold_version": "2026-10-30.1",
+        "review_status": "blind_reviewed",
+        "primary_review_complete": true,
+        "independent_review_complete": true,
+        "reviewer_count": 4,
+        "disposition": "corrected",
+        "source_count": 3,
+        "sources_opened_by_reviewer": 3,
+        "process": "Found by a research lane; then reviewed blind by three independent reviewers, none of whom saw the researcher's rationale or each other: one opened the sources and checked identity, date, region, threshold and every figure; one checked the text for placement finer than first-level region, inventories, dependency and status wording; one checked class, cause, hazard name, episode and duplicates. Published only because all three accepted it; their corrections were reconciled into this text.",
+        "source_access": "at least one source read",
+        "roles": {
+          "evidence": "accept_with_correction",
+          "safety": "accept",
+          "taxonomy": "accept"
+        }
+      },
+      "hazard_name": null
+    },
+    {
       "event_id": "us-2025-04-08-keystone-north-dakota-rupture",
       "date": "2025-04-08",
       "date_precision": "day",
@@ -1099,6 +1651,94 @@
         }
       },
       "hazard_name": null
+    },
+    {
+      "event_id": "us-2026-01-24-winter-storm-fern-tennessee-outages",
+      "date": "2026-01-25",
+      "date_precision": "day",
+      "date_end": null,
+      "region_code": "US-TN",
+      "geography_precision": "admin1",
+      "regions_affected": [],
+      "facility_name": null,
+      "facility_name_local": null,
+      "operator": null,
+      "asset_class": "system_wide",
+      "cause": "natural_hazard",
+      "summary": "Freezing rain and sleet from Winter Storm Fern caused significant ice impacts and widespread power outages across Tennessee in late January 2026.",
+      "effect": "More than 309,000 customers were without power statewide in Tennessee at 1 p.m. on 25 Jan 2026, and more than 219,979 at 1 p.m. on 26 Jan.",
+      "inclusion_basis": "reported_effect",
+      "criterion_met": 5,
+      "threshold_basis": "Clause 5: the state emergency agency reported more than 309,000 customers without power statewide at 1 p.m. on 25 Jan 2026.",
+      "capacity_affected": {
+        "value": null,
+        "value_min": 309000,
+        "value_max": null,
+        "qualifier": "at_least",
+        "measure": "affected",
+        "unit": "customers",
+        "source_says": "more than 309,000 customers are without power statewide"
+      },
+      "sources": [
+        {
+          "url": "https://www.tn.gov/tema/news/2026/1/25/flash-report--2---winter-weather.html",
+          "publisher": "Tennessee Emergency Management Agency (TEMA)",
+          "date": "2026-01-25",
+          "language": "en",
+          "source_role": "government",
+          "opened": true
+        },
+        {
+          "url": "https://www.tn.gov/tema/news/2026/1/26/flash-report--4---winter-weather.html",
+          "publisher": "Tennessee Emergency Management Agency (TEMA)",
+          "date": "2026-01-26",
+          "language": "en",
+          "source_role": "government",
+          "opened": true
+        },
+        {
+          "url": "https://www.tn.gov/tema/news/2026/1/27/flash-report--5---winter-weather.html",
+          "publisher": "Tennessee Emergency Management Agency (TEMA)",
+          "date": "2026-01-27",
+          "language": "en",
+          "source_role": "government",
+          "opened": true
+        },
+        {
+          "url": "https://www.tn.gov/tema/news/2026/2/6/flash-report--15---winter-weather.html",
+          "publisher": "Tennessee Emergency Management Agency (TEMA)",
+          "date": "2026-02-06",
+          "language": "en",
+          "source_role": "government",
+          "opened": true
+        }
+      ],
+      "recovery": {
+        "research_status": "EVIDENCE_FOUND",
+        "kind": "partial_restoration",
+        "date": "2026-02-06",
+        "evidence": "TEMA Flash Report #15: more than 2,500 customers still without power statewide at 1:30 p.m. on 6 Feb 2026. No completion statement.",
+        "url": "https://www.tn.gov/tema/news/2026/2/6/flash-report--15---winter-weather.html"
+      },
+      "review": {
+        "reviewed_at": "2026-12-01",
+        "threshold_version": "2026-10-30.1",
+        "review_status": "blind_reviewed",
+        "primary_review_complete": true,
+        "independent_review_complete": true,
+        "reviewer_count": 4,
+        "disposition": "corrected",
+        "source_count": 4,
+        "sources_opened_by_reviewer": 5,
+        "process": "Found by a research lane; then reviewed blind by three independent reviewers, none of whom saw the researcher's rationale or each other: one opened the sources and checked identity, date, region, threshold and every figure; one checked the text for placement finer than first-level region, inventories, dependency and status wording; one checked class, cause, hazard name, episode and duplicates. Published only because all three accepted it; their corrections were reconciled into this text.",
+        "source_access": "at least one source read",
+        "roles": {
+          "evidence": "accept_with_correction",
+          "safety": "accept",
+          "taxonomy": "accept"
+        }
+      },
+      "hazard_name": "Winter Storm Fern (2026)"
     },
     {
       "event_id": "us-2025-02-01-pbf-martinez-refinery-fire",

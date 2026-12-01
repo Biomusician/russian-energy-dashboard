@@ -548,6 +548,22 @@
       "outcome": {
         "held": 8
       }
+    },
+    {
+      "date": "2026-12-01",
+      "by": "iteration-24 re-sourcing of held records",
+      "kind": "targeted",
+      "window": [
+        "2022-01-01",
+        "2026-12-01"
+      ],
+      "scope": "published records held in iteration 23 because their figures rested only on an encyclopedia were re-sourced to primary sources (DOE situation reports, BSEE, the state emergency agency, the county and utility releases) and reviewed again blind by three independent roles; the eight records are published again, seven of them with corrected figures or text; no new search for events was run",
+      "status": "partial",
+      "status_reason": "a re-sourcing of records already held, not a search for new ones",
+      "outcome": {
+        "accepted": 8,
+        "held": 0
+      }
     }
   ]
 }

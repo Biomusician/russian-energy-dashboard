@@ -242,6 +242,110 @@
       "hazard_name": null
     },
     {
+      "event_id": "ca-2022-09-24-fiona-nova-scotia",
+      "date": "2022-09-24",
+      "date_precision": "day",
+      "date_end": null,
+      "region_code": "CA-NS",
+      "geography_precision": "admin1",
+      "regions_affected": [],
+      "facility_name": null,
+      "facility_name_local": null,
+      "operator": "Nova Scotia Power",
+      "asset_class": "system_wide",
+      "cause": "natural_hazard",
+      "summary": "Fiona, reported by Nova Scotia Power as Hurricane Fiona, struck Nova Scotia on 24 September 2022, causing outages across the Nova Scotia Power system.",
+      "effect": "Nova Scotia Power reported more than 400,000 customers without power across Nova Scotia on 24 September 2022, of the more than 525,000 customers it serves, and said about 415,000 customers lost power during the storm.",
+      "inclusion_basis": "reported_effect",
+      "criterion_met": 5,
+      "threshold_basis": "Loss of supply to >=100,000 customers: more than 400,000 customers without power at one time (Nova Scotia Power, 24 September 2022).",
+      "capacity_affected": {
+        "value": null,
+        "value_min": 400000,
+        "value_max": null,
+        "qualifier": "at_least",
+        "measure": "affected",
+        "unit": "customers",
+        "source_says": "currently more than 400,000 customers without power across Nova Scotia (Nova Scotia Power, 24 September 2022)"
+      },
+      "sources": [
+        {
+          "url": "https://nspower.ca/about-us/press-releases/2022/09/24/nova-scotia-power-hurricane-fiona-update",
+          "publisher": "Nova Scotia Power",
+          "date": "2022-09-24",
+          "language": "en",
+          "source_role": "operator",
+          "opened": true
+        },
+        {
+          "url": "https://nspower.ca/about-us/press-releases/2022/09/26/ns-power-hurricane-fiona-update",
+          "publisher": "Nova Scotia Power",
+          "date": "2022-09-26",
+          "language": "en",
+          "source_role": "operator",
+          "opened": true
+        },
+        {
+          "url": "https://nspower.ca/about-us/press-releases/2022/09/27/ns-power-hurricane-fiona-update-historic-storm-response-effort",
+          "publisher": "Nova Scotia Power",
+          "date": "2022-09-27",
+          "language": "en",
+          "source_role": "operator",
+          "opened": true
+        },
+        {
+          "url": "https://nspower.ca/about-us/press-releases/2022/10/05/ns-power-hurricane-fiona-update-wednesday",
+          "publisher": "Nova Scotia Power",
+          "date": "2022-10-05",
+          "language": "en",
+          "source_role": "operator",
+          "opened": true
+        },
+        {
+          "url": "https://nserbt.ca/sites/default/files/NSUARB%20Board%20Decision%20-%20Nova%20Scotia%20Power%20Inc%20M11411.pdf",
+          "publisher": "Nova Scotia Utility and Review Board",
+          "date": "2024-06-27",
+          "language": "en",
+          "source_role": "regulator",
+          "opened": true
+        },
+        {
+          "url": "https://www.nhc.noaa.gov/archive/text/TCDAT2/2022/TCDAT2.202209240846.txt",
+          "publisher": "US National Hurricane Center",
+          "date": "2022-09-24",
+          "language": "en",
+          "source_role": "government",
+          "opened": true
+        }
+      ],
+      "recovery": {
+        "research_status": "EVIDENCE_FOUND",
+        "kind": "partial_restoration",
+        "date": "2022-10-05",
+        "evidence": "Nova Scotia Power said on 5 October 2022 that over 98% of the customers affected by Fiona had been restored, with about 2,300 active outages remaining, about 1,850 of them single-customer outages; it said the majority of the remaining customers were expected to be restored by Sunday (9 October 2022).",
+        "url": "https://nspower.ca/about-us/press-releases/2022/10/05/ns-power-hurricane-fiona-update-wednesday"
+      },
+      "review": {
+        "reviewed_at": "2026-12-01",
+        "threshold_version": "2026-10-30.1",
+        "review_status": "blind_reviewed",
+        "primary_review_complete": true,
+        "independent_review_complete": true,
+        "reviewer_count": 4,
+        "disposition": "corrected",
+        "source_count": 6,
+        "sources_opened_by_reviewer": 6,
+        "process": "Found by a research lane; then reviewed blind by three independent reviewers, none of whom saw the researcher's rationale or each other: one opened the sources and checked identity, date, region, threshold and every figure; one checked the text for placement finer than first-level region, inventories, dependency and status wording; one checked class, cause, hazard name, episode and duplicates. Published only because all three accepted it; their corrections were reconciled into this text.",
+        "source_access": "at least one source read",
+        "roles": {
+          "evidence": "accept_with_correction",
+          "safety": "accept",
+          "taxonomy": "accept_with_correction"
+        }
+      },
+      "hazard_name": "Hurricane Fiona (2022)"
+    },
+    {
       "event_id": "ca-2022-12-23-holiday-storm-quebec",
       "date": "2022-12-23",
       "date_precision": "day",

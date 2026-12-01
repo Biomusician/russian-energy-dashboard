@@ -323,6 +323,22 @@
       "outcome": {
         "held": 1
       }
+    },
+    {
+      "date": "2026-12-01",
+      "by": "iteration-24 re-sourcing of held records",
+      "kind": "targeted",
+      "window": [
+        "2022-01-01",
+        "2026-12-01"
+      ],
+      "scope": "the record held in iteration 23 under the interim inclusion floor was re-searched for an official figure (grid company, provincial government, state news agency); none was found that clears the floor, so it remains held for the owner's decision; no new search for events was run",
+      "status": "partial",
+      "status_reason": "a re-sourcing of records already held, not a search for new ones",
+      "outcome": {
+        "accepted": 0,
+        "held": 1
+      }
     }
   ]
 }

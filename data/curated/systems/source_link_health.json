@@ -1,5 +1,5 @@
 {
- "checked": "2026-11-12",
+ "checked": "2026-12-01",
  "note": "One automated visit to each cited page. Blocked means the site refused an automated visitor, not that the page is gone. Redirects to a home page or listing count as gone; redirects to a bot check count as blocked.",
  "by_system": {
   "ca": {
@@ -17,10 +17,10 @@
    "error": 0
   },
   "in": {
-   "reachable": 21,
+   "reachable": 20,
    "redirected": 0,
    "blocked": 1,
-   "dead": 1,
+   "dead": 2,
    "error": 0
   },
   "iq": {
@@ -331,12 +331,12 @@
   "https://primis.phmsa.dot.gov/enforcement-documents/52022029CAO/52022029CAO_Corrective%20Action%20Order_02262022_(22-236522)_text.pdf": "reachable",
   "https://psuwatch.com/newsupdates/nhpc-restarts-2-units-of-flood-hit-teesta-v-power-station-in-sikkim-third-unit-awaited": "reachable",
   "https://psuwatch.com/newsupdates/teesta-v-fully-back-online-nhpc-restarts-3rd-and-final-unit-nearly-3-years-after-sikkim-flood": "reachable",
-  "https://pubt.io/view/8BDA20F69683157FC1B8A4668B9AB492E223311D": "reachable",
+  "https://pubt.io/view/8BDA20F69683157FC1B8A4668B9AB492E223311D": "error",
   "https://s.thepeninsula.qa/article/10/04/2026/totalenergies-says-saudi-refinery-shut-down-after-strikes": "reachable",
   "https://sg.finance.yahoo.com/news/factbox-operations-rigs-ports-impacted-082844470.html": "reachable",
   "https://shafaq.com/en/Iraq/Iraq-s-MoE-attributes-power-outages-to-Iranian-gas-and-electricity-supply-cuts": "reachable",
   "https://spectrumlocalnews.com/nys/buffalo/ap-top-news/2022/08/17/chinese-factories-close-as-drought-hurts-hydropower": "reachable",
-  "https://ssessments.com/alwaysfree-severe-weather-disrupts-production-at-three-corpus-christi-texas-refineries": "blocked",
+  "https://ssessments.com/alwaysfree-severe-weather-disrupts-production-at-three-corpus-christi-texas-refineries": "reachable",
   "https://theprint.in/economy/reliance-industries-resumes-vessel-ops-at-indian-port-sources/1632369": "reachable",
   "https://thestar.com.my/news/world/2024/09/13/china039s-typhoon-hit-regions-see-return-of-normal-life-work": "reachable",
   "https://tradingeconomics.com/china/coal-production-yoy/news/567053": "reachable",
@@ -462,7 +462,7 @@
   "https://www.ogj.com/general-interest/article/55241321/bsee-22-of-gom-oil-production-shut-in-as-hurricane-rafael-churns-through-southern-gulf": "reachable",
   "https://www.ogj.com/refining-processing/refining/article/14282111/bp-progresses-work-to-restart-whiting-refinery": "reachable",
   "https://www.ogj.com/refining-processing/refining/operations/news/55374647/valeros-port-arthur-refinery-faces-uncertain-timeline-for-diesel-hydrotreater-rebuild": "reachable",
-  "https://www.okenergytoday.com/2025/10/oneok-fire-at-south-texas-fractionation-complex-employees-escaped-injury": "error",
+  "https://www.okenergytoday.com/2025/10/oneok-fire-at-south-texas-fractionation-complex-employees-escaped-injury": "blocked",
   "https://www.pbs.org/newshour/nation/5-days-after-severe-ice-storm-some-in-michigan-still-lack-power": "reachable",
   "https://www.pgjonline.com/news/2023/november/freeport-lng-plant-in-texas-set-to-resume-operations-after-monday-shutdown": "reachable",
   "https://www.power-eng.com/operations-maintenance/tva-lost-approximately-20-of-power-production-during-december-storm/": "reachable",
@@ -472,7 +472,7 @@
   "https://www.qcintel.com/article/sinopec-s-shanghai-refinery-partially-resumes-after-june-fire-report-7831.html": "reachable",
   "https://www.renewableenergyworld.com/hydro-power/dams-civil-structures/dam-associated-with-1-2-gw-teesta-stage-iii-hydroelectric-project-bursts-in-india/": "blocked",
   "https://www.rivieramm.com/news-content-hub/after-the-fire-freeport-lng-cleared-to-restart-two-of-three-trains-75065": "reachable",
-  "https://www.sakshipost.com/news/power-cuts-haunt-talks-fail-171457": "reachable",
+  "https://www.sakshipost.com/news/power-cuts-haunt-talks-fail-171457": "dead",
   "https://www.sec.gov/Archives/edgar/data/1534504/000153450426000029/a991pressreleaseq2-26.htm": "reachable",
   "https://www.sltrib.com/news/2023/12/21/utahs-lila-canyon-mine-is-idled/": "reachable",
   "https://www.southbow.com/incident-response/": "reachable",

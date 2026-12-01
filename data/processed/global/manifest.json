@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "build_time": "2026-11-30T16:59:04+00:00",
+  "build_time": "2026-12-01T05:28:35+00:00",
   "selection": {
     "rule": "The first five country systems are the five largest total primary energy producers in the world, excluding Russia: Canada, China, India, Saudi Arabia and the United States.",
     "source": "U.S. EIA International Energy Statistics, total primary energy production, 2024",
@@ -70,14 +70,14 @@
   "order": "alphabetical by name; never by any figure",
   "corpus": {
     "countries": 12,
-    "records": 165,
-    "episodes": 146,
-    "independently_reviewed": 165,
-    "blind_reviewed": 68,
+    "records": 174,
+    "episodes": 149,
+    "independently_reviewed": 174,
+    "blind_reviewed": 77,
     "registry_sources": 106,
-    "records_with_observed_recovery": 97,
+    "records_with_observed_recovery": 106,
     "records_with_recovery_estimate_only": 15,
-    "records_reported_fully_back": 14,
+    "records_reported_fully_back": 15,
     "research_lanes_complete": 25,
     "research_lane_states": {
       "blocked_by_source": 16,
@@ -109,7 +109,7 @@
       "index": null,
       "headline": null,
       "reporting_environment": "media_only",
-      "as_of": "2026-11-30",
+      "as_of": "2026-12-01",
       "record_reviewed": null,
       "admin0_a3": [
         "BHR"
@@ -139,8 +139,8 @@
       "index": null,
       "headline": null,
       "reporting_environment": "mixed_regulatory",
-      "as_of": "2026-11-30",
-      "record_reviewed": "2026-11-10",
+      "as_of": "2026-12-01",
+      "record_reviewed": "2026-12-01",
       "admin0_a3": [
         "CAN"
       ],
@@ -169,7 +169,7 @@
       "index": null,
       "headline": null,
       "reporting_environment": "media_only",
-      "as_of": "2026-11-30",
+      "as_of": "2026-12-01",
       "record_reviewed": "2026-11-10",
       "admin0_a3": [
         "CHN",
@@ -201,7 +201,7 @@
       "index": null,
       "headline": null,
       "reporting_environment": "mixed_regulatory",
-      "as_of": "2026-11-30",
+      "as_of": "2026-12-01",
       "record_reviewed": "2026-11-10",
       "admin0_a3": [
         "IND"
@@ -238,7 +238,7 @@
       "index": null,
       "headline": null,
       "reporting_environment": "conflict_restricted",
-      "as_of": "2026-11-30",
+      "as_of": "2026-12-01",
       "record_reviewed": null,
       "admin0_a3": [
         "IRN"
@@ -275,7 +275,7 @@
       "index": null,
       "headline": null,
       "reporting_environment": "corporate_disclosure",
-      "as_of": "2026-11-30",
+      "as_of": "2026-12-01",
       "record_reviewed": "2026-11-11",
       "admin0_a3": [
         "IRQ"
@@ -312,7 +312,7 @@
       "index": null,
       "headline": null,
       "reporting_environment": "corporate_disclosure",
-      "as_of": "2026-11-30",
+      "as_of": "2026-12-01",
       "record_reviewed": "2026-11-11",
       "admin0_a3": [
         "KWT"
@@ -349,7 +349,7 @@
       "index": null,
       "headline": null,
       "reporting_environment": "corporate_disclosure",
-      "as_of": "2026-11-30",
+      "as_of": "2026-12-01",
       "record_reviewed": null,
       "admin0_a3": [
         "OMN"
@@ -385,7 +385,7 @@
       "index": null,
       "headline": null,
       "reporting_environment": "corporate_disclosure",
-      "as_of": "2026-11-30",
+      "as_of": "2026-12-01",
       "record_reviewed": null,
       "admin0_a3": [
         "QAT"
@@ -413,13 +413,13 @@
         "name": "Monitored-Area ESDI"
       },
       "headline": {
-        "value": 4.99,
-        "as_of": "2026-11-30",
+        "value": 4.91,
+        "as_of": "2026-12-01",
         "label": "Monitored-Area ESDI",
         "meaning": "Share of tracked capacity at recently disrupted sites, weighted by evidence, cause and elapsed time; not measured loss."
       },
       "reporting_environment": "conflict_restricted",
-      "as_of": "2026-11-30",
+      "as_of": "2026-12-01",
       "status_delay_days": 60,
       "files": [
         "snapshot.json"
@@ -446,7 +446,7 @@
       "index": null,
       "headline": null,
       "reporting_environment": "corporate_disclosure",
-      "as_of": "2026-11-30",
+      "as_of": "2026-12-01",
       "record_reviewed": "2026-11-03",
       "admin0_a3": [
         "SAU"
@@ -484,7 +484,7 @@
       "index": null,
       "headline": null,
       "reporting_environment": "corporate_disclosure",
-      "as_of": "2026-11-30",
+      "as_of": "2026-12-01",
       "record_reviewed": null,
       "admin0_a3": [
         "ARE"
@@ -518,8 +518,8 @@
       "index": null,
       "headline": null,
       "reporting_environment": "mandatory_regulatory",
-      "as_of": "2026-11-30",
-      "record_reviewed": "2026-11-10",
+      "as_of": "2026-12-01",
+      "record_reviewed": "2026-12-01",
       "admin0_a3": [
         "USA"
       ],
