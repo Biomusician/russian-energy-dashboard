@@ -7,9 +7,13 @@ import type { Bundle, CoverageDetail, Incident, LiveDisruption, RegionSnapshot }
 import { addDays, displayName, fmtDate, fmtDelta, fmtNum, inWindow, plural, titleCase, windowRef, withArticle } from "../data";
 import { fmtIndex } from "../indexText";
 import {
-  ZERO_SHORT, classColor, evidence, severityColor, zeroIsUnmeasured,
+  classColor, evidence, severityColor, zeroIsUnmeasured,
 } from "../palette";
 import { Bar, EventRow, EvidenceChip, RecoveryLine, Sparkline, TheatreRecordsNote, Tile } from "./ui";
+import {
+  SECTOR_PARTIAL, SECTOR_UNMEASURED, ZERO_REASON_LATEST_ONLY, backlogText, burdenCell, intensityCaveats,
+  intensityText, recurrenceText, regionSectorReading, sectorList, zeroReasonAt,
+} from "../absence";
 import { NO_REPORT_LABEL, noReportMeaning } from "../statusDelay";
 
 /** What a still-in-the-index count means, for this bundle's publication date and policy.
@@ -295,6 +299,8 @@ export function WhatChangedTab(p: TabProps) {
 export function OverviewTab(p: TabProps) {
   const { bundle, step, selected, currentDate, incidentsByRegion, onSelect } = p;
   const region = selected ? bundle.snapshot.regions[selected] : null;
+  // A region's zero reason is computed for the publication date, so it is shown only there.
+  const atLatest = step === bundle.national.dates.length - 1;
 
   if (!region) {
     const ranked = Object.values(bundle.snapshot.regions)
@@ -320,7 +326,7 @@ export function OverviewTab(p: TabProps) {
         <Block title="Most affected regions" right={<button className="ghost" style={{ padding: "1px 6px", fontSize: 10 }} onClick={() => p.onTab("Rankings")}>rankings ›</button>}>
           {ranked.length === 0 && <div className="empty">No recorded disruption at this point in the timeline.</div>}
           {ranked.map(({ r, value }) => (
-            <RegionMini key={r.code} region={r} value={value} count={incidentsByRegion.get(r.code)?.length ?? 0} onSelect={onSelect} />
+            <RegionMini key={r.code} region={r} value={value} count={incidentsByRegion.get(r.code)?.length ?? 0} onSelect={onSelect} atLatest={atLatest} />
           ))}
         </Block>
       </div>
@@ -329,6 +335,11 @@ export function OverviewTab(p: TabProps) {
 
   const esdiNow = bundle.regional.regions[region.code]?.esdi[step] ?? 0;
   const regionIncidents = incidentsByRegion.get(region.code) ?? [];
+  // The 32px headline read a bare 0.00 in severity colour for nine regions with live disruption
+  // the index cannot size (iteration 24, AB-03). Same short reason as the map and the rankings.
+  const zeroWhy = zeroReasonAt(esdiNow, region.zero_basis, atLatest);
+  const zeroElsewhen = !atLatest && esdiNow === 0 && regionIncidents.length > 0;
+  const intensity = intensityCaveats(region.regional_intensity);
   // Occupied-territory treatment is independent of index inclusion: Crimea is now IN the
   // Monitored-Area index but keeps its distinct violet styling and sovereignty banner.
   const isOccupied = region.analytic_scope !== "aoi";
@@ -354,6 +365,19 @@ export function OverviewTab(p: TabProps) {
             <div style={{ fontSize: 11, color: "var(--text-dim)" }}>as at {fmtDate(currentDate)}</div>
           </div>
         </div>
+        {zeroWhy && (
+          <div className="zero-why" style={{
+            fontSize: 10.5, marginTop: 4, lineHeight: 1.4,
+            color: zeroIsUnmeasured(region.zero_basis) ? "var(--amber)" : "var(--text-faint)",
+          }}>
+            0.00: {zeroWhy}.
+          </div>
+        )}
+        {zeroElsewhen && (
+          <div className="zero-why" style={{ fontSize: 10.5, marginTop: 4, lineHeight: 1.4, color: "var(--text-faint)" }}>
+            0.00 at this date: {ZERO_REASON_LATEST_ONLY}.
+          </div>
+        )}
         <div className="meter"><i style={{ width: `${Math.min(100, esdiNow * 4)}%`, background: isOccupied ? "var(--violet)" : severityColor(esdiNow) }} /></div>
       </div>
 
@@ -372,7 +396,7 @@ export function OverviewTab(p: TabProps) {
             marker repeated on every recovery figure read as "these facilities, now" (it. 21). */}
         <KV k="Facilities with a reported disruption" v={region.struck_facility_count} />
         <KV k={NO_REPORT_LABEL} v={region.unresolved_count} hint={noReport(bundle)} />
-        <KV k="Modelled reconstitution backlog" v={`${region.reconstitution_backlog_days} d`} hint="an assumed repair time per facility type, minus the days since each disruption, summed over facilities still in the index with no full-restoration report by the cut-off; an assumption, not a report of any facility" />
+        <KV k="Modelled reconstitution backlog" v={backlogText(region.reconstitution_backlog_days, region.past_modelled_horizon_count)} hint="an assumed repair time per facility type, minus the days since each disruption, summed over facilities still in the index with no full-restoration report by the cut-off; an assumption, not a report of any facility" />
         <div className="no-report-note" style={{ fontSize: 10, color: "var(--text-faint)", marginTop: 4, lineHeight: 1.45 }}>
           The last three rows are counted at the publication date, not the timeline date. {noReport(bundle)}
         </div>
@@ -382,12 +406,17 @@ export function OverviewTab(p: TabProps) {
         <KV k="Contribution to national exposure" v={fmtIndex(esdiNow)} hint="this region's share of the national disrupted-capacity exposure" />
         <KV
           k="Regional disruption intensity"
-          v={region.regional_intensity?.composite != null ? fmtNum(region.regional_intensity.composite, 1) : "—"}
+          v={intensityText(region.regional_intensity)}
           hint="disruption vs the region's own tracked base (generation + transmission)"
         />
-        {(region.regional_intensity?.missing_sectors.length ?? 0) > 0 && (
+        {intensity.noBase.length > 0 && (
           <div style={{ fontSize: 10, color: "var(--amber)", marginTop: 4 }}>
-            No regional denominator for {region.regional_intensity!.missing_sectors.map((s) => titleCase(s)).join(", ")} — excluded from intensity, not counted as zero.
+            No regional denominator for {sectorList(intensity.noBase)} — excluded from intensity, not counted as zero.
+          </div>
+        )}
+        {intensity.unsized.length > 0 && (
+          <div style={{ fontSize: 10, color: "var(--amber)", marginTop: 4 }}>
+            Disruption reported in {sectorList(intensity.unsized)} at a facility with no capacity figure — not measured, not counted as zero.
           </div>
         )}
       </Block>
@@ -401,7 +430,7 @@ export function OverviewTab(p: TabProps) {
         <KV k="Tracked substations (≥220 kV)" v={region.tracked_substations} />
         <KV k="Tracked HV lines (≥330 kV)" v={region.tracked_transmission_lines} />
         <KV k="Transmission burden" v={fmtNum(region.effects.transmission_burden, 2)} hint="weighted burden of recently-disrupted transmission facilities (not % offline)" />
-        <KV k="Recurrence" v={fmtNum(region.effects.recurrence, 2)} />
+        <KV k="Recurrence" v={recurrenceText(region.effects.recurrence)} hint="recorded events per facility with a recorded disruption; none where nothing was struck" />
       </Block>
 
       <Block title={`Events (${regionIncidents.length})`}>
@@ -417,12 +446,23 @@ export function OverviewTab(p: TabProps) {
   );
 }
 
-function RegionMini({ region, value, count, onSelect }: { region: RegionSnapshot; value: number; count: number; onSelect: (c: string) => void }) {
+function RegionMini({ region, value, count, onSelect, atLatest }: {
+  region: RegionSnapshot; value: number; count: number; onSelect: (c: string) => void; atLatest: boolean;
+}) {
+  // "Moscow · 4 events · Central ... 0.0" read as a region looked at and found quiet; the row is
+  // in this list because it has events, so its zero needs its reason (iteration 24, AB-03).
+  const why = zeroReasonAt(value, region.zero_basis, atLatest);
   return (
     <div className="kv" style={{ cursor: "pointer", alignItems: "center" }} onClick={() => onSelect(region.code)}>
       <span className="k" style={{ flex: 1 }}>
         {region.name}
         <span style={{ color: "var(--text-faint)", fontSize: 10.5 }}> · {plural(count, "event")} · {region.district}</span>
+        {why && (
+          <span className="zero-why" style={{
+            display: "block", fontSize: 10, lineHeight: 1.35,
+            color: zeroIsUnmeasured(region.zero_basis) ? "var(--amber)" : "var(--text-faint)",
+          }}>0.00: {why}</span>
+        )}
       </span>
       <span style={{ width: 62 }}>
         <span className="meter" style={{ marginTop: 0 }}>
@@ -440,7 +480,8 @@ interface Metric {
   key: string;
   label: string;
   desc: string;
-  value: (code: string, ctx: RankCtx) => number;
+  /** Null where the region has no value for this metric (it cannot be measured), never 0. */
+  value: (code: string, ctx: RankCtx) => number | null;
   fmt?: (v: number) => string;
   current?: boolean; // counted at the publication date rather than the timeline position
   noReport?: boolean; // a "no restoration report" figure: the status-delay meaning follows it
@@ -465,7 +506,9 @@ const RANK_METRICS: Metric[] = [
     key: "intensity",
     label: "Regional Disruption Intensity",
     desc: "Disruption relative to the REGION's OWN tracked base (generation MW + transmission burden). Refining/oil-logistics have no regional denominator and are excluded, shown as 'missing' — never counted as zero. Counted at the publication date.",
-    value: (code, c) => c.bundle.snapshot.regions[code]?.regional_intensity?.composite ?? 0,
+    // Null when the region has no measurable intensity: no regional base, or a struck facility
+    // with no capacity figure. It used to rank as 0.0 (iteration 24, AB-02).
+    value: (code, c) => c.bundle.snapshot.regions[code]?.regional_intensity?.composite ?? null,
     fmt: (v) => fmtNum(v, 1),
     current: true,
   },
@@ -538,17 +581,23 @@ export function RankingsTab(p: TabProps) {
   const metric = RANK_METRICS.find((m) => m.key === metricKey)!;
   const ctx: RankCtx = { bundle: p.bundle, step: p.step, incidentsByRegion: p.incidentsByRegion, currentDate: p.currentDate };
 
+  const atLatest = p.step === p.bundle.national.dates.length - 1;
   const rows = useMemo(() => {
     return Object.values(p.bundle.snapshot.regions)
       .map((r) => ({ r, value: metric.value(r.code, ctx) }))
       // Only regions that have actually been affected are ever ranked. Never rank
       // undamaged infrastructure.
-      .filter((x) => (p.incidentsByRegion.get(x.r.code)?.length ?? 0) > 0 || x.value > 0)
-      .sort((a, b) => (desc ? b.value - a.value : a.value - b.value))
+      .filter((x) => (p.incidentsByRegion.get(x.r.code)?.length ?? 0) > 0 || (x.value != null && x.value > 0))
+      // A region with no value for the metric is listed after every measured one, in either
+      // order: it is not the lowest, it is unmeasured.
+      .sort((a, b) => {
+        if (a.value == null || b.value == null) return (a.value == null ? 1 : 0) - (b.value == null ? 1 : 0);
+        return desc ? b.value - a.value : a.value - b.value;
+      })
       .slice(0, 40);
   }, [metricKey, desc, p.step, p.incidentsByRegion]);
 
-  const max = Math.max(1, ...rows.map((x) => x.value));
+  const max = Math.max(1, ...rows.map((x) => x.value ?? 0));
 
   if (view === "burden") return <ActiveBurdenTable p={p} onBack={() => setView("ranked")} />;
 
@@ -593,18 +642,23 @@ export function RankingsTab(p: TabProps) {
               {/* A ranked region sitting at 0.00 is in the list because it HAS recorded
                   disruption — so the zero needs a reason beside it, or the row reads as a
                   region that was looked at and found fine. */}
-              {x.value === 0 && x.r.zero_basis && (
+              {/* zero_basis explains the EXPOSURE zero at the publication date only: not an
+                  intensity or a count, and not an earlier timeline step (AB-07). */}
+              {metricKey === "exposure" && zeroReasonAt(x.value, x.r.zero_basis, atLatest) && (
                 <span style={{
                   color: zeroIsUnmeasured(x.r.zero_basis) ? "var(--amber)" : "var(--text-faint)",
-                }}> · 0.00: {ZERO_SHORT[x.r.zero_basis] ?? "see the Evidence Inspector"}</span>
+                }}> · 0.00: {zeroReasonAt(x.value, x.r.zero_basis, atLatest)}</span>
               )}
-              {metricKey === "intensity" && (x.r.regional_intensity?.missing_sectors.length ?? 0) > 0 && (
-                <span style={{ color: "var(--amber)" }}> · no regional base: {x.r.regional_intensity!.missing_sectors.map((s) => titleCase(s)).join(", ")}</span>
+              {metricKey === "intensity" && intensityCaveats(x.r.regional_intensity).noBase.length > 0 && (
+                <span style={{ color: "var(--amber)" }}> · no regional base: {sectorList(intensityCaveats(x.r.regional_intensity).noBase)}</span>
+              )}
+              {metricKey === "intensity" && intensityCaveats(x.r.regional_intensity).unsized.length > 0 && (
+                <span style={{ color: "var(--amber)" }}> · no capacity figure for the disrupted facility: {sectorList(intensityCaveats(x.r.regional_intensity).unsized)}</span>
               )}
             </div>
-            <div className="rank-bar"><i style={{ width: `${(x.value / max) * 100}%`, background: metricKey === "confidence" ? "var(--accent)" : severityColor(metricKey === "exposure" || metricKey === "intensity" ? x.value : Math.min(12, x.value)) }} /></div>
+            <div className="rank-bar">{x.value != null && <i style={{ width: `${(x.value / max) * 100}%`, background: metricKey === "confidence" ? "var(--accent)" : severityColor(metricKey === "exposure" || metricKey === "intensity" ? x.value : Math.min(12, x.value)) }} />}</div>
           </span>
-          <span className="rank-val">{(metric.fmt ?? ((v) => String(Math.round(v))))(x.value)}</span>
+          <span className="rank-val">{x.value == null ? "not measured" : (metric.fmt ?? ((v) => String(Math.round(v))))(x.value)}</span>
         </div>
       ))}
       <Note>Rankings only ever include regions with recorded disruption. Undamaged infrastructure is never ranked, and no ranking represents target value. "Contribution to National Exposure" and "Regional Intensity" answer different questions — a big region can top the first without topping the second.</Note>
@@ -617,18 +671,25 @@ export function RankingsTab(p: TabProps) {
  *  "Active burden ... right now", which a first-time reader took for a list of facilities down
  *  today (iteration 21); during the campaign a recent restoration is not yet used. */
 function ActiveBurdenTable({ p, onBack }: { p: TabProps; onBack: () => void }) {
-  type Col = { key: string; label: string; get: (r: RegionSnapshot) => number };
+  // A column value is null only where it has none (no ages to take a median of); a measured 0
+  // stays 0. The table used to print `value || "—"`, so a modelled backlog of 0 days read as the
+  // dash the product uses for unknown (iteration 24, AB-10).
+  type Col = { key: string; label: string; get: (r: RegionSnapshot) => number | null };
   const cols: Col[] = [
     { key: "unresolved_count", label: "Still in index", get: (r) => r.unresolved_count },
     { key: "oldest_unresolved_days", label: "Days since, oldest", get: (r) => r.oldest_unresolved_days },
-    { key: "median_unresolved_age_days", label: "Days since, median", get: (r) => r.median_unresolved_age_days ?? 0 },
+    { key: "median_unresolved_age_days", label: "Days since, median", get: (r) => r.median_unresolved_age_days },
     { key: "reconstitution_backlog_days", label: "Modelled backlog (d)", get: (r) => r.reconstitution_backlog_days },
   ];
   const [sortKey, setSortKey] = useState("unresolved_count");
   const active = cols.find((c) => c.key === sortKey)!;
   const rows = Object.values(p.bundle.snapshot.regions)
     .filter((r) => r.unresolved_count > 0)
-    .sort((a, b) => active.get(b) - active.get(a))
+    .sort((a, b) => {
+      const va = active.get(a), vb = active.get(b);
+      if (va == null || vb == null) return (va == null ? 1 : 0) - (vb == null ? 1 : 0);
+      return vb - va;
+    })
     .slice(0, 40);
 
   return (
@@ -664,7 +725,16 @@ function ActiveBurdenTable({ p, onBack }: { p: TabProps; onBack: () => void }) {
                 <td style={{ textAlign: "left" }}>
                   {r.name}{r.analytic_scope !== "aoi" && <span className="tag context" style={{ marginLeft: 5 }}>UA</span>}
                 </td>
-                {cols.map((c) => <td key={c.key} className="num">{c.get(r) || "—"}</td>)}
+                {cols.map((c) => (
+                  <td key={c.key} className="num"
+                      title={c.key === "reconstitution_backlog_days" && (r.past_modelled_horizon_count ?? 0) > 0
+                        ? backlogText(r.reconstitution_backlog_days, r.past_modelled_horizon_count) : undefined}>
+                    {burdenCell(c.get(r))}
+                    {c.key === "reconstitution_backlog_days" && (r.past_modelled_horizon_count ?? 0) > 0 && (
+                      <span style={{ color: "var(--amber)", fontSize: 9.5 }}> · {r.past_modelled_horizon_count} past</span>
+                    )}
+                  </td>
+                ))}
                 <td style={{ textAlign: "left", color: "var(--text-dim)", fontSize: 10 }}>
                   {r.affected_sectors.map((s) => titleCase(s).replace("Electric ", "")).join(", ") || "—"}
                 </td>
@@ -674,7 +744,7 @@ function ActiveBurdenTable({ p, onBack }: { p: TabProps; onBack: () => void }) {
         </table>
       </div>
       {rows.length === 0 && <div className="empty">No disruption is still in the index without a full-restoration report by the cut-off.</div>}
-      <Note>Days are counted from the reported disruption to the publication date. Modelled backlog = an assumed repair time per facility type (or a sourced estimate) minus those days, summed. A transparent view, not a score, and not the current state of any facility.</Note>
+      <Note>Days are counted from the reported disruption to the publication date. Modelled backlog = an assumed repair time per facility type (or a sourced estimate) minus those days, summed. A facility past its assumed repair time adds 0 days but is still counted; “N past” marks those. A transparent view, not a score, and not the current state of any facility.</Note>
     </div>
   );
 }
@@ -1118,6 +1188,26 @@ export function EffectsTab(p: TabProps) {
         <div className="bars">
           {Object.entries(bundle.taxonomy.sectors).map(([k, label]) => {
             const covered = bundle.snapshot.sectors_covered.includes(k);
+            // A region's scored sector can still have no value: every live facility in it here
+            // carries no capacity figure. Moscow's refining drew an empty bar at 0.0 after four
+            // strikes (iteration 24, AB-04).
+            const reading = covered && region ? regionSectorReading(region, k) : null;
+            if (reading?.kind === "unmeasured") {
+              return (
+                <div className="bar-row sector-unmeasured" key={k}>
+                  <span style={{ color: "var(--text-dim)" }}>{label}</span>
+                  <span style={{ gridColumn: "2 / span 2", color: "var(--amber)", fontStyle: "italic", fontSize: 10.5 }}>{SECTOR_UNMEASURED}</span>
+                </div>
+              );
+            }
+            if (reading?.kind === "value" && reading.partial) {
+              return (
+                <div key={k}>
+                  <Bar label={label} value={reading.value} max={100} color="var(--amber)" suffix="" />
+                  <div className="sector-partial" style={{ fontSize: 10, color: "var(--amber)", margin: "-2px 0 4px" }}>{SECTOR_PARTIAL}</div>
+                </div>
+              );
+            }
             return covered
               ? <Bar key={k} label={label} value={sectorNow(k)} max={100} color="var(--amber)" suffix="" />
               : (

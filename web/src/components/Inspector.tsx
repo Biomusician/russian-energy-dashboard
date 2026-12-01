@@ -20,8 +20,10 @@ import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import type {
   Bundle, BuildChange, BuildChanges, ChangeNature, ContributingFacility, DataQuality,
-  HistorySeries, Incident, RegionExplanation, SectorExplanation, SourceRecord, ZeroBasis,
+  HistorySeries, Incident, RegionExplanation, SectorContribution, SectorExplanation, SourceRecord,
+  ZeroBasis,
 } from "../types";
+import { facilityFactorText, facilityPointsText, maxMeasuredPoints } from "../absence";
 import {
   fmtDate, fmtDelta, fmtNum, loadDataQuality, loadHistorySeries, loadLifecycle,
   loadRegionalExplanations, titleCase,
@@ -244,7 +246,11 @@ function Reconciles({ sum, value, unit = "" }: { sum: number; value: number; uni
 function HeadlineView({ bundle, onDrill }: { bundle: Bundle; onDrill: (t: InspectTarget) => void }) {
   const h = bundle.snapshot.explanations!.headline;
   const { taxonomy } = bundle;
-  const included = h.contributions.filter((c) => c.included);
+  // An included sector always carries numbers; an excluded one carries null (iteration 24), so
+  // the type guard is what lets the arithmetic below run without inventing a zero.
+  type Scored = SectorContribution & { sector_value: number; effective_weight: number; index_points: number };
+  const included = h.contributions.filter((c): c is Scored =>
+    c.included && c.sector_value != null && c.effective_weight != null && c.index_points != null);
   const excluded = h.contributions.filter((c) => !c.included);
   const maxPts = Math.max(0.0001, ...included.map((c) => c.index_points));
 
@@ -302,7 +308,7 @@ function HeadlineView({ bundle, onDrill }: { bundle: Bundle; onDrill: (t: Inspec
               <tr key={c.sector} className={c.included ? "" : "dim"}>
                 <td>{taxonomy.sectors[c.sector] ?? titleCase(c.sector)}</td>
                 <td className="mono">{c.nominal_weight.toFixed(2)}</td>
-                <td className="mono">{c.included ? c.effective_weight.toFixed(4) : "—"}</td>
+                <td className="mono">{c.effective_weight != null ? c.effective_weight.toFixed(4) : "excluded"}</td>
               </tr>
             ))}
           </tbody>
@@ -358,6 +364,15 @@ function SectorView({
       <Block title={`${label} — ${e.value != null ? fmtNum(e.value, 2) : "not scored"}`}>
         {e.proxy_warning && <div className="proxy-warn">{e.proxy_warning}</div>}
         <ZeroExplanation basis={e.zero_basis} note={e.zero_note} raw={e.raw_value} />
+        {e.unscored_note && <p className="small warn-text">{e.unscored_note}</p>}
+        {(e.unsized_count ?? 0) > 0 && (
+          <p className="small warn-text">
+            {e.unsized_count === 1 ? "One facility" : `${e.unsized_count} facilities`} with live
+            reported disruption here {e.unsized_count === 1 ? "carries" : "carry"} no capacity
+            figure, so {e.unsized_count === 1 ? "it is" : "they are"} not measured and add nothing
+            to this value. Not measured is not zero.
+          </p>
+        )}
         {e.denominator ? (
           <>
             <p className="lede">
@@ -420,11 +435,13 @@ function SectorView({
           <>
             <div className="contrib-list">
               {e.contributing.map((c) => (
-                <FacilityRow key={c.asset_id} c={c} max={e.contributing[0].sector_points}
+                <FacilityRow key={c.asset_id} c={c} max={maxMeasuredPoints(e.contributing)}
                              onClick={() => onDrill({ kind: "facility", assetId: c.asset_id })} />
               ))}
             </div>
-            {e.value != null && <Reconciles sum={e.sum_of_contributions} value={e.value} />}
+            {e.value != null && e.sum_of_contributions != null && (
+              <Reconciles sum={e.sum_of_contributions} value={e.value} />
+            )}
           </>
         )}
       </Block>
@@ -437,24 +454,25 @@ function FacilityRow({
 }: { c: ContributingFacility; max: number; onClick: () => void }) {
   // The left-hand factor differs by mechanism, and labelling an event-burden count as a
   // percentage share is exactly how a reader comes to believe transmission measures
-  // percent-of-grid-offline.
-  const factor = c.mechanism === "event_burden"
-    ? `${fmtNum(c.event_burden_units, 2)} burden`
-    : `${fmtNum(c.capacity_share_pct, 2)}%`;
+  // percent-of-grid-offline. A facility the index cannot measure (no capacity figure, or a
+  // sector with no capacity base) says so instead of reading "0.00% ... 0.00" (iteration 24).
+  const measured = c.sector_points != null;
   return (
     <button className="contrib-row" onClick={onClick}>
       <span className="contrib-name">
         {c.name ?? c.asset_id}
         {c.evidence_kind && <EvidenceChip kind={c.evidence_kind} />}
       </span>
-      <span className="contrib-math mono">
-        {factor} × {c.impairment_weight.toFixed(3)}
+      <span className={`contrib-math ${measured ? "mono" : "warn-text"}`}>
+        {measured ? `${facilityFactorText(c)} × ${c.impairment_weight.toFixed(3)}` : facilityFactorText(c)}
       </span>
       <span className="contrib-bar">
-        <i style={{ width: `${max > 0 ? (c.sector_points / max) * 100 : 0}%`,
-                    background: "var(--accent-dim)" }} />
+        {c.sector_points != null && (
+          <i style={{ width: `${max > 0 ? (c.sector_points / max) * 100 : 0}%`,
+                      background: "var(--accent-dim)" }} />
+        )}
       </span>
-      <span className="contrib-pts mono">{fmtNum(c.sector_points, 2)}</span>
+      <span className={`contrib-pts ${measured ? "mono" : "small"}`}>{facilityPointsText(c)}</span>
     </button>
   );
 }
@@ -646,7 +664,19 @@ function FacilityView({
           <dd>{inSector ? (bundle.taxonomy.sectors[inSector] ?? titleCase(inSector)) : "—"}</dd>
           <dt>Events on record</dt><dd className="mono">{incidents.length}</dd>
         </dl>
-        {contrib && inSector ? (
+        {contrib && inSector && contrib.sector_points == null ? (
+          // Live, but the index cannot measure it: "Contributes 0.00 points ... 0.00% of that
+          // sector's capacity base" described a measurement that was never made (iteration 24).
+          <p className="lede warn-text">
+            Live recorded disruption in
+            {" "}{bundle.taxonomy.sectors[inSector] ?? titleCase(inSector)}, but{" "}
+            {contrib.mechanism === "unscored"
+              ? "recorded, not scored: this sector has no capacity base, so the facility adds nothing to the index. Excluded is not zero."
+              : "this facility has no capacity figure, so it is not measured against the sector's capacity base and adds nothing to the index. Not measured is not zero."}
+            {" "}Its impairment weight is
+            {" "}<span className="mono">{contrib.impairment_weight.toFixed(3)}</span>.
+          </p>
+        ) : contrib && inSector ? (
           <p className="lede">
             Contributes <span className="mono">{fmtNum(contrib.sector_points, 2)}</span> points to
             {" "}{bundle.taxonomy.sectors[inSector] ?? titleCase(inSector)}:{" "}
@@ -1007,7 +1037,9 @@ function BuildLedgerView({
                   )}
                 </span>
                 <span className="contrib-math mono">
-                  {fmtNum(r.sector_points_before, 2)} → {fmtNum(r.sector_points_after, 2)}
+                  {r.sector_points_before == null ? "not measured" : fmtNum(r.sector_points_before, 2)}
+                  {" → "}
+                  {r.sector_points_after == null ? "not measured" : fmtNum(r.sector_points_after, 2)}
                 </span>
                 <span className="contrib-pts mono">{fmtDelta(r.delta)}</span>
               </button>
