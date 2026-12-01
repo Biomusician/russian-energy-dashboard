@@ -1,12 +1,17 @@
-# Research coverage across the six systems (iteration 18)
+# Research coverage of the country systems
 
 **SOURCE FRESHNESS IS NOT RESEARCH COMPLETENESS.** This page answers one question for each system:
 how was its record of events searched for? Whether its sources are current is a separate question,
 answered on each country page. It carries process facts only and is dated.
 
-*State as of 2026-11-10.* The Gulf systems' coverage is in [GULF_RESEARCH_COVERAGE.md](GULF_RESEARCH_COVERAGE.md);
-the iteration-20 continuation pass is summarised in [ITERATION_20_REVIEW.md](ITERATION_20_REVIEW.md). Each country
-page carries the live state.
+*Lane states as the curated research logs stand after the iteration-18 pass of 2026-11-10, the last
+systematic pass of Canada, China, India and the United States. The later passes logged for Canada,
+China and the United States (iterations 23 and 24) were targeted re-readings and re-sourcings of
+published or held records, ran no search for new events and declare no lanes. Each country page shows the live state lane by lane
+under Research coverage; if a later systematic pass is logged, the country page is right and this
+page is stale until it is updated (a test compares the table below with the logs).* Saudi Arabia,
+the fifth of the original country systems, is researched with the Gulf systems since iteration 19:
+its lanes are in [GULF_RESEARCH_COVERAGE.md](GULF_RESEARCH_COVERAGE.md).
 
 ## The coverage model
 
@@ -16,22 +21,34 @@ allows (`source_window`: `current_through_end_date`, `publisher_not_yet_released
 `no_census_exists`, `rolling_archive_gap`, `unknown`). There is no percentage: a lane waiting on a
 publisher and a lane that ran two of ninety queries must not add up to one number. A declared query
 set is never a census. A lane stopped by this pass's own search allowance says so with `stopped_by`.
+A reader is told one state computed from the two (`lane_summary_state`), in the terms of
+`web/src/global/laneCoverage.ts`.
 
-## The five country systems
+## The four country systems outside the Gulf
 
 **The 2026-11-10 pass stopped early.** A shared limit of 200 web searches per turn was reached. It
 was not worked around. Each lane states what did not run.
 
-| System | Lanes | Executed as far as declared | Of which carried from an earlier pass | Stopped by the search limit | Detail |
-|---|---|---|---|---|---|
-| Canada | 8 | 2 | 2 | 2 | [CA_LANE_PASS_18](countries/CA_LANE_PASS_18.md) |
-| China | 6 | 4 | 0 | 1 | [CN_LANE_PASS_18](countries/CN_LANE_PASS_18.md) |
-| India | 7 | 0 | 0 | 4 | [IN_LANE_PASS_18](countries/IN_LANE_PASS_18.md) |
-| Saudi Arabia | 5 | 0 | 0 | 3 | [SA_LANE_PASS_18](countries/SA_LANE_PASS_18.md) |
-| United States | 9 | 3 | 2 | 2 | [US_LANE_PASS_18](countries/US_LANE_PASS_18.md) |
+| System | Searched through the publisher's latest release | Planned searches run (not exhaustive) | Partly searched | Stopped at this site's search limit | Source unavailable | Detail |
+|---|---|---|---|---|---|---|
+| Canada | CG1, CG2 | none | CH1, CL1, CU1 | CG3, CR1 | CP1 | [CA_LANE_PASS_18](countries/CA_LANE_PASS_18.md) |
+| China | CN1 | CN3, CN5, CN6 | none | none | CN2, CN4 | [CN_LANE_PASS_18](countries/CN_LANE_PASS_18.md) |
+| India | none | none | IN5 | IN4, IN6 | IN1, IN2, IN3, IN7 | [IN_LANE_PASS_18](countries/IN_LANE_PASS_18.md) |
+| United States | G1, H2 | C1 | H1 | L1, R1 | G2, P1, U1 | [US_LANE_PASS_18](countries/US_LANE_PASS_18.md) |
 
-"Executed as far as declared" is not complete knowledge. The per-lane tables and limitations are in
-each country's Part B, and on the country page under Research coverage.
+No lane of these four reads "Every published item read" or "Not started". None of the states is
+complete knowledge: "Searched through the publisher's latest release" waits on the publisher's next
+release, and "Planned searches run" has no complete list behind it. The per-lane tables and
+limitations are in each country's lane-pass document, and on the country page under Research
+coverage.
+
+Two lanes ran short of their declared queries with no stop recorded: Canada CU1 and CL1. Their logs
+name the queries that did not run but not why, and say so; neither is marked as stopped by the
+search limit, because nothing in the log shows that it was.
+
+US H1's lane entry is the iteration-18 one. The iteration-24 re-sourcing opened DOE situation
+reports for records already held; it is logged as a targeted pass, not as H1 lane work, and the
+lane's state changes only with a new systematic pass.
 
 ## The theatre
 
@@ -41,12 +58,10 @@ stated as a ratio in the ribbon (enumerated oil strikes against reported). That 
 different measure from 7B and is not comparable with it. Iteration 17 gathered no new tactical
 detail for the theatre; it reviewed only what was already published.
 
-## How the search was done in iteration 17, honestly
+## How the search was done in iteration 17 (a record of that pass)
 
 - **Search budget.** Each research agent had a fixed personal search cap (15 to 30 searches)
-  and wrote its lane log after every source family, so a cap hit lost nothing already done. The
-  caps, not the sources, are why US L1, Canada CU1 and CL1, China CN4 to CN6 and India IN5 and
-  IN6 are short.
+  and wrote its lane log after every source family, so a cap hit lost nothing already done.
 - **Refused access is never worked around.** Grid-India and the RLDCs, Tadawul, OPEC's MOMR
   archive, BSEE, PHMSA's incident files, TSB, ferc.gov and several news sites refused automated access. Each is recorded
   as a reason, not bypassed.
@@ -55,12 +70,21 @@ detail for the theatre; it reviewed only what was already published.
   3 held. The reviewers were separate model sessions: independent in context and
   evidence-reading, not in model.
 
-## Order of work before Wave 2
+## Order of work
 
-1. The lanes stopped by a search cap, not by a source: US L1, Canada CU1 and CL1, China CN4 to
-   CN6, India IN5 and IN6.
-2. The owner's rulings on query-set lanes and annual-publication lanes, which decide whether any
-   lane can ever read "complete".
-3. Re-run US G1, G2, H1 and H2, Canada CG2 and CH1 when their 2026 data is published.
-4. India's census lane from a network that Grid-India does not refuse, or by the owner's
-   decision that RPC minutes are an acceptable proxy.
+Read from the lane states above; it ranks lanes by what blocks them, never by country or by how many
+records a lane might yield.
+
+1. **Lanes stopped by this site's own search limit**, which can be resumed as declared: Canada CG3
+   and CR1, India IN4 and IN6, US L1 and R1. Then the two lanes short of declared queries with no
+   recorded stop, Canada CU1 and CL1 (CL1's plan names a terminal under its former name, Canaport,
+   now Saint John LNG).
+2. **Owner rulings that decide whether a lane can ever be run in full:** China CN2 requires English
+   but declares no English query; US L1 counts queries for terminals not operating in the window,
+   which can never run; India IN1 (whether RPC minutes are an acceptable proxy for the refused
+   Grid-India universe).
+3. **Lanes waiting on a publisher**, re-run when the next release appears: Canada CG1, CG2 and CH1,
+   China CN1, US G1 and H2.
+4. **Sources that refuse an automated reader** and need a person in a browser, a legitimately
+   published mirror, or a re-declared universe: India IN2 (PIB) and IN7 (the five credited outlets),
+   Grid-India and the RLDCs, TSB, ferc.gov, BSEE and PHMSA's incident files. None is worked around.
