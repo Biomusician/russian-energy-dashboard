@@ -315,7 +315,9 @@ def test_h09_the_index_and_recovery_help_is_reachable_on_a_phone_and_from_the_in
 
 def test_an09_the_ribbon_peak_is_labelled_as_the_weekly_reconstructions():
     ribbon = _code("components/Ribbon.tsx")
-    assert "title={`The highest point of the weekly reconstruction to date" in ribbon
+    # Iteration 24 (UX-07): the explanation is visible text a tap away, no longer a tooltip.
+    assert "`The highest point of the weekly reconstruction to date" in ribbon
+    assert "title={`The highest point" not in ribbon
     assert ">weekly peak<" in ribbon and "highest value of the index to date" not in ribbon
 
 

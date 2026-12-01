@@ -1,5 +1,6 @@
 /** Shareable deep-link state (§20-22). The full analyst view — choropleth surface, activity
- *  window, timeline position, selected region, layer toggles, filter subsets, and camera — is
+ *  window, timeline position, selected region, layer toggles, filter subsets, camera and, since
+ *  iteration 24, the open Evidence Inspector ("Why this number?") — is
  *  encoded into the URL query so a link reproduces exactly what the sender was looking at, and
  *  a bookmark survives a reload. Encoding rules:
  *    - only NON-DEFAULT values are written, so an untouched dashboard keeps a clean URL;
@@ -32,7 +33,13 @@ export interface DeepLink {
   showOilNetwork?: boolean;
   camera?: CameraState;
   compare?: string[];
+  /** The open Evidence Inspector (iteration 24, UX-06), as `inspectorLink.ts` names it. */
+  why?: string;
 }
+
+/** What `why=` may hold: the index, the build ledger, data quality, a sector or a region. Anything
+ *  else is dropped on read; whether the sector or region exists is checked against the bundle. */
+const WHY = /^(index|build|quality|sector:[a-z_]+|region:[A-Za-z0-9-]+)$/;
 
 const METRIC_CODE: Record<Metric, string> = {
   esdi: "esdi",
@@ -81,6 +88,9 @@ export function encodeDeepLink(
     showOilNetwork: boolean;
     camera: CameraState | null;
     compare: string[];
+    /** The open Inspector's link name, or null when it is closed (or opened somewhere a link does
+     *  not reach). Optional so a caller that predates it writes no `why`. */
+    why?: string | null;
   },
 ): string {
   const p = new URLSearchParams();
@@ -114,6 +124,7 @@ export function encodeDeepLink(
     p.set("cam", `${v.camera.lng.toFixed(3)},${v.camera.lat.toFixed(3)},${v.camera.zoom.toFixed(2)}`);
   }
   if (v.compare.length) p.set("cmp", v.compare.join(","));
+  if (v.why && WHY.test(v.why)) p.set("why", v.why);
   return p.toString();
 }
 
@@ -172,6 +183,8 @@ export function decodeDeepLink(search: string): DeepLink {
     // De-duplicate before capping, so "A,A,A,B" keeps two regions rather than one.
     out.compare = [...new Set(cmp.split(",").map((s) => s.trim()).filter(Boolean))].slice(0, 3);
   }
+  const why = p.get("why");
+  if (why && WHY.test(why)) out.why = why;
   return out;
 }
 

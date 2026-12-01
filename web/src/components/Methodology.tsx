@@ -284,7 +284,11 @@ export default function Methodology({ bundle, onClose }: { bundle: Bundle; onClo
                 <b>The assumption the headline rests on.</b> Impairment decays on a{" "}
                 <i>modelled</i> reconstitution horizon — {h.declared_refinery_horizon_days} days
                 for a refinery — and no source says a struck refinery is substantially restored
-                after that long.{" "}
+                after that long. The horizon is not the half-life: the decay halves a contribution
+                {h.declared_refinery_half_life_days != null
+                  ? <> every {fmtNum(h.declared_refinery_half_life_days, 0)} days for a refinery</>
+                  : <> on a half-life derived from the horizon</>}, so that only a small residual is
+                left at the horizon.{" "}
                 {total > 0 && (
                   <>
                     {modelled} of {total} live facilities decay on that assumption rather than on

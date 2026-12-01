@@ -219,6 +219,15 @@ export const GLOSSARY: GlossaryEntry[] = [
     see: "esdi",
   },
   {
+    // Iteration 24 (UX-10): searching "recovery horizon" or "half-life" found nothing, and the one
+    // place that named the horizon did not say it was not the half-life.
+    id: "recovery-horizon",
+    term: "Recovery horizon and half-life",
+    aliases: ["recovery horizon", "horizon", "half-life", "decay", "fading", "recovery assumption", "modelled horizon"],
+    plain: "In Russia, Belarus & Crimea each disruption's part of the index fades over time at a half-life: after that many days, half of it is left. The half-life is set from a recovery horizon, the time from disruption to substantial restoration, so that only a small residual is left at the horizon. A horizon is not a reported repair time. Where no source reports a restoration or an estimate, the horizon is a modelled assumption for that type of facility.",
+    see: "esdi",
+  },
+  {
     id: "reported-effect",
     term: "Reported effect",
     aliases: ["effect", "quantified", "described", "what happened", "consequence"],

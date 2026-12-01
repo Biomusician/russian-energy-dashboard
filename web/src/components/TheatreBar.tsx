@@ -11,6 +11,7 @@ import SystemSwitcher from "../global/SystemSwitcher";
 import { loadManifest } from "../global/manifest";
 import { compareHref, navigate, navigateCompare, navigateTo } from "../global/router";
 import { helpHref } from "../global/help/anchors";
+import { CopyLinkButton } from "../global/CopyLink";
 import { MODES, MODE_LABEL, type TheatreMode } from "../theatreMode";
 
 /** The theatre's reader-facing name. Read from the manifest so the header, the system picker
@@ -152,6 +153,11 @@ export default function TheatreBar({
            }}>
           Help
         </a>
+        {/* Iteration 24 (UX-06): Help promised a copy-link control on every page, and the theatre had
+            none. The address already holds the view, an open "Why this number?" included (App.tsx).
+            Stays open after copying, so its confirmation can be read; floating, so that confirmation
+            does not wrap the bar. An open panel has its own copy control (Inspector.tsx). */}
+        <CopyLinkButton floating />
       </div>
     </div>
   );

@@ -60,7 +60,6 @@ export default function ComparisonTray({
       <div className="compare-cols">
         {cols.map(({ code, snap, series, esdiNow, change, topSector, occupied, zeroWhy }) => {
           const color = occupied ? "var(--violet)" : severityColor(esdiNow);
-          const changeColor = change > 0.05 ? "#e08a5a" : change < -0.05 ? "#4a9fd4" : "var(--text-dim)";
           return (
             <div key={code} className="compare-col">
               <div className="compare-col-head">
@@ -79,7 +78,7 @@ export default function ComparisonTray({
               )}
               <Sparkline values={(series ?? []).slice(0, step + 1)} markIndex={step} width={150} height={30} color={color} ariaLabel={`${snap?.name ?? code} ESDI trajectory`} />
               <div className="compare-kv" title={`Weekly series: compared with ${ref.comparisonDate}, ${ref.actualComparisonDays} days back.`}>
-                <span>90-day change</span><span className="num" style={{ color: changeColor }}>{fmtDelta(change)}</span>
+                <span>90-day change</span><span className="num" style={{ color: "var(--text)" }}>{fmtDelta(change)}</span>
               </div>
               <div className="compare-kv"><span>Events to date</span><span className="num">{snap?.incident_count ?? 0}</span></div>
               <div className="compare-kv" title="Facilities still in the index with no full-restoration report by the status cut-off: a model count, counted at the publication date. Not facilities known to be down now."><span>Still in the index</span><span className="num">{snap?.unresolved_count ?? 0}</span></div>

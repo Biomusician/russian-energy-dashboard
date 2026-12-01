@@ -10,6 +10,7 @@ import Dossier from "./components/Dossier";
 import Timeline from "./components/Timeline";
 import Methodology from "./components/Methodology";
 import Inspector, { type InspectTarget } from "./components/Inspector";
+import { inspectorFromLink, inspectorLink } from "./inspectorLink";
 import type { CompareState } from "./components/Comparison";
 import Briefing, { type ExportSize } from "./components/Briefing";
 import {
@@ -202,7 +203,11 @@ export default function App() {
         setBundle(b);
         // Open at the deep-linked date if any, else at the present — the question a monitoring
         // dashboard is usually asked; the scrubber is there to walk backwards.
-        setStep(initial.date ? stepFor(b.national.dates, initial.date) : b.national.dates.length - 1);
+        const openStep = initial.date ? stepFor(b.national.dates, initial.date) : b.national.dates.length - 1;
+        setStep(openStep);
+        // A link made with "Why this number?" open reopens it (iteration 24, UX-06).
+        const linked = inspectorFromLink(initial.why, b, openStep);
+        if (linked) setInspect([linked]);
         // A deep-linked region that no longer exists (renamed, rescoped, or simply mistyped) is
         // dropped rather than left selected — a dossier for a phantom region is worse than none.
         // `has`, not `regions[code]`: a plain-object lookup reaches Object.prototype, so
@@ -351,12 +356,13 @@ export default function App() {
       showOilNetwork: filters.showOilNetwork,
       camera,
       compare: compareRegions,
+      why: inspectorLink(inspect),
     });
     // `sys=ru` leads every theatre URL (iteration 14). A bare URL now opens the global home, so
     // without it the theatre's own default view would reload as a different page. Links made
     // before iteration 14 carry no `sys` and still open here: see global/router.ts.
     window.history.replaceState(null, "", `${window.location.pathname}?sys=ru${q ? `&${q}` : ""}`);
-  }, [bundle, filters, selected, step, camera, compareRegions]);
+  }, [bundle, filters, selected, step, camera, compareRegions, inspect]);
 
   // --- responsive layout (hotfix) ---------------------------------------------------------
   // The mode is imposed by the viewport; map focus is chosen by the user. Kept as two separate

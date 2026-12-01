@@ -1,0 +1,16 @@
+/* "Copy view link" (global/CopyLink.tsx), on the site bar, in the theatre's tools and in the
+   Evidence Inspector's head. */
+.copy-link { display: inline-flex; align-items: center; gap: 6px; }
+.copy-link-msg { color: var(--text-dim); }
+.copy-link-msg:empty { display: none; }
+/* Floating: the confirmation sits under the button and takes no room in the row, so a bar that
+   just fits on one line does not wrap (and move the map) for the five seconds it shows. Above the
+   drawers (30-43), below a modal's scrim (60): opening "Why this number?" within the five seconds
+   must not leave the bar's confirmation over the panel. */
+.copy-link.floating { position: relative; }
+.copy-link.floating .copy-link-msg {
+  position: absolute; top: calc(100% + 4px); right: 0; z-index: 50;
+  width: max-content; max-width: min(300px, calc(100vw - 32px));
+  padding: 4px 8px; background: var(--bg-panel-2); border: 1px solid var(--line);
+  border-radius: var(--radius); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); color: var(--text);
+}

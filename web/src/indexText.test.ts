@@ -130,4 +130,25 @@ describe("horizonSensitivityText", () => {
     expect(horizonSensitivityText(null)).toBeNull();
     expect(horizonSensitivityText(undefined)).toBeNull();
   });
+
+  // Iteration 24 (UX-10): "a modelled recovery horizon (150 days for a refinery)" read as a repair
+  // time or as the half-life. The decay is a half-life; the sentence says so, with served figures.
+  it("names the served half-life, and never reads as a repair time", () => {
+    const s = horizonSensitivityText({ declared_refinery_horizon_days: 150, declared_refinery_half_life_days: 45.2,
+      reconstitution_residual: 0.1, declared_esdi: 4.99, esdi_range: [1.12, 12.7], evidence_kind_counts: { modelled: 48 } })!;
+    expect(s).toContain("modelled half-life");
+    expect(s).toContain("halves every 45 days");
+    expect(s).toContain("10% of it is left after 150 days");
+    expect(s).toContain("not a reported repair time");
+    expect(s).toContain("1.1 to 12.7");
+    expect(s).not.toMatch(/recover\w* in \d+ days|\(\d+ days for a refinery\)/);
+  });
+
+  it("names no half-life figure when the build serves none, rather than working one out", () => {
+    const s = horizonSensitivityText({ declared_refinery_horizon_days: 150, declared_esdi: 4.99, esdi_range: [1.12, 12.7] })!;
+    expect(s).toContain("modelled half-life");
+    expect(s).toContain("after 150 days");
+    expect(s).not.toMatch(/halves every/);
+    expect(s).toMatch(/^Facilities fade/);
+  });
 });

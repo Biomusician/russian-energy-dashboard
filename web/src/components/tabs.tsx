@@ -95,7 +95,8 @@ function TrajectorySpark({ series, dates, step, color }: { series: number[] | un
   const ref = windowRef(dates, step, 90);
   const change = now - (series[ref.comparisonStep] ?? 0);
   const peak = Math.max(...upto);
-  const changeColor = change > 0.05 ? "#e08a5a" : change < -0.05 ? "#4a9fd4" : "var(--text-dim)";
+  // The change is drawn in the neutral text colour, rising or falling (iteration 24, UX-09): a calm
+  // colour for a fall read as repair, and most of a fall is modelled decay. The sign carries direction.
   return (
     <div style={{ padding: "10px 14px", borderBottom: "1px solid var(--line-soft)" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 5 }}>
@@ -105,7 +106,7 @@ function TrajectorySpark({ series, dates, step, color }: { series: number[] | un
       <Sparkline values={upto} markIndex={step} color={color ?? "var(--accent)"} ariaLabel="ESDI trajectory" />
       <div style={{ display: "flex", gap: 16, marginTop: 6, fontSize: 10.5, color: "var(--text-dim)" }}>
         <span title={`Weekly series: compared with ${fmtDate(ref.comparisonDate)}, ${ref.actualComparisonDays} days back.`}>
-          90-day change <span className="num" style={{ color: changeColor }}>{fmtDelta(change)}</span>
+          90-day change <span className="num" style={{ color: "var(--text)" }}>{fmtDelta(change)}</span>
         </span>
         <span>peak to date <span className="num">{fmtNum(peak, 1)}</span></span>
       </div>
@@ -161,7 +162,6 @@ export function WhatChangedTab(p: TabProps) {
   const esdiNow = series?.[step] ?? 0;
   const esdiThen = series?.[ref.comparisonStep] ?? 0;
   const esdiDelta = esdiNow - esdiThen;
-  const deltaColor = esdiDelta > 0.05 ? "#e08a5a" : esdiDelta < -0.05 ? "#4a9fd4" : "var(--text-dim)";
 
   return (
     <>
@@ -278,7 +278,7 @@ export function WhatChangedTab(p: TabProps) {
           v={<span className="num">{fmtNum(esdiThen, 2)}</span>}
           hint={`The index series is weekly, so the nearest earlier step to ${win} days back is used.`}
         />
-        <KV k="Change over the window" v={<span className="num" style={{ color: deltaColor }}>{fmtDelta(esdiDelta)}</span>} />
+        <KV k="Change over the window" v={<span className="num" style={{ color: "var(--text)" }}>{fmtDelta(esdiDelta)}</span>} />
         <Note>
           {/* Never assert an exact 30/90-day observation when the weekly series resolved to a
               different span — say the real one. */}

@@ -223,3 +223,23 @@ describe("values that are keys on Object.prototype", () => {
     }
   });
 });
+
+// Iteration 24 (UX-06): an open "Why this number?" travels in the link as `why=`.
+describe("the open Evidence Inspector in the link", () => {
+  it("writes why= only while the panel is open, and reads back what it wrote", () => {
+    expect(encodeDeepLink(baseView({ why: null }))).toBe("");
+    expect(encodeDeepLink(baseView())).toBe("");
+    for (const why of ["index", "build", "quality", "sector:refining", "region:RU-PER"]) {
+      const q = encodeDeepLink(baseView({ why }));
+      expect(new URLSearchParams(q).get("why")).toBe(why);
+      expect(decodeDeepLink(q).why).toBe(why);
+    }
+  });
+
+  it("drops a why= it does not recognise, on the way in and on the way out", () => {
+    for (const bad of ["", "headline", "facility:x", "sector:", "sector:Refining<", "index;x", "constructor"]) {
+      expect(decodeDeepLink(`why=${encodeURIComponent(bad)}`).why).toBeUndefined();
+      expect(encodeDeepLink(baseView({ why: bad }))).toBe("");
+    }
+  });
+});
