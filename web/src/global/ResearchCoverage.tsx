@@ -8,7 +8,7 @@ import {
 import { readerText } from "./readerText";
 import { inSentence } from "./countryCopy";
 import {
-  COVERAGE_STATES, COVERAGE_STATE_MEANING, LANE_STATE_LABEL, UNIVERSE_TEXT, countStates, coverageSummary,
+  COVERAGE_STATES, COVERAGE_STATE_MEANING, LANE_STATE_LABEL, UNIVERSE_TEXT, countStates, coverageSummary, coveredThroughLine,
   isCampaignRestricted, latestLanes, missingLanguages, passOutcomeText, reviewLine, workDone,
   type CoverageState, type LaneRow,
 } from "./laneCoverage";
@@ -31,6 +31,7 @@ export default function ResearchCoverage({ bundle }: { bundle: CountryBundle }) 
   const rf = s.research_freshness;
   const rows = latestLanes(passes);
   const counts = countStates(rows);
+  const covered = coveredThroughLine(rows);
   const restricted = isCampaignRestricted(s);
   const review = reviewLine(s);
   const today = localISODate(new Date());
@@ -54,6 +55,7 @@ export default function ResearchCoverage({ bundle }: { bundle: CountryBundle }) 
 
       <div className="rc-overview">
         <p className="rc-summary-line">{coverageSummary(rows, passes.length)}</p>
+        {covered && <p className="small rc-covered" data-testid="rc-covered">{covered}</p>}
         {review && <p className="small rc-review">{review}</p>}
         {rf.coverage_window && rf.last_systematic_pass && (
           <p className="small">Search period {fmtDate(rf.coverage_window[0])} – {fmtDate(rf.coverage_window[1])};
@@ -100,6 +102,11 @@ export default function ResearchCoverage({ bundle }: { bundle: CountryBundle }) 
               </div>
             ))}
           </dl>
+          {/* Group or source? A group's note can say one source in it refused access while the group's
+              state is not "Source unavailable" (iteration 24, UX-08): said here, once. */}
+          <p className="small rc-scope">Each state describes a source group as a whole. A group is “{LANE_STATE_LABEL.blocked_by_source}”
+            when what it searches could not be read. A group in another state can still name, under “What limited it”, one
+            source inside it that refused automated access: that source is unread, and the group's state describes the searches that did run.</p>
           <p className="small dim">No percentage, score or "complete" count is given on purpose: a group waiting on a
             publisher, a group that ran a few of its searches and a group whose planned searches all ran are different
             states and do not add up to one number.</p>
@@ -213,7 +220,7 @@ function LaneCard({ row, systemId, newestPassDate }: { row: LaneRow; systemId: s
         <div><dt>Covered through</dt><dd>{l.covered_through ? fmtDate(l.covered_through) : "No date was reached in full"}</dd></div>
         <div><dt>What the source allows</dt><dd>{labelFor(LANE_WINDOW_LABEL, l.source_window ?? "unknown")}</dd></div>
         {(row.pass.date !== newestPassDate || l.carried_forward) && (
-          <div><dt>Logged in</dt><dd>The pass of {fmtDate(row.pass.date)}{l.carried_forward ? ", carried forward with no new work" : ""}</dd></div>
+          <div><dt>Recorded in pass</dt><dd>The pass of {fmtDate(row.pass.date)}{l.carried_forward ? ", carried forward with no new work" : ""}</dd></div>
         )}
       </dl>
       {l.limitation && <p className="small rc-note"><span className="rc-note-label">What limited it:</span> {readerText(l.limitation)}</p>}

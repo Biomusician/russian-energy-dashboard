@@ -68,6 +68,11 @@
 .rf-sheet-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-top: 1px solid var(--line-soft); padding: 10px 0 4px; position: sticky; bottom: -14px; background: var(--bg-panel); z-index: 1; }
 .rf-sheet-foot p { flex: 1 1 100%; margin: 0; color: var(--text); }
 .rf-sheet-done { border-color: var(--accent-dim); color: var(--accent); }
+/* A long list in the sheet (the atlas's countries): closed until asked for (iteration 24). */
+.rf-long > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--accent); font-size: 13px; }
+/* Where the records this list does not hold are (a country page's Cause filter). */
+.rf-def-note { margin: 6px 0 0; color: var(--text-dim); max-width: 34em; }
+.rf-def-note button.linkish { font-size: inherit; }
 
 @media (max-width: 600px) {
   .record-export { margin-left: 0; }

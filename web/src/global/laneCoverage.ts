@@ -189,6 +189,54 @@ export function coverageSummary(rows: LaneRow[], passCount: number): string {
   return laneLine(countStates(rows), rows.length);
 }
 
+/** How far each group's search reached, said once in the summary (iteration 24). The groups of one
+ *  pass can reach different dates: a line that gave only the search period hid a group covered
+ *  months short of it. When the dates differ the EARLIEST is named, with its group, so no later date
+ *  of another group can stand in for it; a group that reached no date in full is said apart, never
+ *  folded into a date. Process facts only: a lane id and a date already shown on the group's card.
+ *  Null when no group records a date and none is short of one (nothing to say). */
+export function coveredThroughLine(rows: LaneRow[]): string | null {
+  const dated = rows.filter((r) => typeof r.lane.covered_through === "string" && r.lane.covered_through);
+  const undated = rows.filter((r) => !(typeof r.lane.covered_through === "string" && r.lane.covered_through));
+  const parts: string[] = [];
+  if (dated.length > 0) {
+    const days = dated.map((r) => r.lane.covered_through as string);
+    const earliest = days.reduce((a, b) => (b < a ? b : a));
+    const latest = days.reduce((a, b) => (b > a ? b : a));
+    if (earliest === latest) {
+      parts.push(undated.length === 0
+        ? `Every ${SOURCE_GROUP} is covered through ${fmtDay(earliest)}.`
+        : `Every ${SOURCE_GROUP} that reached a date is covered through ${fmtDay(earliest)}.`);
+    } else {
+      const short = dated.filter((r) => r.lane.covered_through === earliest).map((r) => r.lane.lane);
+      parts.push(`${sourceGroupsCap(dated.length)} reached different dates: the earliest is ${fmtDay(earliest)}`
+        + ` (${short.join(", ")}), the latest ${fmtDay(latest)}. A group is covered only through its own date.`);
+    }
+  }
+  if (undated.length > 0) {
+    const ids = undated.map((r) => r.lane.lane).join(", ");
+    parts.push(undated.length === 1
+      ? `One ${SOURCE_GROUP} reached no date in full (${ids}).`
+      : `${undated.length} ${SOURCE_GROUPS} reached no date in full (${ids}).`);
+  }
+  return parts.length ? parts.join(" ") : null;
+}
+
+function sourceGroupsCap(n: number): string {
+  const s = sourceGroups(n);
+  return `${s.charAt(0).toUpperCase()}${s.slice(1)}`;
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** "14 Jul 2026", from the ISO string itself, as data.ts's fmtDate writes it. Kept here because this
+ *  file runs under plain Node with type imports only. Anything not a day is returned as it came. */
+function fmtDay(iso: string): string {
+  const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(iso);
+  if (!m) return iso;
+  const mon = MONTHS[Number(m[2]) - 1] ?? m[2];
+  return m[3] ? `${Number(m[3])} ${mon} ${m[1]}` : `${mon} ${m[1]}`;
+}
+
 /** True for a system under the attack-campaign publication rule. Any one signal is enough:
  *  restricting more than needed is safe, restricting less is not. */
 export function isCampaignRestricted(sys: Pick<CountrySystem, "research_log" | "publication_policy" | "campaign_state">): boolean {
@@ -214,6 +262,29 @@ export function passOutcomeText(p: ResearchPass, restricted: boolean, current = 
   const o = p.outcome && typeof p.outcome === "object" ? p.outcome : {};
   const parts = Object.entries(o).map(([k, n]) => `${k.replace(/_/g, " ")} ${n}`);
   return parts.length ? parts.join(" · ") : "No counts logged.";
+}
+
+/** The country header's sentence about the latest systematic pass, outside the campaign policy only
+ *  (iteration 24, UX-15). Beside "27 records are published", the old sentence ("looked at 28
+ *  candidates; 17 held, and the rest rejected, duplicates, out of scope or published") read as one
+ *  pass that published 27 of 28. It now names the pass, gives that pass's own accepted count where
+ *  the log has one, and says the published total comes from every pass. */
+export function heldLineText(o: Record<string, number | undefined>, passDate: string, published: number): string {
+  const candidates = o.candidates ?? 0;
+  const held = o.held ?? 0;
+  const accepted = typeof o.accepted === "number" ? o.accepted : null;
+  const parts: string[] = [];
+  if (accepted != null) parts.push(`${accepted} ${accepted === 1 ? "was" : "were"} accepted for publication`);
+  parts.push(held > 0
+    ? `${held} ${held === 1 ? "is" : "are"} not shown because a reviewer, the publication rules or an undecided rule question holds ${held === 1 ? "it" : "them"} back`
+    : "none is held back");
+  // Without an accepted count the pass's published share cannot be separated from the rest.
+  const rest = accepted != null ? "the rest were rejected, duplicates or out of scope"
+    : "the rest were rejected, duplicates, out of scope or published";
+  return `In the latest research pass (${fmtDay(passDate)}), ${candidates} candidate ${candidates === 1 ? "record was" : "records were"} looked at: `
+    + `${parts.join("; ")}; ${rest}.`
+    + (published > 0 ? ` The ${published} published ${published === 1 ? "record comes" : "records come"} from every pass so far, not only this one.` : "")
+    + " See the Research coverage tab.";
 }
 
 /** The review line under the summary: only the fact that review continues, and only where the

@@ -52,9 +52,28 @@ export interface RecordFilterBarProps<R> {
   fixed?: readonly string[];
   /** Controls that belong beside the filters (the export buttons). */
   children?: ReactNode;
+  /** A line under one filter's options, by filter id: where records this list does not hold are
+   *  (a country page's Cause filter points to the impact tab, iteration 24). */
+  defNotes?: Readonly<Record<string, ReactNode>>;
 }
 
-export function RecordFilterBar<R>({ defs, state, onChange, records, shown, today, noun = "published records", notes = [], fixed = [], children }: RecordFilterBarProps<R>) {
+/** More options than this and the phone sheet keeps the list closed until asked for. Above every
+ *  vocabulary's size today (technologies, the longest, has 15); the atlas's country list is far over. */
+export const LONG_LIST = 20;
+
+function isLong<R>(def: FilterDef<R>): def is ChoiceFilter<R> {
+  return def.kind === "choice" && def.options.length > LONG_LIST;
+}
+
+/** The sheet's order: the short groups first, in the definitions' order, then the long lists. On a
+ *  phone every group is stacked, so one long list early pushes every short one screens down. */
+export function sheetOrder<R>(defs: readonly FilterDef<R>[]): FilterDef<R>[] {
+  return [...defs.filter((d) => !isLong(d)), ...defs.filter((d) => isLong(d))];
+}
+
+const NO_NOTES: Readonly<Record<string, ReactNode>> = {};
+
+export function RecordFilterBar<R>({ defs, state, onChange, records, shown, today, noun = "published records", notes = [], fixed = [], children, defNotes = NO_NOTES }: RecordFilterBarProps<R>) {
   const phone = usePhone();
   const [open, setOpen] = useState<string | null>(null);
   const [sheet, setSheet] = useState(false);
@@ -127,7 +146,7 @@ export function RecordFilterBar<R>({ defs, state, onChange, records, shown, toda
         <div className="rf-row" ref={rowRef}>
           {defs.map((def) => (
             <FilterMenu key={def.id} def={def} state={state} onChange={onChange} records={records} defs={defs} today={today}
-                        open={open === def.id} setOpen={(v) => setOpen(v ? def.id : null)} />
+                        open={open === def.id} setOpen={(v) => setOpen(v ? def.id : null)} note={defNotes[def.id]} />
           ))}
           {clearButton}
           {children}
@@ -145,10 +164,21 @@ export function RecordFilterBar<R>({ defs, state, onChange, records, shown, toda
               <h3>Filters</h3>
               <button type="button" className="ghost" onClick={closeSheet}>Done</button>
             </div>
-            {defs.map((def) => (
+            {sheetOrder(defs).map((def) => (
               <fieldset key={def.id} className="rf-group">
                 <legend>{def.label}</legend>
-                <FilterBody def={def} state={state} onChange={onChange} records={records} defs={defs} today={today} />
+                {isLong(def) ? (
+                  // A long list (the atlas's countries, about 80) is closed until asked for, and comes after
+                  // the short groups: open, it put Sector and Cause four screens down (iteration 24, UX-11).
+                  // Open whenever one of its values is chosen, so a chosen filter is never hidden.
+                  <details className="rf-long" open={(state.choices[def.id] ?? []).length > 0}>
+                    <summary>Show {def.options.length} {def.label.toLowerCase()} options</summary>
+                    <FilterBody def={def} state={state} onChange={onChange} records={records} defs={defs} today={today} />
+                  </details>
+                ) : (
+                  <FilterBody def={def} state={state} onChange={onChange} records={records} defs={defs} today={today} />
+                )}
+                {defNotes[def.id] && <p className="rf-def-note small">{defNotes[def.id]}</p>}
               </fieldset>
             ))}
             <div className="rf-sheet-foot">
@@ -187,7 +217,7 @@ function buttonSummary<R>(def: FilterDef<R>, state: FilterState, today: string):
   return `${picked.length} chosen`;
 }
 
-function FilterMenu<R>({ open, setOpen, ...body }: BodyProps<R> & { open: boolean; setOpen: (v: boolean) => void }) {
+function FilterMenu<R>({ open, setOpen, note, ...body }: BodyProps<R> & { open: boolean; setOpen: (v: boolean) => void; note?: ReactNode }) {
   const { def, state, today } = body;
   const toggle = useRef<HTMLButtonElement>(null);
   const panelId = useId();
@@ -203,6 +233,7 @@ function FilterMenu<R>({ open, setOpen, ...body }: BodyProps<R> & { open: boolea
       {open && (
         <div id={panelId} className="rf-panel" role="group" aria-label={`${def.label} filter`}>
           <FilterBody {...body} />
+          {note && <p className="rf-def-note small">{note}</p>}
           <button type="button" className="ghost rf-done" onClick={close}>Done</button>
         </div>
       )}
