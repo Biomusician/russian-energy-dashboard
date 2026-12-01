@@ -123,6 +123,24 @@ html[data-chrome="compact"] .theatre-ribbon .esdi-value { font-size: 34px; line-
 .why-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .hl-scale { display: block; font-size: 11px; line-height: 1.4; color: var(--text-dim); }
 .hl-date { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 11px; color: var(--text-dim); }
+/* UX-07: the peak and the headline's main assumption open their explanation as text (a tooltip is
+   out of reach of touch and keyboard). The peak reads as text with a dotted underline; the note
+   sits under the date line, one at a time. */
+.peak-btn {
+  background: transparent; border: 0; border-radius: 0; padding: 0; margin: 0;
+  font: inherit; color: inherit; cursor: pointer; text-align: left;
+  text-decoration: underline dotted var(--text-faint); text-underline-offset: 2px;
+}
+.peak-btn:hover, .peak-btn[aria-expanded="true"] { color: var(--text); text-decoration-color: var(--accent); }
+.esdi-value-btn {
+  background: transparent; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; line-height: inherit;
+  cursor: pointer; text-decoration: underline dotted var(--text-faint); text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.esdi-value-btn:hover, .esdi-value-btn[aria-expanded="true"] { text-decoration-color: var(--accent); }
+.peak-btn:focus-visible, .esdi-value-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.hl-note { font-size: 11px; line-height: 1.45; color: var(--text-dim); border-left: 2px solid var(--amber);
+           padding: 2px 8px; max-width: 62ch; }
 
 .known-block {
   display: flex;
@@ -230,6 +248,13 @@ html[data-briefing="on"] .brief-panel { grid-area: map; }
    on top of it. */
 html[data-briefing="on"] .map-legend { top: 72px; right: 12px; left: auto; bottom: auto; }
 
+/* Iteration 24 (UX-06): "Copy view link" joined the tools, and at 1600 px the bar wrapped to a second
+   row (31 px less map). Below 1700 px the picker's visible "Monitored system" label gives way, as it
+   already did below 1280; the select keeps the name as its aria-label and shows the system's name. */
+@media (max-width: 1699px) {
+  .theatre-bar .sys-switch .eyebrow { display: none; }
+}
+
 /* ---------- medium widths: tools fold behind one toggle ---------- */
 @media (max-width: 1279px) {
   .tb-tools-toggle {
@@ -268,6 +293,8 @@ html[data-briefing="on"] .map-legend { top: 72px; right: 12px; left: auto; botto
   }
   .tb-tools.open { display: flex; }
   .tb-tools button.ghost, .tb-tools .tb-link { text-align: left; padding: 7px 10px; font-size: 12px; }
+  .tb-tools .copy-link { flex-direction: column; align-items: stretch; }
+  .tb-tools .copy-link-msg { max-width: 220px; padding: 0 2px; }
 }
 
 /* ---------- phones ---------- */
@@ -284,7 +311,16 @@ html[data-briefing="on"] .map-legend { top: 72px; right: 12px; left: auto; botto
   .mode-switch .ms-short { display: inline; }
   .tb-tools-toggle { order: 2; }
 
-  .hl-block { flex: 1 1 100%; max-width: none; border-right: 0; padding: 6px 12px; gap: 10px; }
+  /* UX-07: the value takes the left column for the name and scale lines only; the date lines run
+     the full width under it, so the peak keeps "(reconstructed)" and its date in a wide font
+     without the header passing its cap. `display: contents` lifts the meta lines into this grid. */
+  .hl-block { flex: 1 1 100%; max-width: none; border-right: 0; padding: 6px 12px;
+              display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 3px 10px; }
+  .theatre-ribbon .esdi-meta { display: contents; }
+  .theatre-ribbon .esdi-value { grid-column: 1; grid-row: 1 / span 2; }
+  .hl-name, .hl-scale { grid-column: 2; }
+  .hl-date, .reconstruction-tag, .hl-note { grid-column: 1 / -1; }
+  .hl-date .peak-btn { order: 3; flex-basis: 100%; }
   .theatre-ribbon .esdi-value,
   html[data-chrome="compact"] .theatre-ribbon .esdi-value { font-size: 30px; }
   .known-block { flex: 1 1 100%; max-width: none; border-right: 0; border-top: 1px solid var(--line-soft); padding: 5px 12px; gap: 12px; }
@@ -295,13 +331,11 @@ html[data-briefing="on"] .map-legend { top: 72px; right: 12px; left: auto; botto
      line moves to the tooltip and to Methodology's summary, so the map keeps the screen. */
   .known-label { display: none; }
   .hl-block .eyebrow { letter-spacing: 0.1em; }
-  /* The date line must hold the freshness label and the peak on one row at 303 px in any font:
-     with a wide fallback font "peak to date" pushed the peak to its own line and the header past
-     its cap (iteration-21 release). The full phrase stays in the text and the tooltip. */
-  .hl-date { font-size: 10.5px; }
-  .peak-long { display: none; }
-  /* AN-09: "weekly peak" costs the width the peak's date used to take; the date stays in the tooltip. */
-  .peak-date { display: none; }
+  /* The date and the change since the last build share the first full-width row; the peak, with
+     its qualifier and date (UX-07: both used to be hidden here), has the second. The peak is a
+     one-line target under 24 px tall, so the rows are 6 px apart: a 24 px circle on it then reaches
+     no other control (WCAG 2.5.8's spacing rule). */
+  .hl-date { font-size: 10.5px; row-gap: 6px; }
 }
 .ribbon-more-toggle { display: none; }
 /* Between phone and wide desktop the headline, both ratios and the sector toggle share one row.

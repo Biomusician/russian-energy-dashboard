@@ -88,6 +88,13 @@ export default function Ribbon({
   // toggle and always shows the row on wider screens).
   const [detailOpen, setDetailOpen] = useState(false);
   const explainHeadline = () => onExplain(isLatest ? { kind: "headline" } : { kind: "historical", step });
+  // Iteration 24 (UX-07): the peak's explanation and the headline's main assumption lived only in
+  // title attributes, which a touch screen (and a keyboard) cannot reach. Each now has a button that
+  // opens the same words as visible text under the date line; one note at a time.
+  const [note, setNote] = useState<"peak" | "assumption" | null>(null);
+  const toggleNote = (n: "peak" | "assumption") => setNote((cur) => (cur === n ? null : n));
+  const assumption = isLatest && esdi != null ? horizonSensitivityText(snapshot.recovery_horizon_sensitivity) : null;
+  const peakNote = peak ? `The highest point of the weekly reconstruction to date, at ${fmtDate(peak.date)}: today's evidence and method applied at weekly steps, not a value the site published on that date.` : null;
 
   const tools: TheatreTool[] = [];
   if (onCompare) tools.push({ label: "Compare dates", pressedLabel: "✓ comparing dates", onClick: onCompare, pressed: !!comparing });
@@ -106,7 +113,15 @@ export default function Ribbon({
           <div className="esdi-value" style={{ color: esdi == null ? "var(--text-faint)" : severityColor(esdi) }}
                title={esdi == null ? "No index value exists for this date."
                  : isLatest ? horizonSensitivityText(snapshot.recovery_horizon_sensitivity) ?? undefined : undefined}>
-            {fmtNum(esdi, 1)}
+            {/* UX-07: the same sentence one tap away, as text: a phone cannot hover. The dotted
+                underline is this header's mark for "tap to explain", as on the peak. */}
+            {assumption ? (
+              <button type="button" className="esdi-value-btn" aria-expanded={note === "assumption"}
+                      aria-controls="hl-note" aria-label={`${fmtNum(esdi, 1)}: the key assumption behind the index`}
+                      onClick={() => toggleNote("assumption")}>
+                {fmtNum(esdi, 1)}
+              </button>
+            ) : fmtNum(esdi, 1)}
           </div>
           <div className="esdi-meta">
             <p className="hl-name">
@@ -139,10 +154,18 @@ export default function Ribbon({
                 )}
               </span>
               {/* AN-09: the series is a weekly reconstruction (today's evidence and method at weekly
-                  steps), so its highest point is not a value the site published on that date. On a phone
-                  the date moves to the tooltip, so "weekly" fits the header's cap in a wide font. */}
-              {peak && <span title={`The highest point of the weekly reconstruction to date, at ${fmtDate(peak.date)}: today's evidence and method applied at weekly steps, not a value the site published on that date.`}>weekly peak<span className="peak-long"> (reconstructed)</span> <span className="num">{fmtNum(peak.value, 1)}</span><span className="peak-date"> ({fmtDate(peak.date)})</span></span>}
+                  steps), so its highest point is not a value the site published on that date. UX-07:
+                  the qualifier and the date are shown at every width (on a phone the peak takes a
+                  row of its own, theatre.css), and the explanation opens as text, never a tooltip. */}
+              {peak && <button type="button" className="peak-btn" aria-expanded={note === "peak"} aria-controls="hl-note" onClick={() => toggleNote("peak")}>weekly peak<span className="peak-long"> (reconstructed)</span> <span className="num">{fmtNum(peak.value, 1)}</span><span className="peak-date"> ({fmtDate(peak.date)})</span></button>}
               <BuildDelta bundle={bundle} isLatest={isLatest} onExplain={onExplain} />
+            </p>
+            {/* Always in the DOM so both buttons' aria-controls name a real element. */}
+            <p id="hl-note" className="hl-note" hidden={!note}>
+              {note && <>
+                {note === "peak" ? peakNote : assumption}
+                {" "}<LearnMore anchor={note === "peak" ? "history" : "g-recovery-horizon"} />
+              </>}
             </p>
             {/* Iteration 16: a past date on this ribbon is today's evidence evaluated at that date,
                 never what the dashboard published then. A shared `d=` link lands here, so the label
@@ -323,9 +346,8 @@ function BuildDelta({
       onClick={() => onExplain({ kind: "build" })}
       title={buildDeltaTitle(bc.previous_build)}
     >
-      <span className={bc.esdi_delta > 0 ? "up" : bc.esdi_delta < 0 ? "down" : ""}>
-        {fmtDelta(bc.esdi_delta)}
-      </span>
+      {/* Neutral, whichever way it moved (UX-09): theme.css says why. */}
+      <span className="delta-value">{fmtDelta(bc.esdi_delta)}</span>
       {" "}since last build · {label}
     </button>
   );
