@@ -32,6 +32,8 @@ import { readerText } from "../global/readerText";
 import { severityColor } from "../palette";
 import { EvidenceChip, RecoveryLine, hostOf, theatreAttribution } from "./ui";
 import { LearnMore } from "../global/help/LearnMore";
+import { CopyLinkButton } from "../global/CopyLink";
+import { inspectorLink } from "../inspectorLink";
 
 export type InspectTarget =
   | { kind: "headline" }
@@ -125,6 +127,10 @@ export default function Inspector({
   }, [target, onNavigate, onClose]);
 
   const push = (t: InspectTarget) => onNavigate([...target, t]);
+  // The panel is modal, so the page's own "Copy view link" cannot be reached while it is open; it
+  // carries its own (iteration 24, UX-06). Offered only when the address actually holds the panel:
+  // one opened straight on a facility or an event is not carried (inspectorLink.ts says why).
+  const linkable = inspectorLink(target) !== null;
 
   return (
     <>
@@ -139,6 +145,13 @@ export default function Inspector({
           <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
             {target.length > 1 && (
               <button className="ghost" onClick={() => onNavigate(target.slice(0, -1))}>back</button>
+            )}
+            {linkable && (
+              <CopyLinkButton floating label="copy link" ariaLabel="Copy link to this panel"
+                copied={target.length > 1
+                  ? "Link copied. It reopens this panel at its first step."
+                  : "Link to this panel copied."}
+                failed="Could not copy. The link to this panel is in the address bar." />
             )}
             <button className="ghost" onClick={onClose}>close</button>
           </div>

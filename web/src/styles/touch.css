@@ -60,6 +60,9 @@
     min-height: 44px;
   }
   .drawer-btn { min-width: 44px; }
+  /* The Evidence Inspector's back, copy link and close (iteration 24 review: 25 px, the copy link
+     23 px in a wide font). The panel covers the phone screen, so its head can afford them. */
+  .inspector-head button.ghost { min-height: 44px; min-width: 44px; }
 
   /* The theatre header is the exception, on purpose. It is a fixed app shell whose height is
      capped (the header must stay under 31% of a phone screen, so the map keeps the screen; a

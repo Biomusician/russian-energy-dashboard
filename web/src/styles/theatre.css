@@ -254,6 +254,17 @@ html[data-briefing="on"] .map-legend { top: 72px; right: 12px; left: auto; botto
 @media (max-width: 1699px) {
   .theatre-bar .sys-switch .eyebrow { display: none; }
 }
+/* The same button wrapped the bar from 1440 to 1535 px too, which fitted on one row before it
+   (iteration 24 review). There the view switch uses the short labels phones use (each button keeps
+   its full name as aria-label, which contains the short one), and the gaps close a little; capping the
+   picker instead cut the system's name short. Below about 1435 px the bar took two rows before the
+   button existed; with it, the bar now fits from about 1440. */
+@media (min-width: 1280px) and (max-width: 1535px) {
+  .mode-switch .ms-long { display: none; }
+  .mode-switch .ms-short { display: inline; }
+  .theatre-bar { column-gap: 10px; }
+  .tb-tools { gap: 4px; }
+}
 
 /* ---------- medium widths: tools fold behind one toggle ---------- */
 @media (max-width: 1279px) {
@@ -294,7 +305,10 @@ html[data-briefing="on"] .map-legend { top: 72px; right: 12px; left: auto; botto
   .tb-tools.open { display: flex; }
   .tb-tools button.ghost, .tb-tools .tb-link { text-align: left; padding: 7px 10px; font-size: 12px; }
   .tb-tools .copy-link { flex-direction: column; align-items: stretch; }
-  .tb-tools .copy-link-msg { max-width: 220px; padding: 0 2px; }
+  /* In the folded menu the confirmation is a line of the menu, not a popover over it. */
+  .tb-tools .copy-link-msg,
+  .tb-tools .copy-link.floating .copy-link-msg { position: static; width: auto; max-width: 220px; padding: 0 2px;
+    background: none; border: 0; box-shadow: none; color: var(--text-dim); }
 }
 
 /* ---------- phones ---------- */

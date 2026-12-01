@@ -155,8 +155,9 @@ export default function TheatreBar({
         </a>
         {/* Iteration 24 (UX-06): Help promised a copy-link control on every page, and the theatre had
             none. The address already holds the view, an open "Why this number?" included (App.tsx).
-            Stays open after copying, so its confirmation can be read. */}
-        <CopyLinkButton />
+            Stays open after copying, so its confirmation can be read; floating, so that confirmation
+            does not wrap the bar. An open panel has its own copy control (Inspector.tsx). */}
+        <CopyLinkButton floating />
       </div>
     </div>
   );
