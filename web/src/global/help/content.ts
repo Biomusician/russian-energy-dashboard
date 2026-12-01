@@ -96,7 +96,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         "“Why?” beside an evidence-confidence category lists the reasons and the parts of the method that produced it.",
         "“Link to this record” gives an address that opens the page at that record. Use it to cite or share a single record.",
         "Country pages are split into tabs, listed below. “Why no score” explains why the country has no index.",
-        "On the Russia, Belarus & Crimea page, “Why this number?” opens the Evidence Inspector: every factor behind the index, the data-quality notes, and a list of what the page cannot tell you.",
+        "On the Russia, Belarus & Crimea page, “Why this number?” opens the Evidence Inspector: every factor behind the index, the data-quality notes, and a list of what the page cannot tell you. While it is open, the page's address keeps it, so “Copy view link” shares it too; a link copied after drilling into a sector or a facility reopens the panel where it was first opened.",
         "Compare sets a few systems side by side on what can fairly be compared: research coverage, source checks, reporting environment and context. It never compares counts or scores.",
         "“Copy view link” copies an address that reopens exactly the current view, filters included.",
         "“Learn more” beside an explanation opens the matching section of this page.",

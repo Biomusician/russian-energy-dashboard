@@ -1,0 +1,4 @@
+/* "Copy view link" (global/CopyLink.tsx), on the site bar and in the theatre's tools. */
+.copy-link { display: inline-flex; align-items: center; gap: 6px; }
+.copy-link-msg { color: var(--text-dim); }
+.copy-link-msg:empty { display: none; }

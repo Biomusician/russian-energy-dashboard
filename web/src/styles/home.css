@@ -19,9 +19,6 @@
 .breadcrumb a:hover, .breadcrumb a:focus-visible { text-decoration: underline; }
 .breadcrumb [aria-current="page"] { color: var(--text); }
 .global-nav-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: auto; min-width: 0; }
-.copy-link { display: inline-flex; align-items: center; gap: 6px; }
-.copy-link-msg { color: var(--text-dim); }
-.copy-link-msg:empty { display: none; }
 
 /* ---- search combobox ---- */
 .gsearch { position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0; max-width: 640px; width: 100%; }

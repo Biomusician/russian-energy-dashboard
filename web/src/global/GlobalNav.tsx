@@ -8,6 +8,7 @@ import {
   type SearchEntry, type SearchHit, type TheatreRegion,
 } from "./searchIndex";
 import { indexWorld, selectOnHome, type WorldIndex } from "./homeSelection";
+import { CopyLinkButton } from "./CopyLink";
 import "../styles/home.css";
 import "../styles/sitebar.css";
 
@@ -199,52 +200,6 @@ export function CountryNav({ id, name, extra }: { id: string; name: string; extr
     return () => { live = false; };
   }, []);
   return <GlobalNavBar trail={countryTrail(manifest, id, name)} extra={extra} />;
-}
-
-// ---- copy link --------------------------------------------------------------------------------
-
-function fallbackCopy(text: string): boolean {
-  const ta = document.createElement("textarea");
-  ta.value = text;
-  ta.setAttribute("readonly", "");
-  ta.style.position = "fixed";
-  ta.style.opacity = "0";
-  document.body.appendChild(ta);
-  ta.select();
-  let ok = false;
-  try { ok = document.execCommand("copy"); } catch { ok = false; }
-  ta.remove();
-  return ok;
-}
-
-export async function copyText(text: string): Promise<boolean> {
-  try {
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-  } catch {
-    // Permission refused or no focus: fall through to the older route.
-  }
-  return fallbackCopy(text);
-}
-
-export function CopyLinkButton() {
-  const [msg, setMsg] = useState("");
-  const timer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-  const run = async () => {
-    const ok = await copyText(window.location.href);
-    setMsg(ok ? "Link to this view copied." : "Could not copy. The link to this view is in the address bar.");
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setMsg(""), 5000);
-  };
-  return (
-    <span className="copy-link">
-      <button className="ghost" type="button" onClick={run}>Copy view link</button>
-      <span className="copy-link-msg small" role="status" aria-live="polite">{msg}</span>
-    </span>
-  );
 }
 
 // ---- search -----------------------------------------------------------------------------------
