@@ -2,13 +2,12 @@
  "checked": "2026-12-01",
  "note": "One automated visit to each cited page. Blocked means the site refused an automated visitor, not that the page is gone; an error is the check failing, not the page. Dead means not found (404, 410, or no such host). Deleted means the page itself says its content was removed. A redirect stays redirected: a citation to a site's home page is a separate, known limitation.",
  "counts": {
-  "blocked": 29,
+  "blocked": 28,
   "dead": 3,
-  "reachable": 120
+  "reachable": 121
  },
  "link_states": {
   "https://abcnews.com/International/ukrainian-drones-target-moscow-oil-refinery-deadly-attack/story?id=136595832": "reachable",
-  "https://apnews.com/": "blocked",
   "https://apnews.com/article/russia-ukraine-war-oil-refinery-trump-zelenskyy-4275c2280107aedba37df8704f226ce6": "blocked",
   "https://cepa.org/article/running-on-empty-russias-fuel-crisis/": "blocked",
   "https://en.wikipedia.org/wiki/2022_Urengoy%E2%80%93Pomary%E2%80%93Uzhhorod_pipeline_explosion": "reachable",
@@ -96,6 +95,7 @@
   "https://www.aljazeera.com/news/2026/3/31/drones-strike-russias-ust-luga-port-again-as-eu-officials-visit-ukraine": "reachable",
   "https://www.aljazeera.com/news/2026/5/31/ukrainian-drone-attacks-hit-multiple-russian-targets-including-refinery": "reachable",
   "https://www.aljazeera.com/news/2026/6/28/ukraine-says-it-attacked-two-russian-oil-refinery": "dead",
+  "https://www.clickondetroit.com/business/2022/12/20/explosion-tears-through-russian-gas-pipeline-during-repairs": "reachable",
   "https://www.cnn.com/2025/01/08/europe/ukraine-russia-engels-saratov-oil-depot-drone-intl/index.html": "reachable",
   "https://www.deccanherald.com/world/fire-at-russian-power-plant-takes-two-units-offline-2951341": "reachable",
   "https://www.eng.kavkaz-uzel.eu/articles/78027": "reachable",

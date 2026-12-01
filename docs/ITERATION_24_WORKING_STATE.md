@@ -72,7 +72,7 @@ UX baseline: pending (wave 1b).
 | 1b | Audits (absence, dates, cross-layer, duplicates, source roles, origins), owner-decision triage, UX red team on production, UX/perf baseline | returned; fixes in progress (24-07, 24-08) |
 | Tooling | `scripts/source_claim_audit.py`, `.github/workflows/link-health.yml` + `scripts/link_health_guard.py` (worktree, independently reviewed, merged `8c6e7d1`, review defect fixed `d7a27cf`) | done; workflow not yet run on GitHub |
 | Review24 | Blind three-role review of the 9 re-sourced holds; reconcile; confirm; correction round for 2; import (`931904f`) | done |
-| Research A | Seven low-search lanes from the coverage queue (CERT archives Asia/Middle East, OE-417 + 8-K cyber, water/health archives, the 3 remaining US encyclopedia holds, Oman documents OM1/OM2, Canada CG3) | returned: 13 impact candidates (blind review running), 3 US hold proposals, 3 Canada grid candidates (threshold question → owner), Oman log updates; 14 searches |
+| Research A | Seven low-search lanes from the coverage queue (CERT archives Asia/Middle East, OE-417 + 8-K cyber, water/health archives, the 3 remaining US encyclopedia holds, Oman documents OM1/OM2, Canada CG3) | done: 12 of 13 impact candidates published (`24-09`), 3 US holds published (`24-11`), 3 Canada grid candidates wait on D-37 (OQ-24-5), Oman log updates pending; 14 searches |
 
 ## Completed
 
@@ -81,6 +81,11 @@ UX baseline: pending (wave 1b).
 - `24-06a` (`a228597`): two refineries sharing a display name no longer depend on article order (TANECO/TAIF Nizhnekamsk); denominator unchanged.
 - `24-03a`/`24-03b`: theatre link checks; source-claim audit; weekly link-health workflow.
 - `24-07` (`6ec3524`): XL-01, a no-widening breach. The Canada queue rejected Nova Scotia Power's 2025 ransomware (no operational effect, cyber threshold); the impact layer published it as an attempt on 2026-11-20 because its date (detection, 25 Apr) was three days from the queue's (disclosure, 28 Apr) and the reconcile looked one day either side. Reconcile window now 3 days, 30 when both records are cyber; the record is withdrawn (published impact records 224 → 223); a withdrawal now prunes its link states. Two false matches from the wider window ruled distinct by the lead with reasons (local file). First theatre link check: 152 addresses, 120 reachable / 29 blocked / 3 dead.
+- `24-09` (`4f14db8`): 12 impact records from wave A (8 UK water, 2 OE-417 control-centre cyber rows, Bermuda government IT, 1 US water attempt); 14 lane-note entries rewritten as process facts.
+- `24-10` (`e315468`): SR-02, theatre source types no longer paired with addresses by position; record-level `source_types`.
+- `24-11` (`deb84fa`): the last three US encyclopedia-era holds (iteration 20) published again after blind review, confirmation and a one-field correction round (US 119 → 122).
+- `24-12` (`dd8713d`): ten published impact records corrected after a three-role correction round (7 translations, 3 origin groupings; evidence category moves: 2 down, 1 up); the import refuses a correction to a non-schema source field.
+- Owner packets: `docs/ITERATION_24_OWNER_PACKETS.md` (`6eaa6fc`).
 - `24-08` (`e236103`): What's New said "regional context revised" on every daily refresh since 2026-11-23 (it compared the growing `age_days`); it never saw attempts at all (so 24-07's withdrawal was silent until fixed); a month-shaped impact end date ended at its start month in three readers.
 - Studies (local reports in `data/candidates/i24/`, owner packets to follow): recovery horizon (no class has enough completed cases to estimate a horizon; M1's 150-vs-47 compares a single-facility reading with a fleet-survival reading); refinery basis (a uniform basis covers 10 of 34 refineries only; Afipsky conversion artifact and TANECO stale vintage are scored inputs → owner); coverage matrix (87 lanes, ranked 78-item queue, 14 doc/log inconsistencies).
 
@@ -130,6 +135,10 @@ OQ-24-1 shared-quote origin merge (Iran water); Fern Tennessee id date (01-24 vs
 
 ## Process lesson (for HANDOFF)
 
+Dry-run an import after changing what it refuses. In `24-12` a stricter path check was run for real
+first; it withdrew 12 records and re-imported them as new, resetting their first-publication stamps,
+which the import cannot recover. The stamps were restored from git.
+
 A record held at the confirmation round leaves its episode (`apply_reviews --confirm`); a later correction round that accepts it does not put it back. Re-add the episode membership explicitly (this pass: Florida Helene).
 
 ## Tests run
@@ -141,5 +150,8 @@ A record held at the confirmation round leaves its episode (`apply_reviews --con
 
 ## Next exact action
 
-Integrate wave 1b (audits, owner triage, UX red team, UX baseline) and research wave A as they
-return; then blind review of wave-A candidates; link checks (impact, theatre) finishing → rebuild.
+Absence-semantics workflow (worktree; AB-01..07, 10-12) → review its branch, merge, rebuild, gate.
+Then the UX wave from the red team (What's New contradiction, attempt label, abstraction disclosure,
+origin count vs Why?, recovery not-found vs not-researched, share links, mobile peak qualifier, Iran
+IR6 summary, Gulf CLS), country source-role retypes (SR-08/09 through review), doc/log
+inconsistencies from the coverage matrix, perf after-measurement, red teams, release.
