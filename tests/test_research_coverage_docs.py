@@ -9,7 +9,9 @@ reader's hands.
 
 repo_hygiene: it checks prose against curated files; the daily refresh never waits on it.
 """
+import importlib.util
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -103,3 +105,29 @@ def test_the_gulf_language_table_names_every_lane_short_of_a_required_language()
                  if not set(lane.get("languages_required") or []) <= set(lane.get("languages_executed") or [])}
         assert _lanes(row[1]) == set(required), (cc, row[1], required)
         assert _lanes(row[short_col]) == short, (cc, row[short_col], sorted(short))
+
+
+def _gulf_writer():
+    spec = importlib.util.spec_from_file_location("write_gulf_pass", ROOT / "scripts" / "write_gulf_pass.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_the_iteration_24_window_corrections_are_notes_in_the_newest_pass_and_on_the_page():
+    """A pass keeps the labels it was logged with; a source window its own facts contradict is
+    corrected by a fixed sentence in the newest pass, where the country page reads lanes from
+    (iteration-24 review: relabelling every historical pass left the per-pass documents saying
+    otherwise). The page lists exactly the lanes carrying that sentence, and the sentence is never
+    on a lane whose label already says the source was unavailable."""
+    note = _gulf_writer().NOTE_CORRECTED_WINDOW
+    text = (DOCS / "GULF_RESEARCH_COVERAGE.md").read_text(encoding="utf-8")
+    section = text.split("### Corrections noted in iteration 24", 1)[1].split("\n**", 1)[0]
+    listed = set(re.findall(r"^- \*\*([A-Z]{2}\d)\*\*", section, re.M))
+    noted = set()
+    for cc in systems.GROUPS["gulf_littoral"]["members"]:
+        for lane in _newest_systematic(cc)["lanes"]:
+            if note in (lane.get("limitation") or ""):
+                noted.add(lane["lane"])
+                assert lane["source_window"] != "inaccessible", (cc, lane["lane"])
+    assert listed and listed == noted, (sorted(listed), sorted(noted))

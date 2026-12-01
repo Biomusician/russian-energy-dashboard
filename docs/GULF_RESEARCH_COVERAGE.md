@@ -6,7 +6,7 @@ for? It carries process facts only. It ranks nothing, and a row with more lanes 
 not a better-known country.
 
 *Lane states as the curated research logs stand after the iteration-21 continuation pass (11 and 12
-November 2026), with the corrections of iteration 24 below. Each country page shows the live state
+November 2026), with the iteration-24 correction notes described below. Each country page shows the live state
 lane by lane under Research coverage; if a later pass is logged, the country page is right and this
 page is stale until it is updated (a test compares the two tables below with the logs).*
 
@@ -41,7 +41,7 @@ States are the reader terms of the Research coverage tab (`lane_summary_state`; 
 | Kuwait | KW3, KW4 | KW1, KW2 | none | 2026-11-12 | [KW_SYSTEMATIC_SWEEP](countries/KW_SYSTEMATIC_SWEEP.md) |
 | Oman | OM5 | OM1, OM2, OM3, OM4 | none | 2026-11-11 | [OM_SYSTEMATIC_SWEEP](countries/OM_SYSTEMATIC_SWEEP.md) |
 | Qatar | QA2, QA3 | QA1 | none | 2026-11-12 | [QA_SYSTEMATIC_SWEEP](countries/QA_SYSTEMATIC_SWEEP.md) |
-| Saudi Arabia | SA5 | SA3 | SA1, SA2, SA4 | 2026-11-12 | [SA_LANE_PASS_19](countries/SA_LANE_PASS_19.md) |
+| Saudi Arabia | SA5 | SA1, SA2, SA3 | SA4 | 2026-11-12 | [SA_LANE_PASS_19](countries/SA_LANE_PASS_19.md) |
 | United Arab Emirates | AE4 | AE2, AE3 | AE1 | 2026-11-12 | [AE_SYSTEMATIC_SWEEP](countries/AE_SYSTEMATIC_SWEEP.md) |
 
 No Gulf lane reads "Every published item read", "Searched through the publisher's latest release",
@@ -57,24 +57,69 @@ declared query and still read unavailable for that reason.
 A declared query set's `covered_through` is set only where the pass recorded a date. Where it is
 empty, the pass recorded none, so the date is unknown.
 
-### Corrections made in iteration 24
+### Corrections noted in iteration 24 (2026-12-01)
 
-Three lane labels contradicted the facts their own log entries record. They were corrected in every
-Gulf pass that carried them; no lane was raised, and no review document was rewritten.
+Three lanes carry a source window that the facts recorded for them contradict: each records a
+source that refused access or returned no readable text, which the lane model labels
+`inaccessible` ("Source unavailable"). **The labels are kept as each pass logged them.** A pass
+keeps what it was logged with (`pipeline/build_systems.py`, beside `RESEARCH_LANE_KEYS_V2`), so the
+per-pass documents and the iteration-20 review still match the logs. The correction is a fixed,
+dated sentence added to the lane's limitation in the newest systematic pass, which is the pass the
+country page reads lanes from. A Gulf lane carries fixed sentences only, a correction included
+(`scripts/write_gulf_pass.py`, `NOTE_CORRECTED_WINDOW`). Because the label is unchanged, the
+table above still shows these three lanes as "Partly searched": the computed state follows the
+logged label, and the correction sentence beside it says the lane should read "Source
+unavailable". A later systematic pass that works these lanes labels them on its own facts.
 
-- **SA1** (Ministry of Energy statements as carried by SPA): source window `rolling_archive_gap`
-  -> `inaccessible`. Its archive refused access (SPA, the ministry site) and the statements were read
-  only as carried by other publishers; nothing in the log says the publisher keeps only a recent
-  window. It now reads "Source unavailable", not "Partly searched".
-- **SA2** (Aramco disclosures): source window `current_through_end_date` -> `inaccessible`. The
-  Tadawul announcement list is one of the lane's two registry sources and refused access in every
-  pass that tried it; iteration 18 labelled the same facts `inaccessible`, and iteration 19 changed
-  the label without access being regained. The four annual reports for 2022-2025 were read, and its
-  `covered_through` stays 2025-12-31. It now reads "Source unavailable", not "Partly searched".
-- **OM3** (Oman LNG annual reports): source window `current_through_end_date` ->
-  `publisher_not_yet_released`. The universe is the annual-report series, whose newest edition is
-  2025, so the source cannot be current to a window ending in November 2026. The reader state is
-  unchanged ("Partly searched").
+- **SA1** (Ministry of Energy statements as carried by SPA), logged `rolling_archive_gap` in the
+  iteration-20 and iteration-21 passes. Its archive refused access (SPA, the ministry site) and the
+  statements were read only as carried by other publishers; nothing in the log says the publisher
+  keeps only a recent window. The facts support `inaccessible`, as iteration 18 and 19 labelled it.
+- **SA2** (Aramco disclosures), logged `current_through_end_date` in the iteration-19, -20 and -21
+  passes. The Tadawul announcement list is one of the lane's two registry sources and refused access
+  in every pass that tried it; iteration 18 labelled the same facts `inaccessible`, and iteration 19
+  changed the label without access being regained. The four annual reports for 2022-2025 were read
+  (`covered_through` 2025-12-31). The facts support `inaccessible`.
+- **OM3** (Oman LNG annual reports), logged `current_through_end_date` in the iteration-19 and -20
+  passes. The lane's only registry source is the annual-report series. Its 2025 edition was
+  published, as a web page that returned no body text on 2026-11-11 (plan Part A in
+  [OM_SYSTEMATIC_SWEEP](countries/OM_SYSTEMATIC_SWEEP.md); [OM_SOURCE_AUDIT](countries/OM_SOURCE_AUDIT.md)
+  §0 and §2.10), and the iteration-20 entry records a source that refused access. The 2024 edition
+  is as far as the reading got (`covered_through` 2024-12-31). That was a reading failure, not the
+  publisher's timing: the facts support `inaccessible`, not `publisher_not_yet_released`.
+
+**OM1, OM2 and OM4 were checked against the same matrix item and left as logged**
+(`current_through_end_date`, "Partly searched"). Each lane's `covered_through` ends before the
+window, but that dimension records how far the reading got; the build requires it to reach the
+window end only for a lane read in full (`enumerated_complete`), and none of the three is.
+What decides the source window is whether a source refused or was unreadable, and for these three
+the log does not show that for a registry source:
+
+- **OM1** (ministry statements and the NCSI monthly bulletin): neither entry records a refused or
+  unreadable source; the iteration-20 limitation is only "Some declared documents were not read".
+  The bulletin is a monthly series published as static PDFs, so nothing recorded contradicts a
+  publisher current to the window end; the gap is reading (5 of 58 items, no `covered_through`),
+  which `partial` already says. The pre-pass source audit found the ministry site script-only and
+  the Oman News Agency failing on its certificate, and the continuation plan counts two endpoints
+  refused or unreadable in iteration 19; the lane entries themselves record no refusal, so the
+  label is not changed on the audit's say-so. The next pass should record what those two addresses
+  returned.
+- **OM2** (OQ group and PDO reports and releases, Muscat Stock Exchange disclosures): the closest
+  call. The iteration-20 entry records that at least one source refused access, but neither lane
+  entry says which. The lane reads many endpoints across its registry (the exchange's disclosure
+  list; OQ's report list and newsroom; OQ Exploration and Production; PDO's reports, reached on its
+  parent company's site; EIA; GCC-Stat), and before the pass began the plan found some readable and
+  some not: the exchange's list script-loaded, OQ Gas Networks behind a terms gate. SA2 was
+  corrected because its own entries name the registry source that refused (Tadawul) in every pass
+  that tried it; OM2's entries name none, so the log does not show that a whole registry source was
+  unreadable rather than one endpoint of a family that was otherwise read (OQ's report list was a
+  static, readable page). Left as logged. The next pass should record which endpoint refused; if it is the
+  exchange's disclosure list, OM2 reads "Source unavailable" on the same reasoning as SA2.
+- **OM4** (Nama Power and Water Procurement reports, the regulator's findings): neither entry
+  records a refused or unreadable source (the notes are the search allowance, a document too large
+  for the fetch tool, and the default note); `covered_through` is 2025-12-31. The pre-pass source
+  audit read the procurement company's 2025 annual report and found the regulator's site
+  script-only; as for OM1, the lane entries do not record that, and the next pass should.
 
 The iteration-21 review (§17) lists BH1 among the lanes whose declared search is complete. The log
 records BH1 as `partial` with an `inaccessible` source window, and has done so since iteration 19:

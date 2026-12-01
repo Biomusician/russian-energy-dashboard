@@ -143,8 +143,16 @@ NOTE_UNASSIGNED = "No researcher was assigned to this lane in this pass."
 NOTE_DEFAULT = "Not run as far as declared in this pass."
 NOTE_NO_CENSUS = ("No complete public list of events exists for this lane, so a search that finds nothing is not a year "
                   "shown to be quiet.")
+# A pass keeps the labels it was logged with (build_systems, RESEARCH_LANE_KEYS_V2). Where the
+# iteration-24 coverage matrix found a source window its own entry contradicts, the correction is
+# this sentence, added by hand to the lane in the newest pass, which is where the country page reads
+# lanes from. It is fixed like the others: a Gulf lane carries no prose, a correction included.
+# Never chosen from a researcher's note, so it is not in NOTE_SIGNS.
+NOTE_CORRECTED_WINDOW = ("Corrected in iteration 24 (2026-12-01): what this lane records shows a source that refused "
+                         "access or returned no readable text, so it should read as source unavailable; its source window "
+                         "is kept as this pass logged it.")
 LANE_NOTES = (NOTE_UNASSIGNED, NOTE_ALLOWANCE, NOTE_UNRUN, NOTE_LANGUAGE, NOTE_REFUSED, NOTE_SCRIPT, NOTE_SIZE, NOTE_YEAR,
-              NOTE_RELAYED, NOTE_PART_LISTING, NOTE_UNREAD, NOTE_NO_CENSUS, NOTE_DEFAULT)
+              NOTE_RELAYED, NOTE_PART_LISTING, NOTE_UNREAD, NOTE_NO_CENSUS, NOTE_DEFAULT, NOTE_CORRECTED_WINDOW)
 NOTE_SIGNS = (
     (NOTE_REFUSED, re.compile(r"\b(40[123]|429)\b|refus|blocked|bot challenge|captcha|access denied|login wall|paywall", re.I)),
     (NOTE_SCRIPT, re.compile(r"script", re.I)),

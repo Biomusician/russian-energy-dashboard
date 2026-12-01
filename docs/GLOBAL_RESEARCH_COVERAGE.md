@@ -42,9 +42,12 @@ release, and "Planned searches run" has no complete list behind it. The per-lane
 limitations are in each country's lane-pass document, and on the country page under Research
 coverage.
 
-Two lanes ran short of their declared queries with no stop recorded: Canada CU1 and CL1. Their logs
-name the queries that did not run but not why, and say so; neither is marked as stopped by the
-search limit, because nothing in the log shows that it was.
+Two lanes ran short of their declared queries in the iteration-18 pass with no stop recorded:
+Canada CU1 and CL1. Their iteration-18 entries name the queries that did not run but not why, and a
+dated iteration-24 sentence in each limitation says so; neither is marked as stopped by the search
+limit, because nothing in that pass's log shows that it was. (In iteration 17 both were short
+because of that pass's personal search caps, as the record of that pass below says; the
+iteration-18 shortfall is a separate one.)
 
 US H1's lane entry is the iteration-18 one. The iteration-24 re-sourcing opened DOE situation
 reports for records already held; it is logged as a targeted pass, not as H1 lane work, and the
@@ -61,7 +64,9 @@ detail for the theatre; it reviewed only what was already published.
 ## How the search was done in iteration 17 (a record of that pass)
 
 - **Search budget.** Each research agent had a fixed personal search cap (15 to 30 searches)
-  and wrote its lane log after every source family, so a cap hit lost nothing already done.
+  and wrote its lane log after every source family, so a cap hit lost nothing already done. The
+  caps, not the sources, are why US L1, Canada CU1 and CL1, China CN4 to CN6 and India IN5 and
+  IN6 are short.
 - **Refused access is never worked around.** Grid-India and the RLDCs, Tadawul, OPEC's MOMR
   archive, BSEE, PHMSA's incident files, TSB, ferc.gov and several news sites refused automated access. Each is recorded
   as a reason, not bypassed.
@@ -88,3 +93,23 @@ records a lane might yield.
 4. **Sources that refuse an automated reader** and need a person in a browser, a legitimately
    published mirror, or a re-declared universe: India IN2 (PIB) and IN7 (the five credited outlets),
    Grid-India and the RLDCs, TSB, ferc.gov, BSEE and PHMSA's incident files. None is worked around.
+
+## Open items for the owner
+
+Two findings of the iteration-24 coverage matrix are not lane states and are not settled on this
+page. Each needs an owner decision; nothing here changes because of them.
+
+- **US queue records that carried the encyclopedia-only hold note** (matrix item 12). The matrix
+  found them in the local research queue: eight held in iteration 23 and five held earlier.
+  The eight were re-sourced and published again in `24-02` (`931904f`), and three of the five in
+  `24-11` (`deb84fa`); the matrix lists two of the five as Puerto Rico, outside the geography.
+  Whether those two are closed for good, and whether the queue's old hold notes are cleared, is a
+  queue decision for the owner and the lead. The queue is local and never served, so this page
+  carries no count of its own and no test checks it.
+- **The global impact layer's research log does not use the lane vocabulary** (matrix item 14).
+  `data/curated/global_impacts/research_log.json` states its status, source families, regions
+  worked and limitations as prose: no lanes, no execution, no source window, no languages, no
+  `covered_through`. Its coverage therefore cannot be stated in the reader terms of the table
+  above, and no test can compare it with a page. Adopting the lane model for it changes that log's
+  shape and what the dashboard says about the layer's coverage, so it waits for the owner. Until
+  then the impact layer's coverage is described only in prose (`docs/GLOBAL_IMPACT_METHODOLOGY.md`).
