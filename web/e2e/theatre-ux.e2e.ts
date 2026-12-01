@@ -585,40 +585,106 @@ test.describe("the recovery assumption can be found and says what it is (UX-10)"
 });
 
 test.describe("sharing the theatre (UX-06)", () => {
-  test("desktop: Copy view link copies an address that reopens \"Why this number?\"", async ({ app, page, context }) => {
+  test("desktop: the open panel's own copy link copies an address that reopens \"Why this number?\"", async ({ app, page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await app.open();
     expect(new URL(page.url()).searchParams.get("why")).toBeNull();
-    await page.getByRole("region", { name: "Headline" }).getByRole("button", { name: /why this number/i }).click();
+    const why = page.getByRole("region", { name: "Headline" }).getByRole("button", { name: /why this number/i });
+    await why.click();
     const dlg = page.getByRole("dialog", { name: /evidence inspector/i });
     await expect(dlg).toBeVisible();
     await expect.poll(() => new URL(page.url()).searchParams.get("why")).toBe("index");
-    // Drilling in keeps the address at the place the panel was opened from.
+
+    // The panel is modal: the bar's Copy view link is behind its scrim, so the panel carries its own.
+    const copy = dlg.getByRole("button", { name: "Copy link to this panel" });
+    await expect(copy).toBeVisible();
+    await copy.click();
+    await expect(dlg.getByRole("status")).toHaveText("Link to this panel copied.");
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(new URL(copied).searchParams.get("why")).toBe("index");
+    expect(shareable(copied)).toEqual(shareable(page.url()));
+    // The confirmation floats: the panel's head does not grow and the breadcrumb is not squeezed.
+    const msg = (await dlg.getByRole("status").boundingBox())!;
+    within(msg, 1600, 900);
+
+    // Drilling in keeps the address at the place the panel was opened from, and the copy says so.
     await dlg.locator(".contrib-row").first().click();
     expect(new URL(page.url()).searchParams.get("why")).toBe("index");
+    await copy.click();
+    await expect(dlg.getByRole("status")).toHaveText("Link copied. It reopens this panel at its first step.");
+    expect(new URL(await page.evaluate(() => navigator.clipboard.readText())).searchParams.get("why")).toBe("index");
     await page.keyboard.press("Escape");
     await page.keyboard.press("Escape");
     await expect(dlg).toBeHidden();
     await expect.poll(() => new URL(page.url()).searchParams.get("why")).toBeNull();
 
-    await page.getByRole("region", { name: "Headline" }).getByRole("button", { name: /why this number/i }).click();
-    await expect(dlg).toBeVisible();
-    // The panel is modal; close it to reach the bar, reopen it from the link.
-    const withPanel = page.url();
-    await page.keyboard.press("Escape");
-    await page.goto(withPanel.replace(/^https?:\/\/[^/]+/, ""));
+    // The copied address, opened fresh, reopens the panel on the headline.
+    await page.goto(copied.replace(/^https?:\/\/[^/]+/, ""));
     await app.mapIdle();
     await expect(page.getByRole("dialog", { name: /evidence inspector/i })).toContainText(/The headline reads \d+\.\d/);
-    await page.keyboard.press("Escape");
+  });
 
+  test("desktop: Copy view link in the bar copies the view behind the panel, and the bar does not wrap", async ({ app, page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    // 1600 px: the tools sit inline and the bar only just fits on one row (theatre.css, 1700 px rule).
+    await app.open();
+    const bar = page.locator(".theatre-bar");
+    const ribbon = page.locator(".theatre-ribbon");
+    const [barBefore, ribbonBefore] = [(await bar.boundingBox())!.height, (await ribbon.boundingBox())!.height];
     const copy = page.locator("#theatre-tools").getByRole("button", { name: "Copy view link" });
     await expect(copy).toBeVisible();
     await copy.click();
-    await expect(page.getByRole("status").filter({ hasText: "Link to this view copied." })).toBeVisible();
+    const status = page.locator("#theatre-tools").getByRole("status");
+    await expect(status).toHaveText("Link to this view copied.");
+    // An inline confirmation wrapped the bar to a second row for five seconds (39 -> 70 px) and
+    // resized the map twice per copy (review of iteration 24).
+    expect((await bar.boundingBox())!.height).toBe(barBefore);
+    expect((await ribbon.boundingBox())!.height).toBe(ribbonBefore);
+    within(await status.boundingBox(), 1600, 900);
     // The camera can reach the address a moment after the map settles (shareable() says why), so
     // it is left out of the comparison; everything else must be the address bar's.
     const copied = await page.evaluate(() => navigator.clipboard.readText());
     expect(shareable(copied)).toEqual(shareable(page.url()));
+    expect(new URL(copied).searchParams.get("why")).toBeNull();
+    // Opening the panel while the confirmation shows puts the panel over it, not under it.
+    const at = (await status.boundingBox())!;
+    await page.getByRole("region", { name: "Headline" }).getByRole("button", { name: /why this number/i }).click();
+    await expect(page.getByRole("dialog", { name: /evidence inspector/i })).toBeVisible();
+    await expect(status).toHaveText("Link to this view copied.");
+    const top = await page.evaluate(([x, y]) => {
+      const el = document.elementFromPoint(x, y);
+      return el ? (el.closest(".inspector, .inspector-scrim, .copy-link-msg")?.className ?? el.className) : null;
+    }, [at.x + at.width / 2, at.y + at.height / 2]);
+    expect(top).toMatch(/inspector/);
+  });
+
+  for (const width of [1440, 1536, 1600]) {
+    test(`${width} px: the bar's Copy view link costs the bar no row, at rest or while it confirms`, async ({ app, page, context }) => {
+      await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+      await page.setViewportSize({ width, height: 900 });
+      await app.open();
+      const barHeight = async () => (await page.locator(".theatre-bar").boundingBox())!.height;
+      const atRest = await barHeight();
+      await page.locator("#theatre-tools").getByRole("button", { name: "Copy view link" }).click();
+      await expect(page.locator("#theatre-tools").getByRole("status")).toHaveText("Link to this view copied.");
+      expect(await barHeight(), "the confirmation moved the bar").toBe(atRest);
+      // Without the control the bar is no shorter: it took a second row at 1440-1535 px when added.
+      await page.addStyleTag({ content: ".theatre-bar .copy-link { display: none !important; }" });
+      expect(await barHeight(), "the control itself wraps the bar").toBe(atRest);
+    });
+  }
+
+  // A panel opened straight on a facility or an event offers none (the address cannot hold it):
+  // inspectorLink.test.ts covers that half, which no single click on this page reaches.
+  test("a panel the address holds offers its own copy link: the headline and data quality", async ({ app, page }) => {
+    await app.open("?sys=ru&why=index");
+    const dlg = page.getByRole("dialog", { name: /evidence inspector/i });
+    await expect(dlg.getByRole("button", { name: "Copy link to this panel" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dlg).toBeHidden();
+    // Data quality is carried; it is the second root the address can hold.
+    await app.open("?sys=ru&why=quality");
+    await expect(dlg.getByRole("button", { name: "Copy link to this panel" })).toBeVisible();
   });
 
   test("a link opens a past date's decomposition, a sector, and nothing for a name the build lacks", async ({ app, page }) => {
@@ -647,5 +713,58 @@ test.describe("sharing the theatre (UX-06)", () => {
     expect((await copy.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
     await copy.click();
     await expect(page.getByRole("status").filter({ hasText: /Link to this view copied|address bar/ })).toBeVisible();
+  });
+
+  for (const wide of [false, true]) {
+    test(`phone${wide ? " in a wide font" : ""}: an open "Why this number?" can be shared from the panel itself`, async ({ app, page, context }) => {
+      await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+      await page.setViewportSize(PHONE);
+      await app.open();
+      if (wide) await page.addStyleTag({ content: WIDE_FONT });
+      await page.getByRole("region", { name: "Headline" }).getByRole("button", { name: /why this number/i }).click();
+      const dlg = page.getByRole("dialog", { name: /evidence inspector/i });
+      const copy = dlg.getByRole("button", { name: "Copy link to this panel" });
+      await expect(copy).toBeVisible();
+      within(await copy.boundingBox(), PHONE.width, PHONE.height);
+      await copy.click();
+      const status = dlg.getByRole("status");
+      await expect(status).toHaveText(/Link to this panel copied|address bar/);
+      within(await status.boundingBox(), PHONE.width, PHONE.height);
+      const copied = await page.evaluate(() => navigator.clipboard.readText());
+      expect(new URL(copied).searchParams.get("why")).toBe("index");
+      // The head's controls stay on the screen beside the breadcrumb, at the touch size.
+      for (const b of [copy, dlg.getByRole("button", { name: "close", exact: true })]) {
+        const box = (await b.boundingBox())!;
+        within(box, PHONE.width, PHONE.height);
+        expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(43.5);
+      }
+    });
+  }
+});
+
+test.describe("a region's index change is not coloured as good or bad news (UX-09, dossier and tray)", () => {
+  test("the dossier's 90-day change, its change over the window and the tray's 90-day change use the text colour", async ({ app, page }) => {
+    await app.open();
+    const regional = await payload(page, "index_regional.json");
+    // The two regions whose index moved most over the last 13 weekly steps, so a sign colour
+    // (orange for a rise, blue for a fall) would show if it came back. The tray needs two.
+    const n = regional.dates.length;
+    const moved = (Object.entries(regional.regions) as [string, { esdi: number[] }][])
+      .map(([code, r]) => [code, r.esdi[n - 1] - r.esdi[Math.max(0, n - 14)]] as const)
+      .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+    test.skip(Math.abs(moved[1][1]) < 0.1, "fewer than two regions' indices moved in this build");
+    const [pick, other] = [moved[0][0], moved[1][0]];
+    await app.open(`?sys=ru&r=${pick}&cmp=${pick},${other}`);
+    const text = await page.evaluate(() => getComputedStyle(document.querySelector(".tb-here")!).color);
+    const spark = page.locator(".dossier").getByText("90-day change").locator(".num");
+    await expect(spark).toBeVisible();
+    expect(await spark.evaluate((e) => getComputedStyle(e).color)).toBe(text);
+    const tray = page.locator(".compare-kv").filter({ hasText: "90-day change" }).locator(".num");
+    await expect(tray).toHaveCount(2);
+    for (const cell of await tray.all()) expect(await cell.evaluate((e) => getComputedStyle(e).color)).toBe(text);
+    await page.locator(".dossier").getByRole("tab", { name: /what changed/i }).click();
+    const windowChange = page.locator(".dossier .kv").filter({ hasText: "Change over the window" }).locator(".num");
+    await expect(windowChange).toBeVisible();
+    expect(await windowChange.evaluate((e) => getComputedStyle(e).color)).toBe(text);
   });
 });

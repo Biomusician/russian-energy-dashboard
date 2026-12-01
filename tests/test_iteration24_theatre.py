@@ -74,6 +74,12 @@ def test_ux10_the_assumption_is_found_by_search_and_named_in_the_glossary():
     assert not re.search(r"\d", re.search(r'plain: "([^"]*)"', body).group(1)), "a live figure typed into the glossary"
     detail = (SRC / "global" / "help" / "glossaryDetail.ts").read_text(encoding="utf-8")
     assert '"recovery-horizon": {' in detail
+    # Help serves the sensitivity note as the build wrote it; a payload from before the half-life was
+    # served names none, so the glossary may only promise what every payload carries (review of
+    # iteration 24): the assumption and the halved/doubled range.
+    entry_detail = re.search(r'"recovery-horizon": \{\s*detail: "([^"]*)"', detail).group(1)
+    assert "half-life this build uses" not in entry_detail and "shows the horizon" not in entry_detail
+    assert "halved or doubled" in entry_detail
 
 
 def _code(rel):
@@ -100,6 +106,13 @@ def test_ux09_no_index_movement_is_coloured_as_improvement_or_damage():
     for rel in ("components/Ribbon.tsx", "components/Inspector.tsx", "components/Comparison.tsx"):
         code = (SRC / rel).read_text(encoding="utf-8")
         assert not re.search(r'esdi_?[dD]elta[^\n]*\? "up"', code), f"{rel} colours the index movement by its sign"
+    # The dossier's "90-day change" and "Change over the window" and the comparison tray's
+    # "90-day change" coloured a rise orange and a fall blue (review of iteration 24): any change
+    # or delta that picks a colour by comparing itself with a number is the same mistake.
+    sign_colour = re.compile(r'\b\w*(?:[cC]hange|[dD]elta)\w*\s*[<>]=?\s*-?\d[^\n;]*\?\s*"(?:#|var\(--)')
+    for path in sorted((SRC / "components").glob("*.tsx")) + sorted((SRC / "global").rglob("*.tsx")):
+        hit = sign_colour.search(_code(path.relative_to(SRC).as_posix()))
+        assert not hit, f"{path.name} colours a change by its sign: {hit.group(0)}"
 
 
 # ---------------- UX-07: the qualifier and the explanations reach a phone ----------------
@@ -131,7 +144,17 @@ def test_ux07_the_peak_and_the_assumption_open_as_text_not_tooltips(tmp_path_fac
 
 def test_ux06_the_theatre_has_copy_view_link_and_keeps_the_inspector_in_the_address():
     bar = (SRC / "components" / "TheatreBar.tsx").read_text(encoding="utf-8")
-    assert "<CopyLinkButton />" in bar
+    # Floating: an inline confirmation wrapped the bar at 1536-1900 px and resized the map.
+    assert "<CopyLinkButton floating />" in bar
+    assert re.search(r"\.copy-link\.floating \.copy-link-msg \{[^}]*position: absolute", _css("styles/copylink.css"))
+    # The panel is modal, so the bar's control is out of reach while it is open: the panel carries
+    # its own, offered only when the address actually holds the panel.
+    insp = _code("components/Inspector.tsx")
+    assert "const linkable = inspectorLink(target) !== null;" in insp
+    assert re.search(r"\{linkable && \(\s*<CopyLinkButton floating", insp), "an open panel cannot be shared"
+    help_text = (SRC / "global" / "help" / "content.ts").read_text(encoding="utf-8")
+    assert "so “Copy view link” shares it too" not in help_text, "Help promises a copy the modal panel blocks"
+    assert "the panel's own “copy link” button" in help_text
     app = (SRC / "App.tsx").read_text(encoding="utf-8")
     assert "why: inspectorLink(inspect)," in app
     assert re.search(r"\}, \[bundle, filters, selected, step, camera, compareRegions, inspect\]\);", app), \
