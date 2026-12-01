@@ -4349,7 +4349,13 @@ ITER24_MUTATIONS = [
      [(I24_EX, _text('    unscored = mech == "unscored"\n', "    unscored = False\n"))],
      "an_unscored_sectors_facilities_serve_null_points"),
     ("I24-19: an excluded sector's headline contribution reads as a measured row again",
-     [(I24_EX, _text("        if not included:\n", "        if False:\n"))],
+     # The pre-24 row: an excluded sector served as zeros, which reads "measured, contributes nothing".
+     [(I24_EX, _text('                "sector_value": None,\n                "raw_sector_value": None,\n'
+                     '                "nominal_weight": weights[s],\n                "effective_weight": None,\n'
+                     '                "raw_effective_weight": None,\n                "index_points": None,',
+                     '                "sector_value": 0.0,\n                "raw_sector_value": 0.0,\n'
+                     '                "nominal_weight": weights[s],\n                "effective_weight": 0.0,\n'
+                     '                "raw_effective_weight": 0.0,\n                "index_points": 0.0,'))],
      "an_excluded_sector_serves_null_contribution"),
     ("I24-20: a region whose only struck plant has no capacity figure reads a measured 0.0 intensity",
      [(I24_BI, _text("    if not installed_mw or (gen_live and not gen_sized):", "    if not installed_mw:"))],
