@@ -3682,7 +3682,7 @@ ITER23_IMPACT_MUTATIONS = [
                      '        return (str(iso) + "-01-01")[:10] < previous_as_of'))],
      "xl04 or only_a_record_dated_before_the_previous_build"),
     ("XL-05: the panel's backfill rule ignores the observed end",
-     [(I23_WN, _text('        event_end = dt.date.fromisoformat(end) if isinstance(end, str) and len(end) == 10 else _period_end(record.get("date"))',
+     [(I23_WN, _text('        event_end = _period_end(end) if isinstance(end, str) and end else _period_end(record.get("date"))',
                      '        event_end = _period_end(record.get("date"))'))],
      "xl05"),
     ("XL-02: a first release swallows the regional context's first publication",
