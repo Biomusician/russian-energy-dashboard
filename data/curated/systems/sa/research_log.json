@@ -302,7 +302,7 @@
           ],
           "universe_kind": "report_archive",
           "execution": "partial",
-          "source_window": "current_through_end_date",
+          "source_window": "inaccessible",
           "covered_through": "2025-12-31",
           "languages_required": [
             "ar",
@@ -416,7 +416,7 @@
           ],
           "universe_kind": "report_archive",
           "execution": "partial",
-          "source_window": "rolling_archive_gap",
+          "source_window": "inaccessible",
           "covered_through": null,
           "languages_required": [
             "ar",
@@ -442,7 +442,7 @@
           ],
           "universe_kind": "report_archive",
           "execution": "partial",
-          "source_window": "current_through_end_date",
+          "source_window": "inaccessible",
           "covered_through": "2025-12-31",
           "languages_required": [
             "ar",
@@ -560,7 +560,7 @@
           ],
           "universe_kind": "report_archive",
           "execution": "partial",
-          "source_window": "rolling_archive_gap",
+          "source_window": "inaccessible",
           "covered_through": null,
           "languages_required": [
             "ar",
@@ -585,7 +585,7 @@
           ],
           "universe_kind": "report_archive",
           "execution": "partial",
-          "source_window": "current_through_end_date",
+          "source_window": "inaccessible",
           "covered_through": "2025-12-31",
           "languages_required": [
             "ar",
