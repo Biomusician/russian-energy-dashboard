@@ -82,7 +82,15 @@ export default function TheatreBar({
   return (
     <div className="theatre-bar">
       <div className="tb-where">
-        <h1 className="tb-title">Energy Disruption Monitor</h1>
+        {/* The brand goes home here too, as it does in every other view's bar (iteration 24, UX-16). */}
+        <h1 className="tb-title">
+          <a className="tb-home" href={window.location.pathname} aria-label="Energy Disruption Monitor, home"
+             onClick={(e) => {
+               if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+               e.preventDefault();
+               navigate(null);
+             }}>Energy Disruption Monitor</a>
+        </h1>
         <nav aria-label="Breadcrumb" className="tb-crumbs">
           <a href="?" onClick={(e) => { e.preventDefault(); navigate(null); }}
              title="Overview of every monitored system">Home</a>

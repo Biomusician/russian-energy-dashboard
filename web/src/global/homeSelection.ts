@@ -447,9 +447,24 @@ export const NAV_FILL = [
   MAP_COLOURS.base,
 ];
 
-/** The credits under the home map, in each mode. */
-export const EXPLORE_ATTRIBUTION = "Boundaries: Natural Earth, line of actual control; Crimea drawn as Ukrainian territory under Russian occupation. Ctrl (⌘) + scroll zooms.";
-export const ENERGY_ATTRIBUTION = `Energy data: U.S. EIA International Energy Statistics. ${EXPLORE_ATTRIBUTION}`;
+/** The credits under the home map, in each mode. The zoom hint follows the reader's pointer
+ *  (iteration 24, UX-16): "Ctrl (⌘) + scroll" means nothing on a phone. */
+const BOUNDARIES = "Boundaries: Natural Earth, line of actual control; Crimea drawn as Ukrainian territory under Russian occupation.";
+export function zoomHint(touch: boolean): string {
+  return touch ? "Two fingers move and zoom the map." : "Ctrl (⌘) + scroll zooms.";
+}
+export function exploreAttribution(touch: boolean): string {
+  return `${BOUNDARIES} ${zoomHint(touch)}`;
+}
+export function energyAttribution(touch: boolean): string {
+  return `Energy data: U.S. EIA International Energy Statistics. ${exploreAttribution(touch)}`;
+}
+
+/** True where the main pointer is a finger: no hover and a coarse pointer. A laptop with a touch
+ *  screen keeps the mouse wording, which also says what its trackpad does. */
+export function touchPrimary(): boolean {
+  return typeof window !== "undefined" && !!window.matchMedia?.("(hover: none) and (pointer: coarse)").matches;
+}
 
 /** The features drawn with the occupied hatch: status, from the geometry. */
 export const NAV_HATCH = ["==", ["get", "status"], "occupied"];

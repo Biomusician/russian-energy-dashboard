@@ -6,7 +6,7 @@ import { composeContextFrame, contextFilename } from "./contextExport";
 import { loadWorld, type Manifest } from "./manifest";
 import { MapGeometryPlaceholder } from "../components/MapLoadIndicator";
 import { downloadBlob, exportMapPng } from "../mapExport";
-import { ENERGY_ATTRIBUTION, EXPLORE_ATTRIBUTION, MAP_COLOURS, NAV_FILL, NAV_HATCH, UNIT_EXPR, hoverLabel, pickMany, smallSystemMarkers, unitName, unitsOf, type Bbox, type WorldIndex } from "./homeSelection";
+import { energyAttribution, exploreAttribution, touchPrimary, MAP_COLOURS, NAV_FILL, NAV_HATCH, UNIT_EXPR, hoverLabel, pickMany, smallSystemMarkers, unitName, unitsOf, type Bbox, type WorldIndex } from "./homeSelection";
 
 // The country pages read the national figures from here; they now live beside the table.
 export { NationalFigures } from "./NationalContext";
@@ -73,6 +73,9 @@ export default function WorldContext({ world, worldError, manifest, index, mode,
   const energy: MapMode | null = modes.find((m) => m.id === metric) ?? modes[0] ?? null;
   const byA3 = useMemo(() => new Map((ctx?.countries ?? []).map((r) => [r.a3, r])), [ctx]);
   const explore = mode === "explore";
+  // Read once per mount: the reader's main pointer does not change while the page is open.
+  const [touch] = useState(touchPrimary);
+  const credits = explore ? exploreAttribution(touch) : energyAttribution(touch);
   // The small systems' dots belong to the default mode only: in National energy the fill is a figure.
   const markers = useMemo(() => (manifest ? { data: smallSystemMarkers(manifest), color: MAP_COLOURS.monitored } : null), [manifest]);
   const fill = (explore || !energy ? NAV_FILL : energy.fill) as maplibregl.ExpressionSpecification;
@@ -178,7 +181,7 @@ export default function WorldContext({ world, worldError, manifest, index, mode,
             ariaLabel={explore
               ? "World map: where to explore. Monitored systems share one colour. The list “Where to explore” beside the map has every destination as text, and the search finds every country."
               : `World map coloured by ${energy?.title ?? "national energy figures"}. Monitored systems have a thick outline. The national figures table below the map has every figure.`}
-            attribution={explore ? EXPLORE_ATTRIBUTION : ENERGY_ATTRIBUTION}
+            attribution={credits}
             onMap={(m) => {
               mapRef.current = m;
               m?.on("moveend", () => setMoved((n) => n + 1));
@@ -190,7 +193,7 @@ export default function WorldContext({ world, worldError, manifest, index, mode,
           <>
             <MapGeometryPlaceholder failed={!!worldError && !retrying} onRetry={retryWorld}
               alternative="The list beside the map has every destination, and the search finds every country." />
-            <p className="map-credits">{explore ? EXPLORE_ATTRIBUTION : ENERGY_ATTRIBUTION}</p>
+            <p className="map-credits">{credits}</p>
           </>
         )}
         {/* Pointer only, and said again in the panel and the card: aria-hidden so it is not read twice. */}

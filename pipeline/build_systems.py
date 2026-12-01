@@ -2050,6 +2050,18 @@ def _iso_a2(props):
     return None
 
 
+def world_name(props):
+    """The country name the world layer carries. Natural Earth's NAME is a map label and abbreviates
+    to fit ("Bosnia and Herz.", "Dem. Rep. Congo", "S. Sudan"); a hover card, a list or a search result
+    spells it out, from NAME_LONG. The same rule the national-context builder already applied to its
+    table (iteration 24, UX-16). Every name the site shows for a country, the impact layer's included,
+    is read from this layer."""
+    name = props.get("NAME")
+    if "." in (name or "") and props.get("NAME_LONG"):
+        return props["NAME_LONG"]
+    return name
+
+
 def build_world(admin1, admin0):
     """A light admin-0 world for the global home.
 
@@ -2081,7 +2093,7 @@ def build_world(admin1, admin0):
         if g is None:
             continue   # specks below a dashboard pixel at world zoom
         feats.append({"type": "Feature",
-                      "properties": {"a3": a3, "name": p.get("NAME"), "a2": _iso_a2(p),
+                      "properties": {"a3": a3, "name": world_name(p), "a2": _iso_a2(p),
                                      "system_id": None if a3 in disputed_a3 else owner.get(a3),
                                      "status": "disputed" if a3 in disputed_a3 else "normal"},
                       "geometry": geo.round_coords(g, 2)})

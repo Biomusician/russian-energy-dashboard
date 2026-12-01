@@ -5,7 +5,7 @@ import SystemPanel from "./SystemPanel";
 import SelectionCard from "./SelectionCard";
 import { hrefFor } from "./router";
 import {
-  EXPLORE_ATTRIBUTION, HOME_SELECT_EVENT, MAP_COLOURS, SMALL_DEGREES, cardFor, groupBounds, groupIdOf, indexWorld, openFromHome, pickAction, readHomeState, unitName,
+  exploreAttribution, touchPrimary, HOME_SELECT_EVENT, MAP_COLOURS, SMALL_DEGREES, cardFor, groupBounds, groupIdOf, indexWorld, openFromHome, pickAction, readHomeState, unitName,
   unitsOf, writeHomeState, type Bbox, type CardAction, type Feature, type PanelRow,
 } from "./homeSelection";
 import type { HomeMapMode } from "./WorldContext";
@@ -164,7 +164,7 @@ export default function HomeStage({ manifest, world, worldError, preview }: {
             <div className="home-map home-map-wait">
               <div className="home-map-box">
                 <div className="simple-map placeholder" role="status">Loading map…</div>
-                <p className="map-credits">{EXPLORE_ATTRIBUTION}</p>
+                <p className="map-credits">{exploreAttribution(touchPrimary())}</p>
               </div>
             </div>
           )}>
