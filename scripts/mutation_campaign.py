@@ -4229,5 +4229,45 @@ TEST_FILES += ("tests/test_iteration23_fixes.py",)
 TEST_FILES += ("tests/test_iteration23_testarch.py",)
 
 
+# Run 1 (durable checks): the gate, the production check and the safety sweep a run proves its
+# work with. Each mutant is a way these tools could report green, or leak, without anyone noticing.
+GATE = "scripts/gate.py"
+VERIFY = "scripts/verify_production.py"
+SCAN = "scripts/safety_scan.py"
+RUN1_MUTATIONS = [
+    ("RUN1: the gate exits 0 whatever failed",
+     [(GATE, _text("    return 1 if failed else 0", "    return 0"))], "failing_step_makes_the_gate"),
+    ("RUN1: a skipped step is not counted as a failure",
+     [(GATE, _text('failed = [n for n, v in results.items() if v != "PASS"]', 'failed = [n for n, v in results.items() if v == "FAIL"]'))],
+     "prerequisite_failed"),
+    ("RUN1: pytest in the gate drops --strict-markers again",
+     [(GATE, _text('"argv": [sys.executable, "-X", "utf8", "-m", "pytest"]', '"argv": [sys.executable, "-X", "utf8", "-m", "pytest", "-o", "addopts="]'))],
+     "keeps_the_projects_addopts"),
+    ("RUN1: the gate lets bundler tests skip",
+     [(GATE, _text('env["EDM_REQUIRE_BUNDLER"] = "1"', 'env["EDM_REQUIRE_BUNDLER"] = ""'))], "runs_what_ci_runs"),
+    ("RUN1: the gate typechecks differently from CI",
+     [(GATE, _text('"--noEmit"]},', '"-b"]},'))], "runs_what_ci_runs"),
+    ("RUN1: e2e reuses whatever server holds its port",
+     [(GATE, _text('if step.get("port") and port_in_use(step["port"]):', "if False:"))], "refuses_a_port"),
+    ("RUN1: --quick runs the build too",
+     [(GATE, _text('QUICK = ("pytest", "typecheck", "vitest")', 'QUICK = ("pytest", "typecheck", "vitest", "build")'))],
+     "quick_and_only"),
+    ("RUN1: a served data file is compared by status only",
+     [(VERIFY, _text("if status != 200 or digest(got) != digest(want):", "if status != 200:"))],
+     "served_file_that_differs"),
+    ("RUN1: a mismatch prints what production served",
+     [(VERIFY, _text("served {len(got)} B, committed", "served {got[:60]!r}, committed"))],
+     "served_file_that_differs"),
+    ("RUN1: a private path counts as private unless the server errors",
+     [(VERIFY, _text("if status != 404:", "if status >= 500:"))], "private_path_that_is_served"),
+    ("RUN1: the sweep stops checking the keyed-id form",
+     [(SCAN, _text("if not KEYED_ID.fullmatch(rid):", "if False:"))], "each_probe_fires"),
+    ("RUN1: the sweep ignores place names shorter than forty letters",
+     [(SCAN, _text("if len(n) >= 4 and", "if len(n) >= 40 and"))], "each_probe_fires"),
+]
+MUTATIONS += RUN1_MUTATIONS
+TEST_FILES += ("tests/test_run_checks.py",)
+
+
 if __name__ == "__main__":
     main()
