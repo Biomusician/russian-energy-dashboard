@@ -4487,8 +4487,14 @@ def test_the_real_build_emits_a_well_formed_ledger():
         if led["as_of_direction"] == "same_date":
             assert led["esdi_delta"] == 0
             assert led["previous_build_fingerprint"] == led["current_build_fingerprint"]
-        else:
+        elif led["input_fingerprints_comparable"]:
             assert led["time_progression_only"] is True
+        else:
+            # The baseline's fingerprint is missing or was made another way (iteration 24: the
+            # live pages are now hashed by what was parsed from them), so "only the date moved"
+            # cannot be proven. The ledger must not claim it; the first build after such a switch
+            # is this case, and it must not fail the daily refresh.
+            assert led["time_progression_only"] is False
     for c in led["changes"]:
         assert c["category"] in D.CATEGORIES
         assert c["nature"] in D.NATURES

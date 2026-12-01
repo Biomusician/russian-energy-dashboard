@@ -107,12 +107,13 @@ export function listedPresence(m: Pick<Manifest, "impact_presence"> | null, entr
 export function impactLine(name: string, impacts: ImpactPresence, listed: ListedPresence = null): string {
   if (impacts.state === "failed") return "the impact corpus could not be loaded; the rest of this page is unaffected.";
   if (impacts.state !== "ready" && listed === "none") return `no impact record yet, which describes that corpus, not ${inSentence(name)}.`;
-  if (impacts.state !== "ready" && listed === "attempts") return "documented attempts only, no disruption record, in a separate, non-scored corpus.";
+  if (impacts.state !== "ready" && listed === "attempts") return "only incidents with no reported disruption of the service itself, no disruption record, in a separate, non-scored corpus.";
   if (impacts.state !== "ready") return "reviewed impact records, in a separate, non-scored corpus.";
   if (impacts.records === 0 && impacts.attempts === 0) return `no impact record yet, which describes that corpus, not ${inSentence(name)}.`;
   const parts: string[] = [];
   if (impacts.records > 0) parts.push(`${impacts.records} reviewed impact ${plural(impacts.records, "record", "records")}`);
-  if (impacts.attempts > 0) parts.push(`${impacts.attempts} documented ${plural(impacts.attempts, "attempt", "attempts")}`);
+  // Not "attempts": readers took the word to mean the attack failed (UX-02).
+  if (impacts.attempts > 0) parts.push(`${impacts.attempts} ${plural(impacts.attempts, "incident", "incidents")} with no reported disruption of the service itself`);
   return `${parts.join(" and ")}, in a separate, non-scored corpus.`;
 }
 

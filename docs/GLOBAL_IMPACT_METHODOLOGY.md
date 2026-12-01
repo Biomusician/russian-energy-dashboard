@@ -78,9 +78,12 @@ the evidence is a hospital network diverting ambulances would be a false precisi
 records which basis applied (`inclusion_basis`).
 
 **Attempts** are a separate record kind: `record_kind: "attempt_no_service_impact"`, labelled
-"ATTEMPT — NO REPORTED SERVICE DISRUPTION", never counted with disruptions and shown only in a
-separate section. Only clearly documented attempts on essential services qualify (an official or
-operator statement).
+"INCIDENT — NO REPORTED DISRUPTION OF THE SERVICE ITSELF", never counted with disruptions and shown
+only in a separate section. Only clearly documented attempts on essential services qualify (an
+official or operator statement). The label used to read "ATTEMPT — NO REPORTED SERVICE DISRUPTION";
+readers took "attempt" to mean the attack failed, and could not tell which service was meant, when
+the class holds incidents that stopped billing or took data while supply continued (iteration 24,
+UX-02). The kind, and what qualifies for it (§3.1), are unchanged; only the words a reader sees.
 
 ### 3.1 Degraded operational capability with supply continuing (B12)
 

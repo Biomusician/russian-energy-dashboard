@@ -141,12 +141,12 @@ describe("overview: what else is here", () => {
     expect(impactLine(s.name, ready(0))).toMatch(/^no impact record yet/);
     expect(impactLine(s.name, ready(0))).not.toMatch(/\d/);
     expect(impactLine(s.name, ready(1))).toBe("1 reviewed impact record, in a separate, non-scored corpus.");
-    expect(impactLine(s.name, ready(12, 1))).toBe("12 reviewed impact records and 1 documented attempt, in a separate, non-scored corpus.");
+    expect(impactLine(s.name, ready(12, 1))).toBe("12 reviewed impact records and 1 incident with no reported disruption of the service itself, in a separate, non-scored corpus.");
     expect(impactLine(s.name, { state: "failed" })).toContain("could not be loaded");
   });
 
   it("an attempt alone is never said to be a record", () => {
-    expect(impactLine(s.name, ready(0, 2))).toBe("2 documented attempts, in a separate, non-scored corpus.");
+    expect(impactLine(s.name, ready(0, 2))).toBe("2 incidents with no reported disruption of the service itself, in a separate, non-scored corpus.");
   });
 
   it("the regional link is there only for a system in the regional group, second in the list", () => {

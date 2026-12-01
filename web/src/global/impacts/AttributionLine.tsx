@@ -2,7 +2,7 @@ import { fmtDate } from "../../data";
 import { LearnMore } from "../help/LearnMore";
 import { SELF_CLAIM_NOTE, attributionConfidenceLabel, basisText, selfClaimText, selfClaimsOf } from "./model";
 import { confidenceMethod, definitionOf, labelOf, lowerLabel, useImpactVocab } from "./vocab";
-import type { Attribution, CompetingAttribution, SelfClaim } from "./types";
+import type { Attribution, CompetingAttribution, ConfidenceMethod, SelfClaim } from "./types";
 import "../../styles/impacts.css";
 
 /** Who is publicly said to be responsible, and by whom (iteration 22).
@@ -95,8 +95,11 @@ export function AttributionLine({ a, maliciousCause }: { a: Attribution | null |
     disputed ? null : actorText(a.actor, a.actor_type),
     disputed ? null : by,
     a.as_of ? `as of ${fmtDate(a.as_of)}` : null,
-    confidence ? `confidence: ${confidence}` : null,
+    // Named as attribution confidence: the evidence chip beside it uses the same words (Moderate,
+    // High) for a different scale (UX-13).
+    confidence ? `attribution confidence: ${confidence}` : null,
   ].filter(Boolean);
+  const below = attributionCapText(a, method);
   return (
     <div className={`attr-line attr-${a.status.toLowerCase()} small`}>
       <span className="impact-line-label">Attribution:</span> {parts.join(" · ")} <LearnMore anchor="attribution" />
@@ -118,9 +121,28 @@ export function AttributionLine({ a, maliciousCause }: { a: Attribution | null |
         ? <div className="dim">Attribution confidence {confidence?.toLowerCase()}: {meaning}</div>
         // Without the method's wording, a claim still says what a claim is worth.
         : a.status === "CLAIMED" && <div className="dim">{definitionOf("attribution_statuses", "CLAIMED") ?? "A claim is not corroboration."}</div>}
+      {below && <div className="dim attr-cap">{below}</div>}
       <SelfClaims claims={selfClaims} />
     </div>
   );
+}
+
+/** Why an attribution's confidence is not High, in one line, from the served method (UX-13). The
+ *  satellite-network record reads "attributed · Russia · attribution confidence: Moderate" although
+ *  the EU and the United States attributed it the same day: the rule wants a second attribution of
+ *  a different kind (two governments are one kind), and nothing on the card said so. Where the
+ *  status itself sets the limit ("assessed" is at most Moderate), that is the reason given.
+ *  Null for High, for the absences and states that are not a level, and before the method loads. */
+export function attributionCapText(a: Attribution, method: ConfidenceMethod | null): string | null {
+  if (!method || !a.confidence || !["MODERATE", "LOW"].includes(a.confidence)) return null;
+  const m = method.attribution;
+  const label = (id: string) => (m.labels[id] ?? id).toLowerCase();
+  const ceiling = m.status_ceiling?.[a.status];
+  if (ceiling === a.confidence) {
+    return `Why not higher: the status caps it. ${m.status_ceiling_note ?? `A ${label(a.status)} attribution is at most ${label(ceiling)}.`}`;
+  }
+  const high = m.meanings.HIGH;
+  return high ? `Why not ${label("HIGH")}: ${label("HIGH")} needs ${high.charAt(0).toLowerCase()}${high.slice(1)} The cited attributions do not meet that.` : null;
 }
 
 /** The status word alone, for a compact list ("Assessed", "Not established"). */

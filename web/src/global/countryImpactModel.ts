@@ -187,7 +187,7 @@ export function impactExportSummary(name: string, records: readonly ImpactRecord
     lines.push("Counts inside this country only: published records in this corpus, never a rate, and not comparable across countries.");
   }
   if (attempts.length > 0) {
-    lines.push(`${attempts.length} documented ${attempts.length === 1 ? "attempt" : "attempts"} with no reported service disruption, listed apart and not counted above.`);
+    lines.push(`${attempts.length} ${attempts.length === 1 ? "incident" : "incidents"} with no reported disruption of the service itself (billing, customer or business systems may have been affected), listed apart and not counted above.`);
   }
   lines.push(statement || CONFIDENCE_IS_NOT);
   const ordered = impactOrder(records);
@@ -208,7 +208,7 @@ export interface ImpactFiles { csvName: string; csv: string; readmeName: string;
 /** The country file's note says what the atlas note says about attempts (cyber red team S-5): they
  *  are listed apart on the page and are not rows of the file. */
 export const ATTEMPTS_NOT_IN_FILE =
-  "Documented attempts with no reported service disruption are listed apart on the page and are not in this file.";
+  "Incidents with no reported disruption of the service itself are listed apart on the page and are not in this file.";
 
 /** The two files for the impact records shown: the CSV, and the note that explains it. The README carries the same corpus caveats and research
  *  limitations as the Impact Atlas README (a sample, not a census; what the search budget left out),
@@ -235,7 +235,7 @@ export function impactFiles(systemId: string, name: string, shown: readonly Impa
       ATTEMPTS_NOT_IN_FILE,
       ...(payload.research?.limitations ?? []),
       rows.some(isAbstracted)
-        ? "Some rows are attack or sabotage records published at country level. Their region, facility, operator and source headlines are empty in this file, and publication_note says why."
+        ? "Some rows are published at country level, as every kinetic-attack or physical-sabotage record is. Their region, facility, operator and source headlines are empty in this file, and publication_note says why."
         : "",
     ],
     columns: IMPACT_COLUMNS,

@@ -281,13 +281,55 @@ def test_decay_only_is_its_own_category_and_never_a_source_event():
     assert _ids(d["unchanged"]) == ["us"]
 
 
-def test_a_source_re_read_beside_a_moving_index_is_not_labelled_decay():
+def test_an_edited_input_beside_a_moving_index_is_a_correction_and_never_decay():
+    """UX-01 (iteration 24). A moved incident fingerprint now means the curated file or the parsed
+    tables changed, so it is an edited input: never 'build-only' (which says no input changed),
+    never time decay, and the panel says plainly that no published record changed."""
     prev, curr = _snap("2026-11-11", 7.0), _snap("2026-11-12", 6.9)
     curr["build_inputs"]["groups"]["incident_corpus"] = "moved"
     ledger = diff_builds.diff(prev, curr, [], [], [], [])
+    assert ledger["time_progression_only"] is False
     rows = W.theatre_changes(ledger)
+    assert [c["category"] for c in rows] == ["data_correction"]
+    assert "No published event record changed." in rows[0]["notes"]
+    assert any("does not separate how much of the movement is time decay" in n for n in rows[0]["notes"])
+    assert not any("re-read" in n for n in rows[0]["notes"])
+
+
+def test_a_page_re_read_with_identical_tables_is_time_decay_in_both_views():
+    """UX-01 (iteration 24). On 30 Nov 2026 the strike article had a new revision, every published
+    record was identical, and the index aged: What's new said 'build-only', the theatre's ledger
+    said 'the incident corpus changed'. Hashing what was parsed, the two builds fingerprint alike,
+    so the ledger and the panel both say time decay, from the same test."""
+    root = Path(__file__).resolve().parents[1]
+    digest = build_manifest.extract_digest([{"incident_id": "x"}], ["warning"])
+    a = build_manifest.fingerprint(root, extracted={"incident_corpus": digest})
+    b = build_manifest.fingerprint(root, extracted={"incident_corpus": digest})
+    assert a["groups"]["incident_corpus"] == b["groups"]["incident_corpus"]
+    prev = {**_snap("2026-11-29", 5.07), "build_inputs": a}
+    curr = {**_snap("2026-11-30", 4.99), "build_inputs": b}
+    ledger = diff_builds.diff(prev, curr, [], [], [], [])
+    assert ledger["time_progression_only"] is True and ledger["change_count"] == 0
+    assert [c["category"] for c in W.theatre_changes(ledger)] == ["decay_only"]
+
+
+def test_a_changed_parse_moves_the_incident_fingerprint():
+    root = Path(__file__).resolve().parents[1]
+    a = build_manifest.fingerprint(root, extracted={"incident_corpus": build_manifest.extract_digest([1])})
+    b = build_manifest.fingerprint(root, extracted={"incident_corpus": build_manifest.extract_digest([2])})
+    assert build_manifest.compare(a, b) == (["incident_corpus"], True)
+
+
+def test_fingerprints_hashed_two_ways_are_not_comparable():
+    """The first build after the switch must not report the switch as an edited input."""
+    root = Path(__file__).resolve().parents[1]
+    old = build_manifest.fingerprint(root)
+    new = build_manifest.fingerprint(root, extracted={"incident_corpus": build_manifest.extract_digest([1])})
+    assert build_manifest.compare(old, new) == ([], False)
+    prev, curr = {**_snap("2026-11-29", 5.07), "build_inputs": old}, {**_snap("2026-11-30", 4.99), "build_inputs": new}
+    rows = W.theatre_changes(diff_builds.diff(prev, curr, [], [], [], []))
     assert [c["category"] for c in rows] == ["build_only"]
-    assert any("not labelled time decay only" in n for n in rows[0]["notes"])
+    assert "cannot be compared" in rows[0]["notes"][0]
 
 
 def test_a_rebuild_that_changed_nothing_says_build_only_once():

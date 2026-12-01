@@ -107,12 +107,24 @@ export function ConfidenceBreakdown({ value, method, failed = false }: { value: 
   );
 }
 
+/** Beside the category, what limits it (UX-13, iteration 24). A Moderate held there because nobody
+ *  checked whether the publishers relay one statement read the same as a Moderate earned on the
+ *  points; on Canada's page every record shows Moderate and the summary said only that. Read from
+ *  the served `cap` and origin basis, never inferred from the label. */
+export function confidenceLimitText(value: EvidenceConfidence | null | undefined): string | null {
+  if (!value || value.category == null) return null;
+  if (value.cap === "origins_not_reviewed") return `held at ${confidenceLabel(value)}: independence of the sources not reviewed`;
+  if (value.components?.origins?.basis === "publishers") return "independence of the sources not reviewed";
+  return null;
+}
+
 export function ConfidenceChip({ value }: { value: EvidenceConfidence | null | undefined }) {
   const [open, setOpen] = useState(false);
   const id = useId();
   const { method, failed } = useConfidenceMethod(true);
   const label = confidenceLabel(value);
   const status = method?.status ?? null;
+  const limit = confidenceLimitText(value);
   // Not assessed is its own state, said in words with its reason. It is never shown as the lowest
   // category, and never as a chip with nothing in it.
   if (!value || value.category == null) {
@@ -126,6 +138,7 @@ export function ConfidenceChip({ value }: { value: EvidenceConfidence | null | u
   return (
     <div className="conf">
       <span className={`conf-chip conf-${value.category.toLowerCase()}`}>Evidence confidence: <strong>{label}</strong></span>{" "}
+      {limit && <><span className="conf-limit small">({limit})</span>{" "}</>}
       {isProvisional(status) && (
         <><span className="conf-provisional" title={status ?? undefined}>provisional method<span className="sr-only">: {status}</span></span>{" "}</>
       )}

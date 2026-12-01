@@ -225,7 +225,7 @@ export const IMPACT_COLUMNS = [
 
 export const IMPACT_FIELDS: Record<(typeof IMPACT_COLUMNS)[number], string> = {
   impact_id: "The record's stable id in the impact corpus.",
-  record_kind: "disruption, or attempt_no_service_impact (an attempt with no reported service disruption; never counted with disruptions).",
+  record_kind: "disruption, or attempt_no_service_impact (an incident with no reported disruption of the service itself: billing, customer or business systems may have been affected; never counted with disruptions).",
   date: "The day the disruption began (ISO 8601), or a coarser date where only that is known. See date_precision.",
   date_precision: "How precisely the sources date the disruption (day, month or year).",
   date_end: "The last day of the disruption, where the sources give one.",

@@ -16,7 +16,7 @@ import { fmtDate } from "../../data";
 import { ImpactCard } from "./ImpactCard";
 import { loadConfidenceMethod, loadImpacts } from "./load";
 import { REVIEWERS_SAME_MODEL } from "../reviewText";
-import { attempts as attemptsOf, disruptions, monthHeading } from "./model";
+import { ATTEMPTS_SECTION_NOTE, attempts as attemptsOf, disruptions, monthHeading } from "./model";
 import {
   PAGE, activePreset, atlasFilterDefs, atlasPresets, corpusSummary, countriesPresent, groupByMonth, presenceCodes, presetCount,
   presetEmptyText, presetQuery,
@@ -169,7 +169,7 @@ function AtlasBody({ payload, method }: { payload: ImpactsPayload; method: Confi
       shown: shown.length, total: records.length, filters: filterLines,
       limitations: [
         ...payload.caveats,
-        "Documented attempts with no reported service disruption are listed apart on the site and are not in this file.",
+        "Incidents with no reported disruption of the service itself are listed apart on the site and are not in this file.",
         ...(payload.research.limitations ?? []),
       ],
       columns: IMPACT_COLUMNS, fields: IMPACT_FIELDS, confidenceStatus: method?.status ?? null,
@@ -395,10 +395,11 @@ function AttemptsSection({ label, note, all, shown, filtered }: {
         <span className="impact-attempt-label">{label}</span>{" "}
         <span className="small dim">Listed apart. Not in the timeline and not in any count.</span>
       </summary>
+      <p className="small dim">{ATTEMPTS_SECTION_NOTE}</p>
       {note && <p className="small dim">{note}</p>}
       <p className="small" role="status">
-        {filtered ? `${shown.length} of ${all.length} documented ${all.length === 1 ? "attempt" : "attempts"} match the filters.`
-          : `${all.length} documented ${all.length === 1 ? "attempt" : "attempts"}.`}
+        {filtered ? `${shown.length} of ${all.length} such ${all.length === 1 ? "incident matches" : "incidents match"} the filters.`
+          : `${all.length} such ${all.length === 1 ? "incident" : "incidents"}.`}
       </p>
       <ol className="atlas-cards">
         {shown.map((r) => <li key={r.impact_id} className="atlas-card"><ImpactCard record={r} /></li>)}

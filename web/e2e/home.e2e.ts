@@ -235,7 +235,8 @@ test.describe("map-first navigation (desktop pointer)", () => {
     await box.fill(name);
     await expect(results(page).first()).toContainText("No dedicated monitored system · No published impact record · selects it on the map");
     await box.press("Enter");
-    await expect(card(page)).toContainText("an attempt is not a disruption");
+    // UX-02 (iteration 24): "attempt" read as "the attack failed"; the card names what was not disrupted.
+    await expect(card(page)).toContainText("such an incident is not a disruption");
     const hrefs = await card(page).locator("a").evaluateAll((as) => as.map((a) => a.getAttribute("href") ?? ""));
     expect(hrefs).toContain("?view=impacts");
     for (const h of hrefs) expect(h).not.toContain("f.country");

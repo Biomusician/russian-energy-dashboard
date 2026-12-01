@@ -235,7 +235,7 @@ export const GULF_BRIEF_CAVEATS = [
 
 export const COUNTRY_BRIEF_CAVEATS = [
   "Counts are published records inside this country, in this corpus: not a rate, and not comparable with any other country.",
-  "No facility, route or vessel, and nothing finer than a first-level region. An attack is published for the country only, without place, operator, method or later status.",
+  "No facility, route or vessel, and nothing finer than a first-level region. A kinetic-attack or physical-sabotage record is published for the country only, without place, operator, method or later status; a cyber record follows the cyber rules and gives the broad mechanism only.",
 ] as const;
 
 const SIGN = "Energy Disruption Monitor · open sources only";
@@ -438,7 +438,7 @@ export function countryImpactBrief(x: CountryBriefInput): ImpactBrief {
   right.push({
     heading: "What is withheld",
     lines: [
-      { text: "For an attack or sabotage record: the place, facility, operator, method, headline and any later status. For every record: coordinates and anything finer than a first-level region." },
+      { text: "For a kinetic-attack or physical-sabotage record: the place, facility, operator, method, headline and any later status. For every record: coordinates and anything finer than a first-level region." },
       ...(x.system?.campaignLine ? [{ text: x.system.campaignLine }] : []),
     ],
   });

@@ -137,6 +137,16 @@ describe("country page", () => {
       .toContain("not a finding that it did not");
   });
 
+  it("a partial return never claims the note says whether full return was searched for", () => {
+    // Review of UX-05: most served partial records' notes do not say, and no field records it.
+    for (const kind of ["partial_restart", "partial_restoration"]) {
+      const line = recoveryNotEstablished({ recovery: { research_status: "EVIDENCE_FOUND", kind } } as CountryEvent);
+      expect(line).toContain("full return is not established");
+      expect(line).toContain("does not distinguish a search that found no report of full return from no search for one");
+      expect(line).not.toMatch(/note says whether/);
+    }
+  });
+
   it("an unchecked citation says so in the inspector, never reachable", () => {
     const e = structuredClone(events("us")[0]);
     e.sources = [{ ...e.sources[0], url: "https://checked.example/a", link_check: "dead" },

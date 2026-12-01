@@ -867,9 +867,11 @@ function LineageBadge({ bc }: { bc: BuildChanges }) {
     : l.mode === "development" ? "compared from a development copy"
     : l.mode === "backward" ? "compared with a later-dated build"
     : "comparison not proven";
-  return (
-    <div className={`lineage ${tone}`}>
-      <span className="flag">{label}</span>
+  // The repository references are for auditing a build, not for reading it (UX-01): a reader was
+  // shown "origin/main @ f8a2243a · built on main" as if it explained the change. They stay one
+  // click away; outside production, where a wrong baseline is the point, they stay open.
+  const refs = (l.previous_commit || l.previous_commit_subject) && (
+    <>
       {l.previous_commit && (
         <span className="mono small">
           {l.baseline_ref} @ {l.previous_commit.slice(0, 8)}
@@ -879,6 +881,14 @@ function LineageBadge({ bc }: { bc: BuildChanges }) {
       {l.previous_commit_subject && (
         <p className="small">baseline build: {l.previous_commit_subject}</p>
       )}
+    </>
+  );
+  return (
+    <div className={`lineage ${tone}`}>
+      <span className="flag">{label}</span>
+      {refs && (l.mode === "production"
+        ? <details className="lineage-refs small"><summary>Build reference, for auditing</summary>{refs}</details>
+        : refs)}
       {l.reason && <p className="small">{l.reason}</p>}
       {l.worktree_payload_differs_from_baseline && (
         <p className="small">
@@ -948,8 +958,9 @@ function BuildLedgerView({
         )}
         {!bc.input_fingerprints_comparable && (
           <p className="small">
-            The baseline build carries no input fingerprint, so "nothing changed" cannot be
-            proven for it — only that nothing turned up in the data compared here.
+            The two builds' input fingerprints cannot be compared (one is missing, or they were
+            made differently), so "nothing changed" cannot be proven — only that nothing turned
+            up in the data compared here.
           </p>
         )}
         {!bc.attribution_separable && bc.non_separable_reason && (

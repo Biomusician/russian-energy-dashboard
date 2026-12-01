@@ -1053,7 +1053,10 @@ def test_attempts_are_served_apart_and_never_among_the_records():
     assert [r["impact_id"] for r in imp["attempts"]] == [NLD]
     assert all(r["record_kind"] == "disruption" for r in imp["records"])
     assert NLD not in {r["impact_id"] for r in imp["records"]}
-    assert imp["attempts_label"] == "ATTEMPT — NO REPORTED SERVICE DISRUPTION"
+    # UX-02 (iteration 24): the label says the service itself was not reported disrupted, never
+    # "attempt", which readers took to mean the attack failed.
+    assert imp["attempts_label"] == "INCIDENT — NO REPORTED DISRUPTION OF THE SERVICE ITSELF"
+    assert "attempt" not in imp["attempts_label"].lower()
     assert len(imp["records"]) + len(imp["attempts"]) == len(_json(FIXTURE / "events.json")["records"])
 
 
@@ -2702,7 +2705,7 @@ def test_the_recent_lists_say_where_attack_records_are_placed_and_saudi_keeps_it
     for scope in (_recent_scope(members, events=_SERVED_NOW),
                   _recent_scope(list(systems.COUNTRY_SYSTEMS), "The country systems.", events=_SERVED_NOW)):
         assert "Precision is first-level region at most." not in scope
-        assert ("An attack or sabotage record is placed for the country only in Iran, Iraq, Kuwait, Oman, Qatar and "
+        assert ("A kinetic-attack or physical-sabotage record is placed for the country only in Iran, Iraq, Kuwait, Oman, Qatar and "
                 "United Arab Emirates") in scope
         assert "Bahrain places every record for the country only." in scope
         assert ("In Saudi Arabia, the country's own page publishes attack records with first-level region and "
@@ -2725,24 +2728,27 @@ def test_the_precision_sentence_says_only_what_served_records_do():
     publishes = [sentence for sentence in scope.split(". ") if "publishes attack records" in sentence]
     assert publishes == ["In Saudi Arabia, the country's own page publishes attack records with first-level region "
                          "and facility detail under the project's current decision"], publishes
-    assert ("Canada, China, India and United States serve no attack or sabotage record; records there are placed "
+    assert ("Canada, China, India and United States serve no kinetic-attack or physical-sabotage record; records there are placed "
             "by first-level region at most.") in scope
     # With no served attack record anywhere, nobody publishes one, whatever the policy allows.
     bare = _recent_scope(every, "The country systems.")
     assert "publishes attack records" not in bare and "facility detail" not in bare
-    assert "Canada, China, India, Saudi Arabia and United States serve no attack or sabotage record" in bare
+    assert "Canada, China, India, Saudi Arabia and United States serve no kinetic-attack or physical-sabotage record" in bare
     # An attack record served without a campaign block or a facility name says exactly that, and no more.
     plain = {"ca": [{"event_id": "ca-x2", "cause": "sabotage", "region_code": "CA-ON"}]}
     one = _recent_scope(every, "The country systems.", events=plain)
     assert "In Canada, the country's own page publishes attack records with first-level region." in one
     assert "project's current decision" not in one and "facility detail" not in one
-    assert "Canada" not in one.split("serve no attack")[0].split("publishes attack records")[-1]
+    assert "Canada" not in one.split("serve no kinetic-attack")[0].split("publishes attack records")[-1]
 
 
 def test_the_impact_scope_says_an_attack_record_is_the_countrys_everywhere():
     imp = payloads()[G.IMPACTS_OUT]
-    assert "An attack or sabotage record is published for the country only, in every country" in imp["scope_statement"]
+    assert "A kinetic-attack or physical-sabotage record is published for the country only, in every country" in imp["scope_statement"]
     assert "first-level-region precision, never finer" in imp["scope_statement"]
+    # UX-03 (iteration 24): "attack" alone read as covering cyberattacks, whose records name operators.
+    assert "cyber record" in imp["scope_statement"]
+    assert any("Cyber records follow the cyber rules" in c for c in imp["caveats"])
 
 
 def test_the_built_recent_lists_carry_the_policy_sentence():

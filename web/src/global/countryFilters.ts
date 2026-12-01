@@ -13,7 +13,7 @@ import {
   COUNTRY_EVENT_COLUMNS, COUNTRY_EVENT_FIELDS, countryEventsCsv, csvFilename, isRestrictedEvent, readmeFilename, readmeText,
 } from "./recordCsv";
 
-import { bucketLabel, confidenceBucket } from "./evidence";
+import { bucketLabel, confidenceBucket, uniformConfidenceNote } from "./evidence";
 
 /** The taxonomy's entries as options, in the served order, plus any value a record carries that the
  *  taxonomy does not name, so no record is left that no option can select. */
@@ -61,7 +61,7 @@ export function countryFilters(sys: CountrySystem, events: readonly CountryEvent
       ? confidenceOrder.filter((o) => present.has(o.value))
       : [...present].map(([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label));
     add("conf", "Evidence confidence", options, (e) => { const b = confidenceBucket(e); return b ? [b] : []; },
-      (o) => `All records have one evidence confidence: ${o.label}.`);
+      (o) => `All records have one evidence confidence: ${o.label}.${uniformConfidenceNote(events, o.label)}`);
   }
   return { defs, fixed };
 }

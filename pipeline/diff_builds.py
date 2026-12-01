@@ -100,6 +100,16 @@ GROUP_CATEGORY = {
     "source_snapshots": "source_refresh",
 }
 
+# What a moved fingerprint group says, where "the X inputs changed" would say more than is known.
+# The incident group is hashed by what the build parsed from its live pages (build_manifest), so
+# its row means the curated incident file or the parsed tables changed: not merely that a page
+# was re-read. Neither row is itself a changed published record; any such change has its own row.
+GROUP_DETAIL = {
+    "incident_corpus": ("the curated incident file, or what the build parsed from its source tables, "
+                        "changed between these builds"),
+    "recovery_corpus": "the curated recovery or effect files changed between these builds",
+}
+
 
 def _r(x, n=2):
     return round(x + 0.0, n)
@@ -421,7 +431,7 @@ def _fingerprint_changes(prev_snap, curr_snap):
             "label": group.replace("_", " "),
             "date": None,
             "effective_date": None,
-            "detail": f"the {group.replace('_', ' ')} inputs changed between these builds",
+            "detail": GROUP_DETAIL.get(group, f"the {group.replace('_', ' ')} inputs changed between these builds"),
             "rescales_sector": group in ("methodology", "denominator_inputs"),
         })
     return out, True, changed

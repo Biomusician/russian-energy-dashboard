@@ -997,8 +997,8 @@ function SourceHealthBlock({ h }: { h: SourceHealth }) {
           source ({h.first_party_roles.map((r) => labelFor(ROLE_TEXT, r)).join(", ")}; Wikipedia does not count); {h.single_source_events} rest
           on a single citation.</li>
         {h.single_origin_events !== undefined && (
-          <li>Counted by origin rather than by citation: {h.single_origin_events} events rest on a single originating
-            statement{h.discovery_only_events ? <>, and {h.discovery_only_events} only on Wikipedia or a content aggregator</> : null}.{" "}
+          <li>Counted by publisher rather than by citation (whether publishers relay one statement is not reviewed): {h.single_origin_events} events rest on a single
+            publisher{h.discovery_only_events ? <>, and {h.discovery_only_events} only on Wikipedia or a content aggregator</> : null}.{" "}
             <span className="dim">{h.origin_rule}</span></li>
         )}
         <li>Opened by the researcher: {h.opened.opened} recorded opened, {h.opened.not_opened} recorded

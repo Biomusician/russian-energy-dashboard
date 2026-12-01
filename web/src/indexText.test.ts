@@ -57,11 +57,22 @@ describe("excludedSectorEventsText — claims only the events that exist", () =>
   });
 });
 
-describe("indexMoveText — levels at one decimal, movement at two", () => {
+describe("indexMoveText — levels and movement at one decimal", () => {
   it("never prints a level at two decimals", () => {
     const t = indexMoveText("Monitored-Area ESDI", 6.8, 6.69, true);
-    expect(t).toBe("Monitored-Area ESDI 6.8 to 6.7 (−0.11).");
-    expect(t).not.toMatch(/\d\.\d\d to|to \d+\.\d\d\b/);
+    expect(t).toBe("Monitored-Area ESDI 6.8 to 6.7 (−0.1).");
+    expect(t).not.toMatch(/\d\.\d\d/);
+  });
+
+  it("prints the movement as the difference of the printed levels (UX-01)", () => {
+    // 30 Nov 2026: 5.07 to 4.99 was printed "5.1 to 5.0 (−0.08)", which does not add up on the page.
+    expect(indexMoveText("Monitored-Area ESDI", 5.07, 4.99, true)).toBe("Monitored-Area ESDI 5.1 to 5.0 (−0.1).");
+  });
+
+  it("says a movement below one decimal in words, never as ±0.0", () => {
+    const t = indexMoveText("Monitored-Area ESDI", 6.66, 6.69, true);
+    expect(t).toBe("Monitored-Area ESDI 6.7, up by less than 0.1 (below the one decimal the index is published to).");
+    expect(t).not.toMatch(/0\.0\b|\d\.\d\d/);
   });
 });
 

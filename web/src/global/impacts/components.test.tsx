@@ -213,7 +213,7 @@ describe("AttributionLine: three absences, three renderings", () => {
   it("an assessed attribution reads status, actor (type), attributed by, as of, confidence", () => {
     const r = one((x) => x.attribution.status === "ASSESSED");
     const out = render(<AttributionLine a={r.attribution} />);
-    expect(out).toContain("Attribution: assessed · Example Group B (state-linked) · attributed by the affected operator · as of 2 Dec 2024 · confidence: Moderate");
+    expect(out).toContain("Attribution: assessed · Example Group B (state-linked) · attributed by the affected operator · as of 2 Dec 2024 · attribution confidence: Moderate");
     expect(out).toContain(r.attribution.statement!);
   });
 
@@ -221,7 +221,7 @@ describe("AttributionLine: three absences, three renderings", () => {
     const r = one((x) => x.attribution.status === "CLAIMED");
     const out = render(<AttributionLine a={r.attribution} />);
     expect(out).toContain("claimed by the actor itself");
-    expect(out).toContain("confidence: Claim only");
+    expect(out).toContain("attribution confidence: Claim only");
     expect(out).not.toContain("attributed by");
   });
 

@@ -6,7 +6,7 @@ import {
 import {
   LINK_STATE_LABEL, NOT_ASSESSED_LABEL, confidenceLabel, countLine, eventAnchor, eventConfidence, eventPlacement,
   headlinesAllowed, isAssessed, notEstablished, originLabel, type ServedConfidence,
-  originSummary, placementKind, plainBasis, roleVerdicts,
+  originSummary, placementKind, plainBasis, reviewedOrigins, roleVerdicts,
 } from "./evidence";
 import { ConfidenceBreakdown, ConfidenceChip, useConfidenceMethod } from "./impacts/ConfidenceChip";
 import type { EvidenceConfidence } from "./impacts/types";
@@ -135,11 +135,11 @@ export function EventCard({ e, bundle, inEpisode = false, targeted = false }: {
       <div className="evidence-block">
         <div className="evidence-head">
           <span className="eyebrow">Evidence</span>
-          <span className="small origin-count">{countLine(origins)}</span>
+          <span className="small origin-count">{countLine(origins, reviewedOrigins(e))}</span>
         </div>
         {origins.discoveryOnly && (
           <p className="small discovery-only">This record rests only on Wikipedia or a content aggregator. They restate
-            other publishers' reporting, so no originating statement is cited.</p>
+            other publishers' reporting, so no original publisher is cited.</p>
         )}
         {/* Evidence confidence (iteration 22), on every record that carries one, campaign-covered or
             not: it restates the record's own public citations. A record without the field shows no
@@ -267,22 +267,23 @@ export function EvidenceInspector({ id, e, bundle, onClose }: {
         ))}
       </ul>
 
-      <h4>How many separate originating statements are cited</h4>
+      <h4>How many distinct publishers are cited</h4>
       <p className="ev-inspector-origins">
-        {countLine(origins)}.{" "}
-        {origins.origins.length > 0 && <>Originating: {origins.origins.map(originLabel).join("; ")}.</>}
+        {countLine(origins, reviewedOrigins(e))}.{" "}
+        {origins.origins.length > 0 && <>Publishers: {origins.origins.map(originLabel).join("; ")}.</>}
       </p>
       {origins.discoveryOnly ? (
         <p>Every citation is Wikipedia or a content aggregator. They restate what others reported, so they count
-          for no originating statement: this record is supported by no cited original report.</p>
+          for no publisher: this record is supported by no cited original report.</p>
       ) : origins.discoveryCitations > 0 ? (
         <p className="dim">{origins.discoveryCitations} of the citations {origins.discoveryCitations === 1 ? "is" : "are"} Wikipedia
           or a content aggregator and count for none.</p>
       ) : null}
-      <p className="dim">An originating statement is a wire service the citation names, otherwise the website it sits on:
+      <p className="dim">A publisher here is a wire service the citation names, otherwise the website it sits on:
         two reports from one agency count once, and a wire story republished by several outlets counts once. Republication
-        a citation does not name cannot be seen, so two outlets relaying one statement can count as two: this count can
-        overstate independence, which is why it is never called independent until a reviewer has checked it.</p>
+        a citation does not name cannot be seen, so two outlets relaying one statement can count as two. That is why this
+        is a count of publishers and not of originating statements: it can overstate independence, and it is not called
+        independent until a reviewer has checked which sources relay which.</p>
 
       {confidence && <ConfidenceSection confidence={confidence} statement={statement} />}
 

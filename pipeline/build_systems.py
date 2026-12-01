@@ -2269,7 +2269,7 @@ def precision_statement(names_by_system, aggregating=False, events_by_system=Non
     regional = [s for s, p in policy.items() if p.get("kinetic") != "country"]
     out = ["Each country's own policy sets where its records are placed."]
     if attacks:
-        out.append(f"An attack or sabotage record is placed for the country only in {_names(attacks)}; "
+        out.append(f"A kinetic-attack or physical-sabotage record is placed for the country only in {_names(attacks)}; "
                    "their other records are placed by first-level region at most.")
     if every:
         out.append(f"{_names(every)} places every record for the country only.")
@@ -2294,7 +2294,9 @@ def precision_statement(names_by_system, aggregating=False, events_by_system=Non
         out.append(f"In {_names(names)}, {own} attack records{with_}{under}.")
     if silent:
         verb = "serves" if len(silent) == 1 else "serve"
-        out.append(f"{_names(silent)} {verb} no attack or sabotage record; records there are placed by "
+        # "Kinetic-attack or physical-sabotage" (UX-03 review): these systems may serve a cyber
+        # record, which is not what this sentence counts.
+        out.append(f"{_names(silent)} {verb} no kinetic-attack or physical-sabotage record; records there are placed by "
                    "first-level region at most.")
     if aggregating:
         out.append("In this list, a record covered by the campaign policy is shown for the country only, whatever "

@@ -586,6 +586,13 @@ def main():
     refineries, refining_total, refinery_reconciliation, refinery_rev = build_refineries(args.as_of)
     curated = load_curated_incidents()
     coverage = load_coverage_benchmark(args.as_of)
+    # What this build parsed from its live Wikipedia pages, digested now, before the steps below
+    # annotate these lists in place. Revisions are left out on purpose: an edit elsewhere on an
+    # article gives a new revision with identical tables, and that is not a new input
+    # (build_manifest, LIVE SOURCES).
+    live_extract = build_manifest.extract_digest(
+        wiki_facilities, wiki_incidents, wiki_warnings, refineries, refining_total,
+        refinery_reconciliation, {k: v for k, v in (coverage or {}).items() if k != "source_revision"})
     recovery_by_incident = load_recovery_records()
     region_context = load_region_context()
     crea = load_crea_snapshots()
@@ -780,7 +787,7 @@ def main():
     # both: an asset-inventory edit, a vendor snapshot refresh or a scoring-constant change can
     # each leave the emitted payloads looking almost identical, and without a fingerprint of the
     # INPUTS the ledger could only report that nothing it happened to diff had moved.
-    snapshot["build_inputs"] = build_manifest.fingerprint(ROOT)
+    snapshot["build_inputs"] = build_manifest.fingerprint(ROOT, extracted={"incident_corpus": live_extract})
     # Excludes snapshot.json itself (it carries this value) and every build_time, so rebuilding
     # identical inputs fingerprints identically instead of reporting a change on every rerun.
     snapshot["build_outputs_fingerprint"] = build_manifest.output_fingerprint({

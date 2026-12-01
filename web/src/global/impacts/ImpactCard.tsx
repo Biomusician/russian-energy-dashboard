@@ -4,7 +4,7 @@ import { AiLine } from "./AiLine";
 import { AttributionLine } from "./AttributionLine";
 import { ConfidenceChip } from "./ConfidenceChip";
 import { ImpactInspector } from "./ImpactInspector";
-import { DISRUPTION, impactDateText, isAbstracted, isHistoricalAddition, isItFailure, isMaliciousCause, placeText, serviceLine } from "./model";
+import { DISRUPTION, impactDateText, impactRecoveryLine, isAbstracted, isHistoricalAddition, isItFailure, isMaliciousCause, placeText, serviceLine } from "./model";
 import { definitionOf, isAbsenceWord, labelOf, lowerLabel, useImpactVocab } from "./vocab";
 import type { ImpactRecord } from "./types";
 import "../../styles/country.css";
@@ -34,9 +34,16 @@ export function ImpactCard({ record, headingLevel = 4 }: { record: ImpactRecord;
   const technology = r.technology == null ? null
     : isAbsenceWord(r.technology) ? `Technology: ${lowerLabel("absence_words", r.technology)}` : labelOf("technologies", r.technology);
   const mechanism = r.cyber_mechanism ? lowerLabel("cyber_mechanisms", r.cyber_mechanism) : null;
+  const recovery = impactRecoveryLine(r);
   return (
     <article className={`impact-card${attempt ? " impact-attempt" : ""}`} aria-label={`${when}, ${place}`}>
       {attempt && <p className="impact-attempt-label">{labelOf("record_kinds", r.record_kind)}</p>}
+      {/* Which service the label means, on the card itself (UX-02): the reported effect below says
+          what was affected instead, such as billing or customer systems. */}
+      {attempt && (
+        <p className="small dim impact-attempt-note">{labelOf("sectors", r.sector)}: no source reports the service
+          itself disrupted. The reported effect says what was affected.</p>
+      )}
       <div className="event-head">
         <span className="event-date mono">{when}</span>
         <span className="impact-place">{place}</span>
@@ -77,6 +84,10 @@ export function ImpactCard({ record, headingLevel = 4 }: { record: ImpactRecord;
             </dd>
           </div>
         )}
+        <div>
+          <dt>{recovery.label}</dt>
+          <dd><span className="impact-recovery-state">{recovery.state}</span><span className="dim"> — {recovery.text}</span></dd>
+        </div>
       </dl>
       {r.dispute && (
         <p className="small impact-dispute">
@@ -88,7 +99,7 @@ export function ImpactCard({ record, headingLevel = 4 }: { record: ImpactRecord;
       <ConfidenceChip value={r.evidence_confidence} />
       {abstracted && (
         <p className="small dim withheld-note">Published under safeguards: place withheld.{" "}
-          {definitionOf("publication_policies", "country_abstracted") ?? "An attack or sabotage record is published for the country only."}</p>
+          {definitionOf("publication_policies", "country_abstracted") ?? "Every kinetic-attack or physical-sabotage record is published for the country only. A cyber record is not covered by this rule."}</p>
       )}
       {isHistoricalAddition(r) && r.first_published && (
         <p className="small dim impact-historical">Historical record added {fmtDate(r.first_published)}.</p>
