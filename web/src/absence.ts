@@ -34,17 +34,42 @@ export function zeroReasonAt(
 export const ZERO_REASON_LATEST_ONLY =
   "why it reads zero is stated for the publication date only";
 
+/** The marker on a publication-date figure shown while the timeline is scrubbed back. */
+export const AT_PUBLICATION = "at the publication date";
+
+/** Said instead of the "no capacity figure" caveats at an earlier step. `unsized_sectors` is
+ *  worked out for the publication date, so at a date before the disruption it named, the caveat
+ *  said a disruption had been reported that had not happened yet (iteration 24 review, the AB-07
+ *  lesson applied to the captions built from it). */
+export const UNSIZED_REASON_LATEST_ONLY =
+  "Which disrupted facilities here carry no capacity figure is stated for the publication date only";
+
+/** Whether the index measured this facility at all.
+ *
+ *  The current payload says so with null points and `unsized`. A payload built before iteration
+ *  24 (served until the next rebuild, or by an older deploy) said 0.0 points at a 0.00% share
+ *  instead, with no `unsized` flag. Its tell is the capacity figure itself: a capacity-share
+ *  facility with none has no numerator, exactly the case the scorer drops (`_share` returns 0
+ *  for a missing or zero capacity). An unscored sector is never measured, whatever it carries. */
+export function facilityIsMeasured(c: ContributingFacility): boolean {
+  if (c.sector_points == null || c.mechanism === "unscored") return false;
+  if (c.mechanism === "capacity_share") {
+    return !c.unsized && c.capacity_share_pct != null && !!c.capacity_value;
+  }
+  return true;
+}
+
 /** The left-hand factor of a facility row: its share, its burden units, or why it has neither. */
 export function facilityFactorText(c: ContributingFacility): string {
   if (c.mechanism === "event_burden") return `${fmtNum(c.event_burden_units, 2)} burden`;
   if (c.mechanism === "unscored") return NOT_SCORED;
-  if (c.unsized || c.capacity_share_pct == null) return NOT_MEASURED;
+  if (!facilityIsMeasured(c)) return NOT_MEASURED;
   return `${fmtNum(c.capacity_share_pct, 2)}%`;
 }
 
 /** A facility's points, or what stands in for them when it was not measured. */
 export function facilityPointsText(c: ContributingFacility): string {
-  if (c.sector_points != null) return fmtNum(c.sector_points, 2);
+  if (facilityIsMeasured(c)) return fmtNum(c.sector_points, 2);
   return c.mechanism === "unscored" ? "not scored" : "not measured";
 }
 
@@ -52,7 +77,7 @@ export function facilityPointsText(c: ContributingFacility): string {
  *  bar at all rather than a zero-width one. */
 export function maxMeasuredPoints(rows: ContributingFacility[]): number {
   let max = 0;
-  for (const c of rows) if (c.sector_points != null && c.sector_points > max) max = c.sector_points;
+  for (const c of rows) if (facilityIsMeasured(c) && c.sector_points! > max) max = c.sector_points!;
   return max;
 }
 

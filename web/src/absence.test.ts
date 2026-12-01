@@ -8,7 +8,7 @@
 import { describe, expect, it } from "vitest";
 import {
   NOT_MEASURED, NOT_SCORED, SECTOR_UNMEASURED, ZERO_REASON_LATEST_ONLY, backlogText, burdenCell,
-  facilityFactorText, facilityPointsText, intensityCaveats, intensityText, inventoryText,
+  facilityFactorText, facilityIsMeasured, facilityPointsText, intensityCaveats, intensityText, inventoryText,
   maxMeasuredPoints, recurrenceText, regionSectorReading, zeroReasonAt,
 } from "./absence";
 import { ZERO_SHORT } from "./palette";
@@ -41,6 +41,23 @@ describe("a facility the index cannot measure (AB-01, AB-05)", () => {
     expect(facilityFactorText(facility({}))).toBe("3.72%");
     expect(facilityPointsText(facility({}))).toBe("1.25");
     expect(facilityFactorText(facility({ mechanism: "event_burden", event_burden_units: 2.5 }))).toBe("2.50 burden");
+  });
+
+  it("reads a payload built before iteration 24 the same way (review: the N-1 fallback)", () => {
+    // The old shape: 0.0 points at a 0.00% share, no unsized flag, and no capacity figure.
+    const oldMoscow = facility({ capacity_value: null, capacity_share_pct: 0, sector_points: 0,
+                                 raw_sector_points: 0, unsized: undefined });
+    expect(facilityIsMeasured(oldMoscow)).toBe(false);
+    expect(facilityFactorText(oldMoscow)).toBe(NOT_MEASURED);
+    expect(facilityPointsText(oldMoscow)).toBe("not measured");
+    const oldOrenburg = facility({ mechanism: "unscored", sector_points: 0, raw_sector_points: 0 });
+    expect(facilityIsMeasured(oldOrenburg)).toBe(false);
+    expect(facilityPointsText(oldOrenburg)).toBe("not scored");
+    expect(maxMeasuredPoints([oldMoscow, oldOrenburg])).toBe(0);
+    // A measured facility and a transmission burden row stay measured.
+    expect(facilityIsMeasured(facility({}))).toBe(true);
+    expect(facilityIsMeasured(facility({ mechanism: "event_burden", capacity_value: undefined,
+                                         capacity_share_pct: undefined, event_burden_units: 1 }))).toBe(true);
   });
 
   it("scales bars over measured rows only", () => {

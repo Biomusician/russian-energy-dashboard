@@ -11,7 +11,8 @@ import {
 } from "../palette";
 import { Bar, EventRow, EvidenceChip, RecoveryLine, Sparkline, TheatreRecordsNote, Tile } from "./ui";
 import {
-  SECTOR_PARTIAL, SECTOR_UNMEASURED, ZERO_REASON_LATEST_ONLY, backlogText, burdenCell, intensityCaveats,
+  AT_PUBLICATION, SECTOR_PARTIAL, SECTOR_UNMEASURED, UNSIZED_REASON_LATEST_ONLY, ZERO_REASON_LATEST_ONLY,
+  backlogText, burdenCell, intensityCaveats,
   intensityText, recurrenceText, regionSectorReading, sectorList, zeroReasonAt,
 } from "../absence";
 import { NO_REPORT_LABEL, noReportMeaning } from "../statusDelay";
@@ -403,20 +404,31 @@ export function OverviewTab(p: TabProps) {
       </Block>
 
       <Block title="Regional intensity vs national contribution">
-        <KV k="Contribution to national exposure" v={fmtIndex(esdiNow)} hint="this region's share of the national disrupted-capacity exposure" />
+        <KV k="Contribution to national exposure" v={fmtIndex(esdiNow)} hint="follows the timeline date; this region's share of the national disrupted-capacity exposure" />
+        {/* Intensity is worked out once, for the publication date, and does not follow the
+            scrubber. Unmarked beside a timeline-linked row it read as a figure for the scrubbed
+            date, and its "disruption reported at a facility with no capacity figure" caveat was
+            stated at dates before that disruption happened (iteration 24 review, after AB-07). */}
         <KV
           k="Regional disruption intensity"
-          v={intensityText(region.regional_intensity)}
-          hint="disruption vs the region's own tracked base (generation + transmission)"
+          v={atLatest
+            ? intensityText(region.regional_intensity)
+            : <>{intensityText(region.regional_intensity)}<span style={{ color: "var(--amber)", fontSize: 10 }}> · {AT_PUBLICATION}</span></>}
+          hint="disruption vs the region's own tracked base (generation + transmission); counted at the publication date, not the timeline date"
         />
         {intensity.noBase.length > 0 && (
           <div style={{ fontSize: 10, color: "var(--amber)", marginTop: 4 }}>
             No regional denominator for {sectorList(intensity.noBase)} — excluded from intensity, not counted as zero.
           </div>
         )}
-        {intensity.unsized.length > 0 && (
+        {atLatest && intensity.unsized.length > 0 && (
           <div style={{ fontSize: 10, color: "var(--amber)", marginTop: 4 }}>
             Disruption reported in {sectorList(intensity.unsized)} at a facility with no capacity figure — not measured, not counted as zero.
+          </div>
+        )}
+        {!atLatest && intensity.unsized.length > 0 && (
+          <div className="unsized-elsewhen" style={{ fontSize: 10, color: "var(--text-faint)", marginTop: 4 }}>
+            {UNSIZED_REASON_LATEST_ONLY}.
           </div>
         )}
       </Block>
@@ -1087,7 +1099,18 @@ export function EffectsTab(p: TabProps) {
   const { bundle, selected, step } = p;
   const region = selected ? bundle.snapshot.regions[selected] : null;
   const heating = bundle.snapshot.heating_season;
-  const sectorNow = (s: string) => (region ? region.sectors[s] ?? 0 : bundle.national.sectors[s]?.[step] ?? 0);
+  const atLatest = step === bundle.national.dates.length - 1;
+  // A region's sector bars follow the timeline, as the national ones do. They used to read the
+  // publication-date snapshot at every step, unmarked, and since iteration 24 that snapshot also
+  // says which sectors could not be measured: shown at an earlier step, that read as "disruption
+  // reported" for a date before the disruption (iteration 24 review). The publication-date
+  // reading, with its null and its caveats, applies at the latest step only.
+  const regionSeries = region ? bundle.regional.regions[region.code]?.sectors : undefined;
+  const sectorNow = (s: string) => {
+    if (!region) return bundle.national.sectors[s]?.[step] ?? 0;
+    const past = !atLatest ? regionSeries?.[s]?.[step] : undefined;
+    return past ?? region.sectors[s] ?? 0;
+  };
   const ad = bundle.snapshot.assessed_degradation;
   const econ = bundle.snapshot.economic_context;
   const genBasis = bundle.snapshot.denominator_basis?.electric_generation_mw;
@@ -1191,7 +1214,7 @@ export function EffectsTab(p: TabProps) {
             // A region's scored sector can still have no value: every live facility in it here
             // carries no capacity figure. Moscow's refining drew an empty bar at 0.0 after four
             // strikes (iteration 24, AB-04).
-            const reading = covered && region ? regionSectorReading(region, k) : null;
+            const reading = covered && region && atLatest ? regionSectorReading(region, k) : null;
             if (reading?.kind === "unmeasured") {
               return (
                 <div className="bar-row sector-unmeasured" key={k}>
@@ -1218,6 +1241,11 @@ export function EffectsTab(p: TabProps) {
               );
           })}
         </div>
+        {region && !atLatest && (region.unsized_sectors ?? []).length > 0 && (
+          <div className="unsized-elsewhen" style={{ fontSize: 10, color: "var(--text-faint)", marginTop: 6, lineHeight: 1.45 }}>
+            Values as at {fmtDate(p.currentDate)}. {UNSIZED_REASON_LATEST_ONLY}.
+          </div>
+        )}
         <div style={{ fontSize: 10, color: "var(--text-faint)", marginTop: 6, lineHeight: 1.45 }}>
           Model-derived exposure, NOT a measured effect. Refining and logistics exposure proxy the war-sustainment channel (fuel supply, export revenue) — strategic only, never tactical unit-supply inference.
         </div>

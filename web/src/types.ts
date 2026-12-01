@@ -922,9 +922,13 @@ export interface RegionExplanation {
   /** Published before rounding. A region reading 0.00 with a positive raw value has a real
    *  signal below display resolution, not an absence. */
   raw_value: number;
+  /** One row per covered sector. The value and points are null (iteration 24) where every
+   *  facility disrupted in that sector here carries no capacity figure: not measured, not a
+   *  measured 0.0. `unmeasured_reason` says so; N-1 payloads carry 0.0 and no reason. */
   contributions: {
-    sector: string; mechanism: Mechanism; sector_value: number; raw_sector_value: number;
-    effective_weight: number; index_points: number; raw_index_points: number;
+    sector: string; mechanism: Mechanism; sector_value: number | null; raw_sector_value: number | null;
+    effective_weight: number; index_points: number | null; raw_index_points: number | null;
+    unmeasured_reason?: string;
   }[];
   sum_of_contributions: number;
   raw_sum_of_contributions: number;

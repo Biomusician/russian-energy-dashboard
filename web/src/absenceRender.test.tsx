@@ -12,6 +12,7 @@ import { EffectsTab, OverviewTab } from "./components/tabs";
 import type { TabProps } from "./components/tabs";
 import type { Bundle, Incident, RegionSnapshot } from "./types";
 import { ZERO_SHORT } from "./palette";
+import { AT_PUBLICATION, SECTOR_PARTIAL, SECTOR_UNMEASURED, UNSIZED_REASON_LATEST_ONLY } from "./absence";
 
 const DATES = ["2025-11-01", "2025-11-08", "2025-11-15"];
 const UNSIZED = "COVERED_IMPAIRMENT_WITH_NO_CAPACITY_FIGURE";
@@ -61,7 +62,13 @@ const EVENT = {
 
 const bundle = {
   national: { dates: DATES, esdi: [1, 1, 1], sectors: {} },
-  regional: { regions: { "RU-KOS": { esdi: [0, 0, 0] }, "RU-MOW": { esdi: [0, 0, 0] }, "RU-AD": { esdi: [0, 0, 0] } } },
+  regional: { regions: {
+    "RU-KOS": { esdi: [0, 0, 0], sectors: { refining: [0, 0, 0], electric_generation: [0, 0, 0] } },
+    // Moscow's refining series: a sized refinery struck at step 0 that has since decayed out,
+    // and only the unsized one live at the publication date.
+    "RU-MOW": { esdi: [0, 0, 0], sectors: { refining: [7.25, 0, 0], electric_generation: [0, 0, 0] } },
+    "RU-AD": { esdi: [0, 0, 0], sectors: { refining: [0, 0, 0], electric_generation: [0, 0, 0] } },
+  } },
   regions: [KOS, MOW, QUIET],
   incidents: [],
   taxonomy: { sectors: { refining: "Refining", electric_generation: "Electric generation", gas: "Gas" }, asset_classes: {} },
@@ -100,6 +107,17 @@ describe("the region dossier (AB-02, AB-03, AB-07, AB-10, AB-11)", () => {
     expect(html).toContain("not measured");
     expect(html).toContain("at a facility with no capacity figure");
     expect(html).not.toContain("No regional denominator for Electric Generation");
+    expect(html).not.toContain(UNSIZED_REASON_LATEST_ONLY);
+  });
+
+  it("does not say a disruption was reported at a date before it happened (review of AB-07)", () => {
+    // Kostroma's only event is 2025-11-06; step 0 is 2025-11-01.
+    const html = renderToStaticMarkup(<OverviewTab {...props("RU-KOS", 0)} />);
+    expect(html).not.toContain("at a facility with no capacity figure");
+    expect(html).toContain(UNSIZED_REASON_LATEST_ONLY);
+    // The intensity figure is the publication date's, and says so while scrubbed back.
+    expect(html).toContain(`· ${AT_PUBLICATION}`);
+    expect(renderToStaticMarkup(<OverviewTab {...props("RU-KOS", 2)} />)).not.toContain(`· ${AT_PUBLICATION}`);
   });
 
   it("says a zero backlog is a clamp, and gives a quiet region no recurrence", () => {
@@ -119,6 +137,17 @@ describe("the effects tab (AB-04)", () => {
   it("draws no 0.0 bar for a scored sector with nothing sized", () => {
     const html = renderToStaticMarkup(<EffectsTab {...props("RU-MOW", 2)} />);
     expect(html).toContain("disruption reported, no capacity figure: not measured");
+    expect(html).not.toContain(UNSIZED_REASON_LATEST_ONLY);
+  });
+
+  it("follows the timeline at an earlier step, without the publication date's caveat", () => {
+    const html = renderToStaticMarkup(<EffectsTab {...props("RU-MOW", 0)} />);
+    expect(html).not.toContain(SECTOR_UNMEASURED);
+    expect(html).not.toContain(SECTOR_PARTIAL);
+    expect(html).toContain("7.3");                       // the step-0 value from the series
+    expect(html).toContain(UNSIZED_REASON_LATEST_ONLY);
+    // A region with nothing unsized carries no such note.
+    expect(renderToStaticMarkup(<EffectsTab {...props("RU-AD", 0)} />)).not.toContain(UNSIZED_REASON_LATEST_ONLY);
   });
 });
 

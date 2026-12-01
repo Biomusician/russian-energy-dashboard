@@ -23,7 +23,7 @@ import type {
   HistorySeries, Incident, RegionExplanation, SectorContribution, SectorExplanation, SourceRecord,
   ZeroBasis,
 } from "../types";
-import { facilityFactorText, facilityPointsText, maxMeasuredPoints } from "../absence";
+import { facilityFactorText, facilityIsMeasured, facilityPointsText, maxMeasuredPoints } from "../absence";
 import {
   fmtDate, fmtDelta, fmtNum, loadDataQuality, loadHistorySeries, loadLifecycle,
   loadRegionalExplanations, titleCase,
@@ -456,7 +456,7 @@ function FacilityRow({
   // percentage share is exactly how a reader comes to believe transmission measures
   // percent-of-grid-offline. A facility the index cannot measure (no capacity figure, or a
   // sector with no capacity base) says so instead of reading "0.00% ... 0.00" (iteration 24).
-  const measured = c.sector_points != null;
+  const measured = facilityIsMeasured(c);
   return (
     <button className="contrib-row" onClick={onClick}>
       <span className="contrib-name">
@@ -467,7 +467,7 @@ function FacilityRow({
         {measured ? `${facilityFactorText(c)} × ${c.impairment_weight.toFixed(3)}` : facilityFactorText(c)}
       </span>
       <span className="contrib-bar">
-        {c.sector_points != null && (
+        {measured && c.sector_points != null && (
           <i style={{ width: `${max > 0 ? (c.sector_points / max) * 100 : 0}%`,
                       background: "var(--accent-dim)" }} />
         )}
@@ -540,8 +540,12 @@ function RegionView({
   if (ex === "loading") return <div className="empty" style={{ padding: 24 }}>Loading…</div>;
   if (!ex) return <Unavailable />;
 
-  const included = ex.contributions.filter((c) => c.index_points > 0);
-  const max = Math.max(0.0001, ...ex.contributions.map((c) => c.index_points));
+  // A covered sector this region could not measure (its disrupted facilities carry no capacity
+  // figure) has null points since iteration 24, not 0.0; it is named in unsized_sectors below.
+  type Measured = RegionExplanation["contributions"][number] & { sector_value: number; index_points: number };
+  const included = ex.contributions.filter((c): c is Measured =>
+    c.index_points != null && c.sector_value != null && c.index_points > 0);
+  const max = Math.max(0.0001, ...included.map((c) => c.index_points));
 
   return (
     <>
@@ -664,7 +668,7 @@ function FacilityView({
           <dd>{inSector ? (bundle.taxonomy.sectors[inSector] ?? titleCase(inSector)) : "—"}</dd>
           <dt>Events on record</dt><dd className="mono">{incidents.length}</dd>
         </dl>
-        {contrib && inSector && contrib.sector_points == null ? (
+        {contrib && inSector && !facilityIsMeasured(contrib) ? (
           // Live, but the index cannot measure it: "Contributes 0.00 points ... 0.00% of that
           // sector's capacity base" described a measurement that was never made (iteration 24).
           <p className="lede warn-text">
