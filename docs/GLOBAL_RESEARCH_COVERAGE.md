@@ -98,7 +98,8 @@ records a lane might yield.
    China CN1, US G1 and H2.
 4. **Sources that refuse an automated reader** and need a person in a browser, a legitimately
    published mirror, or a re-declared universe: India IN2 (PIB), IN3 (the petroleum ministry's PIB
-   releases) and IN7 (the five credited outlets),
+   releases) and IN7 (the five credited outlets), China CN2 (State Grid's site, which did not
+   respond, and NEA's script-only general news listing),
    Grid-India and the RLDCs, TSB, ferc.gov, BSEE and PHMSA's incident files. None is worked around.
 
 ## Open items for the owner
