@@ -44,3 +44,44 @@ def test_the_theatre_public_file_carries_states_only_in_the_impact_vocabulary():
     assert "SECRET TITLE" not in text and "final_url" not in text and "abc" not in text
     assert set(public["link_states"].values()) <= set(LC.impact_states())
     assert "not that the page is gone" in public["note"]   # blocked is not dead
+
+
+# --------------------------------------------------------------------------
+# Recovery lifecycle durations (recovery-horizon study: two served day counts were wrong)
+# --------------------------------------------------------------------------
+
+def _lc(date="2026-06-01", precision="day", observed_date=None, observed_days=None, evidence_date="2026-06-10"):
+    from pipeline import lifecycle
+    import datetime as dt
+    incident = {"incident_id": "lc1", "asset_id": "a-lc1", "asset_name": "Test Facility", "asset_class": "refinery",
+                "region_code": "RU-X", "date": date, "date_precision": precision, "cause": "uav_strike",
+                "confidence": "confirmed", "status": "damaged"}
+    event = {"incident_id": "lc1", "episode_id": "lc1", "asset_id": "a-lc1", "asset_name": "Test Facility",
+             "asset_class": "refinery", "sector": "refining", "region_code": "RU-X", "incident_date": date,
+             "evidence_date": evidence_date, "evidence_date_kind": "partial", "evidence_family": "service_restoration",
+             "recovery_status": "partial_restart", "scoring_evidence_kind": "observed",
+             "observed_days": observed_days, "sources": [{"url": "https://example.org/r"}]}
+    record = {"evidence_family": "service_restoration", "recovery_status": "partial_restart",
+              "observed_date": observed_date, "observed_days": observed_days,
+              "sources": [{"url": "https://example.org/r"}]}
+    timeline = [dt.date(2026, 6, 1) + dt.timedelta(days=7 * i) for i in range(8)]
+    out = lifecycle.build([incident], {"lc1": record}, [event], timeline,
+                          weight_fn=lambda inc, when, rec: 0.5,
+                          trace_fn=lambda inc, rec: {"initial_impairment": 0.75, "half_life_days": 54.0, "half_life_kind": "modelled"})
+    return out["episodes"][0]
+
+
+def test_a_day_precise_incident_still_gets_a_derived_duration():
+    assert _lc()["duration_days"] == 9
+
+
+def test_no_duration_is_counted_from_a_month_precision_incident_date():
+    """'2025-08' was read as 1 August: a served 27 days for a flow resumed about a week after."""
+    e = _lc(date="2026-06", precision="month")
+    assert e["duration_days"] is None and e["duration_start"] is None
+
+
+def test_a_count_the_curator_left_blank_is_not_derived():
+    """An observed date with observed_days deliberately blank: the row says the day label misleads."""
+    assert _lc(observed_date="2026-06-10", observed_days=None)["duration_days"] is None
+    assert _lc(observed_date="2026-06-10", observed_days=9)["duration_days"] == 9

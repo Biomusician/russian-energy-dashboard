@@ -214,9 +214,16 @@ def build_episode(incident, record, event, timeline, weight_fn, trace_fn, first_
     trace = trace_fn(incident, record) if trace_fn else None
     days = None
     a, b = _d(incident_date), _d((event or {}).get("evidence_date"))
+    # A day count is derived from dates only when both ends are real days (iteration 24,
+    # recovery-horizon study). `_d` reads "2025-08" as 1 August, so a month-precision incident
+    # produced a served duration of 27 days for a flow the record says resumed about a week later.
+    # And a curator who records an observed date but leaves observed_days blank has declined to
+    # count (the row says why: the incident's day label misleads); subtracting anyway overrode that.
+    day_precise = (incident.get("date_precision") or "day") == "day" and len(str(incident_date or "")) == 10
+    count_declined = bool(record and record.get("observed_date") and record.get("observed_days") is None)
     if (event or {}).get("observed_days") is not None:
         days = event["observed_days"]
-    elif a and b:
+    elif a and b and day_precise and not count_declined:
         days = (b - a).days
 
     return {
