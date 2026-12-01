@@ -45,7 +45,7 @@
     ],
     "precision_policy": {
       "kinetic": "country",
-      "reason": "Attacks on energy facilities in Iraq have been reported from 2022 to this month. In the governorates where most were reported, a governorate and an infrastructure class together name one facility, and publishing some governorates but not others would show which. An attack or sabotage record is therefore recorded for the country, with no governorate, facility or operator. Other events (accidents, grid failures, fuel-supply shortfalls) are placed by governorate.",
+      "reason": "Attacks on energy facilities in Iraq have been reported from 2022 to this month. In the governorates where most were reported, a governorate and an infrastructure class together name one facility, and publishing some governorates but not others would show which. A kinetic-attack or physical-sabotage record is therefore recorded for the country, with no governorate, facility or operator. Other events (accidents, grid failures, fuel-supply shortfalls, and a cyber incident, which this rule does not cover) are placed by governorate.",
       "region_words": [
         "Kurdistan",
         "Kurdistan Region",

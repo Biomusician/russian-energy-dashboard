@@ -2728,18 +2728,18 @@ def test_the_precision_sentence_says_only_what_served_records_do():
     publishes = [sentence for sentence in scope.split(". ") if "publishes attack records" in sentence]
     assert publishes == ["In Saudi Arabia, the country's own page publishes attack records with first-level region "
                          "and facility detail under the project's current decision"], publishes
-    assert ("Canada, China, India and United States serve no attack or sabotage record; records there are placed "
+    assert ("Canada, China, India and United States serve no kinetic-attack or physical-sabotage record; records there are placed "
             "by first-level region at most.") in scope
     # With no served attack record anywhere, nobody publishes one, whatever the policy allows.
     bare = _recent_scope(every, "The country systems.")
     assert "publishes attack records" not in bare and "facility detail" not in bare
-    assert "Canada, China, India, Saudi Arabia and United States serve no attack or sabotage record" in bare
+    assert "Canada, China, India, Saudi Arabia and United States serve no kinetic-attack or physical-sabotage record" in bare
     # An attack record served without a campaign block or a facility name says exactly that, and no more.
     plain = {"ca": [{"event_id": "ca-x2", "cause": "sabotage", "region_code": "CA-ON"}]}
     one = _recent_scope(every, "The country systems.", events=plain)
     assert "In Canada, the country's own page publishes attack records with first-level region." in one
     assert "project's current decision" not in one and "facility detail" not in one
-    assert "Canada" not in one.split("serve no attack")[0].split("publishes attack records")[-1]
+    assert "Canada" not in one.split("serve no kinetic-attack")[0].split("publishes attack records")[-1]
 
 
 def test_the_impact_scope_says_an_attack_record_is_the_countrys_everywhere():

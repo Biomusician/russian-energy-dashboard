@@ -35,7 +35,7 @@
     ],
     "precision_policy": {
       "kinetic": "country",
-      "reason": "Strikes on energy facilities in Iran are being reported now. While that holds, an attack or sabotage record is recorded for the country, with no province, facility or operator: a province and a class would often name the site. Other events (accidents, weather, grid failures) are placed by province."
+      "reason": "Strikes on energy facilities in Iran are being reported now. While that holds, a kinetic-attack or physical-sabotage record is recorded for the country, with no province, facility or operator: a province and a class would often name the site. Other events (accidents, weather, grid failures, and a cyber incident, which this rule does not cover) are placed by province."
     },
     "unit_aliases": {
       "IR-00": [

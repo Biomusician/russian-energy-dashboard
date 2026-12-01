@@ -2290,7 +2290,9 @@ def precision_statement(names_by_system, aggregating=False, events_by_system=Non
         out.append(f"In {_names(names)}, {own} attack records{with_}{under}.")
     if silent:
         verb = "serves" if len(silent) == 1 else "serve"
-        out.append(f"{_names(silent)} {verb} no attack or sabotage record; records there are placed by "
+        # "Kinetic-attack or physical-sabotage" (UX-03 review): these systems may serve a cyber
+        # record, which is not what this sentence counts.
+        out.append(f"{_names(silent)} {verb} no kinetic-attack or physical-sabotage record; records there are placed by "
                    "first-level region at most.")
     if aggregating:
         out.append("In this list, a record covered by the campaign policy is shown for the country only, whatever "
