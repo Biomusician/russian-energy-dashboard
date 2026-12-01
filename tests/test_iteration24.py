@@ -85,3 +85,31 @@ def test_a_count_the_curator_left_blank_is_not_derived():
     """An observed date with observed_days deliberately blank: the row says the day label misleads."""
     assert _lc(observed_date="2026-06-10", observed_days=None)["duration_days"] is None
     assert _lc(observed_date="2026-06-10", observed_days=9)["duration_days"] == 9
+
+
+# --------------------------------------------------------------------------
+# Refinery denominator: two refineries sharing a display name (refinery-basis study)
+# --------------------------------------------------------------------------
+
+def _refinery_build(monkeypatch, lines):
+    from pipeline import fetch_refineries as F
+    text = "===Russia in Europe===\n" + "\n".join(lines) + "\n==Next==\n"
+    monkeypatch.setattr(F, "load_wikitext", lambda as_of=None, **kw: (text, 1))
+    monkeypatch.setattr(F, "log", lambda *a, **k: None)
+    refineries = F.build(as_of="2026-12-01")[0]
+    return {r.get("canonical_id"): r for r in refineries}
+
+
+TANECO_LINE = "* [[Nizhnekamsk]] Refinery ([[Tatneft]], TANEKO), {{cvt|150000|oilbbl/d}}"
+TAIF_LINE = "* Nizhnekamsk Refinery (TAIF), {{cvt|143000|oilbbl/d}}"
+
+
+def test_a_shared_refinery_name_keeps_the_operator_that_matches_whatever_the_order(monkeypatch):
+    """First-wins kept TANECO's figure only because the article lists it first; reordered, TAIF's
+    143,000 bbl/d would have become TANECO's capacity."""
+    from pipeline import fetch_refineries as F
+    for order in ([TANECO_LINE, TAIF_LINE], [TAIF_LINE, TANECO_LINE]):
+        by_id = _refinery_build(monkeypatch, order)
+        assert by_id["taneco"]["capacity_mtpa"] == round(150000 * F.BBL_PER_DAY_TO_MTPA, 3), order
+        # TAIF-NK still comes from the curated supplement, once.
+        assert by_id["taif-nk"]["capacity_mtpa"] == 8.5

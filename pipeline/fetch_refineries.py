@@ -97,7 +97,18 @@ def build(as_of=None):
     # into the denominator and deflate every refining exposure number.
     seen = {}
     for e in out:
-        seen.setdefault(_dedup_key(e["name"]), e)
+        key = _dedup_key(e["name"])
+        if key not in seen:
+            seen[key] = e
+        elif _operator_fits(e) and not _operator_fits(seen[key]):
+            # Two DIFFERENT refineries can share a display name with different operators
+            # (iteration 24: "Nizhnekamsk Refinery (Tatneft, TANEKO)" and "(TAIF)"). First-wins
+            # kept the right one only because of where the article lists them; a reordering would
+            # have given TANECO TAIF's capacity silently. Keep the line whose operator matches the
+            # canonical refinery the name resolves to; TAIF-NK comes from the curated supplement.
+            log(f"  refineries: '{e['name']} ({e['operator']})' preferred over "
+                f"'({seen[key]['operator']})' for the same name: its operator matches the canonical refinery")
+            seen[key] = e
     base_total = sum(e["capacity_mtpa"] for e in seen.values() if e["capacity_mtpa"])
     base_count = len(seen)
 
@@ -207,6 +218,20 @@ def build(as_of=None):
         f"+ {basis_understatement:.0f} basis, 0 missing refineries)"
     )
     return refineries, total, reconciliation, revision
+
+
+def _operator_fits(entry):
+    """True if the entry's listed operator names the canonical refinery its name resolves to (by
+    one of that refinery's aliases), False if it names something else, None if it names nothing."""
+    from pipeline import refinery_registry as RR
+    op = (entry.get("operator") or "").strip()
+    cid = RR.resolve(entry["name"])
+    if not op or not cid:
+        return None
+    row = RR.by_id().get(cid) or {}
+    names = [cid, row.get("canonical_name") or "", *(row.get("aliases") or [])]
+    op_key = _dedup_key(op)
+    return any(len(_dedup_key(n)) >= 4 and _dedup_key(n) in op_key for n in names)
 
 
 def _dedup_key(name):
