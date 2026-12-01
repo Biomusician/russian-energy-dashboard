@@ -330,9 +330,20 @@ EXTENT = re.compile(r"extent-based|by extent|all governorates|across .* governor
 EMERGENCY_FOOTING = re.compile(r"emergency footing|بحالة الطوارئ|emergency plans", re.I)
 
 
+# Strict holds lifted the documented way: re-sourced to first-party or primary-citing sources and
+# reviewed again blind by three roles, confirmed (iteration 24, 24-11). Each may be published only
+# while no citation of it is an encyclopedia, which was the ground of its hold.
+RESOURCED_IN_I24 = {"us-2022-12-23-winter-storm-elliott-maine-outages",
+                    "us-2024-09-11-hurricane-francine-louisiana-outages",
+                    "us-2026-01-24-winter-storm-fern-mississippi-outages"}
+
+
 def test_no_record_held_on_a_strict_reading_is_published():
-    published = {e["event_id"] for sid in COUNTRIES for e in _curated(sid)}
-    assert not STRICT_HOLDS & published
+    events = {e["event_id"]: e for sid in COUNTRIES for e in _curated(sid)}
+    published = set(events)
+    assert not (STRICT_HOLDS - RESOURCED_IN_I24) & published
+    for eid in RESOURCED_IN_I24 & published:
+        assert not any("wikipedia" in (s.get("url") or "") for s in events[eid]["sources"]), eid
     for sid, digests in STRICT_HOLD_DIGESTS.items():
         assert not {_digest(e["event_id"]) for e in _curated(sid)} & digests, sid
 
