@@ -135,9 +135,28 @@ def headline_explanation(sector_fracs, weights, covered, esdi, raw_esdi, as_of, 
     raw_total = 0.0
     display_total = 0.0
     for s in SECTORS:
-        v = min(1.0, sector_fracs.get(s, 0.0))
         included = s in covered
-        eff = (weights[s] / total_w) if (included and total_w) else 0.0
+        if not included:
+            # An excluded sector has no value, no effective weight and adds no points: null,
+            # never 0.0. A row of zeros read as "measured, contributes nothing", which is the
+            # unknown-as-zero confusion the exclusion exists to avoid (iteration 24, AB-05).
+            # Nothing is added to the totals below, because the composite never saw it.
+            contributions.append({
+                "sector": s,
+                "mechanism": MECHANISM[s],
+                "included": False,
+                "sector_value": None,
+                "raw_sector_value": None,
+                "nominal_weight": weights[s],
+                "effective_weight": None,
+                "raw_effective_weight": None,
+                "index_points": None,
+                "raw_index_points": None,
+                "excluded_reason": "no capacity denominator; weight redistributed across covered sectors",
+            })
+            continue
+        v = min(1.0, sector_fracs.get(s, 0.0))
+        eff = (weights[s] / total_w) if total_w else 0.0
         raw_pts = eff * v * 100
         raw_total += raw_pts
         display_pts = _r(raw_pts)
@@ -145,7 +164,7 @@ def headline_explanation(sector_fracs, weights, covered, esdi, raw_esdi, as_of, 
         contributions.append({
             "sector": s,
             "mechanism": MECHANISM[s],
-            "included": included,
+            "included": True,
             "sector_value": _r(v * 100),
             "raw_sector_value": v * 100,
             "nominal_weight": weights[s],
@@ -154,8 +173,7 @@ def headline_explanation(sector_fracs, weights, covered, esdi, raw_esdi, as_of, 
             # The whole point: what this sector adds to the headline, in the headline's own units.
             "index_points": display_pts,
             "raw_index_points": raw_pts,
-            "excluded_reason": None if included
-            else "no capacity denominator; weight redistributed across covered sectors",
+            "excluded_reason": None,
         })
 
     residual = _r(display_total - _r(raw_total))
@@ -209,7 +227,13 @@ def _contribution_trace(x, info, share, sector, trace):
     """
     mech = MECHANISM.get(sector, "unscored")
     rec = x.get("recovery") or {}
-    raw_pts = share * x["disruption_weight"] * 100
+    # Two ways a live facility adds nothing, neither of them a measured zero (iteration 24,
+    # AB-01/AB-05). An unscored sector has no capacity base at all. A capacity-share facility
+    # with no capacity figure has no numerator: `share` is 0 exactly when the scorer dropped it.
+    # Both serve null points with the reason, never 0.00 points at a 0.00% share.
+    unscored = mech == "unscored"
+    unsized = mech == "capacity_share" and share <= 0
+    raw_pts = None if (unscored or unsized) else share * x["disruption_weight"] * 100
     out = {
         "asset_id": x["asset_id"],
         "name": x.get("name"),
@@ -220,7 +244,7 @@ def _contribution_trace(x, info, share, sector, trace):
         # The impairment multiplier: how damaged, how well attested, how long ago.
         "impairment_weight": _r(x["disruption_weight"], 4),
         # This facility's own addition to the sector value, in sector percentage points.
-        "sector_points": _r(raw_pts, 4),
+        "sector_points": None if raw_pts is None else _r(raw_pts, 4),
         "raw_sector_points": raw_pts,
         "recovery_status": rec.get("recovery_status"),
         "evidence_kind": rec.get("scoring_evidence_kind"),
@@ -228,10 +252,19 @@ def _contribution_trace(x, info, share, sector, trace):
     }
 
     if mech == "capacity_share":
-        out["capacity_share_pct"] = _r(share * 100, 4)
+        out["capacity_share_pct"] = None if unsized else _r(share * 100, 4)
         out["capacity_basis"] = ("capacity_mtpa" if sector in ("refining", "oil_logistics")
                                  else "capacity_mw")
         out["capacity_value"] = info.get(out["capacity_basis"])
+        out["unsized"] = unsized
+        if unsized:
+            out["unsized_reason"] = (
+                "No capacity figure for this facility, so there is nothing to measure it against "
+                "the sector's capacity base and it adds nothing to the index. Not measured, not zero.")
+    elif mech == "unscored":
+        out["unscored_reason"] = (
+            "Recorded, not scored: this sector has no capacity base, so the facility adds nothing "
+            "to the index. Excluded is not zero.")
     elif mech == "event_burden":
         # NOT a capacity share, and deliberately not named like one. This facility is one
         # voltage-weighted event counted against a chosen saturation constant.
@@ -273,11 +306,17 @@ def sector_explanations(sector_fracs, denominators, snapshot, live, facility_inf
             trace = trace_fn(x["asset_id"], x.get("driving_incident_id")) if trace_fn else None
             contributing.append(
                 _contribution_trace(x, info, share_fn(info, denominators), s, trace))
-        contributing.sort(key=lambda c: -c["sector_points"])
+        # Measured facilities first, largest first; the unmeasured ones (null points) after them.
+        contributing.sort(key=lambda c: (c["sector_points"] is None,
+                                         -c["sector_points"] if c["sector_points"] is not None else 0))
 
         raw_value = min(1.0, sector_fracs.get(s, 0.0)) * 100
-        raw_sum = sum(c["raw_sector_points"] for c in contributing)
         scored = MECHANISM[s] != "unscored"
+        # The sum identity is over the facilities the index measured. An unsized or unscored
+        # facility carries null points and is skipped by name, not counted as 0.0.
+        measured = [c["raw_sector_points"] for c in contributing if c["raw_sector_points"] is not None]
+        raw_sum = sum(measured) if scored else None
+        unsized_count = sum(1 for c in contributing if c.get("unsized"))
         entry = {
             "sector": s,
             "basis": basis[s],
@@ -287,14 +326,25 @@ def sector_explanations(sector_fracs, denominators, snapshot, live, facility_inf
             "raw_value": raw_value if scored else None,
             "contributing": contributing,
             "contributing_count": len(contributing),
-            "sum_of_contributions": _r(raw_sum),
+            # Live facilities in this sector that carry no capacity figure: counted, never sized.
+            "unsized_count": unsized_count,
+            "sum_of_contributions": _r(raw_sum) if raw_sum is not None else None,
             "raw_sum_of_contributions": raw_sum,
             "limitations": [],
             "denominator": None,
         }
         # A sector reading 0.00 while facilities are live is a rounding artefact, not an absence.
-        entry["zero_basis"] = _classify_zero(raw_value, [], scored)
+        # An unscored sector has no value, so there is no zero to explain: the classifier was
+        # written for a composite, and on a single sector without a denominator it said "no
+        # sector has a usable denominator" beside four that do (iteration 24, AB-06).
+        entry["zero_basis"] = _classify_zero(raw_value, [], scored) if scored else None
         entry["zero_note"] = ZERO_NOTES.get(entry["zero_basis"]) if entry["zero_basis"] else None
+        if not scored:
+            n = len(contributing)
+            entry["unscored_note"] = (
+                "This sector has no capacity base, so it is not scored. "
+                f"{n} {'facility carries' if n == 1 else 'facilities carry'} live recorded "
+                "disruption here that the index does not count. Excluded is not zero.")
 
         if s in ("refining", "oil_logistics"):
             rb = dbasis.get("refining_mtpa") or {}
@@ -362,24 +412,47 @@ def sector_explanations(sector_fracs, denominators, snapshot, live, facility_inf
 
 def regional_explanations(regional, region_meta, weights, covered, sector_fracs_by_region,
                           raw_composite_fn=None, unscored_by_region=None,
-                          unsized_by_region=None):
+                          unsized_by_region=None, unmeasured_by_region=None):
     """Per-region decomposition, same identities as the headline.
 
     An entry is emitted for EVERY region, not only the ones currently scoring above zero. The
     Inspector has to be able to answer "why is this region at 0.00?" when a reader clicks a quiet
     region, and a missing key would make the UI answer that question by saying nothing.
+
+    `unmeasured_by_region` names, per region, the covered sectors whose every live facility there
+    carries no capacity figure: the sectors the snapshot serves as null for that region. Their
+    rows here are null too, with the reason. They used to read sector_value 0.0 and index_points
+    0.0 beside the same record's unsized_sectors, so the published file said both "not measured"
+    and "measured, 0.0" for Moscow refining (iteration 24). The totals are unchanged: such a
+    sector added exactly nothing to the composite, and still adds nothing to the sums.
     """
     total_w = sum(weights[s] for s in covered)
     uncovered = [s for s in SECTORS if s not in covered]
     out = {}
     for code in region_meta:
         fr = sector_fracs_by_region.get(code) or {}
+        unmeasured = set((unmeasured_by_region or {}).get(code) or [])
         contributions = []
         raw_total = 0.0
         display_total = 0.0
         for s in covered:
             v = min(1.0, fr.get(s, 0.0))
             eff = (weights[s] / total_w) if total_w else 0.0
+            if s in unmeasured and v == 0:
+                contributions.append({
+                    "sector": s,
+                    "mechanism": MECHANISM[s],
+                    "sector_value": None,
+                    "raw_sector_value": None,
+                    "effective_weight": _r(eff, 4),
+                    "index_points": None,
+                    "raw_index_points": None,
+                    "unmeasured_reason": (
+                        "Disruption is recorded in this sector here, but every facility involved "
+                        "carries no capacity figure, so there is nothing to measure against the "
+                        "sector's capacity base. Not measured, not zero."),
+                })
+                continue
             raw_pts = eff * v * 100
             raw_total += raw_pts
             display_total += _r(raw_pts)

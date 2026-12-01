@@ -112,14 +112,24 @@ export interface RegionSnapshot {
   de_facto_control: string | null;
   status_note: string | null;
   esdi: number;
-  sectors: Record<string, number | null>;  // null: an uncovered sector has no value (iteration 23)
+  /** Null: an uncovered sector has no value (iteration 23), and since iteration 24 neither has a
+   *  scored sector whose every live facility here carries no capacity figure. */
+  sectors: Record<string, number | null>;
+  /** Scored sectors with live disruption here at a facility carrying no capacity figure. The
+   *  sector's value is null when nothing in it is sized, a lower bound otherwise. Optional: N-1. */
+  unsized_sectors?: string[];
   incident_count: number;
   struck_facility_count: number;
   live_disruption_count: number;
   unresolved_count: number;
-  oldest_unresolved_days: number;
+  /** Null when nothing is unresolved (iteration 24); it used to read 0. */
+  oldest_unresolved_days: number | null;
   median_unresolved_age_days: number | null;
   reconstitution_backlog_days: number;
+  /** Facilities still counted although their assumed repair time has passed: their share of the
+   *  backlog is clamped to 0, so a 0 backlog with this above 0 is not "nothing outstanding".
+   *  Optional: absent in an N-1 payload. */
+  past_modelled_horizon_count?: number;
   affected_sectors: string[];
   /** Null when the generation census holds no plant for the region: no capacity figure, not 0 MW. */
   installed_mw: number | null;
@@ -140,6 +150,9 @@ export interface RegionalIntensity {
   sectors: Record<string, number | null>;
   covered_sectors: string[];
   missing_sectors: string[];
+  /** Disrupted here at a facility with no capacity figure: the numerator is missing, not the
+   *  regional base. Optional: absent in an N-1 payload. */
+  unsized_sectors?: string[];
 }
 
 export type EvidenceKind = "observed" | "estimated" | "modelled";
@@ -385,7 +398,12 @@ export interface CoverageMatrixEntry {
   event_count: number;
   discovery_sources: string;
   has_event_benchmark: boolean;
-  asset_inventory_count: number;
+  /** Null where the sector has no inventory layer (oil logistics): not inventoried, not zero. */
+  asset_inventory_count: number | null;
+  /** Where the count comes from: the map's asset layer, or the refinery registry behind the
+   *  refining denominator. Optional: absent in an N-1 payload. */
+  asset_inventory_source?: "asset_layer" | "refinery_registry" | null;
+  asset_inventory_note?: string | null;
   /** RECOVERY-EVIDENCE coverage: any recovery evidence (observed + partial restarts). */
   recovery_episodes: number;
   recovery_observed_episodes?: number;
@@ -750,17 +768,18 @@ export interface SectorContribution {
   sector: string;
   mechanism: Mechanism;
   included: boolean;
-  /** The sector's own value, 0-100, as displayed. */
-  sector_value: number;
-  raw_sector_value: number;
+  /** The sector's own value, 0-100, as displayed. Null for an excluded sector (iteration 24):
+   *  it has no value, no effective weight and adds no points, which is not the same as zero. */
+  sector_value: number | null;
+  raw_sector_value: number | null;
   nominal_weight: number;
   /** Weight after redistributing the weight of sectors with no denominator. */
-  effective_weight: number;
-  raw_effective_weight: number;
+  effective_weight: number | null;
+  raw_effective_weight: number | null;
   /** What this sector adds to the headline, in the headline's own units. */
-  index_points: number;
+  index_points: number | null;
   /** The same figure before display rounding. The authoritative identity is built from these. */
-  raw_index_points: number;
+  raw_index_points: number | null;
   excluded_reason: string | null;
 }
 
@@ -772,7 +791,8 @@ export interface HeadlineExplanation {
   covered: string[];
   uncovered: string[];
   nominal_weights: Record<string, number>;
-  effective_weights: Record<string, number>;
+  /** Null for an excluded sector (iteration 24). */
+  effective_weights: Record<string, number | null>;
   contributions: SectorContribution[];
   sum_of_contributions: number;
   raw_sum_of_contributions: number;
@@ -821,13 +841,19 @@ export interface ContributingFacility {
   mechanism: Mechanism;
   /** How damaged, how well attested, how long ago. */
   impairment_weight: number;
-  /** This facility's addition to the sector value, in sector percentage points. */
-  sector_points: number;
-  raw_sector_points: number;
-  /** capacity_share mechanism only. */
-  capacity_share_pct?: number;
+  /** This facility's addition to the sector value, in sector percentage points. Null where the
+   *  index cannot measure it (iteration 24): an unsized facility or an unscored sector. */
+  sector_points: number | null;
+  raw_sector_points: number | null;
+  /** capacity_share mechanism only. Null when the facility has no capacity figure. */
+  capacity_share_pct?: number | null;
   capacity_basis?: string;
   capacity_value?: number | null;
+  /** capacity_share mechanism only: no capacity figure, so not measured (and not zero). */
+  unsized?: boolean;
+  unsized_reason?: string;
+  /** unscored mechanism only. */
+  unscored_reason?: string;
   /** event_burden mechanism only — NOT a capacity share, and deliberately not named like one. */
   event_burden_units?: number;
   voltage_kv?: number | null;
@@ -849,8 +875,13 @@ export interface SectorExplanation {
   zero_note: string | null;
   contributing: ContributingFacility[];
   contributing_count: number;
-  sum_of_contributions: number;
-  raw_sum_of_contributions: number;
+  /** Live facilities here with no capacity figure. Optional: absent in an N-1 payload. */
+  unsized_count?: number;
+  /** Null for an unscored sector; otherwise the sum over the facilities the index measured. */
+  sum_of_contributions: number | null;
+  raw_sum_of_contributions: number | null;
+  /** Unscored sectors only: why there is no value, and how many facilities that leaves out. */
+  unscored_note?: string;
   limitations: string[];
   denominator: {
     value: number;
@@ -893,9 +924,13 @@ export interface RegionExplanation {
   /** Published before rounding. A region reading 0.00 with a positive raw value has a real
    *  signal below display resolution, not an absence. */
   raw_value: number;
+  /** One row per covered sector. The value and points are null (iteration 24) where every
+   *  facility disrupted in that sector here carries no capacity figure: not measured, not a
+   *  measured 0.0. `unmeasured_reason` says so; N-1 payloads carry 0.0 and no reason. */
   contributions: {
-    sector: string; mechanism: Mechanism; sector_value: number; raw_sector_value: number;
-    effective_weight: number; index_points: number; raw_index_points: number;
+    sector: string; mechanism: Mechanism; sector_value: number | null; raw_sector_value: number | null;
+    effective_weight: number; index_points: number | null; raw_index_points: number | null;
+    unmeasured_reason?: string;
   }[];
   sum_of_contributions: number;
   raw_sum_of_contributions: number;
@@ -971,8 +1006,9 @@ export interface SectorAttributionRow {
   index_points_before: number;
   index_points_after: number;
   delta: number;
-  sector_value_before: number;
-  sector_value_after: number;
+  /** Null for a sector excluded from that build's composite. */
+  sector_value_before: number | null;
+  sector_value_after: number | null;
   weight_changed: boolean;
   rescaled: boolean;
 }
@@ -981,8 +1017,9 @@ export interface FacilityAttributionRow {
   sector: string;
   asset_id: string;
   name: string | null;
-  sector_points_before: number;
-  sector_points_after: number;
+  /** Null where the facility was in that build but could not be measured (no capacity figure). */
+  sector_points_before: number | null;
+  sector_points_after: number | null;
   delta: number;
   entered: boolean;
   left: boolean;

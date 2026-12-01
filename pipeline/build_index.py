@@ -42,9 +42,15 @@ NOT_MODELLED = {
 # A regional effect that is null is not a zero: it was not measured, for one of these reasons.
 EFFECTS_NULL_REASONS = {
     "generation_margin": "No installed-generation figure for the region in the census, so there "
-                         "is nothing to divide by.",
+                         "is nothing to divide by; or the disrupted plants here carry no capacity "
+                         "figure, so there is nothing to measure (the region's unsized_sectors "
+                         "says which).",
+    "fuel_production": "The disrupted refineries here carry no capacity figure, so there is "
+                       "nothing to measure against the refining base. Not measured, not zero.",
     "heating_season_exposure": "Outside the heating season the question does not apply; inside "
-                               "it, null where the region has no installed-generation figure.",
+                               "it, null where the region has no installed-generation figure or "
+                               "where no disrupted thermal plant here carries a capacity figure.",
+    "recurrence": "No facility here has a recorded disruption, so there is nothing to divide by.",
 }
 
 
@@ -319,18 +325,22 @@ def build(incidents, facilities, assets, refinery_total_mtpa, region_meta, as_of
     # Live impairment in a COVERED sector that still contributes nothing, because the facility
     # carries no capacity figure and `_share` therefore returns 0. Without this the region is
     # indistinguishable from an undisturbed one — see _classify_zero for the case that exposed it.
-    reg_unsized = collections.defaultdict(lambda: collections.defaultdict(int))
-    for _d in snapshot["live_disruptions"]:
-        _code = _d.get("region_code")
-        _info = facility_info.get(_d["asset_id"], {})
-        if _code and _info.get("sector") in covered and _share(_info, denominators) <= 0:
-            reg_unsized[_code][_info["sector"]] += 1
+    # _snapshot already split each region's live facilities into sized and unsized, from the full
+    # live list; this reads that rather than recounting from the 80-row payload copy.
+    reg_unsized = {code: {s: 1 for s in r.get("unsized_sectors") or []}
+                   for code, r in snapshot["regions"].items()}
+    # The covered sectors the snapshot serves as null for a region (nothing in them sized), so the
+    # regional decomposition says the same thing instead of a contradicting 0.0.
+    reg_unmeasured = {code: [s for s in covered
+                             if s in (r.get("unsized_sectors") or []) and r["sectors"].get(s) is None]
+                      for code, r in snapshot["regions"].items()}
 
     regional_explanations = explain.regional_explanations(
         regional, region_meta, sector_weights, covered, final_reg_fracs,
         lambda fr: _composite_raw(fr, sector_weights, covered),
         unscored_by_region=final_reg_unscored,
-        unsized_by_region={k: dict(v) for k, v in reg_unsized.items()})
+        unsized_by_region=reg_unsized,
+        unmeasured_by_region=reg_unmeasured)
 
     # Which kind of zero, carried on the region record itself.
     #
@@ -790,11 +800,22 @@ def _regional_intensity(code, r_live, facility_info, installed_mw, tx_burden):
     per_sector = {}
 
     # Generation: disrupted installed MW / the region's own installed MW.
-    gen_disrupted = sum(
-        (finfo(x).get("capacity_mw") or 0) * x["disruption_weight"]
-        for x in r_live if finfo(x).get("sector") == "electric_generation"
-    )
-    per_sector["electric_generation"] = _pct(gen_disrupted, installed_mw) if installed_mw else None
+    #
+    # Only plants with a capacity figure can be summed. A struck plant with none used to be added
+    # as 0 MW, so Kostroma, Belgorod and Oryol read an intensity of 0.0 with nothing missing: a
+    # measured zero for a region whose one disruption could not be measured (iteration 24, AB-02).
+    # It is now named in `unsized_sectors`, and when no sized plant is left the sector has no
+    # value at all, which puts it in `missing_sectors` below.
+    gen_live = [x for x in r_live if finfo(x).get("sector") == "electric_generation"]
+    gen_sized = [x for x in gen_live if finfo(x).get("capacity_mw")]
+    gen_disrupted = sum(finfo(x)["capacity_mw"] * x["disruption_weight"] for x in gen_sized)
+    # Named only where the region HAS a base: with none (Crimea) the sector is missing for want of
+    # a denominator, the reason a reader needs first, and the caveat says that instead.
+    unsized = ["electric_generation"] if installed_mw and len(gen_sized) < len(gen_live) else []
+    if not installed_mw or (gen_live and not gen_sized):
+        per_sector["electric_generation"] = None
+    else:
+        per_sector["electric_generation"] = _pct(gen_disrupted, installed_mw)
 
     # Transmission: event-burden against the saturation constant (regional == national
     # basis for this event measure).
@@ -828,6 +849,11 @@ def _regional_intensity(code, r_live, facility_info, installed_mw, tx_burden):
         "sectors": per_sector,
         "covered_sectors": covered,
         "missing_sectors": missing,
+        # The region has a base for the sector, but a facility disrupted here has no capacity
+        # figure. A sector can be both covered (some plants sized, so its value is a lower bound)
+        # and listed here; when nothing is sized it is also in `missing_sectors`. Either way the
+        # reason is the numerator, not the base.
+        "unsized_sectors": unsized,
     }
 
 
@@ -1168,6 +1194,22 @@ def _snapshot(incidents, by_facility, facility_info, denominators, region_meta,
         tx_ctx = denominators["tx_context"].get(code, {"substations": 0, "lines": 0})
         unresolved = [x for x in r_live if not x["recovery"]["resolved"]]
 
+        # Live facilities in a SCORED sector, split by whether the index can size them. `_share`
+        # is 0 exactly when the scorer drops a facility for want of a capacity figure. Read from
+        # the full live list, not the 80-row payload copy, so a long tail cannot hide one.
+        sized_n, unsized_n = collections.Counter(), collections.Counter()
+        for x in r_live:
+            sec = finfo(x).get("sector")
+            if sec in covered:
+                (sized_n if _share(finfo(x), denominators) > 0 else unsized_n)[sec] += 1
+        # A scored sector whose every live facility here is unsized has no value in this region:
+        # its 0.0 was "nothing to measure against", not "measured, nothing wrong" (AB-04). The
+        # series behind it is untouched; only the as-of figure a reader is shown changes.
+        region_sectors = {}
+        for s in SECTORS:
+            v = regional[code]["sectors"][s][-1]
+            region_sectors[s] = None if (unsized_n[s] and not sized_n[s]) else v
+
         # Active-burden decomposition (transparent columns, not a composite): the oldest
         # open impairment, the median open age, and the summed remaining reconstitution
         # time (modelled/estimated horizon minus elapsed) across unresolved facilities.
@@ -1178,12 +1220,29 @@ def _snapshot(incidents, by_facility, facility_info, denominators, region_meta,
                 - (x["recovery"]["impairment_age_days"] or 0))
             for x in unresolved
         )
+        # The clamp above turns "past its assumed repair time and still counted" into 0 days, the
+        # same figure as "nothing outstanding". Count those facilities so the 0 can say which it
+        # is (iteration 24, AB-10). The backlog itself is unchanged.
+        past_horizon = sum(
+            1 for x in unresolved
+            if x["recovery"]["reconstitution_horizon_days"] is not None
+            and x["recovery"]["impairment_age_days"] is not None
+            and x["recovery"]["impairment_age_days"] >= x["recovery"]["reconstitution_horizon_days"]
+        )
         affected_sectors = sorted({facility_info[x["asset_id"]].get("sector")
                                    for x in unresolved if facility_info[x["asset_id"]].get("sector")})
 
+        # A disrupted plant or refinery with no capacity figure was summed as 0 MW / 0 MTPA, so
+        # the effect read as a measured 0.0. Where nothing disrupted here can be sized, the
+        # effect is null, with its reason in effects_null_reasons (iteration 24, AB-04).
+        gen_unmeasured = bool(unsized_n["electric_generation"] and not sized_n["electric_generation"])
+        ref_unmeasured = bool(unsized_n["refining"] and not sized_n["refining"])
+        thermal_live = [x for x in r_live if finfo(x).get("asset_class") == "power_plant_thermal"]
+        thermal_unmeasured = bool(thermal_live) and not any(finfo(x).get("capacity_mw") for x in thermal_live)
         effects = {
-            "generation_margin": _pct(disrupted_gen_mw, installed_mw),
-            "fuel_production": _pct(disrupted_mtpa, denominators["national"]["refining"]),
+            "generation_margin": None if gen_unmeasured else _pct(disrupted_gen_mw, installed_mw),
+            "fuel_production": (None if ref_unmeasured
+                                else _pct(disrupted_mtpa, denominators["national"]["refining"])),
             "logistics": round(
                 sum(x["disruption_weight"] for x in r_live
                     if finfo(x).get("sector") == "oil_logistics"), 2
@@ -1191,9 +1250,12 @@ def _snapshot(incidents, by_facility, facility_info, denominators, region_meta,
             # Transmission is event-burden, not capacity: show the weighted burden and
             # the tracked network context, never a "% offline".
             "transmission_burden": round(tx_burden, 2),
-            "heating_season_exposure": _heating_exposure(thermal_disrupted, installed_mw, heating),
+            "heating_season_exposure": (None if thermal_unmeasured
+                                        else _heating_exposure(thermal_disrupted, installed_mw, heating)),
             "repair_burden": len(unresolved),
-            "recurrence": round(len(r_inc) / len(struck), 2) if struck else 0.0,
+            # Events per struck facility has no value where nothing was struck: null, not 0.00
+            # (iteration 24, AB-11).
+            "recurrence": round(len(r_inc) / len(struck), 2) if struck else None,
         }
         effects.update({k: None for k in NOT_MODELLED})
 
@@ -1218,14 +1280,20 @@ def _snapshot(incidents, by_facility, facility_info, denominators, region_meta,
             "de_facto_control": meta.get("de_facto_control"),
             "status_note": meta.get("status_note"),
             "esdi": regional[code]["esdi"][-1],
-            "sectors": {s: regional[code]["sectors"][s][-1] for s in SECTORS},
+            "sectors": region_sectors,
+            # Scored sectors with live disruption here at a facility carrying no capacity figure.
+            # A sector listed here is null above when nothing in it is sized, and a lower bound
+            # when something is.
+            "unsized_sectors": sorted(unsized_n),
             "incident_count": len(r_inc),
             "struck_facility_count": len(struck),
             "live_disruption_count": len(r_live),
             "unresolved_count": len(unresolved),
-            "oldest_unresolved_days": max(open_ages) if open_ages else 0,
+            # Nothing unresolved has no oldest age: null, as the median already was (AB-11).
+            "oldest_unresolved_days": max(open_ages) if open_ages else None,
             "median_unresolved_age_days": _median(open_ages),
             "reconstitution_backlog_days": round(backlog_days),
+            "past_modelled_horizon_count": past_horizon,
             "affected_sectors": affected_sectors,
             # 0 MW means the generation census holds no plant here, not that the region has no
             # generation: Crimea carries struck plants the census does not list. No capacity

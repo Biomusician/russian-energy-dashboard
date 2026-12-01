@@ -427,6 +427,40 @@ def _fingerprint_changes(prev_snap, curr_snap):
     return out, True, changed
 
 
+def _r_or_none(x):
+    return None if x is None else _r(x)
+
+
+def _headline_points(contribution):
+    """What one sector added to the headline, for the delta arithmetic.
+
+    An excluded sector adds nothing to the composite. Since iteration 24 its contribution row
+    says so with null points (it used to say 0.0), and a build with no row for the sector says
+    the same. Both are an exact 0.0 in the ARITHMETIC, by name, so a build published before the
+    change and one after it differ by nothing here: the representation changed, the index did
+    not (AB-05). The display fields keep the null.
+    """
+    if not contribution or not contribution.get("included", True):
+        return 0.0
+    pts = contribution.get("index_points")
+    if pts is None:
+        raise ValueError(f"included sector {contribution.get('sector')} carries no index points")
+    return pts
+
+
+def _facility_points(facility):
+    """A facility's sector points for the delta arithmetic, or 0.0 where it adds nothing.
+
+    A facility the index cannot measure (no capacity figure, or an unscored sector) carries null
+    points since iteration 24 (it used to carry 0.0). It added nothing to the sector either way,
+    so in the arithmetic it is 0.0, explicitly; a facility absent from a build is the same.
+    """
+    if not facility:
+        return 0.0
+    pts = facility.get("sector_points")
+    return 0.0 if pts is None else pts
+
+
 def _sector_attribution(prev_snap, curr_snap, rescaled_sectors):
     """Per-sector index-point deltas, which sum to the headline delta exactly.
 
@@ -444,9 +478,9 @@ def _sector_attribution(prev_snap, curr_snap, rescaled_sectors):
     # Ties broken by sector name: set order varies between runs, and a reordered ledger read as a
     # substantive change to the refresh's change detector (operations red team).
     for s in sorted(set(pc) | set(cc), key=lambda x: (-abs(
-            (cc.get(x, {}).get("index_points", 0.0)) - (pc.get(x, {}).get("index_points", 0.0))), x)):
-        before = pc.get(s, {}).get("index_points", 0.0)
-        after = cc.get(s, {}).get("index_points", 0.0)
+            _headline_points(cc.get(x)) - _headline_points(pc.get(x))), x)):
+        before = _headline_points(pc.get(s))
+        after = _headline_points(cc.get(s))
         if before == 0.0 and after == 0.0:
             continue
         rows.append({
@@ -454,8 +488,8 @@ def _sector_attribution(prev_snap, curr_snap, rescaled_sectors):
             "index_points_before": _r(before),
             "index_points_after": _r(after),
             "delta": _r(after - before),
-            "sector_value_before": _r(pc.get(s, {}).get("sector_value", 0.0)),
-            "sector_value_after": _r(cc.get(s, {}).get("sector_value", 0.0)),
+            "sector_value_before": _r_or_none((pc.get(s) or {}).get("sector_value")),
+            "sector_value_after": _r_or_none((cc.get(s) or {}).get("sector_value")),
             "weight_changed": (pc.get(s, {}).get("effective_weight")
                                != cc.get(s, {}).get("effective_weight")),
             "rescaled": s in rescaled_sectors,
@@ -492,8 +526,8 @@ def _facility_attribution(prev_snap, curr_snap, rescaled_sectors, separable):
         cf = {f["asset_id"]: f for f in (cs.get(sector, {}).get("contributing") or [])}
         capped = (cs.get(sector, {}).get("value") or 0) >= 100.0
         for aid in set(pf) | set(cf):
-            before = pf.get(aid, {}).get("sector_points", 0.0)
-            after = cf.get(aid, {}).get("sector_points", 0.0)
+            before = _facility_points(pf.get(aid))
+            after = _facility_points(cf.get(aid))
             if abs(after - before) < 0.005:
                 continue
             src = cf.get(aid) or pf.get(aid)
@@ -508,8 +542,13 @@ def _facility_attribution(prev_snap, curr_snap, rescaled_sectors, separable):
                 "sector": sector,
                 "asset_id": aid,
                 "name": src.get("name"),
-                "sector_points_before": _r(before, 3),
-                "sector_points_after": _r(after, 3),
+                # Shown as null where the facility was in that build but could not be measured
+                # (no capacity figure), so a plant gaining one reads "not measured -> 0.5", not
+                # "0.000 -> 0.5". The delta above is the index arithmetic either way.
+                "sector_points_before": (None if aid in pf and pf[aid].get("sector_points") is None
+                                         else _r(before, 3)),
+                "sector_points_after": (None if aid in cf and cf[aid].get("sector_points") is None
+                                        else _r(after, 3)),
                 "delta": _r(after - before, 3),
                 "entered": aid not in pf,
                 "left": aid not in cf,

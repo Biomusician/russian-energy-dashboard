@@ -4,6 +4,7 @@ import type { Bundle } from "../types";
 import { fmtDate, fmtNum, titleCase } from "../data";
 import { HEADLINE_SCALE } from "../briefing";
 import { readerText } from "../global/readerText";
+import { inventoryText } from "../absence";
 
 /** In-app methodology. The brief asks for methodology to be visible in the product,
  *  not only in a repository file someone has to go find. Anything that would change
@@ -358,7 +359,10 @@ export default function Methodology({ bundle, onClose }: { bundle: Bundle; onClo
                   <tr key={sec} style={{ borderTop: "1px solid var(--line)" }}>
                     <td>{titleCase(sec)}</td>
                     <td>{m.event_count}</td>
-                    <td>{m.asset_inventory_count}</td>
+                    <td title={m.asset_inventory_note ?? undefined}
+                        style={m.asset_inventory_count == null ? { color: "var(--text-faint)", fontStyle: "italic" } : undefined}>
+                      {inventoryText(m)}
+                    </td>
                     <td>{m.recovery_episodes}</td>
                     <td style={{ color: m.has_event_benchmark ? "var(--text)" : "var(--text-faint)" }}>
                       {m.has_event_benchmark ? "oil-strike benchmark" : m.event_coverage_state}
@@ -371,6 +375,9 @@ export default function Methodology({ bundle, onClose }: { bundle: Bundle; onClo
           <p style={{ fontSize: 10.5, color: "var(--text-faint)", marginTop: 4 }}>
             Three distinct concepts, never merged: <b>event coverage</b> (only the oil sectors have a
             defensible benchmark), <b>asset-inventory coverage</b>, and <b>recovery-evidence coverage</b>.
+            Assets are counted from the inventory behind each sector: refineries from the registry the
+            refining base is built from; oil logistics has no inventory layer, so it reads “not
+            inventoried”, not 0.
           </p>
           {s.coverage && (
             <p style={{ fontSize: 10.5, color: "var(--text-faint)" }}>

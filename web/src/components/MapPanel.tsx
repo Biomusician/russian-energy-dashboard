@@ -5,10 +5,11 @@ import { MAP_LOAD_INITIAL, mapLoadPhase, mapLoadReducer } from "../mapLoad";
 import type { FilterState, FlyTarget } from "../App";
 import type { Asset, Bundle, Incident, PipelineRegistry } from "../types";
 import {
-  CLASS_COLOR, ESDI_DELTA_STOPS, SEVERITY_STOPS, ZERO_SHORT, zeroIsUnmeasured,
+  CLASS_COLOR, ESDI_DELTA_STOPS, SEVERITY_STOPS, zeroIsUnmeasured,
 } from "../palette";
 import { daysBetween, displayName, fmtDelta, fmtNum, loadContextLayer, loadPipelineRegistry, titleCase, windowRef } from "../data";
 import { fmtIndex } from "../indexText";
+import { ZERO_REASON_LATEST_ONLY, zeroReasonAt } from "../absence";
 import { iconImageId, prewarmIcons } from "../icons";
 import { AssetHoverCard } from "./AssetDetail";
 import { RouteDetail } from "./RouteDetail";
@@ -1282,6 +1283,11 @@ export default function MapPanel({
 
   const isDelta = filters.metric === "esdi_delta_30d" || filters.metric === "esdi_delta_90d"
     || comparison?.mode === "delta";
+  // The step the exposure surface is drawing: a comparison date overrides the scrubber.
+  const shownStep = comparison && comparison.mode !== "delta"
+    ? (comparison.mode === "A" ? comparison.stepA : comparison.stepB)
+    : step;
+  const shownStepIsLatest = shownStep === bundle.national.dates.length - 1;
   // A two-date comparison spans its own A -> B dates; only the 30/90-day metrics use a window
   // (UX red team: the comparison legend reported the 90-day window's span, not A to B).
   const dates = bundle.national.dates;
@@ -1473,12 +1479,20 @@ export default function MapPanel({
               {/* ...and on the exposure surface a 0.00 has four possible meanings. The taxonomy
                   used to be visible only in the Evidence Inspector, so a reader hovering a region
                   that is impaired-but-unmeasurable saw the same "0.00" as one that is quiet. */}
-              {!isDelta && filters.metric === "esdi" && hover.value === 0 && hover.zeroBasis && (
+              {/* The zero basis is computed for the publication date. At an earlier step it
+                  told a reader Kostroma had disruption it could not measure before its only event
+                  (iteration 24, AB-07), so it is shown only when the map is at the latest step. */}
+              {!isDelta && filters.metric === "esdi" && zeroReasonAt(hover.value, hover.zeroBasis, shownStepIsLatest) && (
                 <div style={{
                   fontSize: 10, marginTop: 5, lineHeight: 1.4,
                   color: zeroIsUnmeasured(hover.zeroBasis) ? "var(--amber)" : "var(--text-faint)",
                 }}>
-                  0.00 — {ZERO_SHORT[hover.zeroBasis] ?? "see the Evidence Inspector"}.
+                  0.00 — {zeroReasonAt(hover.value, hover.zeroBasis, shownStepIsLatest)}.
+                </div>
+              )}
+              {!isDelta && filters.metric === "esdi" && !shownStepIsLatest && hover.value === 0 && hover.incidents > 0 && (
+                <div style={{ fontSize: 10, marginTop: 5, lineHeight: 1.4, color: "var(--text-faint)" }}>
+                  0.00 at this date — {ZERO_REASON_LATEST_ONLY}.
                 </div>
               )}
             </>

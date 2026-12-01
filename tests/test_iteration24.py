@@ -261,3 +261,293 @@ def test_pruning_the_country_link_file_drops_uncited_addresses_and_recounts(tmp_
     assert set(doc["link_states"]) == set(cited) and doc["final_addresses"] == {}
     assert list(doc["page_stated_dates"]) == ["https://a.example/1"]
     assert doc["by_system"]["us"]["reachable"] == 2 and doc["by_system"]["us"]["dead"] == 0
+
+# Absence semantics (AB-01..AB-12): what the index cannot measure is null with a reason, never 0.0
+# --------------------------------------------------------------------------
+
+import pytest  # noqa: E402
+
+PROCESSED = ROOT / "data" / "processed"
+needs_build = pytest.mark.skipif(not (PROCESSED / "snapshot.json").exists(), reason="pipeline not run")
+
+
+def _processed(name):
+    return json.loads((PROCESSED / name).read_text(encoding="utf-8"))
+
+
+def _absence_build():
+    """Invented records, one shape per absence:
+    RA  a sized refinery (10 MTPA) and an UNSIZED one, plus a struck gas plant (unscored sector);
+    RK  1,000 MW in the census and one struck plant the census does not list (Kostroma's shape);
+    RB  a struck plant and no census capacity at all (Crimea's shape);
+    RM  only an unsized refinery (Moscow's shape);
+    RQ  nothing recorded (a quiet region)."""
+    from pipeline import build_index as B
+    inc = lambda iid, aid, cls, region: {
+        "incident_id": iid, "asset_id": aid, "asset_class": cls, "region_code": region, "date": "2026-11-01",
+        "date_precision": "day", "cause": "kinetic_strike", "confidence": "confirmed", "status": "damaged",
+        "asset_name": aid, "attribution": "none", "attribution_confidence": "not_applicable"}
+    incidents = [inc("i1", "ref-a", "refinery", "RA"), inc("i2", "ref-unsized", "refinery", "RA"),
+                 inc("i3", "gpp-a", "gas_processing", "RA"), inc("i4", "plant-k", "power_plant_thermal", "RK"),
+                 inc("i5", "plant-b", "power_plant_thermal", "RB"), inc("i6", "ref-m", "refinery", "RM")]
+    facilities = [{"asset_id": "ref-a", "asset_class": "refinery", "region_code": "RA", "capacity_mtpa": 10, "name": "A"}]
+    assets = [{"asset_id": "plant-x", "asset_class": "power_plant_thermal", "region_code": "RK", "capacity_mw": 1000, "name": "X"}]
+    meta = {c: {"name": f"SYNTHETIC {c}", "district": "X", "country": "RU"} for c in ("RA", "RK", "RB", "RM", "RQ")}
+    return B.build(incidents, facilities, assets, 100.0, meta, "2026-11-20")
+
+
+def test_an_unsized_facility_serves_null_share_and_points_not_zero():
+    """AB-01. Moscow refinery read "0.00% x 0.336 ... 0.00": a measurement never made."""
+    snap = _absence_build()[2]
+    rows = {c["asset_id"]: c for c in snap["explanations"]["sectors"]["refining"]["contributing"]}
+    unsized, sized = rows["ref-unsized"], rows["ref-a"]
+    assert unsized["capacity_value"] is None and unsized["unsized"] is True
+    assert unsized["capacity_share_pct"] is None
+    assert unsized["sector_points"] is None and unsized["raw_sector_points"] is None
+    assert "not zero" in unsized["unsized_reason"]
+    assert sized["unsized"] is False and sized["capacity_share_pct"] > 0 and sized["sector_points"] > 0
+    # Measured rows first; the sum identity is over the measured ones, skipping nulls by name.
+    sector = snap["explanations"]["sectors"]["refining"]
+    assert [c["asset_id"] for c in sector["contributing"]][0] == "ref-a"
+    assert [c["unsized"] for c in sector["contributing"]] == [False, True, True]
+    assert sector["unsized_count"] == 2      # RA's and RM's
+    assert abs(sector["raw_sum_of_contributions"] - sized["raw_sector_points"]) <= 1e-12
+
+
+def test_a_region_whose_struck_plant_is_unsized_has_no_intensity_not_zero():
+    """AB-02. Kostroma read intensity 0.0 with nothing missing."""
+    snap = _absence_build()[2]
+    rk = snap["regions"]["RK"]["regional_intensity"]
+    assert rk["sectors"]["electric_generation"] is None and rk["composite"] is None
+    assert "electric_generation" in rk["missing_sectors"] and rk["unsized_sectors"] == ["electric_generation"]
+    # Crimea's shape: no base at all. Missing for want of a denominator, which is the reason given.
+    rb = snap["regions"]["RB"]["regional_intensity"]
+    assert "electric_generation" in rb["missing_sectors"] and rb["unsized_sectors"] == []
+    # A quiet region keeps what it had: nothing disrupted is not an unsized disruption.
+    assert snap["regions"]["RQ"]["regional_intensity"]["unsized_sectors"] == []
+
+
+def test_a_partly_sized_generation_sector_sums_only_what_it_can_size():
+    from pipeline import build_index as B
+    info = {"p1": {"sector": "electric_generation", "capacity_mw": 100},
+            "p2": {"sector": "electric_generation", "capacity_mw": None}}
+    live = [{"asset_id": "p1", "disruption_weight": 0.5}, {"asset_id": "p2", "disruption_weight": 0.5}]
+    out = B._regional_intensity("RX", live, info, 1000, 0.0)
+    assert out["sectors"]["electric_generation"] == 5.0          # 100 MW x 0.5 of 1,000 MW
+    assert out["unsized_sectors"] == ["electric_generation"]     # a lower bound, said so
+    assert "electric_generation" not in out["missing_sectors"]
+
+
+def test_a_regions_scored_sector_with_only_unsized_facilities_is_null():
+    """AB-04. Moscow's refining drew an empty bar at 0.0; its fuel-production effect read 0.0."""
+    nat, reg, snap = _absence_build()[:3]
+    rm, ra, rk = snap["regions"]["RM"], snap["regions"]["RA"], snap["regions"]["RK"]
+    assert rm["sectors"]["refining"] is None and rm["unsized_sectors"] == ["refining"]
+    assert rm["effects"]["fuel_production"] is None
+    assert rk["sectors"]["electric_generation"] is None and rk["effects"]["generation_margin"] is None
+    # Partly sized: a number (a lower bound), flagged.
+    assert ra["sectors"]["refining"] > 0 and ra["unsized_sectors"] == ["refining"]
+    assert ra["effects"]["fuel_production"] > 0
+    # Only the as-of figure changed: the series that drives the index still holds its 0.0.
+    assert reg["RM"]["sectors"]["refining"][-1] == 0.0 and reg["RM"]["esdi"][-1] == 0.0
+    assert set(snap["effects_null_reasons"]) >= {"fuel_production", "generation_margin", "recurrence"}
+
+
+def test_the_zero_basis_still_reads_the_unsized_regions():
+    """The region record's unsized list feeds the zero taxonomy, from the full live list."""
+    out = _absence_build()
+    snap, regional = out[2], out[3]
+    assert snap["regions"]["RM"]["zero_basis"] == "COVERED_IMPAIRMENT_WITH_NO_CAPACITY_FIGURE"
+    assert snap["regions"]["RK"]["zero_basis"] == "COVERED_IMPAIRMENT_WITH_NO_CAPACITY_FIGURE"
+    assert regional["RM"]["unsized_sectors"] == ["refining"]
+    assert snap["regions"]["RQ"]["zero_basis"] == "NO_RECORDED_IMPAIRMENT"
+
+
+def test_the_regional_decomposition_agrees_with_the_snapshot_on_what_it_could_not_measure():
+    """Review of AB-04. The snapshot served Moscow refining as null while the same build's
+    regional decomposition served it as sector_value 0.0, index_points 0.0: two answers to one
+    question in the published files. The partly sized region keeps its number."""
+    out = _absence_build()
+    snap, regional = out[2], out[3]
+    rm ={c["sector"]: c for c in regional["RM"]["contributions"]}["refining"]
+    assert snap["regions"]["RM"]["sectors"]["refining"] is None
+    for k in ("sector_value", "raw_sector_value", "index_points", "raw_index_points"):
+        assert rm[k] is None, k
+    assert "not zero" in rm["unmeasured_reason"] and rm["effective_weight"] > 0
+    # Kostroma's shape, the generation sector: the same.
+    rk = {c["sector"]: c for c in regional["RK"]["contributions"]}["electric_generation"]
+    assert rk["index_points"] is None and snap["regions"]["RK"]["sectors"]["electric_generation"] is None
+    # Partly sized (RA): a measured number, no reason. Quiet (RQ): a measured 0.0, no reason.
+    ra = {c["sector"]: c for c in regional["RA"]["contributions"]}["refining"]
+    assert ra["index_points"] > 0 and "unmeasured_reason" not in ra
+    rq = {c["sector"]: c for c in regional["RQ"]["contributions"]}["refining"]
+    assert rq["index_points"] == 0.0 and "unmeasured_reason" not in rq
+    # The sums are untouched: the null sector added nothing before, and adds nothing now.
+    for code, r in regional.items():
+        measured = sum(c["raw_index_points"] for c in r["contributions"] if c["raw_index_points"] is not None)
+        assert abs(measured - r["raw_sum_of_contributions"]) <= 1e-12, code
+        assert r["reconciles_raw"] is True, code
+
+
+def test_a_regional_sector_with_a_measured_signal_is_never_nulled():
+    """The null is only for a sector the index saw nothing in. A sector named unmeasured that
+    nonetheless carries a value keeps it, so the decomposition can never drop index points."""
+    from pipeline import explain
+    weights = {"refining": 0.5, "transmission": 0.5}
+    out = explain.regional_explanations(
+        {}, {"RX": {"name": "X"}}, weights, ["refining", "transmission"],
+        {"RX": {"refining": 0.2}}, unmeasured_by_region={"RX": ["refining"]})
+    row = {c["sector"]: c for c in out["RX"]["contributions"]}["refining"]
+    assert row["index_points"] == 10.0 and "unmeasured_reason" not in row
+
+
+def test_an_excluded_sector_serves_null_contribution_not_zero():
+    """AB-05. Gas and coal carried sector_value, effective_weight and index_points of 0.0."""
+    from pipeline import explain
+    from pipeline.config import SECTORS
+    covered = ["refining", "transmission"]
+    weights = {s: 0.2 for s in SECTORS}
+    fracs = {"refining": 0.1, "transmission": 0.05, "gas": 0.3}
+    raw = sum(0.5 * fracs[s] * 100 for s in covered)
+    h = explain.headline_explanation(fracs, weights, covered, round(raw, 2), raw, "2026-01-01", {})
+    for c in h["contributions"]:
+        if c["sector"] in covered:
+            assert c["included"] and c["index_points"] is not None and c["effective_weight"] == 0.5
+        else:
+            assert not c["included"] and c["excluded_reason"]
+            for k in ("sector_value", "raw_sector_value", "effective_weight", "raw_effective_weight",
+                      "index_points", "raw_index_points"):
+                assert c[k] is None, (c["sector"], k)
+            assert h["effective_weights"][c["sector"]] is None
+    # The identity skips the excluded sectors explicitly; it still holds exactly.
+    assert h["reconciles_raw"] is True and h["reconciles_published"] is True
+
+
+def test_an_unscored_sectors_facilities_serve_null_points_and_the_sector_has_no_zero_basis():
+    """AB-05/AB-06. Gas said "no sector has a usable denominator" beside four that do."""
+    snap = _absence_build()[2]
+    gas = snap["explanations"]["sectors"]["gas"]
+    assert gas["value"] is None and gas["sum_of_contributions"] is None
+    assert gas["zero_basis"] is None and gas["zero_note"] is None
+    assert "not scored" in gas["unscored_note"] and "Excluded is not zero" in gas["unscored_note"]
+    assert "1 facility" in gas["unscored_note"]
+    (row,) = gas["contributing"]
+    assert row["sector_points"] is None and row["raw_sector_points"] is None and row["unscored_reason"]
+
+
+def _ledger_snap(gas_points, gas_facility_points, included=False):
+    gas = {"sector": "gas", "included": included, "sector_value": gas_points,
+           "effective_weight": gas_points, "index_points": gas_points}
+    ref = {"sector": "refining", "included": True, "sector_value": 10.0, "effective_weight": 0.5,
+           "index_points": 5.0}
+    return {"explanations": {
+        "headline": {"value": 5.0, "contributions": [ref, gas]},
+        "sectors": {"gas": {"contributing": [{"asset_id": "gpp", "name": "G", "sector_points": gas_facility_points}]},
+                    "refining": {"value": 10.0, "contributing": [
+                        {"asset_id": "r", "name": "R", "sector_points": 10.0}]}}}}
+
+
+def test_the_ledger_reports_nothing_when_only_the_representation_of_absence_changed():
+    """AB-05. A build that serves null where the previous one served 0.0 changed no number, so
+    What's New must not report a change."""
+    from pipeline import diff_builds as D
+    before = _ledger_snap(0.0, 0.0)      # the pre-iteration-24 shape
+    after = _ledger_snap(None, None)     # this iteration's shape
+    sa = D._sector_attribution(before, after, set())
+    assert [r["sector"] for r in sa["rows"]] == ["refining"] and sa["exact"] is True
+    assert sa["rows"][0]["delta"] == 0.0
+    assert D._facility_attribution(before, after, set(), True) == []
+
+
+def test_the_ledger_shows_a_facility_gaining_a_capacity_figure_as_not_measured_before():
+    from pipeline import diff_builds as D
+    before, after = _ledger_snap(None, None), _ledger_snap(None, None)
+    before["explanations"]["sectors"]["refining"]["contributing"].append(
+        {"asset_id": "r2", "name": "R2", "sector_points": None})
+    after["explanations"]["sectors"]["refining"]["contributing"].append(
+        {"asset_id": "r2", "name": "R2", "sector_points": 1.5})
+    (row,) = D._facility_attribution(before, after, set(), True)
+    assert row["asset_id"] == "r2" and row["sector_points_before"] is None
+    assert row["sector_points_after"] == 1.5 and row["delta"] == 1.5 and not row["entered"]
+
+
+def test_an_included_sector_without_points_is_refused_by_the_ledger():
+    from pipeline import diff_builds as D
+    with pytest.raises(ValueError):
+        D._headline_points({"sector": "refining", "included": True, "index_points": None})
+
+
+def test_quiet_regions_have_no_recurrence_and_no_oldest_age():
+    """AB-11. Recurrence read 0.00 and oldest_unresolved_days 0 for 45 regions with nothing struck."""
+    snap = _absence_build()[2]
+    rq = snap["regions"]["RQ"]
+    assert rq["effects"]["recurrence"] is None
+    assert rq["oldest_unresolved_days"] is None and rq["median_unresolved_age_days"] is None
+    assert snap["regions"]["RA"]["effects"]["recurrence"] == 1.0   # 3 events on 3 facilities
+    assert rq["past_modelled_horizon_count"] == 0
+
+
+@needs_build
+def test_a_zero_backlog_with_a_still_counted_facility_says_it_is_past_its_horizon():
+    """AB-10. Nine regions read a backlog of 0 days with a facility still in the index."""
+    snap = _processed("snapshot.json")
+    complete = len(snap["live_disruptions"]) < 80       # the payload copy is capped at 80 rows
+    for code, r in snap["regions"].items():
+        unresolved = [d for d in snap["live_disruptions"]
+                      if d["region_code"] == code and not d["recovery"]["resolved"]]
+        past = [d for d in unresolved
+                if d["recovery"]["impairment_age_days"] >= d["recovery"]["reconstitution_horizon_days"]]
+        if complete:
+            assert r["past_modelled_horizon_count"] == len(past), code
+        if r["unresolved_count"] and r["reconstitution_backlog_days"] == 0:
+            assert r["past_modelled_horizon_count"] == r["unresolved_count"], code
+        if not r["unresolved_count"]:
+            assert r["oldest_unresolved_days"] is None, code
+
+
+def test_inventory_counts_come_from_the_inventory_behind_each_sector():
+    """AB-12. Refining read 3 assets beside a 34-refinery denominator; oil logistics read 0."""
+    from pipeline import run
+    snap = {"refinery_reconciliation": {"facility_count": 34}}
+    fc = {"refinery": 3, "substation": 5}
+    classes = {"refining": ["refinery"], "transmission": ["substation", "transmission_line"],
+               "oil_logistics": ["oil_terminal", "pipeline_oil"]}
+    assert run._inventory("refining", fc, classes, snap)[:2] == (34, "refinery_registry")
+    count, source, note = run._inventory("oil_logistics", fc, classes, snap)
+    assert count is None and source is None and "Not inventoried" in note
+    assert run._inventory("transmission", fc, classes, snap) == (5, "asset_layer", None)
+    # Without the registry the refining count is unknown, never the asset layer's 3.
+    assert run._inventory("refining", fc, classes, {})[0] is None
+
+
+@needs_build
+def test_the_served_payload_carries_no_zero_for_what_it_could_not_measure():
+    """The whole section against the real build."""
+    snap = _processed("snapshot.json")
+    ex = snap["explanations"]
+    for c in ex["headline"]["contributions"]:
+        if not c["included"]:
+            assert c["index_points"] is None and c["effective_weight"] is None, c["sector"]
+    for name, sector in ex["sectors"].items():
+        for c in sector["contributing"]:
+            if c["mechanism"] == "capacity_share" and c.get("capacity_value") is None:
+                assert c["capacity_share_pct"] is None and c["sector_points"] is None, (name, c["asset_id"])
+            if c["mechanism"] == "unscored":
+                assert c["sector_points"] is None, (name, c["asset_id"])
+        if sector["value"] is None:
+            assert sector["zero_basis"] is None, name
+    reg = _processed("index_regional.json")["regions"]
+    rex = _processed("explanations_regional.json")
+    for code, r in snap["regions"].items():
+        rows = {c["sector"]: c for c in rex[code]["contributions"]}
+        for s, v in r["sectors"].items():
+            if v is None and s in snap["sectors_covered"]:
+                assert s in r["unsized_sectors"], (code, s)
+                assert reg[code]["sectors"][s][-1] == 0.0, (code, s)   # the index saw nothing
+                # The regional decomposition says the same, not "measured, 0.0".
+                assert rows[s]["index_points"] is None and rows[s]["sector_value"] is None, (code, s)
+        if not r["struck_facility_count"]:
+            assert r["effects"]["recurrence"] is None, code
+    cm = snap["coverage_matrix"]
+    assert cm["oil_logistics"]["asset_inventory_count"] is None and cm["oil_logistics"]["asset_inventory_note"]
+    assert cm["refining"]["asset_inventory_count"] == snap["refinery_reconciliation"]["facility_count"]

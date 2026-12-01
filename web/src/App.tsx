@@ -17,7 +17,7 @@ import {
 } from "./briefing";
 import { downloadBlob, exportMapPng, withSourceData } from "./mapExport";
 import { localISODate } from "./freshness";
-import { ZERO_SHORT } from "./palette";
+import { zeroReasonAt } from "./absence";
 import { drawBriefingFrame } from "./briefingFrame";
 import { fmtNum, loadHistorySeries, loadLifecycle, loadProductionHistory, resolvePoint } from "./data";
 import type maplibregl from "maplibre-gl";
@@ -67,10 +67,11 @@ const ALL_CONFIDENCES = ["confirmed", "probable", "possible", "unverified"];
  *  cannot size — indistinguishable, in an image that will outlive this page, from a region that
  *  was looked at and found undisturbed. The zero taxonomy travels on the region record, so the
  *  label can say which zero it is. */
-function regionLabel(region: RegionSnapshot, value: number): string {
+function regionLabel(region: RegionSnapshot, value: number, atLatest: boolean): string {
   const base = `${region.name} · ${fmtNum(value, 2)}`;
   if (value !== 0) return base;
-  const why = region.zero_basis ? ZERO_SHORT[region.zero_basis] : null;
+  // The basis is true of the publication date only, so an earlier step gets no reason (AB-07).
+  const why = zeroReasonAt(value, region.zero_basis, atLatest);
   return why ? `${base} — ${why}` : base;
 }
 
@@ -447,7 +448,7 @@ export default function App() {
       ? `${selectedAsset.asset.name ?? selectedAsset.asset.asset_id}`
         + (selectedAsset.asset.precision === "region"
           ? " — administrative-region placement, not facility location" : "")
-      : region ? regionLabel(region, bundle.regional.regions[region.code]?.esdi[step] ?? 0)
+      : region ? regionLabel(region, bundle.regional.regions[region.code]?.esdi[step] ?? 0, step === dates.length - 1)
       : null;
     return buildBriefingContext({
       bundle, step, currentDate,

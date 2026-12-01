@@ -2,7 +2,8 @@ import { useState } from "react";
 import type { Bundle } from "../types";
 import { fmtDelta, fmtNum, titleCase, windowRef } from "../data";
 import { fmtIndex } from "../indexText";
-import { severityColor } from "../palette";
+import { severityColor, zeroIsUnmeasured } from "../palette";
+import { zeroReasonAt } from "../absence";
 import { Sparkline } from "./ui";
 
 /** Region comparison tray (§17). Pins 2-3 regions side by side so an analyst can read the same
@@ -37,7 +38,9 @@ export default function ComparisonTray({
           .sort((a, b) => b[1] - a[1])[0]
       : undefined;
     const occupied = snap ? snap.analytic_scope !== "aoi" : false;
-    return { code, snap, series, esdiNow, change, topSector, occupied };
+    // A pinned region at 0.00 says which zero it is, at the publication date only (AB-03/07).
+    const zeroWhy = zeroReasonAt(esdiNow, snap?.zero_basis, step === dates.length - 1);
+    return { code, snap, series, esdiNow, change, topSector, occupied, zeroWhy };
   });
 
   return (
@@ -55,7 +58,7 @@ export default function ComparisonTray({
       </div>
       {collapsed ? null : (
       <div className="compare-cols">
-        {cols.map(({ code, snap, series, esdiNow, change, topSector, occupied }) => {
+        {cols.map(({ code, snap, series, esdiNow, change, topSector, occupied, zeroWhy }) => {
           const color = occupied ? "var(--violet)" : severityColor(esdiNow);
           const changeColor = change > 0.05 ? "#e08a5a" : change < -0.05 ? "#4a9fd4" : "var(--text-dim)";
           return (
@@ -68,6 +71,12 @@ export default function ComparisonTray({
               </div>
               <div className="num" style={{ fontSize: 22, color, lineHeight: 1.1 }}>{fmtIndex(esdiNow)}</div>
               <div className="eyebrow" style={{ marginBottom: 4 }}>ESDI{occupied ? " · occupied" : ""}</div>
+              {zeroWhy && (
+                <div className="zero-why" style={{
+                  fontSize: 10, lineHeight: 1.35, marginBottom: 4,
+                  color: zeroIsUnmeasured(snap?.zero_basis) ? "var(--amber)" : "var(--text-faint)",
+                }}>0.00: {zeroWhy}</div>
+              )}
               <Sparkline values={(series ?? []).slice(0, step + 1)} markIndex={step} width={150} height={30} color={color} ariaLabel={`${snap?.name ?? code} ESDI trajectory`} />
               <div className="compare-kv" title={`Weekly series: compared with ${ref.comparisonDate}, ${ref.actualComparisonDays} days back.`}>
                 <span>90-day change</span><span className="num" style={{ color: changeColor }}>{fmtDelta(change)}</span>

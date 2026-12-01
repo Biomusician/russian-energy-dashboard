@@ -31,7 +31,7 @@ export default function SystemPanel({ manifest, index, opened, onHighlight, onOp
     const pre = r.systemId ? prefetchOn(r.systemId) : null;
     const hl = r.systemId ?? (r.groupId ? `group:${r.groupId}` : null);
     return (
-      <a className={`hp-row${cls}${opened === r.key ? " opened" : ""}`} href={r.href} data-ret={r.key}
+      <a key={r.key} className={`hp-row${cls}${opened === r.key ? " opened" : ""}`} href={r.href} data-ret={r.key}
          {...point(hl)}
          onPointerEnter={pre?.onPointerEnter}
          onFocus={() => { onHighlight(hl); pre?.onFocus(); }}
