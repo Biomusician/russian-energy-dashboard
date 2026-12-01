@@ -624,6 +624,14 @@ def to_event(system_id, r, grandfathered=frozenset(), campaigns=None, policy=Non
     return ev
 
 
+def _link_check():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("check_source_links", ROOT / "scripts" / "check_source_links.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def run(system_id):
     queue = json.loads((ROOT / "data" / "candidates" / f"{system_id}.json").read_text(encoding="utf-8"))
     admin1, admin0 = build_systems.load_admin1(), build_systems.load_admin0()
@@ -663,6 +671,11 @@ def run(system_id):
     out.write_bytes((json.dumps({"system_id": system_id, "events": accepted},
                                 ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
     print(f"{system_id}: {len(accepted)} imported, {len(held)} lane-accepted records held")
+    # A record held or withdrawn here leaves the link-health file with it: the build refuses a
+    # link state for an address no published record cites (iteration 24).
+    dropped = _link_check().prune_public()
+    if dropped:
+        print(f"   link-health entries dropped with their citations: {len(dropped)}")
     for cid, why in held:
         print(f"   held {cid}: {why}")
 

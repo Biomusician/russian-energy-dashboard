@@ -58,16 +58,6 @@
       ]
     },
     {
-      "episode_id": "us-2024-07-hurricane-beryl",
-      "name": "Hurricane Beryl, July 2024",
-      "basis": "named_hazard",
-      "hazard": "Hurricane Beryl (2024)",
-      "event_ids": [
-        "us-2024-07-07-hurricane-beryl-freeport-lng-shutdown",
-        "us-2024-07-08-hurricane-beryl-texas-outages"
-      ]
-    },
-    {
       "episode_id": "us-2024-09-hurricane-helene",
       "name": "Hurricane Helene, September 2024",
       "basis": "named_hazard",
@@ -84,16 +74,6 @@
         "us-2024-09-27-hurricane-helene-virginia-outages"
       ],
       "hazard": "Hurricane Helene (2024)"
-    },
-    {
-      "episode_id": "us-2024-10-hurricane-milton",
-      "name": "Hurricane Milton, October 2024",
-      "basis": "named_hazard",
-      "hazard": "Hurricane Milton (2024)",
-      "event_ids": [
-        "us-2024-10-09-hurricane-milton-florida-outages",
-        "us-2024-10-09-hurricane-milton-tampa-fuel-terminals"
-      ]
     },
     {
       "episode_id": "us-2024-08-hurricane-debby",
@@ -126,6 +106,16 @@
         "us-2026-01-winter-storm-fern-gas-production"
       ],
       "hazard": "Winter Storm Fern (2026)"
+    },
+    {
+      "episode_id": "us-2024-07-hurricane-beryl",
+      "name": "Hurricane Beryl, July 2024",
+      "basis": "named_hazard",
+      "hazard": "Hurricane Beryl (2024)",
+      "event_ids": [
+        "us-2024-07-07-hurricane-beryl-freeport-lng-shutdown",
+        "us-2024-07-08-hurricane-beryl-texas-outages"
+      ]
     }
   ]
 }

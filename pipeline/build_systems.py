@@ -908,13 +908,17 @@ def source_health(events):
 # wrote maps to one family; an unmapped role stays visible as "other" rather than being guessed.
 SOURCE_FAMILY_OF_ROLE = {"government": "government_news", "official": "government_news", "regulator": "regulator",
                          "operator": "company_operator", "dataset": "structured_dataset",
-                         "industry": "specialist_media", "aggregator": "specialist_media",
+                         "industry": "specialist_media",
+                         # An encyclopedia or content aggregator restates others: a discovery aid,
+                         # not specialist reporting (iteration 24, SR-08 review).
+                         "aggregator": "discovery_aid",
                          "statistics": "national_statistics", "system_operator": "system_operator"}
 SOURCE_FAMILY_LABEL = {"national_statistics": "National statistics", "regulator": "Regulator",
                        "system_operator": "System operator", "company_operator": "Company or operator",
                        "government_news": "Government or government news", "structured_dataset": "Structured dataset",
                        "international_media": "International media", "national_media": "National media",
-                       "specialist_media": "Specialist media", "other": "Other"}
+                       "specialist_media": "Specialist media",
+                       "discovery_aid": "Encyclopedia or aggregator (a way to find sources, not one)", "other": "Other"}
 INTERNATIONAL_PUBLISHERS = ("reuters", "bloomberg", "associated press", "ap news", "afp", "bbc", "financial times",
                             "al jazeera", "wall street journal", "new york times", "guardian", "cnn")
 

@@ -178,7 +178,7 @@
         "qualifier": "exact",
         "measure": "facility_size",
         "unit": "MW installed",
-        "source_says": "1.2 GW Teesta Stage III hydroelectric project"
+        "source_says": "The dam is part of the 1,200 megawatts (MW) Teesta Stage III Hydro Electric Project."
       },
       "sources": [
         {
@@ -194,11 +194,11 @@
           "publisher": "Wikipedia",
           "date": "2026-10-30",
           "language": "en",
-          "source_role": "dataset",
+          "source_role": "aggregator",
           "opened": null
         },
         {
-          "url": "https://www.downtoearth.org.in/news/sikkim-chungthang-dam-breach-another-reminder-of-climate-risks-associated-with-hydropower-92118",
+          "url": "https://www.downtoearth.org.in/energy/sikkim-chungthang-dam-breach-another-reminder-of-climate-risks-associated-with-hydropower-92118",
           "publisher": "Down To Earth",
           "date": null,
           "language": "en",
@@ -214,13 +214,13 @@
         "url": null
       },
       "review": {
-        "reviewed_at": "2026-11-03",
+        "reviewed_at": "2026-12-01",
         "threshold_version": "2026-10-30.1",
         "review_status": "blind_reviewed",
         "primary_review_complete": true,
         "independent_review_complete": true,
         "reviewer_count": 4,
-        "disposition": "confirmed",
+        "disposition": "corrected",
         "source_count": 3,
         "sources_opened_by_reviewer": 2,
         "process": "Found by a research lane; then reviewed blind by three independent reviewers, none of whom saw the researcher's rationale or each other: one opened the sources and checked identity, date, region, threshold and every figure; one checked the text for placement finer than first-level region, inventories, dependency and status wording; one checked class, cause, hazard name, episode and duplicates. Published only because all three accepted it; their corrections were reconciled into this text.",

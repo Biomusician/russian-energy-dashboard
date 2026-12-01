@@ -237,3 +237,27 @@ def test_a_reviewers_note_on_a_source_is_an_annotation_not_a_refusal():
     record = {"sources": [{"ref": "s1", "url": "https://example.org/a"}]}
     for key in I.REVIEWER_SOURCE_NOTES:
         I.set_path(record, f"sources[s1].{key}", "Read through the publisher's own mirror.")
+
+
+def test_an_encyclopedia_is_reported_as_a_discovery_aid_not_specialist_media():
+    from pipeline import build_systems as B
+    wiki = {"source_role": "aggregator", "publisher": "Wikipedia", "url": "https://en.wikipedia.org/wiki/X"}
+    assert B._source_family(wiki) == "discovery_aid"
+    assert "not one" in B.SOURCE_FAMILY_LABEL["discovery_aid"]
+
+
+def test_pruning_the_country_link_file_drops_uncited_addresses_and_recounts(tmp_path):
+    path = tmp_path / "source_link_health.json"
+    path.write_text(json.dumps({
+        "checked": "2026-12-01", "note": "n", "by_system": {"us": {"reachable": 2, "blocked": 0, "dead": 1}},
+        "page_stated_dates": {"https://a.example/1": "2024-01-01", "https://gone.example/x": "2024-02-02"},
+        "final_addresses": {"https://short.example/x": "https://gone.example/x"},
+        "link_states": {"https://a.example/1": "reachable", "https://b.example/2": "reachable",
+                        "https://gone.example/x": "dead"}}), encoding="utf-8")
+    cited = {"https://a.example/1": {"us"}, "https://b.example/2": {"us"}}
+    dropped = LC.prune_public(urls=cited, path=path)
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    assert dropped == ["https://gone.example/x"]
+    assert set(doc["link_states"]) == set(cited) and doc["final_addresses"] == {}
+    assert list(doc["page_stated_dates"]) == ["https://a.example/1"]
+    assert doc["by_system"]["us"]["reachable"] == 2 and doc["by_system"]["us"]["dead"] == 0

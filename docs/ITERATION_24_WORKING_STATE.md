@@ -113,6 +113,16 @@ Standing and new decisions are not decided here. Triage (BLOCKS / DOES NOT BLOCK
 
 ## Data changes awaiting review
 
+From the source-role review (SR-08/09), reviewer notes not applied in that pass:
+- `ca-2022-05-21-derecho-quebec`: its partial-restoration figures rest only on the encyclopedia (now
+  typed a discovery aid): re-source or hold the recovery claim.
+- Episode `ca-2022-05-derecho`: its named-hazard basis is the encyclopedia's article title; re-base
+  on a primary or media source.
+- `us` Hurricane Isaias Gulf shut-in record: IndexBox typed `industry`, but the build treats it as a
+  discovery aid; retype `aggregator` through review.
+- `ca-2022-12-23-holiday-storm-quebec`: the Hydro-Québec release returns only a newsroom shell
+  (re-check; no figure depends on it).
+
 - Japan port-ransomware impact record: three citations relay one association notice (provenance correction, through impact review).
 - Iranian water impact record: owner question OQ-24-1 first (should one shared official quote merge two otherwise independent reporting chains under publisher joining?).
 

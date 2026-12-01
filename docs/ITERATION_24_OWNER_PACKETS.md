@@ -196,6 +196,29 @@ blocking items come first.
   1. a person reads them in a browser;
   2. the lanes are re-declared without them, and their state says so.
 
+### OQ-24-17 — two published US records held because their quoted figure is not what the record says
+
+Found in the confirmation round of the source-role pass (SR-08). Both records were published before
+this iteration, and both leave the published set at the next release unless decided.
+
+- **`us-2024-10-09-hurricane-milton-florida-outages`**
+  - **Problem:** the only quoted source says "more than 3 million homes and buildings were left
+    without power", but the record's unit is customers.
+  - **Related:** this record is also in the D-35 re-base batch, to the DOE per-state peak.
+  - **Options:**
+    1. re-source it to a customer count (DOE or the Florida PSC);
+    2. change the unit to what the source counts;
+    3. drop the figure.
+  - **Lead recommendation:** 1, within D-35.
+- **`us-2022-12-07-keystone-kansas-spill`**
+  - **Problem:** the quoted figure is the flow the line carries ("about 622,000 barrels per day"),
+    but the record files it as facility size.
+  - **Options:**
+    1. measure `other`, quoted as flow carried;
+    2. drop the figure (the record's inclusion rests on the spill, not the flow);
+    3. re-source a stated capacity.
+  - **Lead recommendation:** 2.
+
 ## C. Standing owner-only items (unchanged this iteration; triage priority)
 
 High:

@@ -336,6 +336,10 @@ def _arg(name):
 def main():
     if "--theatre" in sys.argv:
         return main_theatre(Path(_arg("--local")) if _arg("--local") else THEATRE_LOCAL)
+    if "--prune" in sys.argv:
+        dropped = prune_public()
+        print(f"pruned {len(dropped)} addresses no published record cites")
+        return
     if "--impacts" in sys.argv:
         return main_impacts(Path(_arg("--local")) if _arg("--local") else IMPACTS_LOCAL)
     urls = cited_urls()
@@ -363,6 +367,33 @@ def main():
             r["state"] = "dead"
     _write_local(LOCAL, results)
     write_public(results, urls)
+
+
+def prune_public(urls=None, path=None):
+    """Drop from the public country file everything no published record cites any more, visiting
+    nothing: a record withdrawn or held after the check would otherwise leave its addresses there,
+    and the build refuses that (iteration 24: the import now calls this after it writes). Counts
+    are recomputed by write_public's rule from the states already in the file. Returns the
+    addresses dropped."""
+    path = path or PUBLIC
+    if not path.exists():
+        return []
+    urls = cited_urls() if urls is None else urls
+    public = json.loads(path.read_text(encoding="utf-8"))
+    states = public.get("link_states") or {}
+    dropped = sorted(set(states) - set(urls))
+    counts = {}
+    for url, sids in urls.items():
+        if states.get(url) in SYSTEM_STATES:
+            for sid in sids:
+                c = counts.setdefault(sid, {k: 0 for k in SYSTEM_STATES})
+                c[states[url]] += 1
+    public["by_system"] = dict(sorted(counts.items()))
+    public["page_stated_dates"] = {u: d for u, d in (public.get("page_stated_dates") or {}).items() if u in urls}
+    public["final_addresses"] = {u: f for u, f in (public.get("final_addresses") or {}).items() if u in urls or f in urls}
+    public["link_states"] = {u: s for u, s in states.items() if u in urls}
+    path.write_bytes((json.dumps(public, ensure_ascii=False, indent=1) + "\n").encode("utf-8"))
+    return dropped
 
 
 def link_states(results, urls):

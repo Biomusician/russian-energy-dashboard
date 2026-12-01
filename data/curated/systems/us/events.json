@@ -26,7 +26,7 @@
         "qualifier": "exact",
         "measure": "facility_size",
         "unit": "Mt/y LNG",
-        "source_says": "15 million tonnes per annum nameplate."
+        "source_says": "Freeport LNG has a nameplate capacity of 15 mta"
       },
       "sources": [
         {
@@ -42,7 +42,7 @@
           "publisher": "Wikipedia",
           "date": "2022-07-29",
           "language": "en",
-          "source_role": "media",
+          "source_role": "aggregator",
           "opened": true
         },
         {
@@ -62,7 +62,7 @@
         "url": "https://www.rivieramm.com/news-content-hub/after-the-fire-freeport-lng-cleared-to-restart-two-of-three-trains-75065"
       },
       "review": {
-        "reviewed_at": "2026-11-03",
+        "reviewed_at": "2026-12-01",
         "threshold_version": "2026-10-30.1",
         "review_status": "blind_reviewed",
         "primary_review_complete": true,
@@ -74,8 +74,8 @@
         "process": "Found by a research lane; then reviewed blind by three independent reviewers, none of whom saw the researcher's rationale or each other: one opened the sources and checked identity, date, region, threshold and every figure; one checked the text for placement finer than first-level region, inventories, dependency and status wording; one checked class, cause, hazard name, episode and duplicates. Published only because all three accepted it; their corrections were reconciled into this text.",
         "source_access": "at least one source read",
         "roles": {
-          "evidence": "accept_with_correction",
-          "safety": "accept_with_correction",
+          "evidence": "accept",
+          "safety": "accept",
           "taxonomy": "accept"
         }
       },
@@ -352,78 +352,6 @@
         }
       },
       "hazard_name": "Hurricane Ian (2022)"
-    },
-    {
-      "event_id": "us-2022-12-07-keystone-kansas-spill",
-      "date": "2022-12-07",
-      "date_precision": "day",
-      "date_end": "2022-12-30",
-      "region_code": "US-KS",
-      "geography_precision": "admin1",
-      "regions_affected": [],
-      "facility_name": "Keystone Pipeline System",
-      "facility_name_local": null,
-      "operator": "TC Energy",
-      "asset_class": "pipeline_oil",
-      "cause": "technical",
-      "summary": "The Keystone crude pipeline ruptured in Kansas, releasing roughly 13,000-14,000 barrels.",
-      "effect": "TC Energy shut down the Keystone Pipeline System after an alarm signalled a pressure loss.",
-      "inclusion_basis": "reported_effect",
-      "criterion_met": 3,
-      "threshold_basis": "Crude trunk pipeline shut down.",
-      "capacity_affected": {
-        "value": 622000,
-        "value_min": null,
-        "value_max": null,
-        "qualifier": "about",
-        "measure": "facility_size",
-        "unit": "bbl/d",
-        "source_says": "ENR: Keystone system capacity about 622,000 barrels per day"
-      },
-      "sources": [
-        {
-          "url": "https://www.enr.com/articles/55680-keystone-pipe-has-full-restart-after-14-000-barrel-spill-dec-7",
-          "publisher": "Engineering News-Record",
-          "date": "2022-12-30",
-          "language": "en",
-          "source_role": "industry",
-          "opened": true
-        },
-        {
-          "url": "https://en.wikipedia.org/wiki/Keystone_Pipeline",
-          "publisher": "Wikipedia",
-          "date": null,
-          "language": "en",
-          "source_role": "media",
-          "opened": true
-        }
-      ],
-      "recovery": {
-        "research_status": "EVIDENCE_FOUND",
-        "kind": "full_restart",
-        "date": "2022-12-30",
-        "evidence": "Full restart reported 30 Dec 2022, under a regulator-set operating restriction; site remediation continued into 2023.",
-        "url": "https://www.enr.com/articles/55680-keystone-pipe-has-full-restart-after-14-000-barrel-spill-dec-7"
-      },
-      "review": {
-        "reviewed_at": "2026-11-03",
-        "threshold_version": "2026-10-30.1",
-        "review_status": "blind_reviewed",
-        "primary_review_complete": true,
-        "independent_review_complete": true,
-        "reviewer_count": 4,
-        "disposition": "corrected",
-        "source_count": 2,
-        "sources_opened_by_reviewer": 2,
-        "process": "Found by a research lane; then reviewed blind by three independent reviewers, none of whom saw the researcher's rationale or each other: one opened the sources and checked identity, date, region, threshold and every figure; one checked the text for placement finer than first-level region, inventories, dependency and status wording; one checked class, cause, hazard name, episode and duplicates. Published only because all three accepted it; their corrections were reconciled into this text.",
-        "source_access": "at least one source read",
-        "roles": {
-          "evidence": "accept",
-          "safety": "accept_with_correction",
-          "taxonomy": "accept"
-        }
-      },
-      "hazard_name": null
     },
     {
       "event_id": "us-2022-12-23-winter-storm-elliott-maine-outages",
@@ -981,7 +909,7 @@
         "qualifier": "at_least",
         "measure": "affected",
         "unit": "customers",
-        "source_says": "more than 2.26 million customers lost power at the peak"
+        "source_says": "resulting in outages to more than 2.26 million customers at its peak"
       },
       "sources": [
         {
@@ -997,7 +925,7 @@
           "publisher": "Wikipedia",
           "date": null,
           "language": "en",
-          "source_role": "media",
+          "source_role": "aggregator",
           "opened": true
         }
       ],
@@ -1009,7 +937,7 @@
         "url": "https://www.tdworld.com/disaster-response/news/55127087/centerpoint-energy-restores-power-to-more-than-98-of-impacted-customers"
       },
       "review": {
-        "reviewed_at": "2026-11-03",
+        "reviewed_at": "2026-12-01",
         "threshold_version": "2026-10-30.1",
         "review_status": "blind_reviewed",
         "primary_review_complete": true,
@@ -1022,7 +950,7 @@
         "source_access": "at least one source read",
         "roles": {
           "evidence": "accept",
-          "safety": "accept_with_correction",
+          "safety": "accept",
           "taxonomy": "accept"
         }
       },
@@ -1581,78 +1509,6 @@
       "hazard_name": "Hurricane Helene (2024)"
     },
     {
-      "event_id": "us-2024-10-09-hurricane-milton-florida-outages",
-      "date": "2024-10-09",
-      "date_precision": "day",
-      "date_end": null,
-      "region_code": "US-FL",
-      "geography_precision": "admin1",
-      "regions_affected": [],
-      "facility_name": null,
-      "facility_name_local": null,
-      "operator": null,
-      "asset_class": "system_wide",
-      "cause": "natural_hazard",
-      "summary": "Hurricane Milton made landfall on Florida's Gulf coast as a Category 3 storm on the evening of 9 Oct 2024.",
-      "effect": "More than 3 million homes and buildings statewide lost power.",
-      "inclusion_basis": "reported_effect",
-      "criterion_met": 5,
-      "threshold_basis": "Loss of supply to far more than 100,000 customers.",
-      "capacity_affected": {
-        "value": null,
-        "value_min": 3000000,
-        "value_max": null,
-        "qualifier": "at_least",
-        "measure": "affected",
-        "unit": "customers",
-        "source_says": "More than 3 million homes and buildings statewide lost power"
-      },
-      "sources": [
-        {
-          "url": "https://en.wikipedia.org/wiki/Hurricane_Milton",
-          "publisher": "Wikipedia",
-          "date": null,
-          "language": "en",
-          "source_role": "media",
-          "opened": true
-        },
-        {
-          "url": "https://www.foxweather.com/weather-news/hurricane-milton-landfall-florida-storm-surge-power-outages",
-          "publisher": "Fox Weather",
-          "date": "2024-10-10",
-          "language": "en",
-          "source_role": "media",
-          "opened": false
-        }
-      ],
-      "recovery": {
-        "research_status": "EVIDENCE_FOUND",
-        "kind": "estimate",
-        "date": "2024-10-15",
-        "evidence": "Only an estimate found: a news headline of 13 Oct 2024 said Florida power 'will be restored by Tuesday'. No confirmed restoration date.",
-        "url": "https://www.usatoday.com/story/news/nation/2024/10/13/hurricane-milton-biden-florida-sunday/75657451007/"
-      },
-      "review": {
-        "reviewed_at": "2026-11-03",
-        "threshold_version": "2026-10-30.1",
-        "review_status": "blind_reviewed",
-        "primary_review_complete": true,
-        "independent_review_complete": true,
-        "reviewer_count": 4,
-        "disposition": "corrected",
-        "source_count": 2,
-        "sources_opened_by_reviewer": 2,
-        "process": "Found by a research lane; then reviewed blind by three independent reviewers, none of whom saw the researcher's rationale or each other: one opened the sources and checked identity, date, region, threshold and every figure; one checked the text for placement finer than first-level region, inventories, dependency and status wording; one checked class, cause, hazard name, episode and duplicates. Published only because all three accepted it; their corrections were reconciled into this text.",
-        "source_access": "at least one source read",
-        "roles": {
-          "evidence": "accept",
-          "safety": "accept_with_correction",
-          "taxonomy": "accept"
-        }
-      },
-      "hazard_name": "Hurricane Milton (2024)"
-    },
-    {
       "event_id": "us-2024-11-19-bomb-cyclone-washington-outages",
       "date": "2024-11-19",
       "date_precision": "day",
@@ -1757,7 +1613,7 @@
         "qualifier": "about",
         "measure": "other",
         "unit": "bbl released",
-        "source_says": "About 3,500 barrels (147,000 gallons), estimated later — volume spilled, not throughput affected"
+        "source_says": "It was later estimated that about 3,500 barrels, or 147,000 gallons, of oil spilled"
       },
       "sources": [
         {
@@ -1765,7 +1621,7 @@
           "publisher": "Wikipedia",
           "date": null,
           "language": "en",
-          "source_role": "media",
+          "source_role": "aggregator",
           "opened": true
         },
         {
@@ -1785,7 +1641,7 @@
         "url": "https://www.southbow.com/incident-response/"
       },
       "review": {
-        "reviewed_at": "2026-11-03",
+        "reviewed_at": "2026-12-01",
         "threshold_version": "2026-10-30.1",
         "review_status": "blind_reviewed",
         "primary_review_complete": true,
@@ -1793,12 +1649,12 @@
         "reviewer_count": 4,
         "disposition": "corrected",
         "source_count": 2,
-        "sources_opened_by_reviewer": 2,
+        "sources_opened_by_reviewer": 3,
         "process": "Found by a research lane; then reviewed blind by three independent reviewers, none of whom saw the researcher's rationale or each other: one opened the sources and checked identity, date, region, threshold and every figure; one checked the text for placement finer than first-level region, inventories, dependency and status wording; one checked class, cause, hazard name, episode and duplicates. Published only because all three accepted it; their corrections were reconciled into this text.",
         "source_access": "at least one source read",
         "roles": {
-          "evidence": "accept_with_correction",
-          "safety": "accept_with_correction",
+          "evidence": "accept",
+          "safety": "accept",
           "taxonomy": "accept"
         }
       },
@@ -4872,7 +4728,7 @@
           "publisher": "Wikipedia",
           "date": "2024-01-16",
           "language": "en",
-          "source_role": "media",
+          "source_role": "aggregator",
           "opened": true
         }
       ],
@@ -4884,17 +4740,22 @@
         "url": "https://kykn.com/2024/01/22/pge-restoration-complete-from-severe-winter-weather"
       },
       "review": {
-        "reviewed_at": "2026-10-31",
+        "reviewed_at": "2026-12-01",
         "threshold_version": "2026-10-30.1",
-        "review_status": "dual_reviewed",
+        "review_status": "blind_reviewed",
         "primary_review_complete": true,
         "independent_review_complete": true,
-        "reviewer_count": 2,
+        "reviewer_count": 4,
         "disposition": "corrected",
         "source_count": 2,
         "sources_opened_by_reviewer": 2,
-        "process": "Found by a research lane; then a second, independent reviewer opened the sources and checked identity, date, region, class, threshold, provenance, wording and episode before publication.",
-        "source_access": "at least one source read"
+        "process": "Found by a research lane; then reviewed blind by three independent reviewers, none of whom saw the researcher's rationale or each other: one opened the sources and checked identity, date, region, threshold and every figure; one checked the text for placement finer than first-level region, inventories, dependency and status wording; one checked class, cause, hazard name, episode and duplicates. Published only because all three accepted it; their corrections were reconciled into this text.",
+        "source_access": "at least one source read",
+        "roles": {
+          "evidence": "accept",
+          "safety": "accept",
+          "taxonomy": "accept"
+        }
       },
       "hazard_name": "Winter Storm Heather (2024)"
     },

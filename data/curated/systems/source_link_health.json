@@ -20,7 +20,7 @@
    "reachable": 20,
    "redirected": 0,
    "blocked": 1,
-   "dead": 2,
+   "dead": 1,
    "error": 0
   },
   "iq": {
@@ -45,9 +45,9 @@
    "error": 0
   },
   "us": {
-   "reachable": 157,
+   "reachable": 154,
    "redirected": 0,
-   "blocked": 4,
+   "blocked": 3,
    "dead": 0,
    "error": 7
   }
@@ -130,9 +130,7 @@
   "https://www.ctvnews.ca/montreal/article/hundreds-of-thousands-of-customers-lose-power-in-quebec-as-heavy-rain-hammers-province/": "2024-08-09",
   "https://www.deccanchronicle.com/southern-states/andhra-pradesh/apepdcl-suffers-1047-crore-loss-7973-staff-work-on-war-footing-1913500": "2025-10-30",
   "https://www.devdiscourse.com/article/headlines/2383064-up-power-dept-employees-say-strike-has-hit-distribution-seek-cm-yogis-intervention": "2023-03-17",
-  "https://www.enr.com/articles/55680-keystone-pipe-has-full-restart-after-14-000-barrel-spill-dec-7": "2022-12-30",
   "https://www.fox26houston.com/weather/houston-power-outage-tracker-centerpoint-entergy-updates-map-how-check-status-10252025": "2025-10-25",
-  "https://www.foxweather.com/weather-news/hurricane-milton-landfall-florida-storm-surge-power-outages": "2024-10-09",
   "https://www.freepressjournal.in/india/up-protesting-power-employees-call-off-strike-after-state-govts-assurance": "2023-03-19",
   "https://www.hawaiipublicradio.org/local-news/2026-08-15/thousands-of-heco-customers-are-without-power-due-to-winds-from-hurricane-lala": "2026-08-16",
   "https://www.hydrocarbonengineering.com/refining/08062023/cenovus-toledo-refinery-to-restart": "2023-06-08",
@@ -208,7 +206,6 @@
   "https://www.bicmagazine.com/api/amp/departments/operations/bp-restarting-whiting-indiana-refinery-production-units/": "https://www.bicmagazine.com/departments/operations/bp-restarting-whiting-indiana-refinery-production-units/",
   "https://www.cbc.ca/1.6821747": "https://www.cbc.ca/news/canada/montreal/hydro-qu%C3%A9bec-customers-without-power-1.6821747",
   "https://www.cbc.ca/1.7082405": "https://www.cbc.ca/news/canada/calgary/alberta-electricity-record-high-power-demand-aeso-1.7082405",
-  "https://www.enr.com/articles/55680-keystone-pipe-has-full-restart-after-14000-barrel-spill-dec-7": "https://www.enr.com/articles/55680-keystone-pipe-has-full-restart-after-14-000-barrel-spill-dec-7",
   "https://www.meteomedia.com/ca/nouvelles/article/arbres-deracines-toitures-abimees-et-140-000-pannes": "https://www.meteomedia.com/fr/nouvelles/meteo/previsions/arbres-deracines-toitures-abimees-et-140-000-pannes",
   "https://www.ogj.com/refining-processing/refining/article/14282111/bp-progresses-with-work-to-restart-whiting-refinery": "https://www.ogj.com/refining-processing/refining/article/14282111/bp-progresses-work-to-restart-whiting-refinery",
   "https://www.power-eng.com/?p=120269": "https://www.power-eng.com/operations-maintenance/tva-lost-approximately-20-of-power-production-during-december-storm/",
@@ -242,7 +239,6 @@
   "https://en.wikipedia.org/wiki/2023_Sikkim_flash_floods": "reachable",
   "https://en.wikipedia.org/wiki/Freeport_LNG": "reachable",
   "https://en.wikipedia.org/wiki/Hurricane_Beryl": "reachable",
-  "https://en.wikipedia.org/wiki/Hurricane_Milton": "reachable",
   "https://en.wikipedia.org/wiki/January_13%E2%80%9316,_2024_North_American_winter_storm": "reachable",
   "https://en.wikipedia.org/wiki/Keystone_Pipeline": "reachable",
   "https://en.wikipedia.org/wiki/May_2022_Canadian_derecho": "reachable",
@@ -389,7 +385,6 @@
   "https://www.ctvnews.ca/montreal/article/hundreds-of-thousands-of-customers-lose-power-in-quebec-as-heavy-rain-hammers-province/": "reachable",
   "https://www.deccanchronicle.com/southern-states/andhra-pradesh/apepdcl-suffers-1047-crore-loss-7973-staff-work-on-war-footing-1913500": "reachable",
   "https://www.devdiscourse.com/article/headlines/2383064-up-power-dept-employees-say-strike-has-hit-distribution-seek-cm-yogis-intervention": "reachable",
-  "https://www.downtoearth.org.in/news/sikkim-chungthang-dam-breach-another-reminder-of-climate-risks-associated-with-hydropower-92118": "dead",
   "https://www.eia.gov/outlooks/steo/archives/Feb26.pdf": "reachable",
   "https://www.eia.gov/pressroom/releases/press583.php": "reachable",
   "https://www.eia.gov/todayinenergy/detail.php?id=54039": "reachable",
@@ -413,9 +408,7 @@
   "https://www.energy.gov/sites/default/files/2024-10/Hurricane%20Helene%20Situation%20Report%205.pdf": "reachable",
   "https://www.energy.gov/sites/default/files/2024-10/Hurricane%20Milton%20Situation%20Report%203.pdf": "reachable",
   "https://www.energy.gov/sites/default/files/2024-10/Hurricane%20Milton%20Situation%20Report%205.pdf": "reachable",
-  "https://www.enr.com/articles/55680-keystone-pipe-has-full-restart-after-14-000-barrel-spill-dec-7": "reachable",
   "https://www.fox26houston.com/weather/houston-power-outage-tracker-centerpoint-entergy-updates-map-how-check-status-10252025": "reachable",
-  "https://www.foxweather.com/weather-news/hurricane-milton-landfall-florida-storm-surge-power-outages": "reachable",
   "https://www.freepressjournal.in/india/up-protesting-power-employees-call-off-strike-after-state-govts-assurance": "reachable",
   "https://www.hawaiipublicradio.org/local-news/2026-08-15/thousands-of-heco-customers-are-without-power-due-to-winds-from-hurricane-lala": "reachable",
   "https://www.hellenicshippingnews.com/freeport-lng-ramps-back-up-after-latest-power-related-outage-at-us-terminal/": "reachable",
@@ -492,7 +485,6 @@
   "https://www.townandcountrytoday.com/national-business/westshore-terminals-reaches-tentative-deal-with-union-work-resumes-at-terminal-5936439": "reachable",
   "https://www.tpr.org/environment/2024-05-28/more-than-500-000-without-power-in-north-texas-dallas-county-declares-disaster": "reachable",
   "https://www.tribuneindia.com/news/delhi/gas-leak-reported-in-gauna-bawana-pipeline": "reachable",
-  "https://www.usatoday.com/story/news/nation/2024/10/13/hurricane-milton-biden-florida-sunday/75657451007/": "blocked",
   "https://www.wafb.com/2025/05/26/officials-demand-answers-businesses-tally-losses-after-100k-lose-power-across-southeast-louisiana/": "reachable",
   "https://www.waterpowermagazine.com/news/nhpc-restores-teesta-v-hydropower-plant-to-full-510mw-capacity/": "reachable",
   "https://www.wdtv.com/2025/12/18/leer-south-mine-reopens-after-11-month-closure-due-fire": "reachable",

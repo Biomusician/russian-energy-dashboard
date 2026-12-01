@@ -26,7 +26,7 @@
         "qualifier": "exact",
         "measure": "affected",
         "unit": "customers",
-        "source_says": "586,000 Hydro One outages in Ontario"
+        "source_says": "Power outages affected over 1.1 million customers, with 586,000 outages in Ontario and 550,000 Hydro-Québec outages."
       },
       "sources": [
         {
@@ -42,7 +42,7 @@
           "publisher": "Wikipedia",
           "date": "2022-05-22",
           "language": "en",
-          "source_role": "dataset",
+          "source_role": "aggregator",
           "opened": null
         },
         {
@@ -62,7 +62,7 @@
         "url": "https://globalnews.ca/news/8879756/thousands-still-without-power-eastern-ontario-may-30"
       },
       "review": {
-        "reviewed_at": "2026-11-03",
+        "reviewed_at": "2026-12-01",
         "threshold_version": "2026-10-30.1",
         "review_status": "blind_reviewed",
         "primary_review_complete": true,
@@ -76,7 +76,7 @@
         "roles": {
           "evidence": "accept_with_correction",
           "safety": "accept",
-          "taxonomy": "accept_with_correction"
+          "taxonomy": "accept"
         }
       },
       "hazard_name": "May 2022 Canadian derecho"
@@ -130,7 +130,7 @@
           "publisher": "Wikipedia",
           "date": "2022-05-22",
           "language": "en",
-          "source_role": "dataset",
+          "source_role": "aggregator",
           "opened": null
         }
       ],
@@ -142,7 +142,7 @@
         "url": "https://en.wikipedia.org/wiki/May_2022_Canadian_derecho"
       },
       "review": {
-        "reviewed_at": "2026-11-03",
+        "reviewed_at": "2026-12-01",
         "threshold_version": "2026-10-30.1",
         "review_status": "blind_reviewed",
         "primary_review_complete": true,
@@ -154,9 +154,9 @@
         "process": "Found by a research lane; then reviewed blind by three independent reviewers, none of whom saw the researcher's rationale or each other: one opened the sources and checked identity, date, region, threshold and every figure; one checked the text for placement finer than first-level region, inventories, dependency and status wording; one checked class, cause, hazard name, episode and duplicates. Published only because all three accepted it; their corrections were reconciled into this text.",
         "source_access": "not recorded by the research lane",
         "roles": {
-          "evidence": "accept_with_correction",
-          "safety": "accept_with_correction",
-          "taxonomy": "accept_with_correction"
+          "evidence": "accept",
+          "safety": "accept",
+          "taxonomy": "accept"
         }
       },
       "hazard_name": "May 2022 Canadian derecho"
@@ -394,7 +394,7 @@
           "publisher": "Hydro-Québec",
           "date": "2023-01-19",
           "language": "en",
-          "source_role": "official",
+          "source_role": "operator",
           "opened": null
         }
       ],
@@ -406,7 +406,7 @@
         "url": "https://globalnews.ca/news/9381376/11-hydro-quebec-customers-who-lost-power-in-winter-storm-yet-to-be-reconnected"
       },
       "review": {
-        "reviewed_at": "2026-11-03",
+        "reviewed_at": "2026-12-01",
         "threshold_version": "2026-10-30.1",
         "review_status": "blind_reviewed",
         "primary_review_complete": true,
@@ -418,7 +418,7 @@
         "process": "Found by a research lane; then reviewed blind by three independent reviewers, none of whom saw the researcher's rationale or each other: one opened the sources and checked identity, date, region, threshold and every figure; one checked the text for placement finer than first-level region, inventories, dependency and status wording; one checked class, cause, hazard name, episode and duplicates. Published only because all three accepted it; their corrections were reconciled into this text.",
         "source_access": "not recorded by the research lane",
         "roles": {
-          "evidence": "accept_with_correction",
+          "evidence": "accept",
           "safety": "accept",
           "taxonomy": "accept"
         }
@@ -602,15 +602,15 @@
           "publisher": "AESO",
           "date": "2024-01-13",
           "language": "en",
-          "source_role": "official",
+          "source_role": "operator",
           "opened": null
         },
         {
           "url": "https://www.albertamsa.ca/assets/Documents/January-and-April-2024-Event-Report.pdf",
           "publisher": "Alberta Market Surveillance Administrator",
-          "date": "2024-06-01",
+          "date": "2024-08-06",
           "language": "en",
-          "source_role": "official",
+          "source_role": "regulator",
           "opened": null
         },
         {
@@ -630,7 +630,7 @@
         "url": "https://www.aeso.ca/aeso/newsroom/aeso-thanks-albertans-for-quick-response-to-call-for-power-conservation/"
       },
       "review": {
-        "reviewed_at": "2026-11-03",
+        "reviewed_at": "2026-12-01",
         "threshold_version": "2026-10-30.1",
         "review_status": "blind_reviewed",
         "primary_review_complete": true,
@@ -644,7 +644,7 @@
         "roles": {
           "evidence": "accept_with_correction",
           "safety": "accept",
-          "taxonomy": "accept"
+          "taxonomy": "accept_with_correction"
         }
       },
       "hazard_name": null
@@ -682,15 +682,15 @@
           "publisher": "AESO",
           "date": "2024-04-05",
           "language": "en",
-          "source_role": "official",
+          "source_role": "operator",
           "opened": null
         },
         {
           "url": "https://www.albertamsa.ca/assets/Documents/January-and-April-2024-Event-Report.pdf",
           "publisher": "Alberta Market Surveillance Administrator",
-          "date": "2024-06-01",
+          "date": "2024-08-06",
           "language": "en",
-          "source_role": "official",
+          "source_role": "regulator",
           "opened": null
         }
       ],
@@ -702,7 +702,7 @@
         "url": "https://www.albertamsa.ca/assets/Documents/January-and-April-2024-Event-Report.pdf"
       },
       "review": {
-        "reviewed_at": "2026-11-03",
+        "reviewed_at": "2026-12-01",
         "threshold_version": "2026-10-30.1",
         "review_status": "blind_reviewed",
         "primary_review_complete": true,
@@ -710,13 +710,13 @@
         "reviewer_count": 4,
         "disposition": "corrected",
         "source_count": 2,
-        "sources_opened_by_reviewer": 3,
+        "sources_opened_by_reviewer": 2,
         "process": "Found by a research lane; then reviewed blind by three independent reviewers, none of whom saw the researcher's rationale or each other: one opened the sources and checked identity, date, region, threshold and every figure; one checked the text for placement finer than first-level region, inventories, dependency and status wording; one checked class, cause, hazard name, episode and duplicates. Published only because all three accepted it; their corrections were reconciled into this text.",
         "source_access": "not recorded by the research lane",
         "roles": {
           "evidence": "accept_with_correction",
-          "safety": "accept_with_correction",
-          "taxonomy": "accept"
+          "safety": "accept",
+          "taxonomy": "accept_with_correction"
         }
       },
       "hazard_name": null

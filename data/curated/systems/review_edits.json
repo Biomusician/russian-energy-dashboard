@@ -5169,6 +5169,456 @@
         "source_says": "roughly 143,600 customers were without power, down from a high of about 180,000"
       },
       "reason": "Blind review, role(s) A: Confirmation round, role A: quote the cited MPB sentence, which carries the customer unit and 'about'."
+    },
+    {
+      "event_id": "us-2022-06-08-freeport-lng-explosion",
+      "field": "sources",
+      "set": [
+        {
+          "url": "https://www.rivieramm.com/news-content-hub/after-the-fire-freeport-lng-cleared-to-restart-two-of-three-trains-75065",
+          "publisher": "Riviera Maritime Media",
+          "title": "After the fire: Freeport LNG cleared to restart two of three trains",
+          "date": "2023-02-21",
+          "language": "en",
+          "source_role": "media",
+          "opened": true
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Freeport_LNG",
+          "publisher": "Wikipedia",
+          "title": "Freeport LNG",
+          "date": null,
+          "language": "en",
+          "source_role": "aggregator",
+          "opened": true
+        },
+        {
+          "url": "https://www.spglobal.com/commodity-insights/en/news-research/latest-news/lng/021223-freeport-lng-in-us-exports-first-cargo-since-june-2022-fire-vessel-tracking",
+          "publisher": "S&P Global Commodity Insights",
+          "title": "Freeport LNG in US exports first cargo since June 2022 fire: vessel tracking",
+          "date": "2023-02-12",
+          "language": "en",
+          "source_role": "industry",
+          "opened": false
+        }
+      ],
+      "reason": "Blind review, role(s) lane: role correction: https://en.wikipedia.org/wiki/Freeport_LNG media -> aggregator (encyclopedia is a discovery aid); accepted by all three roles; every other source unchanged, opened as published"
+    },
+    {
+      "event_id": "us-2022-12-07-keystone-kansas-spill",
+      "field": "sources",
+      "set": [
+        {
+          "url": "https://www.enr.com/articles/55680-keystone-pipe-has-full-restart-after-14000-barrel-spill-dec-7",
+          "publisher": "Engineering News-Record",
+          "title": "Keystone Pipe Has Full Restart After 14,000-Barrel Spill Dec. 7",
+          "date": "2022-12-30",
+          "language": "en",
+          "source_role": "industry",
+          "opened": true
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Keystone_Pipeline",
+          "publisher": "Wikipedia",
+          "title": "Keystone Pipeline",
+          "date": null,
+          "language": "en",
+          "source_role": "aggregator",
+          "opened": true
+        }
+      ],
+      "reason": "Blind review, role(s) lane: role correction: https://en.wikipedia.org/wiki/Keystone_Pipeline media -> aggregator (encyclopedia is a discovery aid); accepted by all three roles; every other source unchanged, opened as published"
+    },
+    {
+      "event_id": "us-2022-12-07-keystone-kansas-spill",
+      "field": "recovery",
+      "set": {
+        "research_status": "EVIDENCE_FOUND",
+        "kind": "full_restart",
+        "date": "2022-12-30",
+        "evidence": "Full restart reported 30 Dec 2022, under a regulator-set operating restriction; site cleanup was still under way at that date.",
+        "url": "https://www.enr.com/articles/55680-keystone-pipe-has-full-restart-after-14000-barrel-spill-dec-7"
+      },
+      "reason": "Blind review, role(s) A: role A: The cited ENR article (30 Dec 2022) says cleanup was ongoing; it does not say remediation continued 'into 2023'. Restate only what the source says."
+    },
+    {
+      "event_id": "us-2024-01-13-winter-storm-heather-oregon-outages",
+      "field": "sources",
+      "set": [
+        {
+          "url": "https://kykn.com/2024/01/22/pge-restoration-complete-from-severe-winter-weather",
+          "publisher": "KYKN (PGE release)",
+          "title": "PGE Restoration Complete from Severe Winter Weather",
+          "date": "2024-01-22",
+          "language": "en",
+          "source_role": "operator",
+          "opened": true
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/January_13%E2%80%9316,_2024_North_American_winter_storm",
+          "publisher": "Wikipedia",
+          "title": null,
+          "date": null,
+          "language": "en",
+          "source_role": "aggregator",
+          "opened": true
+        }
+      ],
+      "reason": "Blind review, role(s) lane: role correction: https://en.wikipedia.org/wiki/January_13%E2%80%9316,_2024_North_American_winter_storm media -> aggregator (encyclopedia is a discovery aid); accepted by all three roles; every other source unchanged, opened as published"
+    },
+    {
+      "event_id": "us-2024-07-08-hurricane-beryl-texas-outages",
+      "field": "sources",
+      "set": [
+        {
+          "url": "https://www.tdworld.com/disaster-response/news/55127087/centerpoint-energy-restores-power-to-more-than-98-of-impacted-customers",
+          "publisher": "T&D World",
+          "title": "CenterPoint Energy Restores Power to More Than 98% of Impacted Customers",
+          "date": "2024-07-18",
+          "language": "en",
+          "source_role": "industry",
+          "opened": true
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Hurricane_Beryl",
+          "publisher": "Wikipedia",
+          "title": "Hurricane Beryl",
+          "date": null,
+          "language": "en",
+          "source_role": "aggregator",
+          "opened": true
+        }
+      ],
+      "reason": "Blind review, role(s) lane: role correction: https://en.wikipedia.org/wiki/Hurricane_Beryl media -> aggregator (encyclopedia is a discovery aid); accepted by all three roles; every other source unchanged, opened as published"
+    },
+    {
+      "event_id": "us-2024-10-09-hurricane-milton-florida-outages",
+      "field": "sources",
+      "set": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Hurricane_Milton",
+          "publisher": "Wikipedia",
+          "title": "Hurricane Milton",
+          "date": null,
+          "language": "en",
+          "source_role": "aggregator",
+          "opened": true
+        },
+        {
+          "url": "https://www.foxweather.com/weather-news/hurricane-milton-landfall-florida-storm-surge-power-outages",
+          "publisher": "Fox Weather",
+          "title": "Hurricane Milton's deadly onslaught in Florida leaves 3 million without power after destructive 100-mph winds",
+          "date": "2024-10-10",
+          "language": "en",
+          "source_role": "media",
+          "opened": false
+        }
+      ],
+      "reason": "Blind review, role(s) lane: role correction: https://en.wikipedia.org/wiki/Hurricane_Milton media -> aggregator (encyclopedia is a discovery aid); accepted by all three roles; every other source unchanged, opened as published"
+    },
+    {
+      "event_id": "us-2024-10-09-hurricane-milton-florida-outages",
+      "field": "recovery",
+      "set": {
+        "research_status": "EVIDENCE_FOUND",
+        "kind": "estimate",
+        "date": "2024-10-15",
+        "evidence": "Estimate only: a news headline of 13 Oct 2024 said Florida power 'will be restored by Tuesday'. No confirmed restoration date was reported.",
+        "url": "https://www.usatoday.com/story/news/nation/2024/10/13/hurricane-milton-biden-florida-sunday/75657451007/"
+      },
+      "reason": "Blind review, role(s) B: role B: 'Only an estimate found' describes the researcher's search, which is process text a reader shouldn't see. The rewording states the same limit as a fact about what sources reported. The meaning and the 'estimate' kind are unchanged."
+    },
+    {
+      "event_id": "us-2025-04-08-keystone-north-dakota-rupture",
+      "field": "sources",
+      "set": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Keystone_Pipeline",
+          "publisher": "Wikipedia",
+          "title": "Keystone Pipeline",
+          "date": null,
+          "language": "en",
+          "source_role": "aggregator",
+          "opened": true
+        },
+        {
+          "url": "https://www.cbsnews.com/news/keystone-oil-pipeline-shut-down-north-dakota/",
+          "publisher": "CBS News",
+          "date": "2025-04-08",
+          "language": "en",
+          "source_role": "media",
+          "opened": true
+        }
+      ],
+      "reason": "Blind review, role(s) lane: role correction: https://en.wikipedia.org/wiki/Keystone_Pipeline media -> aggregator (encyclopedia is a discovery aid); accepted by all three roles; every other source unchanged, opened as published"
+    },
+    {
+      "event_id": "ca-2022-05-21-derecho-ontario",
+      "field": "sources",
+      "set": [
+        {
+          "url": "https://www.ieso.ca/-/media/Files/IESO/Document-Library/public-info-session/2022/20220627-mkt-ops-awareness-presentation.pdf",
+          "publisher": "IESO",
+          "title": "Market Operations Awareness session (27 June 2022)",
+          "date": "2022-06-27",
+          "language": "en",
+          "source_role": "official",
+          "opened": null
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/May_2022_Canadian_derecho",
+          "publisher": "Wikipedia",
+          "title": "May 2022 Canadian derecho",
+          "date": "2022-05-22",
+          "language": "en",
+          "source_role": "aggregator",
+          "opened": null
+        },
+        {
+          "url": "https://globalnews.ca/news/8879756/thousands-still-without-power-eastern-ontario-may-30",
+          "publisher": "Global News",
+          "title": "Thousands still without power in eastern Ontario",
+          "date": "2022-05-30",
+          "language": "en",
+          "source_role": "media",
+          "opened": null
+        }
+      ],
+      "reason": "Blind review, role(s) lane: Role correction: the Wikipedia article (sources[1]) is a discovery aid, 'aggregator' not 'dataset'; accepted by A, B and C."
+    },
+    {
+      "event_id": "ca-2022-05-21-derecho-ontario",
+      "field": "capacity_affected",
+      "set": {
+        "value": 586000,
+        "value_min": null,
+        "value_max": null,
+        "qualifier": "exact",
+        "measure": "affected",
+        "unit": "customers",
+        "source_says": "Power outages affected over 1.1 million customers, with 586,000 outages in Ontario and 550,000 Hydro-Québec outages."
+      },
+      "reason": "Blind review, role(s) A: A: quote the IESO summary the 586,000 figure is credited to, not Wikipedia's Hydro One wording; whole block set so the qualifier stays 'exact' (the new quote's 'over 1.1 million' would otherwise be read as a lower bound)."
+    },
+    {
+      "event_id": "ca-2022-05-21-derecho-quebec",
+      "field": "sources",
+      "set": [
+        {
+          "url": "https://www.meteomedia.com/ca/nouvelles/article/arbres-deracines-toitures-abimees-et-140-000-pannes",
+          "publisher": "MétéoMédia",
+          "title": "Rafale à 120+ km/h, 320 000+ pannes : les orages ont violemment frappé le Québec",
+          "date": "2022-05-21",
+          "language": "fr",
+          "source_role": "media",
+          "opened": null
+        },
+        {
+          "url": "https://www.narcity.com/fr/orages-violents-plus-de-235-000-personnes-sans-electricite-hydro-quebec",
+          "publisher": "Narcity",
+          "title": "Orages violents au Québec : Plus de 235 000 personnes sans électricité",
+          "date": "2022-05-21",
+          "language": "fr",
+          "source_role": "media",
+          "opened": null
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/May_2022_Canadian_derecho",
+          "publisher": "Wikipedia",
+          "title": "May 2022 Canadian derecho",
+          "date": "2022-05-22",
+          "language": "en",
+          "source_role": "aggregator",
+          "opened": null
+        }
+      ],
+      "reason": "Blind review, role(s) lane: Role correction: the Wikipedia article (sources[2]) is a discovery aid, 'aggregator' not 'dataset'; accepted by A, B and C."
+    },
+    {
+      "event_id": "ca-2022-12-23-holiday-storm-quebec",
+      "field": "sources",
+      "set": [
+        {
+          "url": "https://amp.cbc.ca/lite/story/1.6696318",
+          "publisher": "CBC News",
+          "title": "Power outages grip Quebec after snow, freezing rain and high winds hit province",
+          "date": "2022-12-23",
+          "language": "en",
+          "source_role": "media",
+          "opened": null
+        },
+        {
+          "url": "https://globalnews.ca/news/9381376/11-hydro-quebec-customers-who-lost-power-in-winter-storm-yet-to-be-reconnected",
+          "publisher": "Global News / Canadian Press",
+          "title": "11 Hydro-Québec customers who lost power in winter storm yet to be reconnected",
+          "date": "2023-01-01",
+          "language": "en",
+          "source_role": "media",
+          "opened": null
+        },
+        {
+          "url": "https://news.hydroquebec.com/en/press-releases/1914/update-on-the-power-outages-that-affected-quebec-during-the-2022-holiday-season/",
+          "publisher": "Hydro-Québec",
+          "title": "Update on the power outages that affected Quebec during the 2022 holiday season",
+          "date": "2023-01-19",
+          "language": "en",
+          "source_role": "operator",
+          "opened": null
+        }
+      ],
+      "reason": "Blind review, role(s) lane: Role correction: Hydro-Quebec's own release (sources[2]) is the affected operator's, 'operator' not 'official'; accepted by A, B and C."
+    },
+    {
+      "event_id": "ca-2024-01-13-aeso-grid-alert",
+      "field": "sources",
+      "set": [
+        {
+          "url": "https://aeso.ca/aeso/media/aeso-thanks-albertans-for-quick-response-to-call-for-power-conservation/",
+          "publisher": "AESO",
+          "title": "AESO thanks Albertans for quick response to call for power conservation",
+          "date": "2024-01-13",
+          "language": "en",
+          "source_role": "operator",
+          "opened": null
+        },
+        {
+          "url": "https://www.albertamsa.ca/assets/Documents/January-and-April-2024-Event-Report.pdf",
+          "publisher": "Alberta Market Surveillance Administrator",
+          "title": "January and April 2024 Event Report",
+          "date": "2024-08-06",
+          "language": "en",
+          "source_role": "regulator",
+          "opened": null
+        },
+        {
+          "url": "https://www.cbc.ca/1.7082405",
+          "publisher": "CBC News",
+          "title": "Alberta's electrical grid recovers after extreme cold prompts threat of rolling power outages",
+          "date": "2024-01-14",
+          "language": "en",
+          "source_role": "media",
+          "opened": null
+        }
+      ],
+      "reason": "Blind review, role(s) lane, A, C: Lane: AESO's release (sources[0]) typed 'operator', AESO being the record's operator; A: MSA report dated 2024-08-06 per its cover; C: MSA typed 'regulator', as in ca-2026-03-08-bc-generation-loss-load-shed."
+    },
+    {
+      "event_id": "ca-2024-04-05-aeso-load-shed",
+      "field": "sources",
+      "set": [
+        {
+          "url": "https://aeso.ca/aeso/media/media-briefing-overview-of-the-grid-alerts",
+          "publisher": "AESO",
+          "title": "Media Briefing: Overview of the Grid Alerts",
+          "date": "2024-04-05",
+          "language": "en",
+          "source_role": "operator",
+          "opened": null
+        },
+        {
+          "url": "https://www.albertamsa.ca/assets/Documents/January-and-April-2024-Event-Report.pdf",
+          "publisher": "Alberta Market Surveillance Administrator",
+          "title": "January and April 2024 Event Report",
+          "date": "2024-08-06",
+          "language": "en",
+          "source_role": "regulator",
+          "opened": null
+        }
+      ],
+      "reason": "Blind review, role(s) lane, A, C: Lane: AESO's media briefing (sources[0]) typed 'operator', AESO being the record's operator; A: MSA report dated 2024-08-06 per its cover; C: MSA typed 'regulator', as in ca-2026-03-08-bc-generation-loss-load-shed."
+    },
+    {
+      "event_id": "in-2023-10-04-sikkim-glof-teesta-iii",
+      "field": "sources",
+      "set": [
+        {
+          "url": "https://www.renewableenergyworld.com/hydro-power/dams-civil-structures/dam-associated-with-1-2-gw-teesta-stage-iii-hydroelectric-project-bursts-in-india/",
+          "publisher": "Renewable Energy World",
+          "date": null,
+          "language": "en",
+          "source_role": "industry",
+          "title_original": null,
+          "title_en": null,
+          "opened": null
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/2023_Sikkim_flash_floods",
+          "publisher": "Wikipedia",
+          "date": "2026-10-30",
+          "language": "en",
+          "source_role": "aggregator",
+          "title_original": null,
+          "title_en": null,
+          "opened": null
+        },
+        {
+          "url": "https://www.downtoearth.org.in/energy/sikkim-chungthang-dam-breach-another-reminder-of-climate-risks-associated-with-hydropower-92118",
+          "publisher": "Down To Earth",
+          "date": null,
+          "language": "en",
+          "source_role": "media",
+          "title_original": null,
+          "title_en": null,
+          "opened": null
+        }
+      ],
+      "reason": "Blind review, role(s) A: Proposed role change Wikipedia dataset -> aggregator (confirmed by A, B, C); A: Down To Earth /news/ address now serves the homepage, same article opens at the /energy/ path. opened kept as published (null)."
+    },
+    {
+      "event_id": "us-2022-06-08-freeport-lng-explosion",
+      "field": "capacity_affected",
+      "set": {
+        "value": 15,
+        "value_min": null,
+        "value_max": null,
+        "qualifier": "exact",
+        "measure": "facility_size",
+        "unit": "Mt/y LNG",
+        "source_says": "Freeport LNG has a nameplate capacity of 15 mta"
+      },
+      "reason": "Blind review, role(s) A: Confirmation round, role A: quote the Riviera sentence verbatim ('15 mta', not 'million tonnes per annum'); figure, unit, measure and 'exact' agree with it."
+    },
+    {
+      "event_id": "us-2024-07-08-hurricane-beryl-texas-outages",
+      "field": "capacity_affected",
+      "set": {
+        "value": null,
+        "value_min": 2260000,
+        "value_max": null,
+        "qualifier": "at_least",
+        "measure": "affected",
+        "unit": "customers",
+        "source_says": "resulting in outages to more than 2.26 million customers at its peak"
+      },
+      "reason": "Blind review, role(s) A: Confirmation round, role A: quote the T&D World sentence verbatim instead of the paraphrase 'lost power at the peak'; customers, 'affected' and 'at_least' agree with it."
+    },
+    {
+      "event_id": "us-2025-04-08-keystone-north-dakota-rupture",
+      "field": "capacity_affected",
+      "set": {
+        "value": 3500,
+        "value_min": null,
+        "value_max": null,
+        "qualifier": "about",
+        "measure": "other",
+        "unit": "bbl released",
+        "source_says": "It was later estimated that about 3,500 barrels, or 147,000 gallons, of oil spilled"
+      },
+      "reason": "Blind review, role(s) A: Confirmation round, role A: quote the Wikipedia sentence verbatim, without the reordering and the gloss inside the quote; 'bbl released', 'other' and 'about' agree with it."
+    },
+    {
+      "event_id": "in-2023-10-04-sikkim-glof-teesta-iii",
+      "field": "capacity_affected",
+      "set": {
+        "value": 1200,
+        "value_min": null,
+        "value_max": null,
+        "qualifier": "exact",
+        "measure": "facility_size",
+        "unit": "MW installed",
+        "source_says": "The dam is part of the 1,200 megawatts (MW) Teesta Stage III Hydro Electric Project."
+      },
+      "reason": "Blind review, role(s) A: Confirmation round, role A: the old quote existed only in the unopened (403) Renewable Energy World URL slug; quote instead the cited Down To Earth sentence verbatim, which states the same 1,200 MW installed size, so value, unit, measure and qualifier still agree."
     }
   ]
 }
