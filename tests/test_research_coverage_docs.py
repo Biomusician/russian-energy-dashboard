@@ -114,20 +114,58 @@ def _gulf_writer():
     return mod
 
 
+# The lanes whose source window the iteration-24 coverage matrix questioned. Each is tested against
+# the one evidence standard the Gulf page states, and the page gives each lane's basis.
+MATRIX_WINDOW_LANES = {"SA1", "SA2", "OM1", "OM2", "OM3", "OM4"}
+
+
 def test_the_iteration_24_window_corrections_are_notes_in_the_newest_pass_and_on_the_page():
     """A pass keeps the labels it was logged with; a source window its own facts contradict is
     corrected by a fixed sentence in the newest pass, where the country page reads lanes from
     (iteration-24 review: relabelling every historical pass left the per-pass documents saying
-    otherwise). The page lists exactly the lanes carrying that sentence, and the sentence is never
-    on a lane whose label already says the source was unavailable."""
+    otherwise). The page lists exactly the lanes carrying that sentence, as `- **XX1**` bullets; the
+    sentence is never on a lane whose label already says the source was unavailable, and never in an
+    older pass. A second review found the standard applied unevenly (SA2 corrected on its plan, the
+    Oman lanes held to their entries), so the page now states one standard and names every lane the
+    matrix questioned."""
     note = _gulf_writer().NOTE_CORRECTED_WINDOW
     text = (DOCS / "GULF_RESEARCH_COVERAGE.md").read_text(encoding="utf-8")
-    section = text.split("### Corrections noted in iteration 24", 1)[1].split("\n**", 1)[0]
+    section = text.split("### Corrections noted in iteration 24", 1)[1].split("\n## ", 1)[0]
+    assert "corrected exactly when" in section, "the evidence standard is not stated"
     listed = set(re.findall(r"^- \*\*([A-Z]{2}\d)\*\*", section, re.M))
     noted = set()
     for cc in systems.GROUPS["gulf_littoral"]["members"]:
-        for lane in _newest_systematic(cc)["lanes"]:
+        newest = _newest_systematic(cc)
+        for lane in newest["lanes"]:
             if note in (lane.get("limitation") or ""):
                 noted.add(lane["lane"])
                 assert lane["source_window"] != "inaccessible", (cc, lane["lane"])
+        log = json.loads((ROOT / "data" / "curated" / "systems" / cc / "research_log.json").read_text(encoding="utf-8"))
+        for p in log["passes"]:
+            if p != newest:
+                for lane in p.get("lanes", []):
+                    assert note not in (lane.get("limitation") or ""), (cc, p["by"], lane["lane"])
     assert listed and listed == noted, (sorted(listed), sorted(noted))
+    for lane in MATRIX_WINDOW_LANES:
+        assert re.search(rf"\b{lane}\b", section), f"{lane}: questioned by the matrix but not on the page"
+
+
+def test_the_global_order_of_work_names_every_lane_the_search_limit_stopped():
+    """The first item of the order of work is the lanes this site's own search limit stopped. It
+    once named only the lanes whose reader state is "Stopped at this site's search limit" and left
+    out India IN3 (none of ten declared queries ran) because a refusing source makes that lane read
+    "Source unavailable" (iteration-24 review). Every lane whose newest systematic entry records the
+    stop is named there, whatever state the reader is shown."""
+    text = (DOCS / "GLOBAL_RESEARCH_COVERAGE.md").read_text(encoding="utf-8")
+    order = text.split("## Order of work", 1)[1].split("\n## ", 1)[0]
+    first = order.split("\n1. ", 1)[1].split("\n2. ", 1)[0]
+    stopped = set()
+    for cc in systems.COUNTRY_SYSTEMS:
+        if cc in systems.GROUPS["gulf_littoral"]["members"]:
+            continue
+        for lane in _newest_systematic(cc)["lanes"]:
+            if lane.get("stopped_by") == "search_limit":
+                stopped.add(lane["lane"])
+    assert stopped
+    missing = sorted(x for x in stopped if not re.search(rf"\b{x}\b", first))
+    assert not missing, missing

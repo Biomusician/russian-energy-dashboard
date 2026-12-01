@@ -81,9 +81,15 @@ Read from the lane states above; it ranks lanes by what blocks them, never by co
 records a lane might yield.
 
 1. **Lanes stopped by this site's own search limit**, which can be resumed as declared: Canada CG3
-   and CR1, India IN4 and IN6, US L1 and R1. Then the two lanes short of declared queries with no
-   recorded stop, Canada CU1 and CL1 (CL1's plan names a terminal under its former name, Canaport,
-   now Saint John LNG).
+   and CR1, India IN4 and IN6, US L1 and R1. Three more lanes were stopped by the same limit but
+   read "Source unavailable" in the table, because a source of theirs also refused access or could
+   not be read, and that decides what a reader is told: China CN2 (3 of 18 declared queries ran;
+   State Grid's site did not respond, NEA's listing is script-only), India IN2 (0 of 5; every PIB
+   endpoint returned HTTP 403) and India IN3 (0 of 10; the Ministry of Petroleum and Natural Gas
+   releases on PIB returned HTTP 403). Their unrun queries can be resumed the same way, but each lane stays unavailable until
+   its refusing source is read, so each is listed again below: CN2 under 2, IN2 and IN3 under 4.
+   Then the two lanes short of declared queries with no recorded stop, Canada CU1 and CL1 (CL1's
+   plan names a terminal under its former name, Canaport, now Saint John LNG).
 2. **Owner rulings that decide whether a lane can ever be run in full:** China CN2 requires English
    but declares no English query; US L1 counts queries for terminals not operating in the window,
    which can never run; India IN1 (whether RPC minutes are an acceptable proxy for the refused
@@ -91,7 +97,8 @@ records a lane might yield.
 3. **Lanes waiting on a publisher**, re-run when the next release appears: Canada CG1, CG2 and CH1,
    China CN1, US G1 and H2.
 4. **Sources that refuse an automated reader** and need a person in a browser, a legitimately
-   published mirror, or a re-declared universe: India IN2 (PIB) and IN7 (the five credited outlets),
+   published mirror, or a re-declared universe: India IN2 (PIB), IN3 (the petroleum ministry's PIB
+   releases) and IN7 (the five credited outlets),
    Grid-India and the RLDCs, TSB, ferc.gov, BSEE and PHMSA's incident files. None is worked around.
 
 ## Open items for the owner

@@ -192,7 +192,7 @@
           "queries_run": 2,
           "items_enumerated": 5,
           "items_in_universe": 58,
-          "limitation": "Some declared documents were not read.",
+          "limitation": "Some declared documents were not read. Corrected in iteration 24 (2026-12-01): this lane's entries, its pass plan or its source audit record that one of its declared sources refused access or could not be read in the passes this entry states, so it should read as source unavailable; its source window is kept as this pass logged it.",
           "carried_forward": false
         },
         {
@@ -218,7 +218,7 @@
           "queries_run": 2,
           "items_enumerated": 6,
           "items_in_universe": 14,
-          "limitation": "At least one source in this lane refused automated access and was not worked around. At least one document was too large for the fetch tool or timed out.",
+          "limitation": "At least one source in this lane refused automated access and was not worked around. At least one document was too large for the fetch tool or timed out. Corrected in iteration 24 (2026-12-01): this lane's entries, its pass plan or its source audit record that one of its declared sources refused access or could not be read in the passes this entry states, so it should read as source unavailable; its source window is kept as this pass logged it.",
           "carried_forward": false
         },
         {
@@ -243,7 +243,7 @@
           "queries_run": 2,
           "items_enumerated": 2,
           "items_in_universe": 4,
-          "limitation": "At least one source in this lane refused automated access and was not worked around. Corrected in iteration 24 (2026-12-01): what this lane records shows a source that refused access or returned no readable text, so it should read as source unavailable; its source window is kept as this pass logged it.",
+          "limitation": "At least one source in this lane refused automated access and was not worked around. Corrected in iteration 24 (2026-12-01): this lane's entries, its pass plan or its source audit record that one of its declared sources refused access or could not be read in the passes this entry states, so it should read as source unavailable; its source window is kept as this pass logged it.",
           "carried_forward": false
         },
         {
@@ -269,7 +269,7 @@
           "queries_run": 4,
           "items_enumerated": 5,
           "items_in_universe": 9,
-          "limitation": "Not run as far as declared in this pass.",
+          "limitation": "Not run as far as declared in this pass. Corrected in iteration 24 (2026-12-01): this lane's entries, its pass plan or its source audit record that one of its declared sources refused access or could not be read in the passes this entry states, so it should read as source unavailable; its source window is kept as this pass logged it.",
           "carried_forward": false
         },
         {
