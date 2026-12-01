@@ -573,7 +573,7 @@
           "queries_declared": 10,
           "queries_run": 10,
           "items_enumerated": 90,
-          "limitation": "At least one source in this lane refused automated access and was not worked around. At least one official listing is built by script in the browser and could not be read. Official statements were read as carried by other publishers, not on the issuing body's own site.",
+          "limitation": "At least one source in this lane refused automated access and was not worked around. At least one official listing is built by script in the browser and could not be read. Official statements were read as carried by other publishers, not on the issuing body's own site. Corrected in iteration 24 (2026-12-01): this lane's entries, its pass plan or its source audit record that one of its declared sources refused access or could not be read in the passes this entry states, so it should read as source unavailable; its source window is kept as this pass logged it.",
           "carried_forward": false
         },
         {
@@ -599,7 +599,7 @@
           "queries_run": 2,
           "items_enumerated": 4,
           "items_in_universe": 4,
-          "limitation": "At least one source in this lane refused automated access and was not worked around. The listings that could be read were read in part: by title, or for their newest pages only.",
+          "limitation": "At least one source in this lane refused automated access and was not worked around. The listings that could be read were read in part: by title, or for their newest pages only. Corrected in iteration 24 (2026-12-01): this lane's entries, its pass plan or its source audit record that one of its declared sources refused access or could not be read in the passes this entry states, so it should read as source unavailable; its source window is kept as this pass logged it.",
           "carried_forward": true
         },
         {
