@@ -122,8 +122,9 @@ export default function CompareView({ ids }: { ids: string[] }) {
             how precisely a record is placed, and national energy context from one source and one year.
           </p>
           <p className="small"><strong>Not compared here:</strong> event counts, attack counts, records held back,
-            severity, and any order of systems. They depend on each system's reporting rules and research, so side by
-            side they would read as a ranking of disruption. Each system's own page has its record.</p>
+            severity, sourcing figures such as citations per record, and any order of systems. They depend on each
+            system's reporting rules and research, so side by side they would read as a ranking. Each system's own page
+            has its record.</p>
           <p className="small dim">{NO_INDEX_NOTE}</p>
         </section>
 

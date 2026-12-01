@@ -15,8 +15,8 @@ import { PLACEMENT_LABEL } from "./placement";
  *  WHAT IS COMPARED. Only what has a common basis: a definition that means the same thing in every
  *  system (whether it has an index, how far its research has got, which publication safeguards
  *  apply, how precisely it places a record), and national energy context from one source and one
- *  year. What a system says about its own sourcing is shown too, but labelled as true within that
- *  system only.
+ *  year. Where a system describes its own sourcing is said in words, labelled as within that system
+ *  only; the sourcing figures themselves stay on each system's page (iteration 24).
  *
  *  WHAT IS NEVER COMPARED. Event counts, attack counts, records held back, severity, and any order
  *  of systems but the reader's own. Those depend on each system's reporting environment and
@@ -152,14 +152,6 @@ function fromSystem(col: CompareColumn, theatre: () => Cell, f: (s: CountrySyste
   return f(col.system);
 }
 
-/** "about 6 in 10", from a part of a whole within one system. Never a percentage of research. */
-function inTen(part: number, whole: number): string {
-  const r = Math.round((10 * part) / whole);
-  if (part > 0 && r === 0) return "fewer than 1 in 10";
-  if (part < whole && r === 10) return "more than 9 in 10";
-  return part === whole ? "all" : part === 0 ? "none" : `about ${r} in 10`;
-}
-
 function indexCell(col: CompareColumn): Cell {
   if (col.entry.index) {
     // The theatre's index value is never placed in a row beside systems that have none: the two are
@@ -233,6 +225,10 @@ function placementCell(col: CompareColumn): Cell {
     });
 }
 
+/** Where this system's sourcing is described, in words. Never its figures (iteration 24, UX-14):
+ *  "1.8 citations per record, about 7 in 10 single-origin" in one column beside "2.2, about 4 in 10"
+ *  in the next reads as a grade of sourcing quality whatever the row's caption says. The figures stay
+ *  on the system's own page, beside its reporting environment. */
 function sourcingCell(col: CompareColumn): Cell {
   return fromSystem(col, () => notApplicable(THEATRE_OWN), (s) => {
     const sh = s.source_health;
@@ -240,11 +236,9 @@ function sourcingCell(col: CompareColumn): Cell {
     if (sh.events === 0) {
       return value("No published records to describe", "That describes this dataset, not the country: a record not found is not a disruption that did not happen.");
     }
-    const parts = [`${(sh.citations / sh.events).toFixed(1)} citations per published record`];
-    if (sh.single_origin_events != null) parts.push(`${inTen(sh.single_origin_events, sh.events)} rest on a single originating statement`);
-    parts.push(`${inTen(sh.events_with_first_party_source, sh.events)} cite a first-party source`);
-    return value(parts.join("; "),
-      `${sh.origin_rule ?? ""} First-party here means: ${sh.first_party_roles.join(", ")}${sh.first_party_excludes ? `, excluding ${sh.first_party_excludes}` : ""}.`.trim());
+    return value("On this system's own page, under “Sources & data quality”",
+      "Citations, originating statements and first-party sources behind this system's records are given there, beside its "
+      + "reporting environment. They are not set side by side here: next to another system's, they would read as a grade.");
   });
 }
 
@@ -340,7 +334,7 @@ export function compareRows(cols: CompareColumn[], ctx: EnergyContext | null, ma
       basisNote: "Which channels report disruption in this system. It shapes what can be found there; it is not a quality grade.",
       cells: cols.map((c) => value(labelFor(ENVIRONMENT_LABEL, c.entry.reporting_environment), envText(c.entry.reporting_environment))) },
     { id: "sourcing", label: "How its published records are sourced", basis: "within",
-      basisNote: "Citations and originating statements behind this system's own records. A description of this record, not of the country's reporting, and not a comparison between columns.",
+      basisNote: "Where the citations and originating statements behind this system's own records are described. Their figures are not shown here: side by side they would read as a comparison of sourcing quality, which they are not.",
       cells: cols.map(sourcingCell) },
     { id: "source_checks", label: "Registered sources last checked", basis: "within",
       basisNote: "The vintage of this system's source checks. Sources checked on schedule say nothing about how much of the search is done.",
