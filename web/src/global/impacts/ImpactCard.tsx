@@ -4,7 +4,7 @@ import { AiLine } from "./AiLine";
 import { AttributionLine } from "./AttributionLine";
 import { ConfidenceChip } from "./ConfidenceChip";
 import { ImpactInspector } from "./ImpactInspector";
-import { DISRUPTION, impactDateText, isAbstracted, isHistoricalAddition, isItFailure, isMaliciousCause, placeText, serviceLine } from "./model";
+import { DISRUPTION, impactAnchor, impactDateText, isAbstracted, isHistoricalAddition, isItFailure, isMaliciousCause, placeText, serviceLine } from "./model";
 import { definitionOf, isAbsenceWord, labelOf, lowerLabel, useImpactVocab } from "./vocab";
 import type { ImpactRecord } from "./types";
 import "../../styles/country.css";
@@ -20,7 +20,12 @@ import "../../styles/impacts.css";
  *  An abstracted (attack or sabotage) record shows the country and nothing finer, with a note
  *  that the place is withheld. An attempt is labelled as one, in words.
  */
-export function ImpactCard({ record, headingLevel = 4 }: { record: ImpactRecord; headingLevel?: 4 | 5 }) {
+export function ImpactCard({ record, headingLevel = 4, linkable = false }: {
+  record: ImpactRecord; headingLevel?: 4 | 5;
+  /** The list item holding this card carries `id={impactAnchor(id)}` and the page opens a linked
+   *  record (iteration 24): the card then offers "Link to this record". */
+  linkable?: boolean;
+}) {
   useImpactVocab();
   const r = record;
   const [open, setOpen] = useState(false);
@@ -92,6 +97,12 @@ export function ImpactCard({ record, headingLevel = 4 }: { record: ImpactRecord;
       )}
       {isHistoricalAddition(r) && r.first_published && (
         <p className="small dim impact-historical">Historical record added {fmtDate(r.first_published)}.</p>
+      )}
+      {/* A plain link, as on a country page's own records: it can be copied, opened or bookmarked
+          with no clipboard permission. The relative fragment keeps the page's own address (its
+          tab, its filters), so the link reopens this record where the reader found it. */}
+      {linkable && (
+        <a className="ev-permalink" href={`#${impactAnchor(r.impact_id)}`}>Link to this record<span className="sr-only">: {when}, {place}</span></a>
       )}
       <button ref={toggleRef} type="button" className="ghost ev-inspector-toggle" aria-expanded={open} aria-controls={panelId}
               onClick={() => setOpen((o) => !o)}

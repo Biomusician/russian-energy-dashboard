@@ -148,6 +148,14 @@ export function hidingFilters<R>(record: R, defs: readonly FilterDef<R>[], state
   return defs.filter((d) => !admits(d, state, record, today)).map((d) => d.id);
 }
 
+/** What the page says when a link to one record cleared the filters that hid it. A filter never
+ *  hides a linked record silently, and is never cleared silently either. */
+export function linkClearedNote<R>(defs: readonly FilterDef<R>[], hiding: readonly string[]): string {
+  const labels = defs.filter((d) => hiding.includes(d.id)).map((d) => d.label);
+  const one = labels.length === 1;
+  return `The linked record was hidden by the ${labels.join(" and ")} ${one ? "filter" : "filters"}, so ${one ? "that filter was" : "those filters were"} cleared to show it.`;
+}
+
 /** For one choice filter: how many records of THIS list carry each option, among the records the
  *  other filters admit. So the number beside an option is what choosing it alone would show. It is
  *  a count inside one list on one page; it is not a rate and not for comparison across countries. */

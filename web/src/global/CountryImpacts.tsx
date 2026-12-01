@@ -3,7 +3,11 @@ import type { CountrySystem } from "./manifest";
 import { ImpactCard, loadImpacts, type ImpactRecord, type ImpactsPayload } from "./impacts";
 import { confidenceMethod, labelOf, useImpactVocab } from "./impacts/vocab";
 import { RecordFilterBar } from "./RecordFilterBar";
-import { NO_FILTERS, activeFilters, applyFilters, describeFilters, type FilterState } from "./recordFilters";
+import {
+  NO_FILTERS, activeFilters, applyFilters, describeFilters, hidingFilters, linkClearedNote, withoutFilters, type FilterState,
+} from "./recordFilters";
+import { impactAnchor } from "./impacts/model";
+import { showImpact, useLinkedImpact } from "./impacts/linkedImpact";
 import { countryImpacts, impactFiles, impactFilters, impactOrder } from "./countryImpactModel";
 import { IMPACT_CORPUS_LINE, IMPACT_INCLUSION_LINE, noImpactRecordText, type ImpactPresence } from "./countryOverview";
 import { TAB_LABEL } from "./countryTabs";
@@ -90,6 +94,30 @@ function ImpactList({ sys, payload, records, attempts, today }: {
   const filtering = activeFilters(defs, state).length > 0;
   const name = inSentence(sys.name);
 
+  // A link to one record (`#impact-<id>`): shown even when a filter here hides it, by clearing that
+  // filter and saying so; then brought into view. Handled once per link, so the reader can filter again.
+  const { linked, done } = useLinkedImpact();
+  const [linkNote, setLinkNote] = useState<string | null>(null);
+  useEffect(() => {
+    if (!linked) return;
+    const target = records.find((r) => r.impact_id === linked) ?? attempts.find((r) => r.impact_id === linked);
+    if (!target) {
+      setLinkNote(`The linked impact record is not among ${name}'s published impact records. It may have been withdrawn, or the address may be incomplete.`);
+      done();
+      return;
+    }
+    // The filters act on the records only; attempts are listed apart, unfiltered.
+    const hiding = records.includes(target) ? hidingFilters(target, defs, state, today) : [];
+    if (hiding.length > 0) {
+      setLinkNote(linkClearedNote(defs, hiding));
+      setState(withoutFilters(state, hiding));
+      return;
+    }
+    // After the list has rendered with the record in it.
+    const t = window.setTimeout(() => { showImpact(linked); done(); }, 0);
+    return () => window.clearTimeout(t);
+  }, [linked, records, attempts, defs, state]);  // eslint-disable-line react-hooks/exhaustive-deps
+
   const save = (which: "csv" | "readme") => {
     const out = impactFiles(sys.system_id, sys.name, shown, records.length, describeFilters(defs, state, today), payload, today,
                             method?.status ?? null);
@@ -109,11 +137,12 @@ function ImpactList({ sys, payload, records, attempts, today }: {
           <p className="empty-lead">{noImpactRecordText(sys.name)}</p>
           {payload.empty_reason && <p className="small">{payload.empty_reason}</p>}
           <p className="small">{researchRanText(payload)}</p>
+          {linkNote && <p className="small rf-note" role="status">{linkNote}</p>}
         </div>
       ) : (
         <>
           <RecordFilterBar defs={defs} state={state} onChange={setState} records={records} shown={shown.length}
-                           today={today} noun={`reviewed impact records for ${name}`}>
+                           today={today} noun={`reviewed impact records for ${name}`} notes={linkNote ? [linkNote] : []}>
             <span className="record-export" role="group" aria-label="Download the impact records shown">
               <button type="button" className="ghost" onClick={() => save("csv")} disabled={shown.length === 0}
                       aria-label={`Download CSV of the ${shown.length} impact ${shown.length === 1 ? "record" : "records"} shown`}>Download CSV</button>
@@ -127,7 +156,7 @@ function ImpactList({ sys, payload, records, attempts, today }: {
               filters, not {name}. Clear the filters to see {records.length === 1 ? "the record" : `all ${records.length} records`}.</p>
           )}
           <ol className="event-list impact-list" aria-label={`Reviewed impact records for ${name}, newest first`}>
-            {shown.map((r) => <li key={r.impact_id} className="event-item"><ImpactCard record={r} /></li>)}
+            {shown.map((r) => <li key={r.impact_id} id={impactAnchor(r.impact_id)} tabIndex={-1} className="event-item"><ImpactCard record={r} linkable /></li>)}
           </ol>
           <p className="small dim">{researchRanText(payload)}</p>
         </>
@@ -137,7 +166,7 @@ function ImpactList({ sys, payload, records, attempts, today }: {
           <h3 className="eyebrow" id="impact-attempts-title">{payload.attempts_label ?? labelOf("record_kinds", "attempt_no_service_impact")}</h3>
           <p className="small dim">Documented attempts with no reported service disruption. Listed apart, and never counted with the records above.</p>
           <ol className="event-list impact-list">
-            {impactOrder(attempts).map((r) => <li key={r.impact_id} className="event-item"><ImpactCard record={r} /></li>)}
+            {impactOrder(attempts).map((r) => <li key={r.impact_id} id={impactAnchor(r.impact_id)} tabIndex={-1} className="event-item"><ImpactCard record={r} linkable /></li>)}
           </ol>
         </section>
       )}

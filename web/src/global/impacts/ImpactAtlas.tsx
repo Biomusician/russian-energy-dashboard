@@ -5,9 +5,10 @@ import { LearnMore } from "../help/LearnMore";
 import { PanelBoundary } from "../../components/ViewBoundary";
 import { RecordFilterBar } from "../RecordFilterBar";
 import {
-  applyFilters, decodeFilters, describeFilters, encodeFilters, toggleChoice, withFilterQuery,
-  type FilterState,
+  applyFilters, decodeFilters, describeFilters, encodeFilters, hidingFilters, linkClearedNote, toggleChoice, withFilterQuery,
+  withoutFilters, type FilterState,
 } from "../recordFilters";
+import { showImpact, useLinkedImpact } from "./linkedImpact";
 import { IMPACT_COLUMNS, IMPACT_FIELDS, csvFilename, impactRecordsCsv, readmeFilename, readmeText } from "../recordCsv";
 import { LOCATION_EVENT } from "../router";
 import { downloadBlob } from "../../download";
@@ -16,7 +17,7 @@ import { fmtDate } from "../../data";
 import { ImpactCard } from "./ImpactCard";
 import { loadConfidenceMethod, loadImpacts } from "./load";
 import { REVIEWERS_SAME_MODEL } from "../reviewText";
-import { attempts as attemptsOf, disruptions, monthHeading } from "./model";
+import { attempts as attemptsOf, disruptions, impactAnchor, monthHeading } from "./model";
 import {
   PAGE, activePreset, atlasFilterDefs, atlasPresets, corpusSummary, countriesPresent, groupByMonth, presenceCodes, presetCount,
   presetEmptyText, presetQuery,
@@ -60,8 +61,8 @@ function useSearch(): string {
   return search;
 }
 
-function go(query: string, push: boolean) {
-  const url = `${window.location.pathname}${query ? `?${query}` : ""}`;
+function go(query: string, push: boolean, keepHash = false) {
+  const url = `${window.location.pathname}${query ? `?${query}` : ""}${keepHash ? window.location.hash : ""}`;
   if (push) window.history.pushState(null, "", url); else window.history.replaceState(null, "", url);
   window.dispatchEvent(new Event(LOCATION_EVENT));
 }
@@ -144,15 +145,47 @@ function AtlasBody({ payload, method }: { payload: ImpactsPayload; method: Confi
   const filterKey = encodeFilters(defs, state);
   const [limit, setLimit] = useState(PAGE);
   useEffect(() => { setLimit(PAGE); }, [filterKey]);
+  // How far down the list a linked record needs it to reach. Kept apart from `limit`, which a
+  // filter change resets, until the reader changes a filter themselves.
+  const [linkReach, setLinkReach] = useState(0);
 
-  const setFilters = (next: FilterState, push = false) =>
+  const setFilters = (next: FilterState, push = false) => {
+    setLinkReach(0);
     go(withFilterQuery(window.location.search.replace(/^\?/, ""), encodeFilters(defs, next)), push);
+  };
+
+  // A link to one record (`#impact-<id>`, from "Link to this record"). A filter that hides it is
+  // cleared and the page says which; a record past "Show more" is brought into the list; an attempt
+  // opens its section. Then the record is scrolled to and focused. Once per link.
+  const { linked, done } = useLinkedImpact();
+  const [linkNote, setLinkNote] = useState<string | null>(null);
+  useEffect(() => {
+    if (!linked) return;
+    const target = records.find((r) => r.impact_id === linked) ?? attempts.find((r) => r.impact_id === linked);
+    if (!target) {
+      setLinkNote("The linked record is not in the published corpus. It may have been withdrawn, or the address may be incomplete.");
+      done();
+      return;
+    }
+    const hiding = hidingFilters(target, defs, state, today);
+    if (hiding.length > 0) {
+      setLinkNote(linkClearedNote(defs, hiding));
+      // Replaced, not pushed, and the fragment kept: the address still names the record.
+      go(withFilterQuery(window.location.search.replace(/^\?/, ""), encodeFilters(defs, withoutFilters(state, hiding))), false, true);
+      return;
+    }
+    const at = shown.indexOf(target);
+    if (at >= Math.max(limit, linkReach)) { setLinkReach(at + 1); return; }
+    // After the list has rendered with the record in it.
+    const t = window.setTimeout(() => { showImpact(linked); done(); }, 0);
+    return () => window.clearTimeout(t);
+  }, [linked, records, attempts, defs, state, shown, limit, linkReach]);  // eslint-disable-line react-hooks/exhaustive-deps
   const hrefFor = (filterQuery: string) => `?${withFilterQuery(search.replace(/^\?/, ""), filterQuery)}`;
   const chosenPreset = activePreset(presets, defs, state);
   const chosenCountries = state.choices.country ?? [];
   const inView = countriesPresent(shown, payload.countries);
   const allCountries = countriesPresent(records, payload.countries);
-  const page = shown.slice(0, limit);
+  const page = shown.slice(0, Math.max(limit, linkReach));
   const filterLines = describeFilters(defs, state, today);
 
   const [exportMsg, setExportMsg] = useState<string | null>(null);
@@ -257,7 +290,7 @@ function AtlasBody({ payload, method }: { payload: ImpactsPayload; method: Confi
           )}
 
           <RecordFilterBar defs={defs} state={state} onChange={(next) => setFilters(next)} records={records} shown={shown.length}
-                           today={today} noun="published records" notes={notes}>
+                           today={today} noun="published records" notes={linkNote ? [linkNote, ...notes] : notes}>
             <span className="record-export" role="group" aria-label="Download the records shown">
               <button type="button" className="ghost" onClick={downloadCsv} disabled={shown.length === 0}
                       aria-label={`Download CSV of the ${shown.length} ${shown.length === 1 ? "record" : "records"} shown`}>Download CSV</button>
@@ -290,7 +323,11 @@ function AtlasBody({ payload, method }: { payload: ImpactsPayload; method: Confi
                       <div key={m.ym} className="atlas-month">
                         <h4 className="atlas-month-head">{monthHeading(m.ym)}</h4>
                         <ol className="atlas-cards">
-                          {m.records.map((r) => <li key={r.impact_id} className="atlas-card"><ImpactCard record={r} headingLevel={5} /></li>)}
+                          {m.records.map((r) => (
+                            <li key={r.impact_id} id={impactAnchor(r.impact_id)} tabIndex={-1} className="atlas-card">
+                              <ImpactCard record={r} headingLevel={5} linkable />
+                            </li>
+                          ))}
                         </ol>
                       </div>
                     ))}
@@ -299,7 +336,7 @@ function AtlasBody({ payload, method }: { payload: ImpactsPayload; method: Confi
                 {shown.length > page.length && (
                   <p className="atlas-more">
                     <span className="small dim" role="status">Showing the newest {page.length} of {shown.length} records in this view. </span>
-                    <button type="button" className="ghost" onClick={() => setLimit((n) => n + PAGE)}>
+                    <button type="button" className="ghost" onClick={() => setLimit((n) => Math.max(n, linkReach) + PAGE)}>
                       Show {Math.min(PAGE, shown.length - page.length)} more
                     </button>
                   </p>
@@ -401,7 +438,7 @@ function AttemptsSection({ label, note, all, shown, filtered }: {
           : `${all.length} documented ${all.length === 1 ? "attempt" : "attempts"}.`}
       </p>
       <ol className="atlas-cards">
-        {shown.map((r) => <li key={r.impact_id} className="atlas-card"><ImpactCard record={r} /></li>)}
+        {shown.map((r) => <li key={r.impact_id} id={impactAnchor(r.impact_id)} tabIndex={-1} className="atlas-card"><ImpactCard record={r} linkable /></li>)}
       </ol>
     </details>
   );

@@ -295,3 +295,21 @@ export function notEstablished(r: ImpactRecord): string[] {
   out.push("The state of the service today. The record describes what was reported at the time.");
   return out;
 }
+
+// ---- a link to one record -------------------------------------------------------------------------
+
+const ANCHOR = "impact-";
+
+/** The id of a record's card on the page, and so the fragment that links to it. The impact id is
+ *  already published, and an attack or sabotage record's id is the opaque keyed one, so the address
+ *  says nothing the record does not. */
+export function impactAnchor(impactId: string): string {
+  return `${ANCHOR}${impactId}`;
+}
+
+/** The record a fragment names, or null. */
+export function recordFromAnchor(hash: string): string | null {
+  let h = hash.startsWith("#") ? hash.slice(1) : hash;
+  try { h = decodeURIComponent(h); } catch { /* not a record link */ }
+  return h.startsWith(ANCHOR) && h.length > ANCHOR.length ? h.slice(ANCHOR.length) : null;
+}

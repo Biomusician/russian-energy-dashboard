@@ -208,7 +208,7 @@ function ImpactRecords({ payload, members, memberCount }: { payload: ImpactsPayl
           <RecordFilterBar defs={defs} state={state} onChange={change} records={records} shown={shown.length} today={today}
                            noun="published impact records" notes={notes} fixed={fixed} />
           <ol className="impact-list" aria-label="Impact records, newest first">
-            {shown.map((r) => <li key={r.impact_id} id={impactAnchor(r.impact_id)} tabIndex={-1}><ImpactCard record={r} /></li>)}
+            {shown.map((r) => <li key={r.impact_id} id={impactAnchor(r.impact_id)} tabIndex={-1}><ImpactCard record={r} linkable /></li>)}
           </ol>
           {shown.length === 0 && <p className="small dim">No record matches the filters that are on.</p>}
         </>
