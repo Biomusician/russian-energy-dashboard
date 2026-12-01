@@ -98,7 +98,7 @@ export const HELP_SECTIONS: HelpSection[] = [
         "Country pages are split into tabs, listed below. “Why no score” explains why the country has no index.",
         "On the Russia, Belarus & Crimea page, “Why this number?” opens the Evidence Inspector: every factor behind the index, the data-quality notes, and a list of what the page cannot tell you.",
         "Compare sets a few systems side by side on what can fairly be compared: research coverage, source checks, reporting environment and context. It never compares counts or scores.",
-        "“Copy view link”, in the bar at the top of a page, copies an address that reopens that view: the page, its tab, its section and its filters. It does not carry a country chosen on the home map, which opens the home page as it first appears. The Russia, Belarus & Crimea page has no “Copy view link”: its address bar already carries the map's mode, layers, filters and position, but not an open “Why this number?” panel.",
+        "“Copy view link”, in the bar at the top of a page, copies an address that reopens that view: the page, its tab, its section and its filters. The one exception is the filters on a country's “Impact records (not scored)” tab: they stay on the page, so the link opens that tab with every record shown. The link does not carry a country chosen on the home map, which opens the home page as it first appears. The Russia, Belarus & Crimea page has no “Copy view link”: its address bar already carries the map's mode, layers, filters and position, but not an open “Why this number?” panel.",
         "“Learn more” beside an explanation opens the matching section of this page.",
       ] },
       { kind: "derived", key: "country.tabs" },

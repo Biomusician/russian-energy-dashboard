@@ -146,6 +146,7 @@ export default function WorldContext({ world, worldError, manifest, index, mode,
           <SimpleMap
             data={shownWorld}
             bounds={WORLD_BOUNDS}
+            clearTools
             loadingData={!explore && !ctx && !ctxError}
             alternative="The list beside the map has every destination, and the search finds every country."
             idProp="a3"

@@ -9,7 +9,7 @@ import {
 import { impactAnchor } from "./impacts/model";
 import { showImpact, useLinkedImpact } from "./impacts/linkedImpact";
 import { countryImpacts, impactFiles, impactFilters, impactOrder } from "./countryImpactModel";
-import { IMPACT_CORPUS_LINE, IMPACT_INCLUSION_LINE, noImpactRecordText, type ImpactPresence } from "./countryOverview";
+import { IMPACT_CORPUS_LINE, IMPACT_FILTERS_NOT_IN_LINK, IMPACT_INCLUSION_LINE, noImpactRecordText, type ImpactPresence } from "./countryOverview";
 import { TAB_LABEL } from "./countryTabs";
 import { inSentence } from "./countryCopy";
 import { downloadBlob } from "../download";
@@ -142,7 +142,8 @@ function ImpactList({ sys, payload, records, attempts, today }: {
       ) : (
         <>
           <RecordFilterBar defs={defs} state={state} onChange={setState} records={records} shown={shown.length}
-                           today={today} noun={`reviewed impact records for ${name}`} notes={linkNote ? [linkNote] : []}>
+                           today={today} noun={`reviewed impact records for ${name}`}
+                           notes={[...(linkNote ? [linkNote] : []), ...(filtering ? [IMPACT_FILTERS_NOT_IN_LINK] : [])]}>
             <span className="record-export" role="group" aria-label="Download the impact records shown">
               <button type="button" className="ghost" onClick={() => save("csv")} disabled={shown.length === 0}
                       aria-label={`Download CSV of the ${shown.length} impact ${shown.length === 1 ? "record" : "records"} shown`}>Download CSV</button>

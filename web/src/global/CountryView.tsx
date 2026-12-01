@@ -37,7 +37,7 @@ import {
 import { countryExport, countryFilters, countrySearch, exportOrder, type CountryFilters } from "./countryFilters";
 import { downloadBlob as downloadFile } from "../download";
 import {
-  DEFAULT_TAB, TAB_LABEL, regionalGroupFor, resolveTab, tabFromSearch, tabsFor, withTab, type RegionalGroup, type Tab,
+  DEFAULT_TAB, TAB_LABEL, fragmentTab, regionalGroupFor, resolveTab, tabFromSearch, tabsFor, withTab, type RegionalGroup, type Tab,
 } from "./countryTabs";
 import { CountryOverview } from "./OverviewBlock";
 import { listedPresence, sourceCheckLine, type ListedPresence } from "./countryOverview";
@@ -202,7 +202,16 @@ export default function CountryView({ id }: { id: string }) {
   // screen or more below the overview.
   const detailsRef = useRef<HTMLElement | null>(null);
   const [jump, setJump] = useState(0);
-  const openTab = (t: Tab) => { setTab(t); setJump((n) => n + 1); };
+  // The reader picks a tab. A fragment that opens another tab (a record's link, `#tab-research`) is
+  // dropped first: the default tab is not written as `tab=`, so `?sys=ca#impact-…` would reopen
+  // the impact tab from the address of the tab on screen (iteration 24 review).
+  const pickTab = (t: Tab) => {
+    const owner = fragmentTab(window.location.hash);
+    if (owner && owner !== t) window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+    setTab(t);
+  };
+  // A control inside a tab that opens another unmounts itself, so focus moves to the new tab's panel.
+  const openTab = (t: Tab) => { pickTab(t); setJump((n) => n + 1); };
   useEffect(() => {
     if (jump === 0) return;
     detailsRef.current?.scrollIntoView({ block: "start" });
@@ -477,7 +486,7 @@ export default function CountryView({ id }: { id: string }) {
             idProp="code"
             selected={validRegion}
             fill={fillFor(scale) as maplibregl.ExpressionSpecification}
-            onPick={(code) => { setRegion((cur) => (cur === code ? null : code)); setTab("events"); }}
+            onPick={(code) => { setRegion((cur) => (cur === code ? null : code)); pickTab("events"); }}
             ariaLabel={`Map of ${sys.name} by ${sys.geography.unit_label}. Select one to list its events.`}
             emptyMessage={scale.thresholds.length === 0 ? `No record is placed in any ${sys.geography.unit_label}, so nothing is shaded. An unshaded map is not a quiet country.` : null}
             attribution="Boundaries: Natural Earth (public domain), line of actual control. Events: cited public reporting."
@@ -496,7 +505,7 @@ export default function CountryView({ id }: { id: string }) {
           ) : (
           <label className="small region-select">Show one {sys.geography.unit_label}{" "}
             <select aria-label={`Choose a ${sys.geography.unit_label}`} value={validRegion ?? ""}
-              onChange={(e) => { setRegion(e.target.value || null); setTab("events"); }}>
+              onChange={(e) => { setRegion(e.target.value || null); pickTab("events"); }}>
               <option value="">All</option>
               {bundle.regions.features
                 .map((f) => f.properties as { code?: string; name?: string } | null)
@@ -537,14 +546,14 @@ export default function CountryView({ id }: { id: string }) {
         </section>
 
         <section className="country-side panel" aria-label="Details" id="country-details" tabIndex={-1} ref={detailsRef}>
-          <TabRow tabs={tabs} tab={tab} onTab={setTab} />
+          <TabRow tabs={tabs} tab={tab} onTab={pickTab} />
           {/* Keyed on the tab: a tab that fails costs that tab, and the others still open. */}
           <PanelBoundary key={tab} label={`The ${TAB_LABEL[tab]} tab`}>
           {tab === "events" && (
             <EventsPanel
               events={events} region={validRegion} regionName={regionName}
               regionStatus={regionStatus} onClear={() => setRegion(null)} bundle={bundle}
-              ctx={ctx} onTab={setTab} target={target?.event_id ?? null}
+              ctx={ctx} onTab={openTab} target={target?.event_id ?? null}
               filters={filters!} filterState={decoded!.state} onFilters={setFilters} today={today}
               filterNotes={[...(clearedNote ? [clearedNote] : []), ...decoded!.notes]}
             />

@@ -170,11 +170,9 @@ export function RecordFilterBar<R>({ defs, state, onChange, records, shown, toda
                 {isLong(def) ? (
                   // A long list (the atlas's countries, about 80) is closed until asked for, and comes after
                   // the short groups: open, it put Sector and Cause four screens down (iteration 24, UX-11).
-                  // Open whenever one of its values is chosen, so a chosen filter is never hidden.
-                  <details className="rf-long" open={(state.choices[def.id] ?? []).length > 0}>
-                    <summary>Show {def.options.length} {def.label.toLowerCase()} options</summary>
+                  <LongList def={def} chosen={(state.choices[def.id] ?? []).length > 0}>
                     <FilterBody def={def} state={state} onChange={onChange} records={records} defs={defs} today={today} />
-                  </details>
+                  </LongList>
                 ) : (
                   <FilterBody def={def} state={state} onChange={onChange} records={records} defs={defs} today={today} />
                 )}
@@ -193,6 +191,20 @@ export function RecordFilterBar<R>({ defs, state, onChange, records, shown, toda
         </div>
       )}
     </section>
+  );
+}
+
+/** A long list in the phone sheet. It opens already expanded when one of its values is chosen, so a
+ *  chosen filter is never hidden when the sheet opens; after that only the reader opens or closes it.
+ *  Tying `open` to "a value is chosen" closed the list under the reader when they unticked its last
+ *  value, and focus, on the checkbox inside, fell to the page behind the sheet (iteration 24 review). */
+export function LongList<R>({ def, chosen, children }: { def: ChoiceFilter<R>; chosen: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(chosen);
+  return (
+    <details className="rf-long" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>Show {def.options.length} {def.label.toLowerCase()} options</summary>
+      {children}
+    </details>
   );
 }
 

@@ -6,7 +6,10 @@ import ResearchCoverage from "./ResearchCoverage";
 import type { CountryBundle, CountrySystem, ResearchLane, ResearchPass } from "./manifest";
 import { coveredThroughLine, heldLineText, latestLanes } from "./laneCoverage";
 import { linkClearedNote, type FilterDef } from "./recordFilters";
-import { LONG_LIST, sheetOrder } from "./RecordFilterBar";
+import { LONG_LIST, LongList, sheetOrder } from "./RecordFilterBar";
+import { HELP_SECTIONS } from "./help/content";
+import { IMPACT_FILTERS_NOT_IN_LINK } from "./countryOverview";
+import { TAB_LABEL, fragmentTab } from "./countryTabs";
 import { exploreAttribution, zoomHint } from "./homeSelection";
 import { impactAnchor, recordFromAnchor } from "./impacts/model";
 import { ImpactCard } from "./impacts/ImpactCard";
@@ -110,6 +113,30 @@ describe("UX-06: impact records have a link of their own", () => {
       // The opaque form: country, date, sector, a kind word and a hash; no place or operator.
       expect(r.impact_id).toMatch(/^imp-\d{4}-\d{2}-\d{2}-[a-z]{3}-[a-z_]+-(attack|event|sabotage)-[0-9a-f]{6}$/);
     }
+  });
+});
+
+describe("Review fixes: links say what they carry, and a tab's fragment does not outlive it", () => {
+  it("Help's Copy view link line names the one view whose filters stay on the page, by the tab's own label", () => {
+    const items = HELP_SECTIONS.flatMap((s) => s.blocks).flatMap((b) => (b.kind === "list" ? b.items : []));
+    const line = items.find((t) => t.startsWith("“Copy view link”"))!;
+    expect(line).toContain("its filters");
+    expect(line).toContain(`“${TAB_LABEL.impacts}” tab: they stay on the page`);
+    expect(IMPACT_FILTERS_NOT_IN_LINK).toContain("copied view link opens this tab with every impact record shown");
+  });
+  it("a record's or a tab's fragment names its tab; the prefixes are the anchors' own", () => {
+    expect(fragmentTab(`#${impactAnchor("imp-2025-04-25-can-electricity-x")}`)).toBe("impacts");
+    expect(fragmentTab("#ev-2024-01-01-us-x")).toBe("events");
+    expect(fragmentTab("#tab-research")).toBe("research");
+    expect(fragmentTab("tab-method")).toBe("method");
+    for (const other of ["", "#", "#impact-", "#ev-", "#tab-sources", "#country-details"]) expect(fragmentTab(other)).toBeNull();
+  });
+  it("a long list in the phone sheet opens already expanded only when one of its values is chosen", () => {
+    const def: FilterDef<unknown> & { kind: "choice" } = { kind: "choice", id: "country", label: "Country",
+      options: Array.from({ length: LONG_LIST + 1 }, (_, i) => ({ value: `v${i}`, label: `V${i}` })), values: () => [] };
+    expect(renderToStaticMarkup(<LongList def={def} chosen>x</LongList>)).toMatch(/<details[^>]* open=""/);
+    expect(renderToStaticMarkup(<LongList def={def} chosen={false}>x</LongList>)).not.toMatch(/ open=""/);
+    expect(text(renderToStaticMarkup(<LongList def={def} chosen={false}>x</LongList>))).toContain(`Show ${LONG_LIST + 1} country options`);
   });
 });
 
