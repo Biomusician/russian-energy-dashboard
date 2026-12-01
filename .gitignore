@@ -34,6 +34,8 @@ web/e2e-results/
 web/e2e-report/
 # scripts/gate.py: each step's full output.
 web/.gate-logs/
+# scripts/data_quality_audit.py: local work-queue report (internal, never served).
+reports/
 
 # Research queues: working notes, not published (see data/candidates/README.md).
 data/candidates/*
