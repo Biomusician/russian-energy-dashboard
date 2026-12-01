@@ -3607,23 +3607,27 @@ def test_headline_contributions_sum_to_the_published_index():
 def test_each_contribution_reproduces_from_the_numbers_shown_beside_it():
     """No contribution may be a residual or a plug. Each has to reproduce from the two figures
     displayed next to it, or the panel is showing arithmetic the reader cannot check."""
+    # An excluded sector shows no figures to reproduce from (iteration 24: null, not 0.0).
     for c in _snap()["explanations"]["headline"]["contributions"]:
+        if not c["included"]:
+            continue
         assert abs(c["index_points"] - c["effective_weight"] * c["sector_value"]) <= 0.01, \
             c["sector"]
 
 
 @needs_build
 def test_effective_weights_renormalise_over_covered_sectors_only():
-    """Uncovered sectors must carry zero effective weight AND a stated reason. A sector shown
+    """Uncovered sectors must carry NO effective weight AND a stated reason. A sector shown
     at 0.00 with no explanation reads as "measured, nothing there" — the exact confusion
-    between UNKNOWN and ZERO this iteration exists to remove."""
+    between UNKNOWN and ZERO this iteration exists to remove. Since iteration 24 (AB-05) the
+    weight and points are null rather than 0.0, for the same reason."""
     h = _snap()["explanations"]["headline"]
     covered = [c for c in h["contributions"] if c["included"]]
     assert abs(sum(c["effective_weight"] for c in covered) - 1.0) <= 0.001
     for c in h["contributions"]:
         if not c["included"]:
-            assert c["effective_weight"] == 0.0
-            assert c["index_points"] == 0.0
+            assert c["effective_weight"] is None
+            assert c["index_points"] is None
             assert c["excluded_reason"]
     assert set(h["covered"]).isdisjoint(h["uncovered"])
 
@@ -3861,8 +3865,10 @@ def test_contributing_facilities_reconcile_to_their_sector_value():
     the cap the two must agree, or the listed facilities are not the ones that produced it."""
     for s, e in _snap()["explanations"]["sectors"].items():
         if e["value"] is None:
-            # Unscored (iteration 23: null, not 0.0): its facilities carry no capacity share.
-            assert e["sum_of_contributions"] == 0, s
+            # Unscored (iteration 23: null, not 0.0): its facilities carry no capacity share, and
+            # since iteration 24 (AB-05) no points either, so there is no sum: null, not 0.
+            assert e["sum_of_contributions"] is None, s
+            assert all(c["sector_points"] is None for c in e["contributing"]), s
             continue
         if e["value"] >= 100.0:
             continue  # saturated: the uncapped sum legitimately exceeds the published value
@@ -4558,7 +4564,9 @@ def test_raw_contributions_reconcile_before_any_display_rounding():
     two-decimal column is a rendering of it, and any difference is named as rounding rather
     than absorbed into a sector to make the column add up."""
     h = _snap()["explanations"]["headline"]
-    raw_sum = sum(c["raw_index_points"] for c in h["contributions"])
+    # Excluded sectors carry null points (iteration 24, AB-05); the sum skips them by name.
+    raw_sum = sum(c["raw_index_points"] for c in h["contributions"] if c["included"])
+    assert all(c["raw_index_points"] is None for c in h["contributions"] if not c["included"])
     assert abs(raw_sum - h["raw_value"]) <= 1e-9
     assert abs(h["raw_sum_of_contributions"] - h["raw_value"]) <= 1e-9
     assert h["reconciles_raw"] is True
@@ -4570,7 +4578,7 @@ def test_raw_contributions_reconcile_before_any_display_rounding():
 @needs_build
 def test_display_rounding_residual_is_named_rather_than_hidden():
     h = _snap()["explanations"]["headline"]
-    display_sum = round(sum(c["index_points"] for c in h["contributions"]), 2)
+    display_sum = round(sum(c["index_points"] for c in h["contributions"] if c["included"]), 2)
     assert h["display_sum_of_contributions"] == display_sum
     assert h["display_rounding_residual"] == round(display_sum - h["value"], 2)
     if h["display_rounding_residual"] != 0.0:
@@ -4599,6 +4607,9 @@ def test_no_sector_absorbs_the_rounding_residual():
     column totals the headline. An explanation that reassigns a residual has stopped
     describing the model."""
     for c in _snap()["explanations"]["headline"]["contributions"]:
+        if not c["included"]:
+            assert c["index_points"] is None and c["raw_index_points"] is None, c["sector"]
+            continue
         assert c["index_points"] == round(c["raw_index_points"], 2), c["sector"]
 
 

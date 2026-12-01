@@ -402,6 +402,29 @@ def benchmark_window_end(by_period):
     return None
 
 
+def _inventory(sector, asset_fc, classes_of, snapshot):
+    """(count, source, note) for one sector's asset inventory, read from where that inventory
+    actually lives (iteration 24, AB-12).
+
+    The matrix used to count the map's asset layer for every sector. Refineries are not in that
+    layer: they are the curated registry the refining capacity base is built from, so refining
+    read 3 beside a denominator of 34. Oil-logistics facilities (terminals, depots, pumping
+    stations) have no inventory layer at all, so it read 0, which says "inventoried, none found".
+    """
+    if sector == "refining":
+        n = (snapshot.get("refinery_reconciliation") or {}).get("facility_count")
+        return (n, "refinery_registry",
+                "Refineries in the curated registry the refining capacity base is built from, "
+                "not the map's asset layer." if n is not None else
+                "The refinery registry was not read in this build, so the count is unknown.")
+    if sector == "oil_logistics":
+        return (None, None,
+                "Not inventoried: terminals, depots and pumping stations are known only from the "
+                "events that name them. The oil pipelines on the map are route geometry, not a "
+                "facility inventory.")
+    return sum(asset_fc.get(c, 0) for c in classes_of.get(sector, [])), "asset_layer", None
+
+
 def _build_coverage(in_aoi, benchmark, snapshot):
     """Return (oil_benchmark, sector_matrix). Coverage is three DIFFERENT concepts kept
     separate (§5): EVENT coverage (only the oil sectors have a defensible benchmark),
@@ -458,11 +481,14 @@ def _build_coverage(in_aoi, benchmark, snapshot):
     for sec in SECTORS:
         rs = rs_by_sector.get(sec, {})
         n = events_by_sector.get(sec, 0)
+        inv_count, inv_source, inv_note = _inventory(sec, asset_fc, classes_of, snapshot)
         entry = {
             "event_count": n,
             "discovery_sources": _DISCOVERY_SOURCES.get(sec, "curated"),
             "has_event_benchmark": sec in OIL_SECTORS,
-            "asset_inventory_count": sum(asset_fc.get(c, 0) for c in classes_of.get(sec, [])),
+            "asset_inventory_count": inv_count,
+            "asset_inventory_source": inv_source,
+            "asset_inventory_note": inv_note,
             # RECOVERY-EVIDENCE coverage (§5): ANY recovery evidence for the sector, not just
             # observed full-restoration durations — a partial restart is still evidence. So a
             # class (e.g. transmission) can show recovery evidence while having no observed
