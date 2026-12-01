@@ -49,3 +49,6 @@ web/e2e-results*.txt
 web/a11y-audit/
 web/redteam/
 .scratch/
+
+# Local scratch: logs, patch scripts, commit messages (never committed).
+.logs/

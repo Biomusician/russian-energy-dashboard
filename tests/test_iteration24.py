@@ -113,3 +113,52 @@ def test_a_shared_refinery_name_keeps_the_operator_that_matches_whatever_the_ord
         assert by_id["taneco"]["capacity_mtpa"] == round(150000 * F.BBL_PER_DAY_TO_MTPA, 3), order
         # TAIF-NK still comes from the curated supplement, once.
         assert by_id["taif-nk"]["capacity_mtpa"] == 8.5
+
+
+# --------------------------------------------------------------------------
+# Impact import: the country-queue reconcile window (XL-01)
+# --------------------------------------------------------------------------
+
+from tests import test_iteration22_impacts as T22  # noqa: E402  (its import fixtures)
+
+
+def test_a_held_country_record_three_days_from_an_impact_candidate_still_blocks_it(tmp_path):
+    """One record dates an incident from detection, the other from disclosure: a rejected Canadian
+    utility ransomware event published through the impact layer three days off (iteration 24)."""
+    held = T22._country_row("us-2026-02-17-synthetic-held-terminal", date="2026-02-17")
+    paths = T22.make_queue(tmp_path, {"na": [T22.candidate(T22.USA)]}, country={"us": [held]})
+    report = T22.run(paths)
+    assert T22.curated_records(paths) == {}
+    assert "reconcile with us" in T22.reasons(report, T22.USA)
+
+
+def test_a_held_country_record_four_days_away_does_not_match_outside_cyber(tmp_path):
+    held = T22._country_row("us-2026-02-18-synthetic-held-terminal", date="2026-02-18")
+    paths = T22.make_queue(tmp_path, {"na": [T22.candidate(T22.USA)]}, country={"us": [held]})
+    report = T22.run(paths)
+    assert "reconcile with us" not in T22.reasons(report, T22.USA)
+
+
+def test_a_cyber_pair_is_matched_across_a_disclosure_lag_of_weeks():
+    I = T22.I
+    record = {"date": "2025-04-01", "cause_family": "cyber", "domain": "energy", "sector": "electricity"}
+    assert I.reconcile_days(record, {"cause": "cyber"}) == I.RECONCILE_DAYS_CYBER
+    assert I.reconcile_days(record, {"cause": "technical"}) == I.RECONCILE_DAYS
+    assert I.within_a_day("2025-04-01", "2025-04-28", days=I.reconcile_days(record, {"cause": "cyber"}))
+    assert not I.within_a_day("2025-04-01", "2025-04-28", days=I.reconcile_days(record, {"cause": "technical"}))
+
+
+def test_a_withdrawn_records_link_states_leave_the_link_file_with_it(tmp_path):
+    """The build refuses a link state nobody cites; a withdrawal must not break the next build."""
+    paths = T22.make_queue(tmp_path, {"na": [T22.candidate(T22.USA)]})
+    T22.run(paths)
+    cited = [s["url"] for s in T22.curated_records(paths)[T22.USA]["sources"]]
+    link = paths["curated"] / "link_health.json"
+    link.write_text(json.dumps({"checked": "2026-11-20", "note": "n",
+                                "link_states": {u: "reachable" for u in cited}}), encoding="utf-8")
+    # A reviewer now rejects the candidate: its record is withdrawn, and its addresses go with it.
+    T22.edit_review(paths, "evidence", "na", T22.USA, verdict="reject", reason="Synthetic withdrawal.")
+    report = T22.run(paths)
+    assert report["withdrawn"] == [T22.USA]
+    assert sorted(report["link_states_dropped"]) == sorted(set(cited))
+    assert json.loads(link.read_text(encoding="utf-8"))["link_states"] == {}

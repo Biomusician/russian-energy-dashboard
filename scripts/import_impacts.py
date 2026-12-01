@@ -870,9 +870,25 @@ def country_matches(record, ctx, queues):
             continue
         unpublished, _ = queues(sid)
         for q in unpublished:
-            if within_a_day(record.get("date"), q.get("date")) and _class_matches(q.get("asset_class"), record):
+            if within_a_day(record.get("date"), q.get("date"), days=reconcile_days(record, q)) \
+                    and _class_matches(q.get("asset_class"), record):
                 out.append((sid, q))
     return out
+
+
+# How far apart two start dates may be and still be checked as one event. One record dates an
+# incident from its detection and the other from its disclosure: three days apart for a utility's
+# ransomware in iteration 23, and a cyber disclosure often lags by weeks. A wider net costs a
+# refusal the lead can answer in reconcile_distinct.json; a narrower one let a rejected event
+# publish (iteration 24, XL-01).
+RECONCILE_DAYS = 3
+RECONCILE_DAYS_CYBER = 30
+
+
+def reconcile_days(record, q):
+    if record.get("cause_family") == "cyber" and q.get("cause") == "cyber":
+        return RECONCILE_DAYS_CYBER
+    return RECONCILE_DAYS
 
 
 # --- the research note -------------------------------------------------------------------------------
@@ -958,7 +974,7 @@ def run(queue=QUEUE, curated=G.IMPACTS_CURATED, date=None, country_queues=COUNTR
             _queues[sid] = load_country_queue(sid, country_queues, systems_curated, key)
         return _queues[sid]
 
-    report = {"date": date, "imported": [], "refused": [], "not_reviewed": [], "withdrawn": [], "renamed": {},
+    report = {"date": date, "imported": [], "refused": [], "not_reviewed": [], "withdrawn": [], "link_states_dropped": [], "renamed": {},
               "notes": {}, "reconcile": [], "by_lane": {}, "context": {"imported": [], "refused": [], "not_reviewed": [],
                                                                       "withdrawn": []},
               "research_log": {}, "addenda": [], "collisions": [], "possible_duplicates": [],
@@ -1246,12 +1262,30 @@ def run(queue=QUEUE, curated=G.IMPACTS_CURATED, date=None, country_queues=COUNTR
         print_report(report)
         raise SystemExit("import_impacts: id collision; nothing was written. " + "; ".join(
             f"{c['impact_id']} <- {', '.join(c['candidates'])}" for c in report["collisions"]))
+    link_path = curated / "link_health.json"
+    link_doc = read_json(link_path) if link_path.exists() else None
+    if link_doc is not None:
+        link_doc, report["link_states_dropped"] = drop_unpublished_link_states(link_doc, records, entries)
     if write:
         write_json(curated / "events.json", {**events_doc, "records": records})
         write_json(curated / "regional_context.json", {**context_doc, "entries": entries})
         write_json(curated / "research_log.json", log)
+        if link_doc is not None and report["link_states_dropped"]:
+            # In the link checker's own layout (scripts/check_source_links.py), so a diff shows the change.
+            link_path.write_bytes((json.dumps(link_doc, ensure_ascii=False, indent=1) + "\n").encode("utf-8"))
         write_json(queue / "import_report.json", report)
     return report
+
+
+def drop_unpublished_link_states(link_doc, records, entries):
+    """(link file, dropped urls): a withdrawn record's addresses leave the link file with it. The
+    build refuses a link state for an address nothing published cites (G.link_problems), so without
+    this a withdrawal fails the next build (iteration 24)."""
+    cited = {s.get("url") for r in records for s in G._sources(r)}
+    cited |= {s.get("url") for e in entries for s in (e.get("sources") or []) if isinstance(s, dict)}
+    states = link_doc.get("link_states") or {}
+    dropped = sorted(u for u in states if u not in cited)
+    return {**link_doc, "link_states": {u: v for u, v in states.items() if u in cited}}, dropped
 
 
 def print_report(report):
@@ -1264,6 +1298,8 @@ def print_report(report):
         print(f"   refused {r['lane']}/{r['candidate_id']}: " + " | ".join(r["reasons"]))
     for rid in report["withdrawn"]:
         print(f"   withdrawn {rid}: no longer accepted")
+    if report.get("link_states_dropped"):
+        print(f"   link states dropped with their withdrawn citations: {len(report['link_states_dropped'])}")
     c = report["context"]
     print(f"regional context: {len(c['imported'])} entries imported, {len(c['refused'])} refused, "
           f"{len(c['not_reviewed'])} not yet reviewed, {len(c['withdrawn'])} withdrawn")
