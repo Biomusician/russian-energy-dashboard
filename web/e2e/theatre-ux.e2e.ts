@@ -73,8 +73,8 @@ test.describe("the headline and what it means", () => {
       await expect(headline).toContainText(Number(snap.esdi).toFixed(1));
       await expect(headline).toContainText("0–100 exposure index");
       await expect(headline).toContainText("not measured loss");
-      // AN-09: the peak is the weekly reconstruction's, and says so.
-      await expect(headline).toContainText(/weekly peak( \(reconstructed\))? \d+\.\d/);
+      // AN-09: the peak is the weekly reconstruction's, and says so; at every width since UX-07.
+      await expect(headline).toContainText(/weekly peak \(reconstructed\) \d+\.\d \(\d{1,2} \w{3} \d{4}\)/);
       const why = headline.getByRole("button", { name: /why this number/i });
       within(await why.boundingBox(), size.width, size.height);
       await why.click();
@@ -496,5 +496,153 @@ test.describe("methodology reads cleanly", () => {
     await expect(summary).toHaveCount(5);
     await expect(dlg).not.toContainText(".,");
     await expect(dlg).not.toContainText(/\d{4}-\d{2}-\d{2}/);
+  });
+});
+
+// ---------------- Iteration 24 production UX red team (UX-06 theatre part, UX-07, UX-09, UX-10) ----------------
+
+test.describe("the headline's qualifiers reach a phone (UX-07)", () => {
+  for (const wide of [false, true]) {
+    test(`390 px${wide ? " in a wide font" : ""}: the peak keeps "(reconstructed)" and its date, and the header stays under its cap`, async ({ app, page }) => {
+      await page.setViewportSize(PHONE);
+      await app.open();
+      if (wide) await page.addStyleTag({ content: WIDE_FONT });
+      const peak = page.locator(".peak-btn");
+      await expect(peak).toBeVisible();
+      await expect(peak).toHaveText(/^weekly peak \(reconstructed\) \d+\.\d \(\d{1,2} \w{3} \d{4}\)$/);
+      within(await peak.boundingBox(), PHONE.width, PHONE.height);
+      const height = await page.evaluate(() => document.querySelector(".theatre-ribbon")!.getBoundingClientRect().height);
+      expect(height).toBeLessThan(PHONE.height * 0.31);
+    });
+  }
+
+  test("phone: a tap opens the peak's explanation and the headline's assumption as text", async ({ app, page }) => {
+    await page.setViewportSize(PHONE);
+    await app.open();
+    const note = page.locator("#hl-note");
+    await expect(note).toBeHidden();
+    const peak = page.locator(".peak-btn");
+    await peak.click();
+    await expect(peak).toHaveAttribute("aria-expanded", "true");
+    await expect(note).toBeVisible();
+    await expect(note).toContainText("not a value the site published on that date");
+    within(await note.boundingBox(), PHONE.width, PHONE.height);
+    // The value opens the assumption in the same place; one note at a time.
+    const value = page.getByRole("button", { name: /key assumption behind the index/i });
+    await value.click();
+    await expect(peak).toHaveAttribute("aria-expanded", "false");
+    await expect(value).toHaveAttribute("aria-expanded", "true");
+    await expect(note).toContainText("modelled half-life");
+    await expect(note).toContainText("not a reported repair time");
+    await expect(note).not.toContainText("not a value the site published");
+    await expect(note.getByRole("link", { name: /learn more/i })).toHaveAttribute("href", "?view=help#g-recovery-horizon");
+    await value.click();
+    await expect(note).toBeHidden();
+  });
+});
+
+test.describe("an index movement is not coloured as good or bad news (UX-09)", () => {
+  test("the change since the last build is drawn in the neutral text colour", async ({ app, page }) => {
+    await app.open();
+    const delta = page.locator(".build-delta .delta-value");
+    test.skip(await delta.count() === 0, "this build has no previous build to compare with");
+    const [deltaColor, textColor] = await page.evaluate(() => [
+      getComputedStyle(document.querySelector(".build-delta .delta-value")!).color,
+      getComputedStyle(document.querySelector(".tb-here")!).color,
+    ]);
+    expect(deltaColor).toBe(textColor);
+    expect(deltaColor).not.toBe("rgb(62, 207, 142)");
+    // The ledger it opens says the same thing the same way.
+    await page.locator(".build-delta").click();
+    const ledger = page.getByRole("dialog", { name: /evidence inspector/i }).locator(".ledger-head .delta");
+    expect(await ledger.evaluate((e) => getComputedStyle(e).color)).toBe(textColor);
+  });
+});
+
+test.describe("the recovery assumption can be found and says what it is (UX-10)", () => {
+  for (const q of ["recovery horizon", "half-life", "horizon"]) {
+    test(`site search for "${q}" finds the glossary entry`, async ({ app, page }) => {
+      await app.open("");
+      const box = page.getByRole("combobox", { name: /Search systems/ }).first();
+      await box.fill(q);
+      const option = page.getByRole("option", { name: /Recovery horizon and half-life/ });
+      await expect(option).toBeVisible();
+      await option.click();
+      await expect(page).toHaveURL(/\?view=help#g-recovery-horizon$/);
+      await expect(page.locator(".help-term").filter({ has: page.locator("#g-recovery-horizon") }))
+        .toContainText("not a reported repair time");
+    });
+  }
+
+  test("\"Why this number?\" names a half-life, never a repair time", async ({ app, page }) => {
+    await app.open();
+    await page.getByRole("region", { name: "Headline" }).getByRole("button", { name: /why this number/i }).click();
+    const block = page.getByRole("dialog", { name: /evidence inspector/i }).locator(".horizon-sensitivity");
+    await expect(block).toContainText("modelled half-life");
+    await expect(block).toContainText("not a reported repair time");
+    await expect(block).not.toContainText(/days for a refinery\)/);
+  });
+});
+
+test.describe("sharing the theatre (UX-06)", () => {
+  test("desktop: Copy view link copies an address that reopens \"Why this number?\"", async ({ app, page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await app.open();
+    expect(new URL(page.url()).searchParams.get("why")).toBeNull();
+    await page.getByRole("region", { name: "Headline" }).getByRole("button", { name: /why this number/i }).click();
+    const dlg = page.getByRole("dialog", { name: /evidence inspector/i });
+    await expect(dlg).toBeVisible();
+    await expect.poll(() => new URL(page.url()).searchParams.get("why")).toBe("index");
+    // Drilling in keeps the address at the place the panel was opened from.
+    await dlg.locator(".contrib-row").first().click();
+    expect(new URL(page.url()).searchParams.get("why")).toBe("index");
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+    await expect(dlg).toBeHidden();
+    await expect.poll(() => new URL(page.url()).searchParams.get("why")).toBeNull();
+
+    await page.getByRole("region", { name: "Headline" }).getByRole("button", { name: /why this number/i }).click();
+    await expect(dlg).toBeVisible();
+    // The panel is modal; close it to reach the bar, reopen it from the link.
+    const withPanel = page.url();
+    await page.keyboard.press("Escape");
+    await page.goto(withPanel.replace(/^https?:\/\/[^/]+/, ""));
+    await app.mapIdle();
+    await expect(page.getByRole("dialog", { name: /evidence inspector/i })).toContainText(/The headline reads \d+\.\d/);
+    await page.keyboard.press("Escape");
+
+    const copy = page.locator("#theatre-tools").getByRole("button", { name: "Copy view link" });
+    await expect(copy).toBeVisible();
+    await copy.click();
+    await expect(page.getByRole("status").filter({ hasText: "Link to this view copied." })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(page.url());
+  });
+
+  test("a link opens a past date's decomposition, a sector, and nothing for a name the build lacks", async ({ app, page }) => {
+    await app.open("?sys=ru&d=2024-06-01&why=index");
+    const dlg = page.getByRole("dialog", { name: /evidence inspector/i });
+    await expect(dlg).toContainText(/historical date/i);
+    await page.keyboard.press("Escape");
+    await expect.poll(() => new URL(page.url()).searchParams.get("why")).toBeNull();
+    expect(new URL(page.url()).searchParams.get("d")).toBe("2024-06-01");
+
+    await app.open("?sys=ru&why=sector:refining");
+    await expect(dlg.locator(".inspector-crumb")).toContainText(/refining/i);
+    await page.keyboard.press("Escape");
+
+    await app.open("?sys=ru&why=sector:constructor");
+    await expect(dlg).toHaveCount(0);
+    expect(new URL(page.url()).searchParams.get("why")).toBeNull();
+  });
+
+  test("phone: Copy view link is in Tools, at the touch size, and announces the copy", async ({ app, page }) => {
+    await page.setViewportSize(PHONE);
+    await app.open();
+    await openTools(app, page);
+    const copy = page.locator("#theatre-tools").getByRole("button", { name: "Copy view link" });
+    await expect(copy).toBeVisible();
+    expect((await copy.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
+    await copy.click();
+    await expect(page.getByRole("status").filter({ hasText: /Link to this view copied|address bar/ })).toBeVisible();
   });
 });
