@@ -68,10 +68,19 @@ UX baseline: pending (wave 1b).
 
 | Wave | Work | State |
 |---|---|---|
-| 1 | Held-record re-sourcing (US; CA/CN + two relays); recovery-horizon study; refinery-basis study; research coverage matrix | running (5 agents) |
-| 1b | Audits (absence, dates, cross-layer, duplicates, source roles, origins), owner-decision triage, UX red team on production, UX/perf baseline | next |
+| 1 | Held-record re-sourcing (US; CA/CN + two relays); recovery-horizon study; refinery-basis study; research coverage matrix | done |
+| 1b | Audits (absence, dates, cross-layer, duplicates, source roles, origins), owner-decision triage, UX red team on production, UX/perf baseline | running |
+| Tooling | `scripts/source_claim_audit.py`, `.github/workflows/link-health.yml` + `scripts/link_health_guard.py` (worktree, independently reviewed, merged `8c6e7d1`, review defect fixed `d7a27cf`) | done; workflow not yet run on GitHub |
+| Review24 | Blind three-role review of the 9 re-sourced holds; reconcile; confirm; correction round for 2; import (`931904f`) | done |
+| Research A | Seven low-search lanes from the coverage queue (CERT archives Asia/Middle East, OE-417 + 8-K cyber, water/health archives, the 3 remaining US encyclopedia holds, Oman documents OM1/OM2, Canada CG3) | running |
 
 ## Completed
+
+- `24-02` (`931904f`): the 8 US and 1 Canadian iteration-23 holds re-sourced to primary sources, blind-reviewed by three roles, confirmed, published again (US 111 → 119 records, CA 27 → 28). Seven carry corrected figures or text (Helene peaks now DOE's; Francine oil 38.56% and gas 48.77%; Washington's unsourced 650,000 removed; Fern TN TEMA 309,000). China's Wipha record stays held (owner D-36).
+- `24-05a` (`9d7c4bf`): the recovery lifecycle no longer serves a day count from a month-precision date or one the curator declined (two wrong served durations, found by the recovery-horizon study).
+- `24-06a` (`a228597`): two refineries sharing a display name no longer depend on article order (TANECO/TAIF Nizhnekamsk); denominator unchanged.
+- `24-03a`/`24-03b`: theatre link checks; source-claim audit; weekly link-health workflow.
+- Studies (local reports in `data/candidates/i24/`, owner packets to follow): recovery horizon (no class has enough completed cases to estimate a horizon; M1's 150-vs-47 compares a single-facility reading with a fleet-survival reading); refinery basis (a uniform basis covers 10 of 34 refineries only; Afipsky conversion artifact and TANECO stale vintage are scored inputs → owner); coverage matrix (87 lanes, ranked 78-item queue, 14 doc/log inconsistencies).
 
 - Run 1 (branch `run/01-durable-checks`): `scripts/gate.py`, `verify_production.py`, `safety_scan.py`, CLAUDE.md Commands; full gate PASS 2026-11-30 (pytest 2,133 passed / 2 skipped; tsc; vitest 726; build; Playwright 564/564).
 - `scripts/data_quality_audit.py` + tests; baseline above.
@@ -97,7 +106,16 @@ Standing and new decisions are not decided here. Triage (BLOCKS / DOES NOT BLOCK
 
 ## Data changes awaiting review
 
-None yet.
+- Japan port-ransomware impact record: three citations relay one association notice (provenance correction, through impact review).
+- Iranian water impact record: owner question OQ-24-1 first (should one shared official quote merge two otherwise independent reporting chains under publisher joining?).
+
+## Owner questions raised so far (packets to follow)
+
+OQ-24-1 shared-quote origin merge (Iran water); Fern Tennessee id date (01-24 vs reviewed 01-25); Fern episode name ("23-27 January" unsourced); Washington record naming its utilities vs "one county utility"; Wipha (D-36); the reading of the recovery horizon (single facility vs fleet survival) before M1 option 2; refinery Afipsky 6.25 Mt native, TANECO stale vintage, a condensate rule; the weekly link-health commit: dispatch a rebuild or wait for the daily refresh; IN1/IN2/IN7/SA4 and four US agencies refusing automated access (a person in a browser, or re-declare).
+
+## Process lesson (for HANDOFF)
+
+A record held at the confirmation round leaves its episode (`apply_reviews --confirm`); a later correction round that accepts it does not put it back. Re-add the episode membership explicitly (this pass: Florida Helene).
 
 ## Tests run
 
@@ -106,5 +124,5 @@ None yet.
 
 ## Next exact action
 
-Commit this file and the audit tool; launch wave 1b (workflow); integrate wave-1 results as they
-arrive (read `data/candidates/i24/<lane>/REPORT.md`).
+Integrate wave 1b (audits, owner triage, UX red team, UX baseline) and research wave A as they
+return; then blind review of wave-A candidates; link checks (impact, theatre) finishing → rebuild.
