@@ -123,10 +123,22 @@ THEATRE_CATEGORY = {
     "denominator_inputs_changed": "methodology",
     "methodology_changed": "methodology",
     "coverage_changed": "research_coverage",
-    # A corpus fingerprint moves whenever a live source is re-read, even with nothing new in it.
-    # It explains nothing a reader can see, so it is build-only unless a visible change sits beside it.
-    "incident_corpus_changed": "build_only",
-    "recovery_corpus_changed": "build_only",
+    # A curated file, or a parsed source table, changed (iteration 24, UX-01). It used to be
+    # "build-only", because the incident fingerprint then hashed whole Wikipedia responses and
+    # moved on every edit to the article; the theatre's own ledger meanwhile called the same row
+    # "the incident corpus changed", so the two views told one day two different stories. The
+    # fingerprint now hashes what the build parsed (build_manifest), so a page re-read with
+    # identical tables is no row at all and the day can be time decay; a row that remains is an
+    # edited input, which is what "data correction" says ("a reference input was edited").
+    "incident_corpus_changed": "data_correction",
+    "recovery_corpus_changed": "data_correction",
+}
+# An input row adds nothing beside a published change of its own kind: the added or corrected
+# record is the change, and the edited file is how it arrived.
+EXPLAINED_BY = {
+    "incident_corpus_changed": {"incident_added", "incident_removed", "incident_revised", "source_added"},
+    "recovery_corpus_changed": {"recovery_evidence_added", "recovery_status_changed",
+                                "recovery_withheld_campaign_policy"},
 }
 THEATRE_NOTE = {
     "incident_revised": "Published event records were corrected.",
@@ -143,8 +155,8 @@ THEATRE_NOTE = {
     "denominator_inputs_changed": "The inputs to a capacity denominator changed.",
     "methodology_changed": "The scoring method or the campaign classification changed.",
     "coverage_changed": "The benchmark of how much reported activity the record covers changed.",
-    "incident_corpus_changed": "Sources were re-read; no published record changed.",
-    "recovery_corpus_changed": "Recovery sources were re-read; no published record changed.",
+    "incident_corpus_changed": "The curated incident file, or what the build reads from its source tables, was edited.",
+    "recovery_corpus_changed": "The curated recovery or effect files were edited.",
 }
 
 ITEM_CAP = 5
@@ -451,8 +463,11 @@ def theatre_changes(ledger):
     """The theatre's own ledger, shown in the panel's categories. No facility, no count."""
     if not ledger or ledger.get("unavailable_reason"):
         return []
+    rows = ledger.get("changes") or []
+    present = {r["category"] for r in rows}
+    rows = [r for r in rows if not (EXPLAINED_BY.get(r["category"], set()) & present)]
     by_cat = {}
-    for row in ledger.get("changes") or []:
+    for row in rows:
         by_cat.setdefault(THEATRE_CATEGORY[row["category"]], []).append(row)
     out = []
     added = by_cat.pop("records_added", [])
@@ -467,24 +482,27 @@ def theatre_changes(ledger):
         out.append({"category": "records_withdrawn", "aggregated": True,
                     "notes": ["Some event records shown before are no longer asserted. The theatre's own "
                               "change list says which."]})
-    corpus_only = by_cat.pop("build_only", [])
-    for cat, rows in by_cat.items():
-        out.append({"category": cat, "notes": sorted({THEATRE_NOTE[r["category"]] for r in rows})})
+    for cat, cat_rows in by_cat.items():
+        out.append({"category": cat, "notes": sorted({THEATRE_NOTE[r["category"]] for r in cat_rows})})
     if ledger.get("time_progression_only"):
         # Decay is the index ageing, never a source event: it is only ever this category, and only
         # on the ledger's own strict test (every input fingerprint unchanged).
         return [{"category": "decay_only", "notes": [
-            "No input changed; only the evaluation date moved, so modelled impairment aged."]}]
+            "No input the build reads changed; only the evaluation date moved, so modelled impairment aged."]}]
     moved = ledger.get("esdi_delta") not in (0, 0.0, None)
-    if corpus_only and not out:
-        notes = sorted({THEATRE_NOTE[r["category"]] for r in corpus_only})
+    inputs_only = bool(rows) and all(r["category"] in EXPLAINED_BY for r in rows)
+    if inputs_only:
+        # Said where it is known, never left for the reader to infer from an empty list.
+        note = next(c for c in out if c["category"] == "data_correction")
+        note["notes"].append("No published event record changed.")
         if moved:
-            notes.append("The index also moved as the evaluation date moved. With a source re-read beside it, "
-                         "that is not labelled time decay only.")
-        out.append({"category": "build_only", "notes": notes})
+            note["notes"].append("The index also moved. With an edited input beside the date change, this "
+                                 "comparison does not separate how much of the movement is time decay.")
     elif not out and moved:
+        why = ("the two builds' input fingerprints cannot be compared, so " if ledger.get("input_fingerprints_comparable") is False
+               else "")
         out.append({"category": "build_only", "notes": [
-            "No published record changed. The index moved, but whether time decay alone moved it cannot be "
+            f"No published record changed. The index moved, but {why}whether time decay alone moved it cannot be "
             "established for this comparison."]})
     return _ordered(out)
 

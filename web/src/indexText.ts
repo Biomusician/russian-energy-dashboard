@@ -36,15 +36,21 @@ export function buildDeltaTitle(previousBuild: string | null | undefined): strin
     "The home page's What's new compares with the last build dated before this one, so its movement can differ.";
 }
 
-/** The theatre row of "What's new": levels at the headline's one decimal, the movement at two.
- *  The headline is published to one decimal because the modelled decay does not support a second
- *  ("Why this number?" says so); printing the levels as "6.80 to 6.69" contradicted that. The
- *  change keeps two decimals so a small movement is not rounded away to "±0.0". */
+/** The theatre row of "What's new", all at the headline's one decimal. The headline is published to
+ *  one decimal because the modelled decay does not support a second ("Why this number?" says so);
+ *  printing the levels as "6.80 to 6.69" contradicted that. The movement used to keep two decimals
+ *  beside one-decimal levels ("5.1 to 5.0 (−0.08)", UX-01), so the sentence did not add up on its
+ *  own terms. It is now the difference of the two printed levels, and a movement too small to
+ *  change the printed level says so in words rather than being rounded away to "±0.0". */
 export function indexMoveText(label: string, before: number, after: number, separable: boolean): string {
   const d = +(after - before).toFixed(2);
   if (d === 0) return `${label} unchanged at ${fmtNum(after, 1)}.`;
-  const sign = d > 0 ? "+" : "−";
-  const base = `${label} ${fmtNum(before, 1)} to ${fmtNum(after, 1)} (${sign}${Math.abs(d).toFixed(2)}).`;
+  // Read back from the printed text, so the movement is exactly the difference a reader sees.
+  const printed = (v: number) => Number(fmtNum(v, 1).replace(/,/g, ""));
+  const shown = +(printed(after) - printed(before)).toFixed(1);
+  const base = shown === 0
+    ? `${label} ${fmtNum(after, 1)}, ${d > 0 ? "up" : "down"} by less than 0.1 (below the one decimal the index is published to).`
+    : `${label} ${fmtNum(before, 1)} to ${fmtNum(after, 1)} (${shown > 0 ? "+" : "−"}${Math.abs(shown).toFixed(1)}).`;
   return separable ? base : `${base} The method changed too, so the movement cannot be split between data and method.`;
 }
 
