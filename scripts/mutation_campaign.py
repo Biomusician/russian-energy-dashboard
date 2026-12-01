@@ -4269,5 +4269,113 @@ MUTATIONS += RUN1_MUTATIONS
 TEST_FILES += ("tests/test_run_checks.py",)
 
 
+# ---- iteration 24: the data-fidelity fixes (tests/test_iteration24.py) ------------------------------
+# One mutant per guard of commits 24-05a .. 24-17: each puts one fixed defect back.
+I24_IMP = "scripts/import_impacts.py"
+I24_WN = "pipeline/whats_new.py"
+I24_LC = "scripts/check_source_links.py"
+I24_LIFE = "pipeline/lifecycle.py"
+I24_EX = "pipeline/explain.py"
+I24_BI = "pipeline/build_index.py"
+ITER24_MUTATIONS = [
+    ("I24-01: a held country record three days from an impact record no longer blocks it (one-day window again)",
+     [(I24_IMP, _text('            if within_a_day(record.get("date"), q.get("date"), days=reconcile_days(record, q)) \\',
+                      '            if within_a_day(record.get("date"), q.get("date")) \\'))],
+     "a_held_country_record_three_days_from_an_impact_candidate"),
+    ("I24-02: a cyber pair is matched within three days only, not across a disclosure lag of weeks",
+     [(I24_IMP, _text("        return RECONCILE_DAYS_CYBER", "        return RECONCILE_DAYS"))],
+     "a_cyber_pair_is_matched_across"),
+    ("I24-03: a withdrawn impact record leaves its addresses in the impact link file",
+     [(I24_IMP, _text('        link_doc, report["link_states_dropped"] = drop_unpublished_link_states(link_doc, records, entries)',
+                      "        pass"))],
+     "a_withdrawn_records_link_states_leave"),
+    ("I24-04: a correction to a field an impact source does not have is dropped silently, not refused",
+     [(I24_IMP, _text("        if in_source and name not in G.SOURCE_FIELDS and name not in REVIEWER_SOURCE_NOTES:",
+                      "        if False:"))],
+     "a_correction_to_a_field_a_source_does_not_have"),
+    ("I24-05: a reviewer's note on an impact source is refused like an unknown field",
+     [(I24_IMP, _text("        if in_source and name not in G.SOURCE_FIELDS and name not in REVIEWER_SOURCE_NOTES:",
+                      "        if in_source and name not in G.SOURCE_FIELDS:"))],
+     "a_reviewers_note_on_a_source"),
+    ("I24-06: every daily refresh reports the regional context as revised (derived fields compared)",
+     [(I24_WN, _text("any(_context_content(pe[i]) != _context_content(ce[i]) for i in pe.keys() & ce.keys())",
+                     "any(pe[i] != ce[i] for i in pe.keys() & ce.keys())"))],
+     "a_day_older_context_with_the_same_statements"),
+    ("I24-07: What's New reads the impact layer's disruptions only, so a withdrawn attempt goes unannounced",
+     [(I24_WN, _text('    rows = list(doc.get("records") or []) + list(doc.get("attempts") or [])',
+                     '    rows = list(doc.get("records") or [])'))],
+     "a_withdrawn_attempt_is_reported"),
+    # XL-05 drops the end date altogether; this keeps a day-shaped end and loses a month- or year-shaped one.
+    ("I24-08: a month-shaped end date is ignored and the record ends with its start period",
+     [(I24_WN, _text('        event_end = _period_end(end) if isinstance(end, str) and end else _period_end(record.get("date"))',
+                     '        event_end = dt.date.fromisoformat(end) if isinstance(end, str) and len(end) == 10 else _period_end(record.get("date"))'))],
+     "a_month_shaped_end_date_runs_to_the_end"),
+    ("I24-09: theatre source types are paired with addresses by position again",
+     [("pipeline/run.py", _text('"source_type": types[i] if len(types) == len(urls) else None}',
+                                '"source_type": types[i] if i < len(types) else None}'))],
+     "the_theatre_loader_types_an_address_only_when_the_counts_match"),
+    ("I24-10: pruning the country link file keeps addresses no published record cites",
+     [(I24_LC, _text('    public["link_states"] = {u: s for u, s in states.items() if u in urls}',
+                     '    public["link_states"] = states'))],
+     "pruning_the_country_link_file"),
+    ("I24-11: the country import no longer prunes the link file after it writes",
+     [("scripts/import_candidates.py", _text("    dropped = _link_check().prune_public()", "    dropped = []"))],
+     "the_country_import_prunes_the_link_file"),
+    ("I24-12: the theatre link file publishes a state for an address no theatre record cites",
+     [(I24_LC, _text('(u, results[u]["state"]) for u in urls if u in results and results[u]["state"] in allowed',
+                     '(u, results[u]["state"]) for u in results if results[u]["state"] in allowed'))],
+     "the_theatre_public_file_carries_states_only"),
+    ("I24-13: an encyclopedia is reported as specialist media again, not as a discovery aid",
+     [("pipeline/build_systems.py", _text('                         "aggregator": "discovery_aid",',
+                                          '                         "aggregator": "specialist_media",'))],
+     "an_encyclopedia_is_reported_as_a_discovery_aid"),
+    ("I24-14: a month-precision incident date yields a served recovery day count again",
+     [(I24_LIFE, _text('    day_precise = (incident.get("date_precision") or "day") == "day" and len(str(incident_date or "")) == 10',
+                       "    day_precise = True"))],
+     "no_duration_is_counted_from_a_month_precision"),
+    ("I24-15: a recovery day count the curator left blank is derived from the dates anyway",
+     [(I24_LIFE, _text('    count_declined = bool(record and record.get("observed_date") and record.get("observed_days") is None)',
+                       "    count_declined = False"))],
+     "a_count_the_curator_left_blank"),
+    ("I24-16: two refineries sharing a name keep whichever line the article lists first",
+     [("pipeline/fetch_refineries.py", _text("        elif _operator_fits(e) and not _operator_fits(seen[key]):",
+                                             "        elif False:"))],
+     "a_shared_refinery_name_keeps_the_operator"),
+    ("I24-17: an unsized facility serves 0.00 sector points again",
+     [(I24_EX, _text('    raw_pts = None if (unscored or unsized) else share * x["disruption_weight"] * 100',
+                     '    raw_pts = None if unscored else share * x["disruption_weight"] * 100'))],
+     "an_unsized_facility_serves_null_share_and_points"),
+    ("I24-18: a facility in an unscored sector serves 0.00 sector points again",
+     [(I24_EX, _text('    unscored = mech == "unscored"\n', "    unscored = False\n"))],
+     "an_unscored_sectors_facilities_serve_null_points"),
+    ("I24-19: an excluded sector's headline contribution reads as a measured row again",
+     # The pre-24 row: an excluded sector served as zeros, which reads "measured, contributes nothing".
+     [(I24_EX, _text('                "sector_value": None,\n                "raw_sector_value": None,\n'
+                     '                "nominal_weight": weights[s],\n                "effective_weight": None,\n'
+                     '                "raw_effective_weight": None,\n                "index_points": None,',
+                     '                "sector_value": 0.0,\n                "raw_sector_value": 0.0,\n'
+                     '                "nominal_weight": weights[s],\n                "effective_weight": 0.0,\n'
+                     '                "raw_effective_weight": 0.0,\n                "index_points": 0.0,'))],
+     "an_excluded_sector_serves_null_contribution"),
+    ("I24-20: a region whose only struck plant has no capacity figure reads a measured 0.0 intensity",
+     [(I24_BI, _text("    if not installed_mw or (gen_live and not gen_sized):", "    if not installed_mw:"))],
+     "a_region_whose_struck_plant_is_unsized"),
+    ("I24-21: a region's scored sector with only unsized facilities reads 0.0 at the publication date",
+     [(I24_BI, _text("            region_sectors[s] = None if (unsized_n[s] and not sized_n[s]) else v",
+                     "            region_sectors[s] = v"))],
+     "a_regions_scored_sector_with_only_unsized_facilities"),
+    ("I24-22: the change ledger reads an excluded sector's null points as an included sector's",
+     [("pipeline/diff_builds.py", _text('    if not contribution or not contribution.get("included", True):',
+                                        "    if not contribution:"))],
+     "the_ledger_reports_nothing_when_only_the_representation"),
+    ("I24-23: a region's zero reason is shown at every timeline step, not only at the publication date",
+     [("web/src/absence.ts", _text("  if (!atLatest || value !== 0 || !basis) return null;",
+                                   "  if (value !== 0 || !basis) return null;"))],
+     "a_regions_zero_reason_is_given_only_at_the_publication_date"),
+]
+MUTATIONS += ITER24_MUTATIONS
+TEST_FILES += ("tests/test_iteration24.py",)
+
+
 if __name__ == "__main__":
     main()

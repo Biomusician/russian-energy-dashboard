@@ -551,3 +551,75 @@ def test_the_served_payload_carries_no_zero_for_what_it_could_not_measure():
     cm = snap["coverage_matrix"]
     assert cm["oil_logistics"]["asset_inventory_count"] is None and cm["oil_logistics"]["asset_inventory_note"]
     assert cm["refining"]["asset_inventory_count"] == snap["refinery_reconciliation"]["facility_count"]
+
+
+# --------------------------------------------------------------------------
+# Guards the mutation campaign needed (scripts/mutation_campaign.py, ITER24_MUTATIONS): each test
+# runs the code the guard lives in, so a mutant there cannot pass on the committed payload alone.
+# --------------------------------------------------------------------------
+
+def test_the_theatre_loader_types_an_address_only_when_the_counts_match():
+    """SR-02, at the loader. The payload test above reads data/processed, which a code change
+    does not rebuild; this one calls the loader on the curated file."""
+    from pipeline import run
+    curated = run.load_curated_incidents()
+    mismatched = [i for i in curated if len(i["source_types"]) != len(i["sources"])]
+    matched = [i for i in curated if i["source_types"] and len(i["source_types"]) == len(i["sources"])]
+    assert mismatched and matched
+    for inc in mismatched:
+        assert all(s["source_type"] is None for s in inc["sources"]), inc["incident_id"]
+    for inc in matched:
+        assert [s["source_type"] for s in inc["sources"]] == inc["source_types"], inc["incident_id"]
+
+
+def test_the_country_import_prunes_the_link_file_after_it_writes(tmp_path, monkeypatch):
+    """24-14: a record the import holds or withdraws must leave the country link file with it, or
+    the next build refuses a link state nothing cites. Run on an empty synthetic queue, with the
+    link checker replaced by a recorder; nothing outside tmp_path is written."""
+    import types
+    IC = _load("import_candidates")
+    sid = "us"
+    (tmp_path / "data" / "candidates").mkdir(parents=True)
+    (tmp_path / "data" / "candidates" / f"{sid}.json").write_text("[]", encoding="utf-8")
+    system_dir = tmp_path / "data" / "curated" / "systems" / sid
+    system_dir.mkdir(parents=True)
+    (system_dir / "system.json").write_text(json.dumps({"geography": {}}), encoding="utf-8")
+    edits = tmp_path / "review_edits.json"
+    edits.write_text(json.dumps({"edits": []}), encoding="utf-8")
+    monkeypatch.setattr(IC, "ROOT", tmp_path)
+    monkeypatch.setattr(IC, "EDITS", edits)
+    monkeypatch.setattr(IC.build_systems, "load_admin1", lambda: [])
+    monkeypatch.setattr(IC.build_systems, "load_admin0", lambda: [])
+    monkeypatch.setattr(IC.build_systems, "units", lambda *a, **k: [])
+    calls = []
+
+    def prune_public():
+        # Pruning reads what was published, so it must run after the events file is written.
+        calls.append((system_dir / "events.json").exists())
+        return ["https://gone.example/x"]
+
+    monkeypatch.setattr(IC, "_link_check", lambda: types.SimpleNamespace(prune_public=prune_public))
+    IC.run(sid)
+    assert calls == [True]
+    assert json.loads((system_dir / "events.json").read_text(encoding="utf-8"))["events"] == []
+
+
+from tests.test_iteration21_testarch import needs_bundler, run_ts  # noqa: E402
+
+
+@needs_bundler
+def test_a_regions_zero_reason_is_given_only_at_the_publication_date(tmp_path_factory):
+    """AB-07: zero_basis is worked out for the publication date, so at an earlier timeline step
+    the reason beside a 0.00 can be false both ways. It is given at the latest step only."""
+    out = run_ts(tmp_path_factory, {"absence": "absence.ts"}, """
+      const basis = "NO_RECORDED_IMPAIRMENT";
+      return {
+        latest: absence.zeroReasonAt(0, basis, true),
+        earlier: absence.zeroReasonAt(0, basis, false),
+        nonzero: absence.zeroReasonAt(1.5, basis, true),
+        nobasis: absence.zeroReasonAt(0, undefined, true),
+      };
+    """)
+    assert out["latest"] and isinstance(out["latest"], str)
+    assert out["earlier"] is None
+    assert out["nonzero"] is None and out["nobasis"] is None
