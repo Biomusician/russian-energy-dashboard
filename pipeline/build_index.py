@@ -329,12 +329,18 @@ def build(incidents, facilities, assets, refinery_total_mtpa, region_meta, as_of
     # live list; this reads that rather than recounting from the 80-row payload copy.
     reg_unsized = {code: {s: 1 for s in r.get("unsized_sectors") or []}
                    for code, r in snapshot["regions"].items()}
+    # The covered sectors the snapshot serves as null for a region (nothing in them sized), so the
+    # regional decomposition says the same thing instead of a contradicting 0.0.
+    reg_unmeasured = {code: [s for s in covered
+                             if s in (r.get("unsized_sectors") or []) and r["sectors"].get(s) is None]
+                      for code, r in snapshot["regions"].items()}
 
     regional_explanations = explain.regional_explanations(
         regional, region_meta, sector_weights, covered, final_reg_fracs,
         lambda fr: _composite_raw(fr, sector_weights, covered),
         unscored_by_region=final_reg_unscored,
-        unsized_by_region=reg_unsized)
+        unsized_by_region=reg_unsized,
+        unmeasured_by_region=reg_unmeasured)
 
     # Which kind of zero, carried on the region record itself.
     #

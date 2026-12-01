@@ -412,24 +412,47 @@ def sector_explanations(sector_fracs, denominators, snapshot, live, facility_inf
 
 def regional_explanations(regional, region_meta, weights, covered, sector_fracs_by_region,
                           raw_composite_fn=None, unscored_by_region=None,
-                          unsized_by_region=None):
+                          unsized_by_region=None, unmeasured_by_region=None):
     """Per-region decomposition, same identities as the headline.
 
     An entry is emitted for EVERY region, not only the ones currently scoring above zero. The
     Inspector has to be able to answer "why is this region at 0.00?" when a reader clicks a quiet
     region, and a missing key would make the UI answer that question by saying nothing.
+
+    `unmeasured_by_region` names, per region, the covered sectors whose every live facility there
+    carries no capacity figure: the sectors the snapshot serves as null for that region. Their
+    rows here are null too, with the reason. They used to read sector_value 0.0 and index_points
+    0.0 beside the same record's unsized_sectors, so the published file said both "not measured"
+    and "measured, 0.0" for Moscow refining (iteration 24). The totals are unchanged: such a
+    sector added exactly nothing to the composite, and still adds nothing to the sums.
     """
     total_w = sum(weights[s] for s in covered)
     uncovered = [s for s in SECTORS if s not in covered]
     out = {}
     for code in region_meta:
         fr = sector_fracs_by_region.get(code) or {}
+        unmeasured = set((unmeasured_by_region or {}).get(code) or [])
         contributions = []
         raw_total = 0.0
         display_total = 0.0
         for s in covered:
             v = min(1.0, fr.get(s, 0.0))
             eff = (weights[s] / total_w) if total_w else 0.0
+            if s in unmeasured and v == 0:
+                contributions.append({
+                    "sector": s,
+                    "mechanism": MECHANISM[s],
+                    "sector_value": None,
+                    "raw_sector_value": None,
+                    "effective_weight": _r(eff, 4),
+                    "index_points": None,
+                    "raw_index_points": None,
+                    "unmeasured_reason": (
+                        "Disruption is recorded in this sector here, but every facility involved "
+                        "carries no capacity figure, so there is nothing to measure against the "
+                        "sector's capacity base. Not measured, not zero."),
+                })
+                continue
             raw_pts = eff * v * 100
             raw_total += raw_pts
             display_total += _r(raw_pts)

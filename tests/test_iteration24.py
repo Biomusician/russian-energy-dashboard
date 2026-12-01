@@ -304,6 +304,44 @@ def test_the_zero_basis_still_reads_the_unsized_regions():
     assert snap["regions"]["RQ"]["zero_basis"] == "NO_RECORDED_IMPAIRMENT"
 
 
+def test_the_regional_decomposition_agrees_with_the_snapshot_on_what_it_could_not_measure():
+    """Review of AB-04. The snapshot served Moscow refining as null while the same build's
+    regional decomposition served it as sector_value 0.0, index_points 0.0: two answers to one
+    question in the published files. The partly sized region keeps its number."""
+    out = _absence_build()
+    snap, regional = out[2], out[3]
+    rm ={c["sector"]: c for c in regional["RM"]["contributions"]}["refining"]
+    assert snap["regions"]["RM"]["sectors"]["refining"] is None
+    for k in ("sector_value", "raw_sector_value", "index_points", "raw_index_points"):
+        assert rm[k] is None, k
+    assert "not zero" in rm["unmeasured_reason"] and rm["effective_weight"] > 0
+    # Kostroma's shape, the generation sector: the same.
+    rk = {c["sector"]: c for c in regional["RK"]["contributions"]}["electric_generation"]
+    assert rk["index_points"] is None and snap["regions"]["RK"]["sectors"]["electric_generation"] is None
+    # Partly sized (RA): a measured number, no reason. Quiet (RQ): a measured 0.0, no reason.
+    ra = {c["sector"]: c for c in regional["RA"]["contributions"]}["refining"]
+    assert ra["index_points"] > 0 and "unmeasured_reason" not in ra
+    rq = {c["sector"]: c for c in regional["RQ"]["contributions"]}["refining"]
+    assert rq["index_points"] == 0.0 and "unmeasured_reason" not in rq
+    # The sums are untouched: the null sector added nothing before, and adds nothing now.
+    for code, r in regional.items():
+        measured = sum(c["raw_index_points"] for c in r["contributions"] if c["raw_index_points"] is not None)
+        assert abs(measured - r["raw_sum_of_contributions"]) <= 1e-12, code
+        assert r["reconciles_raw"] is True, code
+
+
+def test_a_regional_sector_with_a_measured_signal_is_never_nulled():
+    """The null is only for a sector the index saw nothing in. A sector named unmeasured that
+    nonetheless carries a value keeps it, so the decomposition can never drop index points."""
+    from pipeline import explain
+    weights = {"refining": 0.5, "transmission": 0.5}
+    out = explain.regional_explanations(
+        {}, {"RX": {"name": "X"}}, weights, ["refining", "transmission"],
+        {"RX": {"refining": 0.2}}, unmeasured_by_region={"RX": ["refining"]})
+    row = {c["sector"]: c for c in out["RX"]["contributions"]}["refining"]
+    assert row["index_points"] == 10.0 and "unmeasured_reason" not in row
+
+
 def test_an_excluded_sector_serves_null_contribution_not_zero():
     """AB-05. Gas and coal carried sector_value, effective_weight and index_points of 0.0."""
     from pipeline import explain
@@ -440,11 +478,15 @@ def test_the_served_payload_carries_no_zero_for_what_it_could_not_measure():
         if sector["value"] is None:
             assert sector["zero_basis"] is None, name
     reg = _processed("index_regional.json")["regions"]
+    rex = _processed("explanations_regional.json")
     for code, r in snap["regions"].items():
+        rows = {c["sector"]: c for c in rex[code]["contributions"]}
         for s, v in r["sectors"].items():
             if v is None and s in snap["sectors_covered"]:
                 assert s in r["unsized_sectors"], (code, s)
                 assert reg[code]["sectors"][s][-1] == 0.0, (code, s)   # the index saw nothing
+                # The regional decomposition says the same, not "measured, 0.0".
+                assert rows[s]["index_points"] is None and rows[s]["sector_value"] is None, (code, s)
         if not r["struck_facility_count"]:
             assert r["effects"]["recurrence"] is None, code
     cm = snap["coverage_matrix"]
