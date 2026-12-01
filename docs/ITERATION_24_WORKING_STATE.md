@@ -69,10 +69,10 @@ UX baseline: pending (wave 1b).
 | Wave | Work | State |
 |---|---|---|
 | 1 | Held-record re-sourcing (US; CA/CN + two relays); recovery-horizon study; refinery-basis study; research coverage matrix | done |
-| 1b | Audits (absence, dates, cross-layer, duplicates, source roles, origins), owner-decision triage, UX red team on production, UX/perf baseline | running |
+| 1b | Audits (absence, dates, cross-layer, duplicates, source roles, origins), owner-decision triage, UX red team on production, UX/perf baseline | returned; fixes in progress (24-07, 24-08) |
 | Tooling | `scripts/source_claim_audit.py`, `.github/workflows/link-health.yml` + `scripts/link_health_guard.py` (worktree, independently reviewed, merged `8c6e7d1`, review defect fixed `d7a27cf`) | done; workflow not yet run on GitHub |
 | Review24 | Blind three-role review of the 9 re-sourced holds; reconcile; confirm; correction round for 2; import (`931904f`) | done |
-| Research A | Seven low-search lanes from the coverage queue (CERT archives Asia/Middle East, OE-417 + 8-K cyber, water/health archives, the 3 remaining US encyclopedia holds, Oman documents OM1/OM2, Canada CG3) | running |
+| Research A | Seven low-search lanes from the coverage queue (CERT archives Asia/Middle East, OE-417 + 8-K cyber, water/health archives, the 3 remaining US encyclopedia holds, Oman documents OM1/OM2, Canada CG3) | returned: 13 impact candidates (blind review running), 3 US hold proposals, 3 Canada grid candidates (threshold question → owner), Oman log updates; 14 searches |
 
 ## Completed
 
@@ -80,6 +80,8 @@ UX baseline: pending (wave 1b).
 - `24-05a` (`9d7c4bf`): the recovery lifecycle no longer serves a day count from a month-precision date or one the curator declined (two wrong served durations, found by the recovery-horizon study).
 - `24-06a` (`a228597`): two refineries sharing a display name no longer depend on article order (TANECO/TAIF Nizhnekamsk); denominator unchanged.
 - `24-03a`/`24-03b`: theatre link checks; source-claim audit; weekly link-health workflow.
+- `24-07` (`6ec3524`): XL-01, a no-widening breach. The Canada queue rejected Nova Scotia Power's 2025 ransomware (no operational effect, cyber threshold); the impact layer published it as an attempt on 2026-11-20 because its date (detection, 25 Apr) was three days from the queue's (disclosure, 28 Apr) and the reconcile looked one day either side. Reconcile window now 3 days, 30 when both records are cyber; the record is withdrawn (published impact records 224 → 223); a withdrawal now prunes its link states. Two false matches from the wider window ruled distinct by the lead with reasons (local file). First theatre link check: 152 addresses, 120 reachable / 29 blocked / 3 dead.
+- `24-08` (`e236103`): What's New said "regional context revised" on every daily refresh since 2026-11-23 (it compared the growing `age_days`); it never saw attempts at all (so 24-07's withdrawal was silent until fixed); a month-shaped impact end date ended at its start month in three readers.
 - Studies (local reports in `data/candidates/i24/`, owner packets to follow): recovery horizon (no class has enough completed cases to estimate a horizon; M1's 150-vs-47 compares a single-facility reading with a fleet-survival reading); refinery basis (a uniform basis covers 10 of 34 refineries only; Afipsky conversion artifact and TANECO stale vintage are scored inputs → owner); coverage matrix (87 lanes, ranked 78-item queue, 14 doc/log inconsistencies).
 
 - Run 1 (branch `run/01-durable-checks`): `scripts/gate.py`, `verify_production.py`, `safety_scan.py`, CLAUDE.md Commands; full gate PASS 2026-11-30 (pytest 2,133 passed / 2 skipped; tsc; vitest 726; build; Playwright 564/564).
@@ -109,6 +111,19 @@ Standing and new decisions are not decided here. Triage (BLOCKS / DOES NOT BLOCK
 - Japan port-ransomware impact record: three citations relay one association notice (provenance correction, through impact review).
 - Iranian water impact record: owner question OQ-24-1 first (should one shared official quote merge two otherwise independent reporting chains under publisher joining?).
 
+## Lead calls the owner may reverse
+
+- **D-35 and the Helene re-imports (24-02).** Triage flagged D-35 (re-basing Helene GA/NC/FL and
+  Milton) as blocking the three Helene records published again in `931904f`. Checked against the
+  pre-hold file: all three keep threshold clause 5, unchanged; only the figure changed, from an
+  estimate or an unsourced value (about 1.28M; at least 879k; about 1.69M) to DOE's first-party
+  at-one-time peak (1,100,015; 1,004,273; 1,323,821), each through three blind roles. The lead
+  treats this as a stricter figure correction inside the existing clause, not the clause re-base
+  D-35 asks about. Milton was not touched. If the owner reads D-35 as covering any change to these
+  records, the three revert to held with one queue edit each.
+- **XL-01 window (24-07).** Three days, thirty for a cyber pair, chosen by the lead; the rule says
+  "no override", so a wider net (more refusals the lead must answer) was preferred to a narrower one.
+
 ## Owner questions raised so far (packets to follow)
 
 OQ-24-1 shared-quote origin merge (Iran water); Fern Tennessee id date (01-24 vs reviewed 01-25); Fern episode name ("23-27 January" unsourced); Washington record naming its utilities vs "one county utility"; Wipha (D-36); the reading of the recovery horizon (single facility vs fleet survival) before M1 option 2; refinery Afipsky 6.25 Mt native, TANECO stale vintage, a condensate rule; the weekly link-health commit: dispatch a rebuild or wait for the daily refresh; IN1/IN2/IN7/SA4 and four US agencies refusing automated access (a person in a browser, or re-declare).
@@ -118,6 +133,8 @@ OQ-24-1 shared-quote origin merge (Iran water); Fern Tennessee id date (01-24 vs
 A record held at the confirmation round leaves its episode (`apply_reviews --confirm`); a later correction round that accepts it does not put it back. Re-add the episode membership explicitly (this pass: Florida Helene).
 
 ## Tests run
+
+- 2026-12-01: tests/test_iteration24.py 17 passed; impact, What's New and iteration-22/23 impact suites passed; vitest atlas 24 passed; typecheck passed (each fix, before its commit).
 
 - 2026-11-30: full gate PASS on `dd970cf` (see Completed).
 - 2026-11-30: `tests/test_data_quality_audit.py` 7 passed.
