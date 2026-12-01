@@ -4876,6 +4876,299 @@
         "source_says": "currently more than 400,000 customers without power across Nova Scotia (Nova Scotia Power, 24 September 2022)"
       },
       "reason": "Lead normalisation (iteration 24): the reviewed text 'more than 400,000' written in the contract's qualifier vocabulary (at_least); no change of meaning."
+    },
+    {
+      "event_id": "us-2022-12-23-winter-storm-elliott-maine-outages",
+      "field": "summary",
+      "set": "A winter storm on 23 Dec 2022 caused widespread outages in Maine.",
+      "reason": "Blind review, role(s) lane: lane: the storm name is dropped because no opened source names it; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2022-12-23-winter-storm-elliott-maine-outages",
+      "field": "effect",
+      "set": "Central Maine Power reported about 171,000 customers without power at 11 a.m. on 24 Dec 2022, and said 300,765 of its customers lost power during the storm.",
+      "reason": "Blind review, role(s) lane: lane: figures restated from Central Maine Power via Maine Public; replaces the aggregator snapshot; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2022-12-23-winter-storm-elliott-maine-outages",
+      "field": "threshold_basis",
+      "set": "Clause 5: Central Maine Power reported about 171,000 customers without power at one time (11 a.m., 24 Dec 2022).",
+      "reason": "Blind review, role(s) lane: lane: the basis cites the utility's at-one-time figure; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2022-12-23-winter-storm-elliott-maine-outages",
+      "field": "capacity_affected",
+      "set": {
+        "value": 171000,
+        "value_min": null,
+        "value_max": null,
+        "qualifier": "component_only",
+        "measure": "affected",
+        "unit": "customers",
+        "source_says": "approximately 171,000 customers are without power"
+      },
+      "reason": "Blind review, role(s) lane: lane: the utility's figure in the iteration-20 capacity shape; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2022-12-23-winter-storm-elliott-maine-outages",
+      "field": "hazard_name",
+      "set": null,
+      "reason": "Blind review, role(s) lane: lane: no opened source names Winter Storm Elliott; role C confirmed null"
+    },
+    {
+      "event_id": "us-2022-12-23-winter-storm-elliott-maine-outages",
+      "field": "recovery",
+      "set": {
+        "research_status": "EVIDENCE_FOUND",
+        "kind": "partial_restoration",
+        "date": "2022-12-24",
+        "evidence": "Central Maine Power said it had restored nearly 130,000 of the 300,765 customers who lost power. No completion statement opened.",
+        "url": "https://www.mainepublic.org/news/2022-12-24/more-than-200-000-central-maine-power-and-versant-customers-across-maine-are-without-power-saturday-morning"
+      },
+      "reason": "Blind review, role(s) lane, A: A: the 160,803 clause is dropped (a Bangor Daily News 'outages' figure, not in the recovery URL and not CMP's tracker count)"
+    },
+    {
+      "event_id": "us-2022-12-23-winter-storm-elliott-maine-outages",
+      "field": "sources",
+      "set": [
+        {
+          "url": "https://www.mainepublic.org/news/2022-12-24/more-than-200-000-central-maine-power-and-versant-customers-across-maine-are-without-power-saturday-morning",
+          "publisher": "Maine Public",
+          "date": "2022-12-24",
+          "language": "en",
+          "source_role": "media",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://www.bangordailynews.com/2022/12/24/news/maine-storm-cleanup/",
+          "publisher": "Bangor Daily News",
+          "date": "2022-12-24",
+          "language": "en",
+          "source_role": "media",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        }
+      ],
+      "reason": "Blind review, role(s) lane: lane: re-sourced to outlets the lane and role A opened; replaces the encyclopedia citation; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2024-09-11-hurricane-francine-louisiana-outages",
+      "field": "effect",
+      "set": "Entergy reported peak outages of 250,980 customers for Entergy Louisiana and 53,330 for Entergy New Orleans.",
+      "reason": "Blind review, role(s) lane: lane: Entergy's per-company peaks in customers replace the 'people' figure; the two are not summed; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2024-09-11-hurricane-francine-louisiana-outages",
+      "field": "threshold_basis",
+      "set": "Clause 5: Entergy reported a peak of 250,980 customer outages in Louisiana.",
+      "reason": "Blind review, role(s) lane, C: C: 'Entergy Louisiana alone' is dropped; Entergy says its Louisiana outage map includes New Orleans customers"
+    },
+    {
+      "event_id": "us-2024-09-11-hurricane-francine-louisiana-outages",
+      "field": "capacity_affected",
+      "set": {
+        "value": 250980,
+        "value_min": null,
+        "value_max": null,
+        "qualifier": "component_only",
+        "measure": "affected",
+        "unit": "customers",
+        "source_says": "Peak outages: Louisiana 250,980"
+      },
+      "reason": "Blind review, role(s) lane: lane: Entergy's peak in the iteration-20 capacity shape; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2024-09-11-hurricane-francine-louisiana-outages",
+      "field": "recovery",
+      "set": {
+        "research_status": "EVIDENCE_FOUND",
+        "kind": "partial_restoration",
+        "date": "2024-09-14",
+        "evidence": "Entergy Louisiana: about 22,000 customers in southeast Louisiana still without power at 5 p.m. on 14 Sep 2024. No completion statement opened.",
+        "url": "https://www.entergy.com/stormcenter/entergy-louisiana-hurricane-francine-update-9-14-24-5-p-m"
+      },
+      "reason": "Blind review, role(s) lane, A: A: the 61% figure is dropped because it is in the 13 Sep update, not the recovery URL; the evidence rests on its own URL"
+    },
+    {
+      "event_id": "us-2024-09-11-hurricane-francine-louisiana-outages",
+      "field": "sources",
+      "set": [
+        {
+          "url": "https://www.entergy.com/?p=3706",
+          "publisher": "Entergy",
+          "date": "2024-09-12",
+          "language": "en",
+          "source_role": "operator",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://www.entergy.com/stormcenter/entergy-hurricane-francine-update-9-13-24-8-a-m",
+          "publisher": "Entergy",
+          "date": "2024-09-13",
+          "language": "en",
+          "source_role": "operator",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://www.entergy.com/stormcenter/entergy-louisiana-hurricane-francine-update-9-14-24-5-p-m",
+          "publisher": "Entergy",
+          "date": "2024-09-14",
+          "language": "en",
+          "source_role": "operator",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        }
+      ],
+      "reason": "Blind review, role(s) lane: lane: re-sourced to Entergy updates the lane and role A opened; replaces the encyclopedia citation; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2026-01-24-winter-storm-fern-mississippi-outages",
+      "field": "summary",
+      "set": "The 23-27 January 2026 winter storm (Winter Storm Fern) brought ice that caused large outages in Mississippi.",
+      "reason": "Blind review, role(s) A: A: 'and snow' is dropped; no opened source mentions snow"
+    },
+    {
+      "event_id": "us-2026-01-24-winter-storm-fern-mississippi-outages",
+      "field": "effect",
+      "set": "Power outages in Mississippi peaked at about 180,000 statewide, according to the Governor's office and the state emergency management agency; about 27,500 remained on 4 Feb.",
+      "reason": "Blind review, role(s) lane: lane: the Governor's and MEMA's statewide peak replaces the encyclopedia's event total; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2026-01-24-winter-storm-fern-mississippi-outages",
+      "field": "threshold_basis",
+      "set": "Clause 5: the Governor's office and the state emergency management agency reported a statewide peak of about 180,000 outages (customers, per outlets citing the Governor).",
+      "reason": "Blind review, role(s) lane: lane: the basis cites the stated statewide peak and where the customer unit comes from; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2026-01-24-winter-storm-fern-mississippi-outages",
+      "field": "capacity_affected",
+      "set": {
+        "value": 180000,
+        "value_min": null,
+        "value_max": null,
+        "qualifier": "about",
+        "measure": "affected",
+        "unit": "customers",
+        "source_says": "up to 180,000 customers were without power"
+      },
+      "reason": "Blind review, role(s) lane, A: A: source_says quotes the sentence that carries the customer unit (WJTV citing the Governor)"
+    },
+    {
+      "event_id": "us-2026-01-24-winter-storm-fern-mississippi-outages",
+      "field": "recovery",
+      "set": {
+        "research_status": "EVIDENCE_FOUND",
+        "kind": "partial_restoration",
+        "date": "2026-02-04",
+        "evidence": "MEMA: about 27,500 outages remained statewide on 4 Feb 2026, down from a peak of about 180,000. No completion statement opened.",
+        "url": "https://www.msema.org/node/1821"
+      },
+      "reason": "Blind review, role(s) lane: lane: MEMA's 4 Feb remaining-outages figure; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2026-01-24-winter-storm-fern-mississippi-outages",
+      "field": "sources",
+      "set": [
+        {
+          "url": "https://governorreeves.ms.gov/?p=1592",
+          "publisher": "Office of the Governor of Mississippi",
+          "date": "2026-01-28",
+          "language": "en",
+          "source_role": "government",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://www.msema.org/node/1821",
+          "publisher": "Mississippi Emergency Management Agency",
+          "date": "2026-02-04",
+          "language": "en",
+          "source_role": "government",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://www.mpbonline.org/blogs/news/national-guard-deployed-as-mississippi-faces-slow-recovery-from-winter-storm-fern/",
+          "publisher": "Mississippi Public Broadcasting",
+          "date": "2026-01-27",
+          "language": "en",
+          "source_role": "media",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://www.yahoo.com/news/articles/winter-storm-causes-120-000-140055205.html",
+          "publisher": "WJTV (via Yahoo News)",
+          "date": "2026-01-25",
+          "language": "en",
+          "source_role": "media",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        }
+      ],
+      "reason": "Blind review, role(s) lane: lane: re-sourced to state releases and outlets the lane and role A opened; replaces the encyclopedia citation; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2022-12-23-winter-storm-elliott-maine-outages",
+      "field": "suggested_disposition",
+      "set": "accept",
+      "reason": "Lead, after review24 rest_us: Re-sourced in iteration 24 to first-party or primary-citing sources; accepted by three blind roles (evidence, safety, taxonomy) and reconciled; confirmation round follows."
+    },
+    {
+      "event_id": "us-2022-12-23-winter-storm-elliott-maine-outages",
+      "field": "disposition_reason",
+      "set": "Re-sourced in iteration 24 to first-party or primary-citing sources; accepted by three blind roles (evidence, safety, taxonomy) and reconciled; confirmation round follows.",
+      "reason": "Lead, after review24 rest_us."
+    },
+    {
+      "event_id": "us-2024-09-11-hurricane-francine-louisiana-outages",
+      "field": "suggested_disposition",
+      "set": "accept",
+      "reason": "Lead, after review24 rest_us: Re-sourced in iteration 24 to first-party or primary-citing sources; accepted by three blind roles (evidence, safety, taxonomy) and reconciled; confirmation round follows."
+    },
+    {
+      "event_id": "us-2024-09-11-hurricane-francine-louisiana-outages",
+      "field": "disposition_reason",
+      "set": "Re-sourced in iteration 24 to first-party or primary-citing sources; accepted by three blind roles (evidence, safety, taxonomy) and reconciled; confirmation round follows.",
+      "reason": "Lead, after review24 rest_us."
+    },
+    {
+      "event_id": "us-2026-01-24-winter-storm-fern-mississippi-outages",
+      "field": "suggested_disposition",
+      "set": "accept",
+      "reason": "Lead, after review24 rest_us: Re-sourced in iteration 24 to first-party or primary-citing sources; accepted by three blind roles (evidence, safety, taxonomy) and reconciled; confirmation round follows."
+    },
+    {
+      "event_id": "us-2026-01-24-winter-storm-fern-mississippi-outages",
+      "field": "disposition_reason",
+      "set": "Re-sourced in iteration 24 to first-party or primary-citing sources; accepted by three blind roles (evidence, safety, taxonomy) and reconciled; confirmation round follows.",
+      "reason": "Lead, after review24 rest_us."
+    },
+    {
+      "event_id": "us-2026-01-24-winter-storm-fern-mississippi-outages",
+      "field": "capacity_affected",
+      "set": {
+        "value": 180000,
+        "value_min": null,
+        "value_max": null,
+        "qualifier": "about",
+        "measure": "affected",
+        "unit": "customers",
+        "source_says": "roughly 143,600 customers were without power, down from a high of about 180,000"
+      },
+      "reason": "Blind review, role(s) A: Confirmation round, role A: quote the cited MPB sentence, which carries the customer unit and 'about'."
     }
   ]
 }

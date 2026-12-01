@@ -426,6 +426,78 @@
       "hazard_name": null
     },
     {
+      "event_id": "us-2022-12-23-winter-storm-elliott-maine-outages",
+      "date": "2022-12-23",
+      "date_precision": "day",
+      "date_end": null,
+      "region_code": "US-ME",
+      "geography_precision": "admin1",
+      "regions_affected": [],
+      "facility_name": null,
+      "facility_name_local": null,
+      "operator": null,
+      "asset_class": "system_wide",
+      "cause": "natural_hazard",
+      "summary": "A winter storm on 23 Dec 2022 caused widespread outages in Maine.",
+      "effect": "Central Maine Power reported about 171,000 customers without power at 11 a.m. on 24 Dec 2022, and said 300,765 of its customers lost power during the storm.",
+      "inclusion_basis": "reported_effect",
+      "criterion_met": 5,
+      "threshold_basis": "Clause 5: Central Maine Power reported about 171,000 customers without power at one time (11 a.m., 24 Dec 2022).",
+      "capacity_affected": {
+        "value": 171000,
+        "value_min": null,
+        "value_max": null,
+        "qualifier": "component_only",
+        "measure": "affected",
+        "unit": "customers",
+        "source_says": "approximately 171,000 customers are without power"
+      },
+      "sources": [
+        {
+          "url": "https://www.mainepublic.org/news/2022-12-24/more-than-200-000-central-maine-power-and-versant-customers-across-maine-are-without-power-saturday-morning",
+          "publisher": "Maine Public",
+          "date": "2022-12-24",
+          "language": "en",
+          "source_role": "media",
+          "opened": true
+        },
+        {
+          "url": "https://www.bangordailynews.com/2022/12/24/news/maine-storm-cleanup/",
+          "publisher": "Bangor Daily News",
+          "date": "2022-12-24",
+          "language": "en",
+          "source_role": "media",
+          "opened": true
+        }
+      ],
+      "recovery": {
+        "research_status": "EVIDENCE_FOUND",
+        "kind": "partial_restoration",
+        "date": "2022-12-24",
+        "evidence": "Central Maine Power said it had restored nearly 130,000 of the 300,765 customers who lost power. No completion statement opened.",
+        "url": "https://www.mainepublic.org/news/2022-12-24/more-than-200-000-central-maine-power-and-versant-customers-across-maine-are-without-power-saturday-morning"
+      },
+      "review": {
+        "reviewed_at": "2026-12-01",
+        "threshold_version": "2026-10-30.1",
+        "review_status": "blind_reviewed",
+        "primary_review_complete": true,
+        "independent_review_complete": true,
+        "reviewer_count": 4,
+        "disposition": "corrected",
+        "source_count": 2,
+        "sources_opened_by_reviewer": 2,
+        "process": "Found by a research lane; then reviewed blind by three independent reviewers, none of whom saw the researcher's rationale or each other: one opened the sources and checked identity, date, region, threshold and every figure; one checked the text for placement finer than first-level region, inventories, dependency and status wording; one checked class, cause, hazard name, episode and duplicates. Published only because all three accepted it; their corrections were reconciled into this text.",
+        "source_access": "at least one source read",
+        "roles": {
+          "evidence": "accept_with_correction",
+          "safety": "accept",
+          "taxonomy": "accept"
+        }
+      },
+      "hazard_name": null
+    },
+    {
       "event_id": "us-2022-12-23-tva-rolling-blackouts-elliott",
       "date": "2022-12-23",
       "date_precision": "day",
@@ -955,6 +1027,86 @@
         }
       },
       "hazard_name": "Hurricane Beryl (2024)"
+    },
+    {
+      "event_id": "us-2024-09-11-hurricane-francine-louisiana-outages",
+      "date": "2024-09-11",
+      "date_precision": "day",
+      "date_end": null,
+      "region_code": "US-LA",
+      "geography_precision": "admin1",
+      "regions_affected": [],
+      "facility_name": null,
+      "facility_name_local": null,
+      "operator": null,
+      "asset_class": "system_wide",
+      "cause": "natural_hazard",
+      "summary": "Hurricane Francine made landfall in Louisiana as a Category 2 storm.",
+      "effect": "Entergy reported peak outages of 250,980 customers for Entergy Louisiana and 53,330 for Entergy New Orleans.",
+      "inclusion_basis": "reported_effect",
+      "criterion_met": 5,
+      "threshold_basis": "Clause 5: Entergy reported a peak of 250,980 customer outages in Louisiana.",
+      "capacity_affected": {
+        "value": 250980,
+        "value_min": null,
+        "value_max": null,
+        "qualifier": "component_only",
+        "measure": "affected",
+        "unit": "customers",
+        "source_says": "Peak outages: Louisiana 250,980"
+      },
+      "sources": [
+        {
+          "url": "https://www.entergy.com/?p=3706",
+          "publisher": "Entergy",
+          "date": "2024-09-12",
+          "language": "en",
+          "source_role": "operator",
+          "opened": true
+        },
+        {
+          "url": "https://www.entergy.com/stormcenter/entergy-hurricane-francine-update-9-13-24-8-a-m",
+          "publisher": "Entergy",
+          "date": "2024-09-13",
+          "language": "en",
+          "source_role": "operator",
+          "opened": true
+        },
+        {
+          "url": "https://www.entergy.com/stormcenter/entergy-louisiana-hurricane-francine-update-9-14-24-5-p-m",
+          "publisher": "Entergy",
+          "date": "2024-09-14",
+          "language": "en",
+          "source_role": "operator",
+          "opened": true
+        }
+      ],
+      "recovery": {
+        "research_status": "EVIDENCE_FOUND",
+        "kind": "partial_restoration",
+        "date": "2024-09-14",
+        "evidence": "Entergy Louisiana: about 22,000 customers in southeast Louisiana still without power at 5 p.m. on 14 Sep 2024. No completion statement opened.",
+        "url": "https://www.entergy.com/stormcenter/entergy-louisiana-hurricane-francine-update-9-14-24-5-p-m"
+      },
+      "review": {
+        "reviewed_at": "2026-12-01",
+        "threshold_version": "2026-10-30.1",
+        "review_status": "blind_reviewed",
+        "primary_review_complete": true,
+        "independent_review_complete": true,
+        "reviewer_count": 4,
+        "disposition": "corrected",
+        "source_count": 3,
+        "sources_opened_by_reviewer": 3,
+        "process": "Found by a research lane; then reviewed blind by three independent reviewers, none of whom saw the researcher's rationale or each other: one opened the sources and checked identity, date, region, threshold and every figure; one checked the text for placement finer than first-level region, inventories, dependency and status wording; one checked class, cause, hazard name, episode and duplicates. Published only because all three accepted it; their corrections were reconciled into this text.",
+        "source_access": "at least one source read",
+        "roles": {
+          "evidence": "accept_with_correction",
+          "safety": "accept",
+          "taxonomy": "accept_with_correction"
+        }
+      },
+      "hazard_name": "Hurricane Francine (2024)"
     },
     {
       "event_id": "us-2024-09-11-hurricane-francine-gulf-shut-ins",
@@ -1734,6 +1886,94 @@
         "source_access": "at least one source read",
         "roles": {
           "evidence": "accept_with_correction",
+          "safety": "accept",
+          "taxonomy": "accept"
+        }
+      },
+      "hazard_name": "Winter Storm Fern (2026)"
+    },
+    {
+      "event_id": "us-2026-01-24-winter-storm-fern-mississippi-outages",
+      "date": "2026-01-24",
+      "date_precision": "day",
+      "date_end": null,
+      "region_code": "US-MS",
+      "geography_precision": "admin1",
+      "regions_affected": [],
+      "facility_name": null,
+      "facility_name_local": null,
+      "operator": null,
+      "asset_class": "system_wide",
+      "cause": "natural_hazard",
+      "summary": "The 23-27 January 2026 winter storm (Winter Storm Fern) brought ice that caused large outages in Mississippi.",
+      "effect": "Power outages in Mississippi peaked at about 180,000 statewide, according to the Governor's office and the state emergency management agency; about 27,500 remained on 4 Feb.",
+      "inclusion_basis": "reported_effect",
+      "criterion_met": 5,
+      "threshold_basis": "Clause 5: the Governor's office and the state emergency management agency reported a statewide peak of about 180,000 outages (customers, per outlets citing the Governor).",
+      "capacity_affected": {
+        "value": 180000,
+        "value_min": null,
+        "value_max": null,
+        "qualifier": "about",
+        "measure": "affected",
+        "unit": "customers",
+        "source_says": "roughly 143,600 customers were without power, down from a high of about 180,000"
+      },
+      "sources": [
+        {
+          "url": "https://governorreeves.ms.gov/?p=1592",
+          "publisher": "Office of the Governor of Mississippi",
+          "date": "2026-01-28",
+          "language": "en",
+          "source_role": "government",
+          "opened": true
+        },
+        {
+          "url": "https://www.msema.org/node/1821",
+          "publisher": "Mississippi Emergency Management Agency",
+          "date": "2026-02-04",
+          "language": "en",
+          "source_role": "government",
+          "opened": true
+        },
+        {
+          "url": "https://www.mpbonline.org/blogs/news/national-guard-deployed-as-mississippi-faces-slow-recovery-from-winter-storm-fern/",
+          "publisher": "Mississippi Public Broadcasting",
+          "date": "2026-01-27",
+          "language": "en",
+          "source_role": "media",
+          "opened": true
+        },
+        {
+          "url": "https://www.yahoo.com/news/articles/winter-storm-causes-120-000-140055205.html",
+          "publisher": "WJTV (via Yahoo News)",
+          "date": "2026-01-25",
+          "language": "en",
+          "source_role": "media",
+          "opened": true
+        }
+      ],
+      "recovery": {
+        "research_status": "EVIDENCE_FOUND",
+        "kind": "partial_restoration",
+        "date": "2026-02-04",
+        "evidence": "MEMA: about 27,500 outages remained statewide on 4 Feb 2026, down from a peak of about 180,000. No completion statement opened.",
+        "url": "https://www.msema.org/node/1821"
+      },
+      "review": {
+        "reviewed_at": "2026-12-01",
+        "threshold_version": "2026-10-30.1",
+        "review_status": "blind_reviewed",
+        "primary_review_complete": true,
+        "independent_review_complete": true,
+        "reviewer_count": 4,
+        "disposition": "corrected",
+        "source_count": 4,
+        "sources_opened_by_reviewer": 4,
+        "process": "Found by a research lane; then reviewed blind by three independent reviewers, none of whom saw the researcher's rationale or each other: one opened the sources and checked identity, date, region, threshold and every figure; one checked the text for placement finer than first-level region, inventories, dependency and status wording; one checked class, cause, hazard name, episode and duplicates. Published only because all three accepted it; their corrections were reconciled into this text.",
+        "source_access": "at least one source read",
+        "roles": {
+          "evidence": "accept",
           "safety": "accept",
           "taxonomy": "accept"
         }

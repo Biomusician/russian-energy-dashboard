@@ -111,7 +111,8 @@
       "basis": "named_hazard",
       "event_ids": [
         "us-2024-09-11-hurricane-francine-gulf-shut-ins",
-        "us-2024-09-11-hurricane-francine-loop-closure"
+        "us-2024-09-11-hurricane-francine-loop-closure",
+        "us-2024-09-11-hurricane-francine-louisiana-outages"
       ],
       "hazard": "Hurricane Francine (2024)"
     },
@@ -120,8 +121,9 @@
       "name": "Winter storm of 23-27 January 2026 (Fern)",
       "basis": "named_hazard",
       "event_ids": [
-        "us-2026-01-winter-storm-fern-gas-production",
-        "us-2026-01-24-winter-storm-fern-tennessee-outages"
+        "us-2026-01-24-winter-storm-fern-mississippi-outages",
+        "us-2026-01-24-winter-storm-fern-tennessee-outages",
+        "us-2026-01-winter-storm-fern-gas-production"
       ],
       "hazard": "Winter Storm Fern (2026)"
     }

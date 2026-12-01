@@ -564,6 +564,22 @@
         "accepted": 8,
         "held": 0
       }
+    },
+    {
+      "date": "2026-12-01",
+      "by": "iteration-24 re-sourcing of earlier holds",
+      "kind": "targeted",
+      "window": [
+        "2022-01-01",
+        "2026-12-01"
+      ],
+      "scope": "three records held in iteration 20 because their only figure was an aggregator snapshot, a figure in people rather than customers, or an event total were re-sourced to the utilities, the governor's office and the state emergency agency, and reviewed again blind by three independent roles; all three are published again with corrected figures; no new search for events was run",
+      "status": "partial",
+      "status_reason": "a re-sourcing of records already held, not a search for new ones",
+      "outcome": {
+        "accepted": 3,
+        "held": 0
+      }
     }
   ]
 }
