@@ -5032,13 +5032,13 @@
       ],
       "attribution": {
         "status": "SUSPECTED",
-        "actor": "BlackCat (ALPHV)",
+        "actor": "BlackCat",
         "actor_type": "criminal",
         "basis": [
           "media_investigation"
         ],
         "as_of": "2022-12-18",
-        "statement": "El Colombiano attributed the incident to the BlackCat ransomware group, citing a leaked internal report of the utility and experts it consulted, 18 December 2022; no official attribution had been published.",
+        "statement": "El Colombiano reported on 18 December 2022 that a leaked, officially unpublished internal report of the utility named the criminal group BlackCat, and that cybersecurity experts it consulted agreed; no official attribution had been published.",
         "competing": [],
         "source_refs": [
           "s3"
@@ -5106,7 +5106,7 @@
           "opened": true,
           "title_original": "Gato negro: así operan los cibermercenarios que atacaron a EPM",
           "title_en": "Black cat: how the cyber-mercenaries that attacked EPM operate",
-          "derived_claim": "Reports more than 300,000 prepaid users affected and, citing a leaked internal report and experts it consulted, names a ransomware group."
+          "derived_claim": "Reports that prepaid water and energy customers number more than 300,000 families and that tens of thousands of families had been six days without water and electricity; citing a leaked internal report and experts it consulted, names a ransomware group."
         }
       ],
       "episode_id": null,
@@ -5114,6 +5114,7 @@
       "publication_policy": "standard",
       "research_pass": "i22-africa_latam",
       "first_published": "2026-11-20",
+      "last_revised": "2026-12-01",
       "review": {
         "reviewed_at": "2026-11-19",
         "review_status": "blind_reviewed",
@@ -5125,7 +5126,7 @@
         "social_check": "not_applicable",
         "disposition": "corrected",
         "lead_normalisation": true,
-        "lead_normalisation_at": "2026-11-19"
+        "lead_normalisation_at": "2026-12-01"
       }
     },
     {
@@ -5244,7 +5245,7 @@
       ],
       "cyber_mechanism": null,
       "summary": "In December 2022, as cold weather raised household gas demand, gas supply was cut or restricted to power plants, to petrochemical companies, to more than 50 cement plants and to government buildings, and power plants burned more fuel oil (mazut).",
-      "effect": "Gas to many power plants was cut or restricted and mazut burning increased (reported 14 December); an order to cut gas to 10 petrochemical companies was reported on 9 December; the cement association's secretary said on 23 December that gas to more than 50 cement plants was almost completely cut after an earlier 20 to 23 percent fuel reduction, and that electricity to production units was also gradually being limited; gas to 840 government and public entities was reported cut on 24 December.",
+      "effect": "Radio Farda reported on 14 December, citing experts, that gas to many power plants had been cut and mazut burning had increased; a provincial gas company official said power plants' gas use in one province had been restricted. An order to cut gas to 10 petrochemical companies was reported on 9 December; the cement association's secretary said on 23 December that gas to more than 50 cement plants was almost completely cut after an earlier 20 to 23 percent fuel reduction, and that electricity to production units was also gradually being limited; gas to 840 government and public entities was reported cut on 24 December.",
       "effect_specificity": "quantified",
       "inclusion_basis": 6,
       "civilian_service_impact": [
@@ -5311,7 +5312,7 @@
             "effect"
           ],
           "opened": true,
-          "derived_claim": "Persian article dated '23 Azar 1401' [14 December 2022]: gas to many power plants cut or restricted because of the cold and mazut burning resumed, per a provincial gas company manager quoted by ISNA on 'Wednesday, 23 Azar'; gas cut to about ten petrochemical companies, reported from '11 Azar' [2 December].",
+          "derived_claim": "Persian article dated '23 Azar 1401' [14 December 2022]: experts cited by the outlet said gas to many power plants had been cut and mazut burning had increased; a provincial gas company official quoted by ISNA said power plants' gas use in one province had been restricted; an order to cut gas to 10 petrochemical companies was reported on '18 Azar' [9 December].",
           "origin": "RFE/RL"
         },
         {
@@ -5346,7 +5347,7 @@
           ],
           "opened": true,
           "derived_claim": "Dated 24 December 2022: the government cut gas supplies to 840 government and public entities, per Tasnim 'on Saturday'.",
-          "origin": "RFE/RL"
+          "origin": "Tasnim"
         }
       ],
       "episode_id": null,
@@ -5354,6 +5355,7 @@
       "publication_policy": "standard",
       "research_pass": "i22-iran_power2",
       "first_published": "2026-11-20",
+      "last_revised": "2026-12-01",
       "review": {
         "reviewed_at": "2026-11-19",
         "review_status": "blind_reviewed",
@@ -5363,7 +5365,9 @@
           "safety": "accept"
         },
         "social_check": "not_applicable",
-        "disposition": "corrected"
+        "disposition": "corrected",
+        "lead_normalisation": true,
+        "lead_normalisation_at": "2026-12-01"
       }
     },
     {
@@ -8128,7 +8132,8 @@
             "effect"
           ],
           "opened": true,
-          "derived_claim": "Relays the association's announcements: failure from about 06:30 on 4 July caused by ransomware, container handling suspended, staged resumption on 6 July."
+          "derived_claim": "Relays the association's announcements: failure from about 06:30 on 4 July caused by ransomware, container handling suspended, staged resumption on 6 July.",
+          "origin": "port and harbour association notices"
         },
         {
           "ref": "s2",
@@ -8144,7 +8149,8 @@
             "effect"
           ],
           "opened": true,
-          "derived_claim": "Summarises the association's 26 July 2023 report: timeline of the stoppage and resumption, and no evidence of information leakage."
+          "derived_claim": "Summarises the association's 26 July 2023 report: timeline of the stoppage and resumption, and no evidence of information leakage.",
+          "origin": "port and harbour association notices"
         },
         {
           "ref": "s3",
@@ -8160,7 +8166,8 @@
             "effect"
           ],
           "opened": true,
-          "derived_claim": "Reports the port authority's notice of a ransomware infection halting container terminal operations from 4 July."
+          "derived_claim": "Reports the port authority's notice of a ransomware infection halting container terminal operations from 4 July.",
+          "origin": "port and harbour association notices"
         }
       ],
       "episode_id": null,
@@ -8168,6 +8175,7 @@
       "publication_policy": "standard",
       "research_pass": "i22-asia",
       "first_published": "2026-11-20",
+      "last_revised": "2026-12-01",
       "review": {
         "reviewed_at": "2026-11-19",
         "review_status": "blind_reviewed",
@@ -8177,7 +8185,9 @@
           "safety": "accept_with_correction"
         },
         "social_check": "not_applicable",
-        "disposition": "corrected"
+        "disposition": "corrected",
+        "lead_normalisation": true,
+        "lead_normalisation_at": "2026-12-01"
       }
     },
     {
@@ -12456,7 +12466,6 @@
       "publication_policy": "country_abstracted",
       "research_pass": "i22-eurasia",
       "first_published": "2026-11-20",
-      "last_revised": "2026-11-21",
       "review": {
         "reviewed_at": "2026-11-19",
         "review_status": "blind_reviewed",
@@ -12469,7 +12478,8 @@
         "disposition": "corrected",
         "lead_normalisation": true,
         "lead_normalisation_at": "2026-11-21"
-      }
+      },
+      "last_revised": "2026-11-21"
     },
     {
       "impact_id": "imp-2024-05-24-arg-fuel_supply-cold-wave-gas-cuts-industry-cng",
@@ -13887,7 +13897,8 @@
           "opened": true,
           "title_original": "ACER and ENTSO-E investigate the 21 June blackout in the south-eastern part of the Continental Europe power system",
           "title_en": "ACER and ENTSO-E investigate the 21 June blackout in the south-eastern part of the Continental Europe power system",
-          "derived_claim": "EU regulators' agency: at 12:24 CET on 21 June 2024 a large part of the transmission systems of Albania, Montenegro, Bosnia and Herzegovina and Croatia suffered a voltage collapse and total blackout; 400 kV voltage restored within a few hours."
+          "derived_claim": "EU regulators' agency: at 12:24 CET on 21 June 2024 a large part of the transmission systems of Albania, Montenegro, Bosnia and Herzegovina and Croatia suffered a voltage collapse and total blackout; 400 kV voltage restored within a few hours.",
+          "origin": "ENTSO-E"
         },
         {
           "ref": "s3",
@@ -13960,6 +13971,7 @@
       "publication_policy": "standard",
       "research_pass": "i22-europe",
       "first_published": "2026-11-20",
+      "last_revised": "2026-12-01",
       "review": {
         "reviewed_at": "2026-11-19",
         "review_status": "blind_reviewed",
@@ -13969,7 +13981,9 @@
           "safety": "accept"
         },
         "social_check": "passed",
-        "disposition": "corrected"
+        "disposition": "corrected",
+        "lead_normalisation": true,
+        "lead_normalisation_at": "2026-12-01"
       }
     },
     {
@@ -15813,7 +15827,7 @@
       ],
       "cyber_mechanism": null,
       "summary": "In mid-December 2024, during a cold spell, shortages of fuel for power plants brought power cuts and supply limits back across Iran, took thermal plants out of operation, and led authorities to close schools and government offices in more than 20 provinces for several days.",
-      "effect": "A Tavanir deputy said on 12 December that too little fuel was reaching power plants, as supply limits on industrial, commercial and administrative users returned and a household schedule was announced as forthcoming; gas was cut to about 53,000 villas in one part of the country. Several power plants were suspended for lack of fuel and power cuts were reported in various parts of the country; the energy minister said on 18 December that 13 power plants were out of commission for lack of fuel. Schools and government offices were shut in more than 20 provinces. The state news agency said the restrictions saved 2 million cubic metres of gas and 100 megawatts of electricity in 24 hours. The president apologised for the shortages on 16 December. An employers' representative told Tasnim on 28 December that about 80 power plants had shut down and that 50% of industrial parks had ceased operations because of power outages.",
+      "effect": "A Tavanir deputy said on 12 December that too little fuel was reaching power plants, as supply limits on industrial, commercial and administrative users returned and a household schedule was announced as forthcoming; gas was cut to about 53,000 villas in one part of the country. Several power plants were suspended for lack of fuel and power cuts were reported in various parts of the country; the energy minister said on 18 December that 13 power plants were out of commission for lack of fuel. Schools and government offices were shut in more than 20 provinces. The state news agency said the restrictions saved 2 million cubic metres of gas and 100 megawatts of electricity in 24 hours. The president apologised for the shortages on 16 December. An employers' representative told Tasnim on 28 December that several power plants were out of operation and that 50% of industrial parks had ceased operations because of power outages.",
       "effect_specificity": "quantified",
       "inclusion_basis": 3,
       "civilian_service_impact": [
@@ -15969,6 +15983,7 @@
       "publication_policy": "standard",
       "research_pass": "i22-iran_power",
       "first_published": "2026-11-20",
+      "last_revised": "2026-12-01",
       "review": {
         "reviewed_at": "2026-11-19",
         "review_status": "blind_reviewed",
@@ -15980,7 +15995,7 @@
         "social_check": "not_applicable",
         "disposition": "corrected",
         "lead_normalisation": true,
-        "lead_normalisation_at": "2026-11-19"
+        "lead_normalisation_at": "2026-12-01"
       }
     },
     {
@@ -18898,7 +18913,7 @@
             "effect"
           ],
           "opened": true,
-          "derived_claim": "Reports the regulator's statement: a DDoS attack that began on 21 March had lasted more than three days, affecting the provider's users in two cities and one region."
+          "derived_claim": "Reports the regulator's statement that a DDoS attack began on 21 March, had lasted more than three days, came mainly from abroad and was not fully resolved on 24 March; separately reports user complaints of outages, mainly from two cities and one region."
         }
       ],
       "episode_id": null,
@@ -18906,6 +18921,7 @@
       "publication_policy": "standard",
       "research_pass": "i22-eurasia",
       "first_published": "2026-11-20",
+      "last_revised": "2026-12-01",
       "review": {
         "reviewed_at": "2026-11-19",
         "review_status": "blind_reviewed",
@@ -18915,7 +18931,9 @@
           "safety": "accept_with_correction"
         },
         "social_check": "not_applicable",
-        "disposition": "corrected"
+        "disposition": "corrected",
+        "lead_normalisation": true,
+        "lead_normalisation_at": "2026-12-01"
       }
     },
     {
@@ -19806,8 +19824,8 @@
       "cause_family": "sabotage",
       "contributing_factors": [],
       "cyber_mechanism": null,
-      "summary": "On 24 May 2025 a power outage in France, reported as believed to result from criminal activity, cut electricity to about 160,000 households.",
-      "effect": "About 160,000 households lost electricity on 24 May.",
+      "summary": "On 24 May 2025 a power outage in France, reported as believed to result from criminal activity, cut electricity to 160,000 households.",
+      "effect": "160,000 households lost electricity on 24 May.",
       "effect_specificity": "quantified",
       "inclusion_basis": 2,
       "civilian_service_impact": [
@@ -19874,7 +19892,7 @@
       "publication_policy": "country_abstracted",
       "research_pass": "i22-europe",
       "first_published": "2026-11-20",
-      "last_revised": "2026-11-21",
+      "last_revised": "2026-12-01",
       "review": {
         "reviewed_at": "2026-11-19",
         "review_status": "blind_reviewed",
@@ -19886,7 +19904,7 @@
         "social_check": "not_applicable",
         "disposition": "corrected",
         "lead_normalisation": true,
-        "lead_normalisation_at": "2026-11-19"
+        "lead_normalisation_at": "2026-12-01"
       }
     },
     {
@@ -23298,7 +23316,7 @@
       ],
       "cyber_mechanism": null,
       "summary": "From early November 2025 (Aban 1404) Iran's national water company confirmed nightly reductions in mains pressure in parts of the country during a severe drought, after a summer in which water cuts were reported in more than 50 cities.",
-      "effect": "The National Water and Wastewater Company confirmed nightly pressure reductions that could fall to zero, while denying formal rationing; the energy minister said pressure was sometimes reduced to zero on certain nights. Residents and Iranian newspapers reported water off for five to six hours overnight. In August 2025 Radio Farda reported cuts of up to 48 hours in more than 50 cities.",
+      "effect": "The National Water and Wastewater Company confirmed nightly pressure reductions that could fall to zero, while denying formal rationing; the energy minister warned that pressure might have to be cut to zero on some nights. Residents and Iranian newspapers reported water off for five to six hours overnight. In August 2025 Radio Farda reported cuts of up to 48 hours in more than 50 cities.",
       "effect_specificity": "quantified",
       "inclusion_basis": 5,
       "civilian_service_impact": [
@@ -23383,7 +23401,7 @@
             "effect"
           ],
           "opened": true,
-          "derived_claim": "Reports the National Water and Wastewater Company denying formal rationing on 9 November 2025 and confirming nightly pressure cuts; the energy minister said on 8 November that pressure was sometimes reduced to zero on certain nights."
+          "derived_claim": "Reports the National Water and Wastewater Company denying formal rationing on 9 November 2025 and confirming nightly pressure cuts that could fall to zero; its English rendering of the energy minister's 8 November remark states as practice what the Persian original (s4) gives as a possibility."
         },
         {
           "ref": "s4",
@@ -23438,6 +23456,7 @@
       "publication_policy": "standard",
       "research_pass": "i22-iran_cyber",
       "first_published": "2026-11-20",
+      "last_revised": "2026-12-01",
       "review": {
         "reviewed_at": "2026-11-19",
         "review_status": "blind_reviewed",
@@ -23447,7 +23466,9 @@
           "safety": "accept_with_correction"
         },
         "social_check": "not_applicable",
-        "disposition": "corrected"
+        "disposition": "corrected",
+        "lead_normalisation": true,
+        "lead_normalisation_at": "2026-12-01"
       }
     },
     {
@@ -23636,7 +23657,8 @@
           "opened": true,
           "title_original": "Energy Sector Incident Report - 29 December 2025",
           "title_en": "Energy Sector Incident Report - 29 December 2025",
-          "derived_claim": "National CERT report: on 29 December 2025 more than 30 wind and solar farms, a CHP plant and a manufacturer were hit by destructive activity; farms lost communication with the DSO; no interruption of electricity or heat supply; infrastructure overlap with the Static Tundra / Berserk Bear cluster."
+          "derived_claim": "National CERT report: on 29 December 2025 more than 30 wind and solar farms, a CHP plant and a manufacturer were hit by destructive activity; farms lost communication with the DSO; no interruption of electricity or heat supply; infrastructure overlap with the Static Tundra / Berserk Bear cluster.",
+          "origin": "CERT Polska"
         },
         {
           "ref": "s2",
@@ -23654,7 +23676,8 @@
           "opened": true,
           "title_original": "Energy Sector Incident Follow-up Report",
           "title_en": "Energy Sector Incident Follow-up Report",
-          "derived_claim": "Follow-up report discloses a parallel incident at a second, smaller CHP plant where a turbine and process-water treatment were shut down, described as a short-term outage with no disruption of heat supply to consumers."
+          "derived_claim": "Follow-up report discloses a parallel incident at a second, smaller CHP plant where a turbine and process-water treatment were shut down, described as a short-term outage with no disruption of heat supply to consumers.",
+          "origin": "CERT Polska"
         },
         {
           "ref": "s3",
@@ -23678,7 +23701,7 @@
           "ref": "s4",
           "url": "https://www.gov.pl/web/energia/cyberatak-na-infrastrukture-sektora-energii-w-polsce-opublikowano-szczegolowy-raport-cert-polska",
           "publisher": "Ministerstwo Energii (Poland)",
-          "date": "2026-01-30",
+          "date": "2026-02-02",
           "language": "pl",
           "source_role": "government",
           "medium": "web",
@@ -23687,9 +23710,10 @@
             "occurrence"
           ],
           "opened": false,
-          "title_original": "Cyberatak na infrastrukturę sektora energii w Polsce – opublikowano szczegółowy raport CERT Polska",
-          "title_en": "Cyberattack on energy-sector infrastructure in Poland: detailed CERT Polska report published",
-          "derived_claim": "Ministry page announcing the CERT Polska report on the cyberattack on energy-sector infrastructure (page did not load; date inferred from the report date)."
+          "title_original": "Cyberatak na infrastrukturę sektora energii w Polsce. Opublikowano szczegółowy raport CERT Polska",
+          "title_en": "Cyberattack on energy-sector infrastructure in Poland. Detailed CERT Polska report published",
+          "derived_claim": "Ministry page dated 2 February 2026 announcing the CERT Polska report and restating its findings: a coordinated destructive cyberattack on energy-sector infrastructure with no interruption of energy supply.",
+          "origin": "CERT Polska"
         }
       ],
       "episode_id": null,
@@ -23697,6 +23721,7 @@
       "publication_policy": "standard",
       "research_pass": "i22-europe",
       "first_published": "2026-11-20",
+      "last_revised": "2026-12-01",
       "review": {
         "reviewed_at": "2026-11-19",
         "review_status": "blind_reviewed",
@@ -23708,7 +23733,7 @@
         "social_check": "not_applicable",
         "disposition": "corrected",
         "lead_normalisation": true,
-        "lead_normalisation_at": "2026-11-19"
+        "lead_normalisation_at": "2026-12-01"
       }
     },
     {
@@ -23883,7 +23908,7 @@
       "contributing_factors": [],
       "cyber_mechanism": null,
       "summary": "In early January 2026 an act of sabotage against electricity distribution infrastructure in Germany left tens of thousands of households without power.",
-      "effect": "About 45,000 households and more than 2,200 businesses lost electricity.",
+      "effect": "45,000 households and 2,200 businesses lost electricity.",
       "effect_specificity": "quantified",
       "inclusion_basis": 2,
       "civilian_service_impact": [
@@ -23893,8 +23918,8 @@
           "affected": {
             "value": 45000,
             "unit": "households",
-            "qualifier": "about",
-            "source_says": "about 45,000 households and over 2,200 businesses"
+            "qualifier": "exact",
+            "source_says": "initially 45,000 households and 2,200 businesses without power"
           },
           "duration_text": "withheld",
           "source_refs": [
@@ -23910,7 +23935,7 @@
           "government"
         ],
         "as_of": "2026-01-07",
-        "statement": "A regional interior minister said a claim of responsibility published under the name 'Vulkangruppe' had been assessed as authentic, as reported by ORF on 7 January 2026.",
+        "statement": "A regional interior administration assessed a claim of responsibility published under the name 'Vulkangruppe' as authentic, as reported by ORF on 7 January 2026.",
         "competing": [],
         "source_refs": [
           "s4"
@@ -23975,7 +24000,7 @@
       "publication_policy": "country_abstracted",
       "research_pass": "i22-europe",
       "first_published": "2026-11-20",
-      "last_revised": "2026-11-21",
+      "last_revised": "2026-12-01",
       "review": {
         "reviewed_at": "2026-11-19",
         "review_status": "blind_reviewed",
@@ -23987,7 +24012,7 @@
         "social_check": "not_applicable",
         "disposition": "corrected",
         "lead_normalisation": true,
-        "lead_normalisation_at": "2026-11-21"
+        "lead_normalisation_at": "2026-12-01"
       }
     },
     {
@@ -24245,7 +24270,6 @@
       "publication_policy": "country_abstracted",
       "research_pass": "i22-eurasia",
       "first_published": "2026-11-20",
-      "last_revised": "2026-11-21",
       "review": {
         "reviewed_at": "2026-11-19",
         "review_status": "blind_reviewed",
@@ -24258,7 +24282,8 @@
         "disposition": "corrected",
         "lead_normalisation": true,
         "lead_normalisation_at": "2026-11-19"
-      }
+      },
+      "last_revised": "2026-11-21"
     },
     {
       "impact_id": "imp-2026-01-14-usa-telecom-wireless-outage",

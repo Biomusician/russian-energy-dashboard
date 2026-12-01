@@ -214,17 +214,30 @@ def verdicts_for(reviews, lane, cid, roles):
 _TOKEN = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)(?:\[([^\]]+)\])?")
 
 
+# A reviewer's remark about a source (how it was reached, what it showed): kept in the review file,
+# dropped from the record when it is normalised.
+REVIEWER_SOURCE_NOTES = ("access_note", "note")
+
+
 def set_path(obj, path, value):
     """Set `path` in `obj`. Dotted keys; `sources[<ref>]` addresses a source by its ref; any other
     `name[n]` is a list index. Raises ValueError where the path does not exist to be corrected."""
     parts = path.split(".")
     cur = obj
+    in_source = False
     for i, part in enumerate(parts):
         m = _TOKEN.fullmatch(part)
         if not m:
             raise ValueError(f"path {path!r} is not understood")
         name, index = m.group(1), m.group(2)
         last = i == len(parts) - 1
+        # A field the source schema does not have is dropped when the record is normalised, so a
+        # correction to it would vanish while the reviewer believes it applied (iteration 24: a
+        # `relays` set on an impact source). Refuse it, except a reviewer's own annotation about
+        # a source, which is never published by design.
+        if in_source and name not in G.SOURCE_FIELDS and name not in REVIEWER_SOURCE_NOTES:
+            raise ValueError(f"path {path!r}: {name!r} is not a source field")
+        in_source = False
         if index is None:
             if last:
                 cur[name] = value
@@ -247,6 +260,7 @@ def set_path(obj, path, value):
             seq[pos] = value
             return
         cur = seq[pos]
+        in_source = name == "sources"
 
 
 def apply_reviews(record, verdicts, roles=ROLE_ORDER):

@@ -220,3 +220,20 @@ def test_a_theatre_source_type_is_attached_to_an_address_only_when_the_counts_ma
     # The case the audit found: two types, one address, and the first type is not the address's.
     mismatched = [i for i in curated if len(i["source_types"]) > len(i["sources"])]
     assert mismatched
+
+
+def test_a_correction_to_a_field_a_source_does_not_have_is_refused_not_dropped():
+    I = T22.I
+    record = {"sources": [{"ref": "s1", "url": "https://example.org/a"}]}
+    I.set_path(record, "sources[s1].origin", "Example")
+    assert record["sources"][0]["origin"] == "Example"
+    import pytest
+    with pytest.raises(ValueError, match="not a source field"):
+        I.set_path(record, "sources[s1].relays", "s2")
+
+
+def test_a_reviewers_note_on_a_source_is_an_annotation_not_a_refusal():
+    I = T22.I
+    record = {"sources": [{"ref": "s1", "url": "https://example.org/a"}]}
+    for key in I.REVIEWER_SOURCE_NOTES:
+        I.set_path(record, f"sources[s1].{key}", "Read through the publisher's own mirror.")
