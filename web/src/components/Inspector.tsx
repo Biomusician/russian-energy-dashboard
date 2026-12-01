@@ -897,7 +897,8 @@ function BuildLedgerView({
           <span className="mono big">{fmtNum(bc.esdi_before, 2)}</span>
           <span className="arrow">→</span>
           <span className="mono big">{fmtNum(bc.esdi_after, 2)}</span>
-          <span className={`mono delta ${(bc.esdi_delta ?? 0) > 0 ? "up" : (bc.esdi_delta ?? 0) < 0 ? "down" : ""}`}>
+          {/* Neutral either way (UX-09): a fall is mostly modelled decay, not repair. */}
+          <span className="mono delta">
             {bc.esdi_delta === null ? "—" : fmtDelta(bc.esdi_delta)}
           </span>
         </div>

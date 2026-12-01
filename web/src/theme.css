@@ -1405,8 +1405,10 @@ button.linkish:hover { text-decoration: underline; }
 
 /* ---------- change ledger (iteration 11 §7-§10) ---------- */
 
-.build-delta .up { color: var(--red); }
-.build-delta .down { color: var(--green); }
+/* Index movements are drawn in a neutral colour, rising or falling (iteration 24, UX-09). Green
+   for a fall read as improvement, and most of a fall is modelled decay, not repair; red for a rise
+   read as new damage, and a rise can be a correction to the record. The sign carries direction. */
+.build-delta .delta-value { color: var(--text); }
 
 .ledger-head {
   display: flex;
@@ -1416,9 +1418,7 @@ button.linkish:hover { text-decoration: underline; }
 }
 .ledger-head .big { font-size: 22px; color: var(--text); }
 .ledger-head .arrow { color: var(--text-faint); }
-.ledger-head .delta { font-size: 14px; }
-.ledger-head .delta.up { color: var(--red); }
-.ledger-head .delta.down { color: var(--green); }
+.ledger-head .delta { font-size: 14px; color: var(--text); }
 
 /* The decay statement gets its own treatment because it is the claim most likely to be
    misread as good news. It is not news at all. */
@@ -1609,8 +1609,6 @@ dl.kv.trace {
 .cmp-headline { display: flex; gap: 18px; align-items: baseline; margin-bottom: 6px; }
 .cmp-headline > div { display: flex; flex-direction: column; gap: 1px; }
 .cmp-headline .big { font-size: 21px; color: var(--text); }
-.cmp-headline .big.up { color: var(--red); }
-.cmp-headline .big.down { color: var(--green); }
 
 /* Never "improved" or "worsened": those are claims about the world, and a decayed index is
    neither. This states what the model did and stops there. */

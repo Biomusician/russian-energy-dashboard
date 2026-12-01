@@ -193,9 +193,8 @@ export default function Comparison({
           <div><span className="eyebrow">B</span><span className="mono big">{fmtNum(esdiB, 2)}</span></div>
           <div>
             <span className="eyebrow">Δ</span>
-            <span className={`mono big ${esdiDelta > 0 ? "up" : esdiDelta < 0 ? "down" : ""}`}>
-              {fmtDelta(esdiDelta)}
-            </span>
+            {/* Neutral either way (UX-09), as the reading below it says in words. */}
+            <span className="mono big">{fmtDelta(esdiDelta)}</span>
           </div>
         </div>
         <p className="cmp-read">{deltaWord(esdiDelta)}.</p>
