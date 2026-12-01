@@ -3367,6 +3367,97 @@
       }
     },
     {
+      "impact_id": "imp-2022-09-07-usa-electricity-control-centre-cyber-event",
+      "record_kind": "disruption",
+      "date": "2022-09-07",
+      "date_precision": "day",
+      "date_end": null,
+      "country_a3": "USA",
+      "admin1": {
+        "code": "US-FL",
+        "name": "Florida"
+      },
+      "geographic_precision": "admin1",
+      "domain": "energy",
+      "sector": "electricity",
+      "technology": "grid_control",
+      "cause_family": "cyber",
+      "contributing_factors": [],
+      "cyber_mechanism": "unknown_cyber_mechanism",
+      "summary": "A filing to the US Department of Energy reports that on 7 September 2022 an electricity entity in Florida lost all monitoring or control capability at its staffed bulk-power control centre for at least 30 minutes, with the event type recorded as a cyber event.",
+      "effect": "The entity reported a complete loss of monitoring or control capability at its staffed control centre for 30 continuous minutes or more, the federal reporting criterion it filed under, with no demand loss and no customers affected (both reported as 0). The filing records restoration the same day, about five hours after the start.",
+      "effect_specificity": "described",
+      "inclusion_basis": 1,
+      "civilian_service_impact": [
+        {
+          "service": "electricity",
+          "geographic_scope": "local",
+          "affected": null,
+          "duration_text": "the filing gives a start of 13:45 and a restoration of 19:00 on 7 September 2022 (time zone not stated)",
+          "source_refs": [
+            "s1"
+          ]
+        }
+      ],
+      "attribution": {
+        "status": "UNKNOWN",
+        "actor": null,
+        "actor_type": "unknown",
+        "basis": [],
+        "as_of": null,
+        "statement": null,
+        "competing": [],
+        "self_claims": [],
+        "source_refs": []
+      },
+      "ai_involvement": {
+        "status": "NONE_REPORTED",
+        "relation": null,
+        "role": null,
+        "as_of": null,
+        "statement": null,
+        "source_refs": []
+      },
+      "dispute": null,
+      "sources": [
+        {
+          "ref": "s1",
+          "url": "https://doe417.pnnl.gov/summaries/2022_Annual_Summary.xls",
+          "publisher": "US Department of Energy, Form OE-417 Electric Emergency Incident and Disturbance Report, annual summary",
+          "date": "2023-04-24",
+          "language": "en",
+          "source_role": "government",
+          "medium": "dataset",
+          "social": null,
+          "supports": [
+            "occurrence",
+            "effect"
+          ],
+          "opened": true,
+          "title_original": "2022 Annual Summary",
+          "title_en": "2022 Annual Summary",
+          "derived_claim": "Sheet row 269. OE-417 2022 annual summary row: began 09/07/2022 13:45, restored 09/07/2022 19:00; area Florida (one county); NERC region SERC; alert criterion 'Complete loss of monitoring or control capability at its staffed Bulk Electric System control center for 30 continuous minutes or more'; event type 'Cyber Event'; demand loss 0 MW; customers affected 0.",
+          "origin": "us-doe-oe417-2022"
+        }
+      ],
+      "episode_id": null,
+      "episode_basis": null,
+      "publication_policy": "standard",
+      "research_pass": "i22-na_cyber24",
+      "first_published": null,
+      "review": {
+        "reviewed_at": "2026-12-01",
+        "review_status": "blind_reviewed",
+        "roles": {
+          "evidence": "accept",
+          "attribution_source": "accept",
+          "safety": "accept"
+        },
+        "social_check": "not_applicable",
+        "disposition": "confirmed"
+      }
+    },
+    {
       "impact_id": "imp-2022-09-27-fra-fuel_supply-refinery-strikes-station-shortages",
       "record_kind": "disruption",
       "date": "2022-09-27",
@@ -5038,6 +5129,104 @@
       }
     },
     {
+      "impact_id": "imp-2022-12-gbr-water-freeze-thaw-supply-shutoff",
+      "record_kind": "disruption",
+      "date": "2022-12",
+      "date_precision": "month",
+      "date_end": null,
+      "country_a3": "GBR",
+      "admin1": {
+        "code": "GB-ENG",
+        "name": "England"
+      },
+      "geographic_precision": "admin1",
+      "domain": "civilian_service",
+      "sector": "water",
+      "technology": null,
+      "cause_family": "natural_hazard",
+      "contributing_factors": [
+        "industrial_technical"
+      ],
+      "cyber_mechanism": null,
+      "summary": "In December 2022 Southern Water shut off drinking-water supplies to 78,328 properties in one supply area in England, after reduced treatment output coincided with leaks following the December freeze and thaw, according to the Drinking Water Inspectorate.",
+      "effect": "The regulator's 2022 report says output at two treatment works was reduced after raw water quality deteriorated and that, together with increased leaks after the December freeze/thaw, the company had to actively shut off supplies to 78,328 properties. No duration is given.",
+      "effect_specificity": "quantified",
+      "inclusion_basis": 2,
+      "civilian_service_impact": [
+        {
+          "service": "water",
+          "geographic_scope": "regional",
+          "affected": {
+            "value": 78328,
+            "unit": "properties",
+            "qualifier": "exact",
+            "source_says": "actively shut off supplies to 78,328 properties"
+          },
+          "duration_text": "not stated in the source",
+          "source_refs": [
+            "s1"
+          ]
+        }
+      ],
+      "attribution": {
+        "status": "NOT_APPLICABLE",
+        "actor": null,
+        "actor_type": null,
+        "basis": [],
+        "as_of": null,
+        "statement": null,
+        "competing": [],
+        "self_claims": [],
+        "source_refs": []
+      },
+      "ai_involvement": {
+        "status": "NONE_REPORTED",
+        "relation": null,
+        "role": null,
+        "as_of": null,
+        "statement": null,
+        "source_refs": []
+      },
+      "dispute": null,
+      "sources": [
+        {
+          "ref": "s1",
+          "url": "https://dwi-production-files.s3.eu-west-2.amazonaws.com/wp-content/uploads/2023/07/11131751/E02864254_DWI-Public-water-supplies-in-England-2022_Accessible.pdf",
+          "publisher": "Drinking Water Inspectorate (England and Wales regulator)",
+          "date": "2023-07",
+          "language": "en",
+          "source_role": "regulator",
+          "medium": "report",
+          "social": null,
+          "supports": [
+            "occurrence",
+            "effect"
+          ],
+          "opened": true,
+          "title_original": "Drinking Water 2022: Public supplies England",
+          "title_en": "Drinking Water 2022: Public supplies England",
+          "derived_claim": "Chief Inspector's 2022 report for England: after reduced output at two works and increased leaks following the December 2022 freeze/thaw, Southern Water actively shut off supplies to 78,328 properties in one supply area.",
+          "origin": "dwi"
+        }
+      ],
+      "episode_id": null,
+      "episode_basis": null,
+      "publication_policy": "standard",
+      "research_pass": "i22-water_health24",
+      "first_published": null,
+      "review": {
+        "reviewed_at": "2026-12-01",
+        "review_status": "blind_reviewed",
+        "roles": {
+          "evidence": "accept_with_correction",
+          "attribution_source": "accept_with_correction",
+          "safety": "accept_with_correction"
+        },
+        "social_check": "not_applicable",
+        "disposition": "corrected"
+      }
+    },
+    {
       "impact_id": "imp-2022-12-irn-fuel_supply-gas-cuts-industry-power-plants",
       "record_kind": "disruption",
       "date": "2022-12",
@@ -6622,6 +6811,97 @@
         },
         "social_check": "passed",
         "disposition": "corrected"
+      }
+    },
+    {
+      "impact_id": "imp-2023-03-23-usa-electricity-control-centre-cyber-event",
+      "record_kind": "disruption",
+      "date": "2023-03-23",
+      "date_precision": "day",
+      "date_end": null,
+      "country_a3": "USA",
+      "admin1": {
+        "code": "US-WA",
+        "name": "Washington"
+      },
+      "geographic_precision": "admin1",
+      "domain": "energy",
+      "sector": "electricity",
+      "technology": "grid_control",
+      "cause_family": "cyber",
+      "contributing_factors": [],
+      "cyber_mechanism": "unknown_cyber_mechanism",
+      "summary": "A filing to the US Department of Energy reports that on 23 March 2023 an electricity entity in Washington State lost all monitoring or control capability at its staffed bulk-power control centre for at least 30 minutes, with the event type recorded as a cyber event.",
+      "effect": "The entity reported a complete loss of monitoring or control capability at its staffed control centre for 30 continuous minutes or more, the federal reporting criterion it filed under, with no demand loss and no customers affected (both reported as 0). The filing records restoration the same day, 47 minutes after the start.",
+      "effect_specificity": "described",
+      "inclusion_basis": 1,
+      "civilian_service_impact": [
+        {
+          "service": "electricity",
+          "geographic_scope": "local",
+          "affected": null,
+          "duration_text": "the filing gives a start of 17:19 and a restoration of 18:06 on 23 March 2023 (time zone not stated)",
+          "source_refs": [
+            "s1"
+          ]
+        }
+      ],
+      "attribution": {
+        "status": "UNKNOWN",
+        "actor": null,
+        "actor_type": "unknown",
+        "basis": [],
+        "as_of": null,
+        "statement": null,
+        "competing": [],
+        "self_claims": [],
+        "source_refs": []
+      },
+      "ai_involvement": {
+        "status": "NONE_REPORTED",
+        "relation": null,
+        "role": null,
+        "as_of": null,
+        "statement": null,
+        "source_refs": []
+      },
+      "dispute": null,
+      "sources": [
+        {
+          "ref": "s1",
+          "url": "https://doe417.pnnl.gov/summaries/2023_Annual_Summary.xls",
+          "publisher": "US Department of Energy, Form OE-417 Electric Emergency Incident and Disturbance Report, annual summary",
+          "date": "2024-04-03",
+          "language": "en",
+          "source_role": "government",
+          "medium": "dataset",
+          "social": null,
+          "supports": [
+            "occurrence",
+            "effect"
+          ],
+          "opened": true,
+          "title_original": "2023 Annual Summary",
+          "title_en": "2023 Annual Summary",
+          "derived_claim": "Sheet row 95. OE-417 2023 annual summary row: began 03/23/2023 17:19, restored 03/23/2023 18:06; area Washington (one county); NERC region WECC; alert criterion 'Complete loss of monitoring or control capability at its staffed Bulk Electric System control center for 30 continuous minutes or more'; event type 'Cyber Event'; demand loss 0 MW; customers affected 0.",
+          "origin": "us-doe-oe417-2023"
+        }
+      ],
+      "episode_id": null,
+      "episode_basis": null,
+      "publication_policy": "standard",
+      "research_pass": "i22-na_cyber24",
+      "first_published": null,
+      "review": {
+        "reviewed_at": "2026-12-01",
+        "review_status": "blind_reviewed",
+        "roles": {
+          "evidence": "accept",
+          "attribution_source": "accept",
+          "safety": "accept"
+        },
+        "social_check": "not_applicable",
+        "disposition": "confirmed"
       }
     },
     {
@@ -8731,6 +9011,120 @@
         },
         "social_check": "not_applicable",
         "disposition": "corrected"
+      }
+    },
+    {
+      "impact_id": "imp-2023-09-21-bmu-municipal_services-government-it-cyber-incident",
+      "record_kind": "disruption",
+      "date": "2023-09-21",
+      "date_precision": "day",
+      "date_end": null,
+      "country_a3": "BMU",
+      "admin1": null,
+      "geographic_precision": "country",
+      "domain": "civilian_service",
+      "sector": "municipal_services",
+      "technology": null,
+      "cause_family": "cyber",
+      "contributing_factors": [],
+      "cyber_mechanism": "unknown_cyber_mechanism",
+      "summary": "A cyber incident that began on 21 September 2023 disrupted the IT systems of every department of the Government of Bermuda, interrupting government internet, email and telephone services and the public services that depend on them.",
+      "effect": "Government internet, email and telephone services were interrupted across all departments; government cashiers accepted only cash and cheques, payroll and vendor payments were delayed, immigration and Transport Control Department services were disrupted, and a scheduled House of Assembly sitting was called off. Police emergency and non-emergency telephone numbers operated as usual.",
+      "effect_specificity": "described",
+      "inclusion_basis": 4,
+      "civilian_service_impact": [
+        {
+          "service": "municipal_services",
+          "geographic_scope": "national",
+          "affected": {
+            "value": "unknown",
+            "unit": null,
+            "qualifier": null,
+            "source_says": "IT systems of all government departments affected; no user or customer figure given"
+          },
+          "duration_text": "began 21 September 2023; ongoing on 22 September 2023, with payment delays expected; no end date stated in the cited sources",
+          "source_refs": [
+            "s1",
+            "s2"
+          ]
+        }
+      ],
+      "attribution": {
+        "status": "UNKNOWN",
+        "actor": null,
+        "actor_type": "unknown",
+        "basis": [],
+        "as_of": null,
+        "statement": "The Premier of Bermuda, speaking for the affected government, said the initial indication was that the incident came from an external source, most likely from Russia; he described this as preliminary and named no actor, group or state. No actor is attributed in the cited sources.",
+        "competing": [],
+        "source_refs": []
+      },
+      "ai_involvement": {
+        "status": "NONE_REPORTED",
+        "relation": null,
+        "role": null,
+        "as_of": null,
+        "statement": null,
+        "source_refs": []
+      },
+      "dispute": null,
+      "sources": [
+        {
+          "ref": "s1",
+          "url": "https://www.royalgazette.com/general/news/article/20230922/government-communications-down/",
+          "publisher": "The Royal Gazette (Bermuda)",
+          "date": "2023-09-22",
+          "language": "en",
+          "source_role": "media",
+          "medium": "web",
+          "social": null,
+          "supports": [
+            "occurrence",
+            "effect"
+          ],
+          "opened": true,
+          "title_original": "Russia linked to cyberattack on government services",
+          "title_en": "Russia linked to cyberattack on government services",
+          "derived_claim": "National newspaper report of the government's briefing: government telephone, internet and email disrupted across all departments; cashiers cash and cheque only; payroll and vendor payments delayed; immigration and transport-control services disrupted; police lines working; the Premier's preliminary view that the source was most likely in Russia.",
+          "origin": "bm-gov-briefing-2023-09-22"
+        },
+        {
+          "ref": "s2",
+          "url": "https://www.bleepingcomputer.com/news/security/government-of-bermuda-links-cyberattack-to-russian-hackers/",
+          "publisher": "BleepingComputer",
+          "date": "2023-09-22",
+          "language": "en",
+          "source_role": "specialist_media",
+          "medium": "web",
+          "social": null,
+          "supports": [
+            "occurrence",
+            "effect"
+          ],
+          "opened": true,
+          "title_original": "Government of Bermuda links cyberattack to Russian hackers",
+          "title_en": "Government of Bermuda links cyberattack to Russian hackers",
+          "derived_claim": "Relays the Premier's press conference: the incident began on Thursday (21 September 2023) and hit the IT systems of all government departments; internet, email and phones interrupted; payments delayed; preliminary assessment of a source most likely in Russia. Restates the same briefing, not an independent origin.",
+          "origin": "bm-gov-briefing-2023-09-22"
+        }
+      ],
+      "episode_id": null,
+      "episode_basis": null,
+      "publication_policy": "standard",
+      "research_pass": "i22-cert_asia24",
+      "first_published": null,
+      "review": {
+        "reviewed_at": "2026-12-01",
+        "review_status": "blind_reviewed",
+        "roles": {
+          "evidence": "accept_with_correction",
+          "attribution_source": "accept_with_correction",
+          "safety": "accept_with_correction"
+        },
+        "social_check": "not_applicable",
+        "disposition": "corrected",
+        "lead_normalisation": true,
+        "lead_normalisation_at": "2026-12-01"
       }
     },
     {
@@ -12297,6 +12691,122 @@
       }
     },
     {
+      "impact_id": "imp-2024-05-gbr-water-cryptosporidium-boil-notice",
+      "record_kind": "disruption",
+      "date": "2024-05",
+      "date_precision": "month",
+      "date_end": "2024-07-08",
+      "country_a3": "GBR",
+      "admin1": {
+        "code": "GB-ENG",
+        "name": "England"
+      },
+      "geographic_precision": "admin1",
+      "domain": "civilian_service",
+      "sector": "water",
+      "technology": null,
+      "cause_family": "industrial_technical",
+      "contributing_factors": [],
+      "cyber_mechanism": null,
+      "summary": "In May 2024 South West Water issued boil-water notices in the Brixham area of Devon, England, after Cryptosporidium was detected in the supply and the UK Health Security Agency investigated cases of illness.",
+      "effect": "The regulator reports up to approximately 39,000 consumers affected by boil-water notices, which stayed in place for up to eight weeks for some households. The government's page says one zone's notice (14,500 households) was lifted on 18 May 2024 and the notice was lifted for all customers on 8 July 2024. The regulator reports the company was fined at sentencing on 2 June 2026.",
+      "effect_specificity": "quantified",
+      "inclusion_basis": 5,
+      "civilian_service_impact": [
+        {
+          "service": "water",
+          "geographic_scope": "local",
+          "affected": {
+            "value": 39000,
+            "unit": "consumers",
+            "qualifier": "at_most",
+            "source_says": "affecting up to approximately 39,000 consumers"
+          },
+          "duration_text": "boil-water notice in place for up to eight weeks for some households; lifted for all customers on 8 July 2024",
+          "source_refs": [
+            "s1",
+            "s2"
+          ]
+        }
+      ],
+      "attribution": {
+        "status": "NOT_APPLICABLE",
+        "actor": null,
+        "actor_type": null,
+        "basis": [],
+        "as_of": null,
+        "statement": null,
+        "competing": [],
+        "self_claims": [],
+        "source_refs": []
+      },
+      "ai_involvement": {
+        "status": "NONE_REPORTED",
+        "relation": null,
+        "role": null,
+        "as_of": null,
+        "statement": null,
+        "source_refs": []
+      },
+      "dispute": null,
+      "sources": [
+        {
+          "ref": "s1",
+          "url": "https://www.dwi.gov.uk/what-we-do/annual-report/drinking-water-2025/drinking-water-2025-summary-of-the-chief-inspectors-report-for-drinking-water-in-england/drinking-water-quality-events/",
+          "publisher": "Drinking Water Inspectorate",
+          "date": "2026-07",
+          "language": "en",
+          "source_role": "regulator",
+          "medium": "report",
+          "social": null,
+          "supports": [
+            "occurrence",
+            "effect"
+          ],
+          "opened": true,
+          "title_original": "Drinking water 2025 - Summary of the Chief Inspector's report for drinking water in England: Drinking water quality events",
+          "title_en": "Drinking water 2025 - Summary of the Chief Inspector's report for drinking water in England: Drinking water quality events",
+          "derived_claim": "Regulator's 2025 report (section 'Cryptosporidium detection in Brixham - 2024'): boil-water notices affected up to approximately 39,000 consumers, in place up to eight weeks for some households; company fined at sentencing on 2 June 2026.",
+          "origin": "defra-dwi"
+        },
+        {
+          "ref": "s2",
+          "url": "https://www.gov.uk/government/news/water-supply-issues-in-brixham-area",
+          "publisher": "Department for Environment, Food & Rural Affairs and Environment Agency (GOV.UK)",
+          "date": "2024-07-08",
+          "language": "en",
+          "source_role": "government",
+          "medium": "web",
+          "social": null,
+          "supports": [
+            "occurrence",
+            "effect"
+          ],
+          "opened": true,
+          "title_original": "Water supply issues in Brixham area",
+          "title_en": "Water supply issues in Brixham area",
+          "derived_claim": "Government news page (first published 2 July 2024, updated 8 July 2024): boil notices after UKHSA investigated cryptosporidium cases; Alston-area notice covering 14,500 households lifted 18 May 2024; notice lifted for all customers on 8 July 2024.",
+          "origin": "defra-dwi"
+        }
+      ],
+      "episode_id": null,
+      "episode_basis": null,
+      "publication_policy": "standard",
+      "research_pass": "i22-water_health24",
+      "first_published": null,
+      "review": {
+        "reviewed_at": "2026-12-01",
+        "review_status": "blind_reviewed",
+        "roles": {
+          "evidence": "accept",
+          "attribution_source": "accept_with_correction",
+          "safety": "accept_with_correction"
+        },
+        "social_check": "not_applicable",
+        "disposition": "corrected"
+      }
+    },
+    {
       "impact_id": "imp-2024-06-03-gbr-healthcare-pathology-provider-ransomware",
       "record_kind": "disruption",
       "date": "2024-06-03",
@@ -14438,6 +14948,103 @@
       }
     },
     {
+      "impact_id": "imp-2024-10-03-usa-water-utility-billing-systems-cyber-incident",
+      "record_kind": "attempt_no_service_impact",
+      "date": "2024-10-03",
+      "date_precision": "day",
+      "date_end": null,
+      "country_a3": "USA",
+      "admin1": null,
+      "geographic_precision": "country",
+      "domain": "civilian_service",
+      "sector": "water",
+      "technology": null,
+      "cause_family": "cyber",
+      "contributing_factors": [],
+      "cyber_mechanism": "unauthorized_access",
+      "summary": "American Water Works, a US water and wastewater utility, learned on 3 October 2024 of unauthorized activity in its computer networks and took certain systems offline; it said its water and wastewater facilities were not affected.",
+      "effect": "No interruption of water or wastewater service was reported: the company said it believed none of its water or wastewater facilities or operations had been negatively affected, later that it had no indication they were affected, and that water quality was not affected. Its customer and billing platform was unavailable for a short period; on 10 October 2024 it said its customer portal was operational, standard billing processes were resuming and no late charges would apply for that period.",
+      "effect_specificity": "described",
+      "inclusion_basis": null,
+      "civilian_service_impact": [],
+      "attribution": {
+        "status": "UNKNOWN",
+        "actor": null,
+        "actor_type": "unknown",
+        "basis": [],
+        "as_of": null,
+        "statement": null,
+        "competing": [],
+        "self_claims": [],
+        "source_refs": []
+      },
+      "ai_involvement": {
+        "status": "NONE_REPORTED",
+        "relation": null,
+        "role": null,
+        "as_of": null,
+        "statement": null,
+        "source_refs": []
+      },
+      "dispute": null,
+      "sources": [
+        {
+          "ref": "s1",
+          "url": "https://www.sec.gov/Archives/edgar/data/1410636/000119312524233300/d869346d8k.htm",
+          "publisher": "American Water Works Company, Inc. (Form 8-K filed with the US SEC)",
+          "date": "2024-10-07",
+          "language": "en",
+          "source_role": "operator",
+          "medium": "web",
+          "social": null,
+          "supports": [
+            "occurrence",
+            "effect"
+          ],
+          "opened": true,
+          "title_original": "Form 8-K, Item 8.01 Other Events: Discovery of and Response to Cybersecurity Incident",
+          "title_en": "Form 8-K, Item 8.01 Other Events: Discovery of and Response to Cybersecurity Incident",
+          "derived_claim": "Company learned of unauthorized activity within its computer networks and systems on 3 Oct 2024, began disconnecting or deactivating certain systems, notified law enforcement, and currently believed none of its water or wastewater facilities or operations had been negatively impacted. Filed under Item 8.01.",
+          "origin": "american-water"
+        },
+        {
+          "ref": "s2",
+          "url": "https://www.sec.gov/Archives/edgar/data/1410636/000141063624000179/ex-991xawkpressreleaseoct1.htm",
+          "publisher": "American Water Works Company, Inc. (press release, Exhibit 99.1 to Form 8-K)",
+          "date": "2024-10-10",
+          "language": "en",
+          "source_role": "operator",
+          "medium": "web",
+          "social": null,
+          "supports": [
+            "occurrence",
+            "effect"
+          ],
+          "opened": true,
+          "title_original": "American Water Reactivating Systems After Cyber Event",
+          "title_en": "American Water Reactivating Systems After Cyber Event",
+          "derived_claim": "Company reconnecting systems taken offline; no indication water and wastewater facilities were affected; water quality not affected; customer portal operational again, standard billing resuming, no late charges for the period the customer and billing platform was unavailable.",
+          "origin": "american-water"
+        }
+      ],
+      "episode_id": null,
+      "episode_basis": null,
+      "publication_policy": "standard",
+      "research_pass": "i22-na_cyber24",
+      "first_published": null,
+      "review": {
+        "reviewed_at": "2026-12-01",
+        "review_status": "blind_reviewed",
+        "roles": {
+          "evidence": "accept_with_correction",
+          "attribution_source": "accept_with_correction",
+          "safety": "accept_with_correction"
+        },
+        "social_check": "not_applicable",
+        "disposition": "corrected"
+      }
+    },
+    {
       "impact_id": "imp-2024-10-17-aus-electricity-storm-transmission-towers",
       "record_kind": "disruption",
       "date": "2024-10-17",
@@ -14954,6 +15561,104 @@
       }
     },
     {
+      "impact_id": "imp-2024-11-gbr-water-storm-turbidity-boil-notice",
+      "record_kind": "disruption",
+      "date": "2024-11",
+      "date_precision": "month",
+      "date_end": null,
+      "country_a3": "GBR",
+      "admin1": {
+        "code": "GB-WLS",
+        "name": "Wales"
+      },
+      "geographic_precision": "admin1",
+      "domain": "civilian_service",
+      "sector": "water",
+      "technology": null,
+      "cause_family": "industrial_technical",
+      "contributing_factors": [
+        "natural_hazard"
+      ],
+      "cyber_mechanism": null,
+      "summary": "At the end of November 2024, during Storm Bert, Dwr Cymru Welsh Water issued boil-water notices to 28,525 consumers in the South Wales valleys after a structural failure at a treatment works, according to the Drinking Water Inspectorate.",
+      "effect": "The regulator's 2024 Wales report says heavy rainfall during Storm Bert coincided with a structural failure at the treatment works, and boil-water notices were issued to 28,525 consumers in the downstream zone; the advice continued until remedial works were completed. No end date is given.",
+      "effect_specificity": "quantified",
+      "inclusion_basis": 2,
+      "civilian_service_impact": [
+        {
+          "service": "water",
+          "geographic_scope": "local",
+          "affected": {
+            "value": 28525,
+            "unit": "consumers",
+            "qualifier": "exact",
+            "source_says": "boil water notices to 28,525 consumers in the downstream zone"
+          },
+          "duration_text": "advice continued until remedial works were completed (no date stated)",
+          "source_refs": [
+            "s1"
+          ]
+        }
+      ],
+      "attribution": {
+        "status": "NOT_APPLICABLE",
+        "actor": null,
+        "actor_type": null,
+        "basis": [],
+        "as_of": null,
+        "statement": null,
+        "competing": [],
+        "self_claims": [],
+        "source_refs": []
+      },
+      "ai_involvement": {
+        "status": "NONE_REPORTED",
+        "relation": null,
+        "role": null,
+        "as_of": null,
+        "statement": null,
+        "source_refs": []
+      },
+      "dispute": null,
+      "sources": [
+        {
+          "ref": "s1",
+          "url": "https://www.dwi.gov.uk/what-we-do/annual-report/drinking-water-2024/drinking-water-2024-summary-of-the-chief-inspectors-report-for-drinking-water-in-wales/learning-from-events/",
+          "publisher": "Drinking Water Inspectorate",
+          "date": "2025-07",
+          "language": "en",
+          "source_role": "regulator",
+          "medium": "report",
+          "social": null,
+          "supports": [
+            "occurrence",
+            "effect"
+          ],
+          "opened": true,
+          "title_original": "Drinking water 2024 - Summary of the Chief Inspector's report for drinking water in Wales: Learning from events",
+          "title_en": "Drinking water 2024 - Summary of the Chief Inspector's report for drinking water in Wales: Learning from events",
+          "derived_claim": "Regulator's 2024 Wales report: during Storm Bert rainfall a structural failure at a treatment works led to boil-water notices for 28,525 consumers until remedial works were completed.",
+          "origin": "dwi"
+        }
+      ],
+      "episode_id": null,
+      "episode_basis": null,
+      "publication_policy": "standard",
+      "research_pass": "i22-water_health24",
+      "first_published": null,
+      "review": {
+        "reviewed_at": "2026-12-01",
+        "review_status": "blind_reviewed",
+        "roles": {
+          "evidence": "accept",
+          "attribution_source": "accept_with_correction",
+          "safety": "accept_with_correction"
+        },
+        "social_check": "not_applicable",
+        "disposition": "corrected"
+      }
+    },
+    {
       "impact_id": "imp-2024-12-04-cub-electricity-national-grid-collapse",
       "record_kind": "disruption",
       "date": "2024-12-04",
@@ -15429,6 +16134,124 @@
         "disposition": "corrected",
         "lead_normalisation": true,
         "lead_normalisation_at": "2026-11-19"
+      }
+    },
+    {
+      "impact_id": "imp-2024-12-18-gbr-water-treatment-works-restart-failure",
+      "record_kind": "disruption",
+      "date": "2024-12-18",
+      "date_precision": "day",
+      "date_end": "2024-12-31",
+      "country_a3": "GBR",
+      "admin1": {
+        "code": "GB-ENG",
+        "name": "England"
+      },
+      "geographic_precision": "admin1",
+      "domain": "civilian_service",
+      "sector": "water",
+      "technology": null,
+      "cause_family": "industrial_technical",
+      "contributing_factors": [],
+      "cyber_mechanism": null,
+      "summary": "From 18 December 2024 consumers supplied by Southern Water in part of its supply area in England lost supply or had discoloured water after a treatment works failed to restart cleanly following planned work, according to the Drinking Water Inspectorate.",
+      "effect": "The regulator reports that 130,920 consumers experienced loss of supply or discolouration between 18 and 31 December 2024; the works restart produced high turbidity, the network was rezoned and bottled-water stations, deliveries and other alternative supplies were used. The regulator issued a minded-to-enforce letter.",
+      "effect_specificity": "quantified",
+      "inclusion_basis": 2,
+      "civilian_service_impact": [
+        {
+          "service": "water",
+          "geographic_scope": "regional",
+          "affected": {
+            "value": 130920,
+            "unit": "consumers",
+            "qualifier": "exact",
+            "source_says": "130,920 consumers ... experienced loss of supply or discolouration"
+          },
+          "duration_text": "between 18 and 31 December 2024, as the regulator states",
+          "source_refs": [
+            "s1",
+            "s2"
+          ]
+        }
+      ],
+      "attribution": {
+        "status": "NOT_APPLICABLE",
+        "actor": null,
+        "actor_type": null,
+        "basis": [],
+        "as_of": null,
+        "statement": null,
+        "competing": [],
+        "self_claims": [],
+        "source_refs": []
+      },
+      "ai_involvement": {
+        "status": "NONE_REPORTED",
+        "relation": null,
+        "role": null,
+        "as_of": null,
+        "statement": null,
+        "source_refs": []
+      },
+      "dispute": null,
+      "sources": [
+        {
+          "ref": "s1",
+          "url": "https://www.dwi.gov.uk/what-we-do/annual-report/drinking-water-2024/drinking-water-2024-summary-of-the-chief-inspectors-report-for-drinking-water-in-england/water-quality-events/",
+          "publisher": "Drinking Water Inspectorate",
+          "date": "2025-07",
+          "language": "en",
+          "source_role": "regulator",
+          "medium": "report",
+          "social": null,
+          "supports": [
+            "occurrence",
+            "effect"
+          ],
+          "opened": true,
+          "title_original": "Drinking water 2024 - Summary of the Chief Inspector's report for drinking water in England: Water quality events",
+          "title_en": "Drinking water 2024 - Summary of the Chief Inspector's report for drinking water in England: Water quality events",
+          "derived_claim": "Regulator's 2024 England report: 130,920 consumers experienced loss of supply or discolouration between 18 and 31 December 2024 after a works restart produced high turbidity; bottled water stations, deliveries and other alternative supplies used.",
+          "origin": "dwi"
+        },
+        {
+          "ref": "s2",
+          "url": "https://www.dwi.gov.uk/what-we-do/annual-report/drinking-water-2024/drinking-water-2024-summary-of-the-chief-inspectors-report-for-drinking-water-in-england/security-and-emergencies-semd/",
+          "publisher": "Drinking Water Inspectorate",
+          "date": "2025-07",
+          "language": "en",
+          "source_role": "regulator",
+          "medium": "report",
+          "social": null,
+          "supports": [
+            "occurrence",
+            "effect"
+          ],
+          "opened": true,
+          "title_original": "Drinking water 2024 - Summary of the Chief Inspector's report for drinking water in England: Security and Emergencies (SEMD)",
+          "title_en": "Drinking water 2024 - Summary of the Chief Inspector's report for drinking water in England: Security and Emergencies (SEMD)",
+          "derived_claim": "Same report, SEMD section: plant failure on 18 December 2024 led to loss of supply for 130,920 consumers; incident team formed, bottled water stations set up, network rezoned. Same origin as s1.",
+          "origin": "dwi"
+        }
+      ],
+      "episode_id": null,
+      "episode_basis": null,
+      "publication_policy": "standard",
+      "research_pass": "i22-water_health24",
+      "first_published": null,
+      "review": {
+        "reviewed_at": "2026-12-01",
+        "review_status": "blind_reviewed",
+        "roles": {
+          "evidence": "accept_with_correction",
+          "attribution_source": "accept_with_correction",
+          "safety": "accept_with_correction"
+        },
+        "social_check": "not_applicable",
+        "disposition": "corrected",
+        "lead_normalisation": true,
+        "lead_normalisation_at": "2026-12-01"
       }
     },
     {
@@ -16345,6 +17168,104 @@
       }
     },
     {
+      "impact_id": "imp-2025-01-15-gbr-water-power-outage-works-shutdown",
+      "record_kind": "disruption",
+      "date": "2025-01-15",
+      "date_precision": "day",
+      "date_end": null,
+      "country_a3": "GBR",
+      "admin1": {
+        "code": "GB-WLS",
+        "name": "Wales"
+      },
+      "geographic_precision": "admin1",
+      "domain": "civilian_service",
+      "sector": "water",
+      "technology": null,
+      "cause_family": "industrial_technical",
+      "contributing_factors": [],
+      "cyber_mechanism": null,
+      "summary": "On 15 January 2025 a power outage shut down a Dwr Cymru Welsh Water treatment works serving the North Wales coast, and more than 110,000 people lost their water supply for up to seven days, according to the Drinking Water Inspectorate.",
+      "effect": "The regulator's 2025 Wales report says a population of 114,562 people (47,734 properties) was affected and that some lost supply for up to seven days; the works shut down after a power outage and a subsequent leak delayed the restoration of supply. Temporary tanks, bottled water and other alternative supplies were deployed.",
+      "effect_specificity": "quantified",
+      "inclusion_basis": 2,
+      "civilian_service_impact": [
+        {
+          "service": "water",
+          "geographic_scope": "regional",
+          "affected": {
+            "value": 114562,
+            "unit": "people",
+            "qualifier": "exact",
+            "source_says": "a population of 114,562 people, or 47,734 properties"
+          },
+          "duration_text": "loss of supply for up to seven days, as the regulator states",
+          "source_refs": [
+            "s1"
+          ]
+        }
+      ],
+      "attribution": {
+        "status": "NOT_APPLICABLE",
+        "actor": null,
+        "actor_type": null,
+        "basis": [],
+        "as_of": null,
+        "statement": null,
+        "competing": [],
+        "self_claims": [],
+        "source_refs": []
+      },
+      "ai_involvement": {
+        "status": "NONE_REPORTED",
+        "relation": null,
+        "role": null,
+        "as_of": null,
+        "statement": null,
+        "source_refs": []
+      },
+      "dispute": null,
+      "sources": [
+        {
+          "ref": "s1",
+          "url": "https://www.dwi.gov.uk/what-we-do/annual-report/drinking-water-2025/drinking-water-2025-summary-of-the-chief-inspectors-report-for-drinking-water-in-wales/learning-from-events/",
+          "publisher": "Drinking Water Inspectorate",
+          "date": "2026-07",
+          "language": "en",
+          "source_role": "regulator",
+          "medium": "report",
+          "social": null,
+          "supports": [
+            "occurrence",
+            "effect"
+          ],
+          "opened": true,
+          "title_original": "Drinking water 2025 - Summary of the Chief Inspector's report for drinking water in Wales: Learning from events",
+          "title_en": "Drinking water 2025 - Summary of the Chief Inspector's report for drinking water in Wales: Learning from events",
+          "derived_claim": "Regulator's 2025 Wales report: a power outage on 15 January 2025 shut a treatment works down; 114,562 people (47,734 properties) affected, up to seven days without supply.",
+          "origin": "dwi"
+        }
+      ],
+      "episode_id": null,
+      "episode_basis": null,
+      "publication_policy": "standard",
+      "research_pass": "i22-water_health24",
+      "first_published": null,
+      "review": {
+        "reviewed_at": "2026-12-01",
+        "review_status": "blind_reviewed",
+        "roles": {
+          "evidence": "accept",
+          "attribution_source": "accept",
+          "safety": "accept_with_correction"
+        },
+        "social_check": "not_applicable",
+        "disposition": "corrected",
+        "lead_normalisation": true,
+        "lead_normalisation_at": "2026-12-01"
+      }
+    },
+    {
       "impact_id": "imp-2025-01-24-irl-electricity-storm-eowyn-outage",
       "record_kind": "disruption",
       "date": "2025-01-24",
@@ -16494,6 +17415,104 @@
         "disposition": "corrected",
         "lead_normalisation": true,
         "lead_normalisation_at": "2026-11-21"
+      }
+    },
+    {
+      "impact_id": "imp-2025-01-gbr-water-storm-flooding-loss-of-supply",
+      "record_kind": "disruption",
+      "date": "2025-01",
+      "date_precision": "month",
+      "date_end": null,
+      "country_a3": "GBR",
+      "admin1": {
+        "code": "GB-ENG",
+        "name": "England"
+      },
+      "geographic_precision": "admin1",
+      "domain": "civilian_service",
+      "sector": "water",
+      "technology": null,
+      "cause_family": "natural_hazard",
+      "contributing_factors": [
+        "industrial_technical"
+      ],
+      "cyber_mechanism": null,
+      "summary": "In January 2025 about 74,860 consumers in and around Sevenoaks, Kent, England, lost water supply or had low pressure after Storm Eowyn caused flooding and turbidity at a South East Water treatment works and a second works lost power, according to the Drinking Water Inspectorate.",
+      "effect": "The regulator classes it as a serious event: approximately 74,860 consumers experienced loss of supply or low pressure; one works shut down after flooding and elevated turbidity, and the next day a second works lost power. More than 146,000 litres of bottled water were distributed.",
+      "effect_specificity": "quantified",
+      "inclusion_basis": 2,
+      "civilian_service_impact": [
+        {
+          "service": "water",
+          "geographic_scope": "regional",
+          "affected": {
+            "value": 74860,
+            "unit": "consumers",
+            "qualifier": "about",
+            "source_says": "Approximately 74,860 consumers experienced loss of supply or low pressure"
+          },
+          "duration_text": "not stated in the source",
+          "source_refs": [
+            "s1"
+          ]
+        }
+      ],
+      "attribution": {
+        "status": "NOT_APPLICABLE",
+        "actor": null,
+        "actor_type": null,
+        "basis": [],
+        "as_of": null,
+        "statement": null,
+        "competing": [],
+        "self_claims": [],
+        "source_refs": []
+      },
+      "ai_involvement": {
+        "status": "NONE_REPORTED",
+        "relation": null,
+        "role": null,
+        "as_of": null,
+        "statement": null,
+        "source_refs": []
+      },
+      "dispute": null,
+      "sources": [
+        {
+          "ref": "s1",
+          "url": "https://www.dwi.gov.uk/what-we-do/annual-report/drinking-water-2025/drinking-water-2025-summary-of-the-chief-inspectors-report-for-drinking-water-in-england/drinking-water-quality-events/",
+          "publisher": "Drinking Water Inspectorate",
+          "date": "2026-07",
+          "language": "en",
+          "source_role": "regulator",
+          "medium": "report",
+          "social": null,
+          "supports": [
+            "occurrence",
+            "effect"
+          ],
+          "opened": true,
+          "title_original": "Drinking water 2025 - Summary of the Chief Inspector's report for drinking water in England: Drinking water quality events",
+          "title_en": "Drinking water 2025 - Summary of the Chief Inspector's report for drinking water in England: Drinking water quality events",
+          "derived_claim": "Regulator's 2025 England report, 'Serious events' ('South East Water - Sevenoaks loss of supplies'): January 2025, approximately 74,860 consumers lost supply or had low pressure; triggered by Storm Eowyn; over 146,000 litres of bottled water distributed.",
+          "origin": "dwi"
+        }
+      ],
+      "episode_id": null,
+      "episode_basis": null,
+      "publication_policy": "standard",
+      "research_pass": "i22-water_health24",
+      "first_published": null,
+      "review": {
+        "reviewed_at": "2026-12-01",
+        "review_status": "blind_reviewed",
+        "roles": {
+          "evidence": "accept",
+          "attribution_source": "accept",
+          "safety": "accept_with_correction"
+        },
+        "social_check": "not_applicable",
+        "disposition": "corrected"
       }
     },
     {
@@ -21939,6 +22958,158 @@
       }
     },
     {
+      "impact_id": "imp-2025-11-29-gbr-water-treatment-works-quality-loss-of-supply",
+      "record_kind": "disruption",
+      "date": "2025-11-29",
+      "date_precision": "day",
+      "date_end": null,
+      "country_a3": "GBR",
+      "admin1": {
+        "code": "GB-ENG",
+        "name": "England"
+      },
+      "geographic_precision": "admin1",
+      "domain": "civilian_service",
+      "sector": "water",
+      "technology": null,
+      "cause_family": "industrial_technical",
+      "contributing_factors": [],
+      "cyber_mechanism": null,
+      "summary": "From 29 November 2025 a water quality failure at a South East Water treatment works led to a prolonged loss of supply and then a boil-water notice for consumers in the Tunbridge Wells area of Kent, England.",
+      "effect": "The regulator reports up to 60,170 consumers affected by a prolonged loss of supply and a boil-water notice, with bottled-water provision falling short of the minimum in the first five days. Trade press reports more than 24,000 households and businesses affected, a major incident declared, and the boil notice later lifted.",
+      "effect_specificity": "quantified",
+      "inclusion_basis": 2,
+      "civilian_service_impact": [
+        {
+          "service": "water",
+          "geographic_scope": "local",
+          "affected": {
+            "value": 60170,
+            "unit": "consumers",
+            "qualifier": "at_most",
+            "source_says": "affecting up to 60,170 consumers"
+          },
+          "duration_text": "prolonged loss of supply from 29 November 2025, then a boil-water notice; LocalGov reported on 12 December 2025 that the notice had been lifted",
+          "source_refs": [
+            "s1",
+            "s3"
+          ]
+        }
+      ],
+      "attribution": {
+        "status": "NOT_APPLICABLE",
+        "actor": null,
+        "actor_type": null,
+        "basis": [],
+        "as_of": null,
+        "statement": null,
+        "competing": [],
+        "self_claims": [],
+        "source_refs": []
+      },
+      "ai_involvement": {
+        "status": "NONE_REPORTED",
+        "relation": null,
+        "role": null,
+        "as_of": null,
+        "statement": null,
+        "source_refs": []
+      },
+      "dispute": null,
+      "sources": [
+        {
+          "ref": "s1",
+          "url": "https://www.dwi.gov.uk/what-we-do/annual-report/drinking-water-2025/drinking-water-2025-summary-of-the-chief-inspectors-report-for-drinking-water-in-england/drinking-water-quality-events/",
+          "publisher": "Drinking Water Inspectorate",
+          "date": "2026-07",
+          "language": "en",
+          "source_role": "regulator",
+          "medium": "report",
+          "social": null,
+          "supports": [
+            "occurrence",
+            "effect"
+          ],
+          "opened": true,
+          "title_original": "Drinking water 2025 - Summary of the Chief Inspector's report for drinking water in England: Drinking water quality events",
+          "title_en": "Drinking water 2025 - Summary of the Chief Inspector's report for drinking water in England: Drinking water quality events",
+          "derived_claim": "Regulator's 2025 England report (South East Water loss of supply and boil water notice): on 29 November 2025 a major supply and quality event affected up to 60,170 consumers with a prolonged loss of supply and a boil-water notice.",
+          "origin": "dwi"
+        },
+        {
+          "ref": "s2",
+          "url": "https://www.dwi.gov.uk/4-december-2025-drinking-water-inspectorate-investigating-south-east-water-incident/",
+          "publisher": "Drinking Water Inspectorate",
+          "date": "2025-12-04",
+          "language": "en",
+          "source_role": "regulator",
+          "medium": "web",
+          "social": null,
+          "supports": [
+            "occurrence"
+          ],
+          "opened": true,
+          "title_original": "4 December 2025 - Drinking Water Inspectorate investigating South East Water loss of supply incident",
+          "title_en": "4 December 2025 - Drinking Water Inspectorate investigating South East Water loss of supply incident",
+          "derived_claim": "Regulator statement of 4 December 2025: aware of an event affecting supplies in the Pembury and Tunbridge Wells area; company has issued a boil-water notice; full investigation opened. Same origin as s1.",
+          "origin": "dwi"
+        },
+        {
+          "ref": "s3",
+          "url": "https://www.localgov.co.uk/Tunbridge-Wells-water-safe-again-following-outage-uproar/63586",
+          "publisher": "LocalGov",
+          "date": "2025-12-12",
+          "language": "en",
+          "source_role": "specialist_media",
+          "medium": "web",
+          "social": null,
+          "supports": [
+            "occurrence",
+            "effect"
+          ],
+          "opened": true,
+          "title_original": "Tunbridge Wells water safe again following outage uproar",
+          "title_en": "Tunbridge Wells water safe again following outage uproar",
+          "derived_claim": "Trade outlet, 12 December 2025: more than 24,000 households and businesses affected from 29 November; outage declared a major incident (declaring body not named); boil notice lifted.",
+          "origin": "localgov"
+        },
+        {
+          "ref": "s4",
+          "url": "https://tunbridgewells.gov.uk/news/2025/december/water-outage-declared-major-incident",
+          "publisher": "Tunbridge Wells Borough Council",
+          "date": "2025-12",
+          "language": "en",
+          "source_role": "government",
+          "medium": "web",
+          "social": null,
+          "supports": [
+            "occurrence"
+          ],
+          "opened": false,
+          "title_original": "Water outage declared major incident",
+          "title_en": "Water outage declared major incident",
+          "derived_claim": "Council news item on a major-incident declaration (HTTP 403 to the fetcher; not opened). Not used for any figure.",
+          "origin": "tunbridge-wells-bc"
+        }
+      ],
+      "episode_id": null,
+      "episode_basis": null,
+      "publication_policy": "standard",
+      "research_pass": "i22-water_health24",
+      "first_published": null,
+      "review": {
+        "reviewed_at": "2026-12-01",
+        "review_status": "blind_reviewed",
+        "roles": {
+          "evidence": "accept",
+          "attribution_source": "accept",
+          "safety": "accept_with_correction"
+        },
+        "social_check": "not_applicable",
+        "disposition": "corrected"
+      }
+    },
+    {
       "impact_id": "imp-2025-11-29-irn-electricity-hydro-plant-halt-drought",
       "record_kind": "disruption",
       "date": "2025-11-29",
@@ -23736,6 +24907,124 @@
         "disposition": "corrected",
         "lead_normalisation": true,
         "lead_normalisation_at": "2026-11-19"
+      }
+    },
+    {
+      "impact_id": "imp-2026-01-gbr-water-freeze-thaw-bursts-loss-of-supply",
+      "record_kind": "disruption",
+      "date": "2026-01",
+      "date_precision": "month",
+      "date_end": null,
+      "country_a3": "GBR",
+      "admin1": {
+        "code": "GB-ENG",
+        "name": "England"
+      },
+      "geographic_precision": "admin1",
+      "domain": "civilian_service",
+      "sector": "water",
+      "technology": null,
+      "cause_family": "natural_hazard",
+      "contributing_factors": [
+        "industrial_technical"
+      ],
+      "cyber_mechanism": null,
+      "summary": "In January 2026 South East Water customers across Kent and Sussex, England, lost water supply for days after cold weather; the company blamed burst pipes and power cuts caused by Storm Goretti, as reported in the press, and the Environment Secretary raised the company's performance with the regulator Ofwat.",
+      "effect": "The government said more than 30,000 homes across Sussex and Kent had been affected and that the outage was still affecting 6,500 properties on 14 January 2026, with some customers a week without water. Radio news reported 25,000 properties without supply on 13 January, the fourth day of interruptions, with bottled-water sites open.",
+      "effect_specificity": "quantified",
+      "inclusion_basis": 2,
+      "civilian_service_impact": [
+        {
+          "service": "water",
+          "geographic_scope": "regional",
+          "affected": {
+            "value": 30000,
+            "unit": "homes",
+            "qualifier": "at_least",
+            "source_says": "More than 30,000 homes across Sussex and Kent have been affected"
+          },
+          "duration_text": "interruptions in their fourth day on 13 January 2026; 6,500 properties still affected on 14 January 2026; some customers a week without water",
+          "source_refs": [
+            "s1",
+            "s2"
+          ]
+        }
+      ],
+      "attribution": {
+        "status": "NOT_APPLICABLE",
+        "actor": null,
+        "actor_type": null,
+        "basis": [],
+        "as_of": null,
+        "statement": null,
+        "competing": [],
+        "self_claims": [],
+        "source_refs": []
+      },
+      "ai_involvement": {
+        "status": "NONE_REPORTED",
+        "relation": null,
+        "role": null,
+        "as_of": null,
+        "statement": null,
+        "source_refs": []
+      },
+      "dispute": null,
+      "sources": [
+        {
+          "ref": "s1",
+          "url": "https://www.gov.uk/government/news/emma-reynolds-raises-south-east-water-concerns-with-ofwat",
+          "publisher": "Department for Environment, Food & Rural Affairs (GOV.UK)",
+          "date": "2026-01-14",
+          "language": "en",
+          "source_role": "government",
+          "medium": "web",
+          "social": null,
+          "supports": [
+            "occurrence",
+            "effect"
+          ],
+          "opened": true,
+          "title_original": "Emma Reynolds raises South East Water concerns with Ofwat",
+          "title_en": "Emma Reynolds raises South East Water concerns with Ofwat",
+          "derived_claim": "Government press release, 14 January 2026: more than 30,000 homes across Sussex and Kent affected; 6,500 properties still affected; Tunbridge Wells and East Grinstead heavily impacted for over a week; Ofwat asked to examine licence compliance. States no cause.",
+          "origin": "defra"
+        },
+        {
+          "ref": "s2",
+          "url": "https://www.hellorayo.co.uk/downtown/uk/news/kent-sussex-water-outages-25000-regulator-concern",
+          "publisher": "Downtown Radio (Rayo)",
+          "date": "2026-01-13",
+          "language": "en",
+          "source_role": "media",
+          "medium": "web",
+          "social": null,
+          "supports": [
+            "occurrence",
+            "effect"
+          ],
+          "opened": true,
+          "title_original": "25,000 homes still without water in Kent and Sussex as regulator raises concerns",
+          "title_en": "25,000 homes still without water in Kent and Sussex as regulator raises concerns",
+          "derived_claim": "Radio news, 13 January 2026: 25,000 properties without water per the company, fourth day of interruptions; company blamed burst pipes and power cuts linked to Storm Goretti after cold weather; Ofwat concerned.",
+          "origin": "rayo"
+        }
+      ],
+      "episode_id": null,
+      "episode_basis": null,
+      "publication_policy": "standard",
+      "research_pass": "i22-water_health24",
+      "first_published": null,
+      "review": {
+        "reviewed_at": "2026-12-01",
+        "review_status": "blind_reviewed",
+        "roles": {
+          "evidence": "accept_with_correction",
+          "attribution_source": "accept_with_correction",
+          "safety": "accept_with_correction"
+        },
+        "social_check": "not_applicable",
+        "disposition": "corrected"
       }
     },
     {

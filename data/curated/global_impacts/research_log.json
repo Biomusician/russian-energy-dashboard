@@ -296,6 +296,136 @@
       "limitation": "EVN pages and Vietnamese-language sources not reached; the 2023 northern power shortage and Typhoon Yagi outages (Sept 2024) not sourced."
     },
     {
+      "lane": "cert_asia24",
+      "scope": "impacts",
+      "research_pass": "i22-cert_asia24",
+      "family": "CERT-In advisories (CIAD series)",
+      "method": "Every advisory listing page for 2022-2026 read by title through the site's own paging.",
+      "window": "2022-01-14 to 2026-11-20",
+      "status": "done (read by title)",
+      "limitation": "Advisories name no victim; no title names an Indian service disruption. Vulnerability notes were not read."
+    },
+    {
+      "lane": "cert_asia24",
+      "scope": "impacts",
+      "research_pass": "i22-cert_asia24",
+      "family": "CSA Singapore alerts and advisories, press releases",
+      "method": "The full alerts, advisories and press-release archives read by title; five items opened.",
+      "window": "2022-01 to 2026-11",
+      "status": "done (read by title)",
+      "limitation": "No item names a disruption of a Singapore essential service."
+    },
+    {
+      "lane": "cert_asia24",
+      "scope": "impacts",
+      "research_pass": "i22-cert_asia24",
+      "family": "Corroboration of CERT-named events (press, discovery aids)",
+      "method": "Pages linked from a CERT digest item opened; an encyclopedia used for discovery only.",
+      "window": "2022-10, 2023-09",
+      "status": "done",
+      "limitation": "A government's own social-media statement could not be opened without a login."
+    },
+    {
+      "lane": "cert_asia24",
+      "scope": "impacts",
+      "research_pass": "i22-cert_asia24",
+      "family": "JPCERT/CC alerts (chuui kanki)",
+      "method": "direct fetch of the year indexes /at/2022.html to /at/2026.html",
+      "window": "2022-01 to 2026-11",
+      "status": "done (read by title)",
+      "limitation": "All titles are product vulnerabilities, patch rounds or unnamed campaigns. AT-2026-0030 names no organisation and describes information leakage, not a service disruption. Quarterly incident-handling reports (/ir/) are aggregate statistics and were not enumerated."
+    },
+    {
+      "lane": "cert_asia24",
+      "scope": "impacts",
+      "research_pass": "i22-cert_asia24",
+      "family": "KrCERT/CC (KISA boho.or.kr) security notices (boan gongji)",
+      "method": "Every security-notice listing page back to January 2022 read by title; one item opened.",
+      "window": "2022-01 to 2026-12-01",
+      "status": "done (read by title)",
+      "limitation": "Notices are patch advisories, phishing warnings and hardening calls; real events appear only as phishing lures, and none names a disruption not already published. Press releases and quarterly reports were not enumerated."
+    },
+    {
+      "lane": "cert_asia24",
+      "scope": "impacts",
+      "research_pass": "i22-cert_asia24",
+      "family": "TWCERT/CC news and announcements",
+      "method": "Every news and announcement listing page read by title; one item opened.",
+      "window": "2022-01 to 2026-11",
+      "status": "done (read by title)",
+      "limitation": "The news digest relays international press; items naming real disruptions were checked against the published corpus. Vulnerability-alert sections were not read."
+    },
+    {
+      "lane": "cert_mideast24",
+      "scope": "impacts",
+      "research_pass": "i22-cert_mideast24",
+      "family": "Algeria national CERT",
+      "method": "Fallback query 6; direct resolution of plausible domains (cert.dz, dz-cert.dz); article on the new sectoral telecom CERT opened.",
+      "window": "none",
+      "status": "no public archive found",
+      "limitation": "A presidential decree of 7 Jan 2026 requiring incident notification was seen in search output only, not opened."
+    },
+    {
+      "lane": "cert_mideast24",
+      "scope": "impacts",
+      "research_pass": "i22-cert_mideast24",
+      "family": "EG-CERT (Egypt) news and advisories",
+      "method": "News listing pages 1-9 and advisory pages 1-2 read; one fallback search.",
+      "window": "2022-01-01 to 2025-11-06 (newest item on the site)",
+      "status": "done",
+      "limitation": "No Egyptian incident is published. The Arabic listing was not enumerated separately; the alerts section (vendor patch notices) was not enumerated."
+    },
+    {
+      "lane": "cert_mideast24",
+      "scope": "impacts",
+      "research_pass": "i22-cert_mideast24",
+      "family": "Jordan NCSC news and quarterly Cyber Threat Situational Reports",
+      "method": "Home page and the first page of the report list read; the three 2026 quarterly reports searched by keyword in Arabic.",
+      "window": "Q1-Q3 2026 read; Q2 2024-Q4 2025 listed but not read",
+      "status": "partial",
+      "limitation": "The reports are statistical, naming no victim, service, duration or scale. Reports from Q2 2024 to Q4 2025 were listed but not read; the second list page was not reached."
+    },
+    {
+      "lane": "cert_mideast24",
+      "scope": "impacts",
+      "research_pass": "i22-cert_mideast24",
+      "family": "Lebanon national CERT",
+      "method": "Direct resolution of plausible official domains (cert.gov.lb, www.cert.gov.lb, www.lebcert.gov.lb); no search allotted.",
+      "window": "none",
+      "status": "no public archive found",
+      "limitation": "Absence of a found archive is not evidence that no incident occurred."
+    },
+    {
+      "lane": "cert_mideast24",
+      "scope": "impacts",
+      "research_pass": "i22-cert_mideast24",
+      "family": "Morocco DGSSI / maCERT bulletins and news",
+      "method": "Direct read of the bulletin and news listing.",
+      "window": "2022-2026",
+      "status": "done (listing)",
+      "limitation": "The bulletin archive beyond the newest 30 items was not paged; no listed item describes a service disruption."
+    },
+    {
+      "lane": "cert_mideast24",
+      "scope": "impacts",
+      "research_pass": "i22-cert_mideast24",
+      "family": "Tunisia ANCS / tunCERT alerts, statistics and activity reports",
+      "method": "Direct fetch of ancs.tn home, alerts list, statistics page (2025) and reports list; 2023 activity report PDF downloaded and text-searched.",
+      "window": "2022-2026",
+      "status": "done (listing); partial (reports)",
+      "limitation": "2024 activity report and statistics pages for 2023, 2024 and H1 2026 not opened; the 2022 annual report download timed out. Much of the Arabic text in the 2023 PDF extracts as garbled glyphs. No named incident found in what was read."
+    },
+    {
+      "lane": "cert_mideast24",
+      "scope": "impacts",
+      "research_pass": "i22-cert_mideast24",
+      "family": "USOM (Turkey) announcements",
+      "method": "Direct reads of the announcement pages; the successor site and an archived copy were tried; one fallback search.",
+      "window": "none",
+      "status": "blocked",
+      "limitation": "Under the Cyber Security Law of 12 March 2025 bulletins moved to a successor site, which refused automated requests; the 2022-2026 bulletin archive was not read."
+    },
+    {
       "lane": "eurasia",
       "scope": "impacts",
       "research_pass": "i22-eurasia",
@@ -1176,6 +1306,36 @@
       "limitation": "The February 2024 release on Iranian officials linked to water-controller intrusions was not opened (left to the water research)."
     },
     {
+      "lane": "na_cyber24",
+      "scope": "impacts",
+      "research_pass": "i22-na_cyber24",
+      "family": "(a) DOE Form OE-417 annual summaries",
+      "method": "The 2022-2025 annual summary files were read in full and every row coded as cyber was reviewed.",
+      "window": "2022-01-01 to 2025-12-31",
+      "status": "done (complete for the published files)",
+      "limitation": "Rows carry no narrative and, for 2024-2025, no entity name; coding is the reporting entity's own and is inconsistent in the 2024 and 2025 files. No 2026 file had been published by 1 December 2026."
+    },
+    {
+      "lane": "na_cyber24",
+      "scope": "impacts",
+      "research_pass": "i22-na_cyber24",
+      "family": "(b) SEC Form 8-K Item 1.05 (and adjacent cyber 8-Ks) by energy/utility/water filers",
+      "method": "Two web searches, then the SEC's own full-text search for Item 1.05 and cybersecurity-incident wording, filtered by filing item and by energy, utility and water industry codes; each matching filing opened.",
+      "window": "2023-12-18 (Item 1.05 effective) to 2026-12-01",
+      "status": "done for Item 1.05; partial for other cyber 8-K filings",
+      "limitation": "The full-text search caps results per query, so filings outside the Item 1.05 universe are a partial reading."
+    },
+    {
+      "lane": "na_cyber24",
+      "scope": "impacts",
+      "research_pass": "i22-na_cyber24",
+      "family": "(c) State utility commissions",
+      "method": "None in this pass.",
+      "window": "n/a",
+      "status": "not started",
+      "limitation": "Outside this pass's declared scope."
+    },
+    {
       "lane": "oceania",
       "scope": "impacts",
       "research_pass": "i22-oceania",
@@ -1594,6 +1754,66 @@
       "window": "2022-2026",
       "status": "partly done",
       "limitation": "apnews.com, reuters.com, bbc.co.uk, theguardian.com and web.archive.org refused automated requests; npr.org timed out (text.npr.org worked). About half of the reconstructed addresses missed (404), so coverage follows the addresses that could be reconstructed, not what exists."
+    },
+    {
+      "lane": "water_health24",
+      "scope": "impacts",
+      "research_pass": "i22-water_health24",
+      "family": "AHA cybersecurity advisories",
+      "method": "direct fetch of aha.org/cybersecurity",
+      "window": "2026",
+      "status": "partial; nothing to file",
+      "limitation": "Listings shown are H-ISAC bulletins and warnings: a data breach, campaigns and a vendor outage with no stated health-service disruption. The cyber-threat-intelligence archive and news archive (2024-2025) were not paged."
+    },
+    {
+      "lane": "water_health24",
+      "scope": "impacts",
+      "research_pass": "i22-water_health24",
+      "family": "Corroboration: UK government, operators and press",
+      "method": "GOV.UK site search and direct fetch; operator and press pages found by the three searches",
+      "window": "2024-2026",
+      "status": "done for the records filed",
+      "limitation": "Blocked or unreadable: southernwater.co.uk (403), southeastwater.co.uk pages (404 or empty render), tunbridgewells.gov.uk (403), ofwat.gov.uk (403), expressandstar.com (403), portsmouth.co.uk (403), itv.com (timeout), inkl.com (403)."
+    },
+    {
+      "lane": "water_health24",
+      "scope": "impacts",
+      "research_pass": "i22-water_health24",
+      "family": "HHS HC3 alerts and analyst notes",
+      "method": "direct fetch of the HC3 products index",
+      "window": "2022-2025",
+      "status": "blocked",
+      "limitation": "hhs.gov returned HTTP 403, as in iteration 22."
+    },
+    {
+      "lane": "water_health24",
+      "scope": "impacts",
+      "research_pass": "i22-water_health24",
+      "family": "UK Drinking Water Inspectorate Chief Inspector reports",
+      "method": "The annual-report index and each year's section pages read; the 2022 England report read in full.",
+      "window": "2022-2025 reports (events 2022-2025)",
+      "status": "mostly done",
+      "limitation": "The 2023 England report exceeded the fetch limit and was not read; the 2023 and 2022 Wales reports, the 2022 quarterly reports and the Annex C tables were not read; the July-December 2024 interim report did not render. The site's search returns nothing, so single event reports could not be found by name. Events below the inclusion threshold or without a stated scale were not filed."
+    },
+    {
+      "lane": "water_health24",
+      "scope": "impacts",
+      "research_pass": "i22-water_health24",
+      "family": "US EPA water-sector cyber pages and enforcement alerts",
+      "method": "Direct reads of the water-sector cybersecurity page and the May 2024 enforcement alert.",
+      "window": "2024-2026",
+      "status": "done; nothing to file",
+      "limitation": "Neither page names a disruption at a specific system. The cybersecurity response sub-page was not opened."
+    },
+    {
+      "lane": "water_health24",
+      "scope": "impacts",
+      "research_pass": "i22-water_health24",
+      "family": "WaterISAC public pages",
+      "method": "direct fetch of home page, resources listing (page 1) and one TLP:CLEAR executive summary",
+      "window": "Nov 2026 only",
+      "status": "done for public content seen; nothing to file",
+      "limitation": "Public items are advisory roundups and fact sheets naming no utility or disruption. Member-reported incidents are TLP:AMBER and members-only: NOT OPENED. Older listing pages not paged."
     }
   ],
   "regions_worked": [
@@ -1616,7 +1836,7 @@
     "Coverage of kinetic attacks and sabotage is thin: few such records are published, only a handful for Ukraine's power system since 2022, and none from the 2026 Gulf conflict, whose attack records, where published, are on the country systems' own pages. The corpus is not a record of attacks.",
     "Outages of single generating assets appear only where a research pass happened to find them; no systematic source for them was searched, so those records are a sample, not a list."
   ],
-  "latest_research_date": "2026-11-19",
+  "latest_research_date": "2026-12-01",
   "lead_holds": {
     "held": 30,
     "duplicates_across_lanes": 8,
