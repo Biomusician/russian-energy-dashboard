@@ -1,0 +1,161 @@
+name: Link health
+
+# Re-checks every published citation's link once a week and commits the three PUBLIC link-health
+# files when they changed (directive §19, iteration 24).
+#
+# WHY THIS IS NOT PART OF refresh.yml. A media link that fails today says nothing about the record,
+# so a link check must never be able to stop publication, and it is slow (one request per address,
+# a pause between two requests to one host) and talks to hundreds of third-party sites. The daily
+# refresh gates its commit on its test suite; putting a thousand outbound requests in front of that
+# gate would add a whole new way to freeze the dataset. This workflow runs on its own schedule, in
+# its own concurrency group, and refresh.yml neither calls it nor waits for it.
+#
+# WHAT IT MAY CHANGE. Only these three files, and only by re-running scripts/check_source_links.py:
+#   data/curated/systems/source_link_health.json    country systems
+#   data/curated/global_impacts/link_health.json    impact layer and regional context
+#   data/curated/theatre_link_health.json           theatre
+# It never deletes or edits a record, and it never commits data/candidates/ (gitignored, and the
+# commit step stages the three paths by name and refuses anything else staged).
+#
+# WHAT IS LOST ON A RUNNER. The checker also writes LOCAL result files under data/candidates/ (per
+# address: the page's title, a hash of its body, the final address, the impact layer's
+# redirect-safety findings). On a runner they are written and then thrown away with the machine.
+# Consequences, all accepted:
+#   * No `changed_content` detection across runs: it needs the previous run's page hash, which
+#     lives only in the local file. Every scheduled run is a "first run" in that respect.
+#   * `--retry-errors` and `--states-only` are meaningless here; every run asks every address once.
+#   * page_stated_dates survive, because the country checker merges them from the PUBLIC file it
+#     rewrites (a date recorded by an earlier run is kept). That file is the carrier.
+#   * The country file's final_addresses are recomputed from this run's redirects only, so an
+#     entry kept solely from an earlier local run (a short link the import already replaced) drops.
+#   * The impact layer's redirect-safety findings are reported here as a COUNT only (job summary);
+#     an analyst re-runs `check_source_links.py --impacts` locally to read them. A public run log
+#     is not the place to name a citation whose address may leak a place or facility.
+#
+# DOES THE COMMIT TRIGGER A REBUILD OR DEPLOY? A link state does reach readers: the build attaches
+# each citation's state from these files (build_systems.attach_link_states, the impact build's
+# link_check). But nothing here runs the build. Vercel redeploys on the push, but it builds only the
+# frontend from the committed payload, which this workflow does not touch, so that deploy serves
+# the same data. The new states reach the served payload at the NEXT daily refresh, which rebuilds
+# from data/curated/. That is deliberate: this workflow stays outside the publication path, and the
+# cron below runs a few hours before the refresh so the gap is short. Two consequences:
+#   * Between this commit and that refresh the committed curated states differ from the committed
+#     payload; tests/test_iteration21_country.py's served-equals-curated check fails on a human push
+#     made in that window. The refresh then makes them agree again.
+#   * Pushes made with the default GITHUB_TOKEN start no other workflow, so ci.yml does not run on
+#     this commit. The validate step below runs the build's own link-health checks instead, which are
+#     the part of the refresh gate this commit could break.
+# If the owner wants the states served the same day, the alternative is to dispatch refresh.yml at
+# the end of this job (workflow_dispatch is exempt from the GITHUB_TOKEN rule; it needs
+# `actions: write`). Not done: it is an owner decision (open question, iteration 24).
+
+on:
+  schedule:
+    # Mondays 01:40 UTC: weekly, off the hour (scheduled runs cluster on the hour and get queued),
+    # and ahead of the daily refresh at 05:20 so the new states are served the same morning.
+    - cron: "40 1 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: link-health
+  cancel-in-progress: false
+
+permissions:
+  # Push the commit, with the default GITHUB_TOKEN that actions/checkout persists, exactly as
+  # refresh.yml does. Nothing else.
+  contents: write
+
+jobs:
+  link-health:
+    runs-on: ubuntu-latest
+    # About 1,050 addresses at most one request each, three seconds apart per host, 25-second
+    # timeout. Typically well under an hour; the limit only stops a hung run.
+    timeout-minutes: 180
+    env:
+      # The checker's per-run request cap (one invocation per corpus). A runaway guard, not a
+      # sample size: the preflight step refuses to start if any corpus has more addresses than
+      # this, because a capped run drops the states of the addresses it did not reach. Sized above
+      # the largest corpus (the impact layer, about 610 addresses in iteration 24).
+      EDM_LINK_MAX_REQUESTS: "900"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      # The impact run's redirect-safety scan reads the Natural Earth region files the build
+      # caches in data/raw. Restore the refresh's cache READ-ONLY so this run neither cold-fetches
+      # them when a cache exists nor writes cache entries of its own. On a miss the pipeline
+      # fetches them itself, as the refresh does.
+      - name: Restore the source cache (read-only)
+        uses: actions/cache/restore@v4
+        with:
+          path: data/raw
+          key: sources-${{ github.run_id }}
+          restore-keys: sources-
+
+      - name: Preflight (every corpus fits the request cap)
+        run: python scripts/link_health_guard.py preflight
+
+      # The checker is polite by construction: one GET per address, at least three seconds between
+      # two requests to one host, a host that refuses once is not asked again in the run, no retry
+      # after a refusal, no login, no cookie, a User-Agent naming the project and nobody.
+      - name: Check country-system citations
+        run: python scripts/check_source_links.py
+
+      - name: Check impact-layer and regional-context citations
+        run: python scripts/check_source_links.py --impacts
+
+      - name: Check theatre citations
+        run: python scripts/check_source_links.py --theatre
+
+      # The daily build refuses a link-health file that names a citation no published record carries,
+      # and the impact build refuses an attack record whose short or redirecting citation is no
+      # longer `reachable`. Committing either would stop the daily publication, so check with the
+      # build's own functions (including the impact build's whole gate) and commit nothing on a
+      # failure. The run goes red; an analyst replaces the citation; publication never waits.
+      - name: Validate the public files
+        run: python scripts/link_health_guard.py validate
+
+      - name: Commit the link-health files if they changed
+        run: |
+          git config user.name  "dataset-refresh[bot]"
+          git config user.email "dataset-refresh[bot]@users.noreply.github.com"
+          git add -- data/curated/systems/source_link_health.json data/curated/global_impacts/link_health.json data/curated/theatre_link_health.json
+          if git diff --cached --quiet; then
+            echo "No link-health change; nothing to commit."
+            exit 0
+          fi
+          # Belt and braces: the checkout was clean and only three paths were added, but a commit
+          # from this job must never carry anything else.
+          extra=$(git diff --cached --name-only | grep -v -x -F \
+            -e data/curated/systems/source_link_health.json \
+            -e data/curated/global_impacts/link_health.json \
+            -e data/curated/theatre_link_health.json || true)
+          if [ -n "$extra" ]; then
+            echo "::error::Refusing to commit files other than the three link-health files."
+            exit 1
+          fi
+          git commit -m "data: link health re-checked $(date -u +%Y-%m-%d)"
+          # A push rejected because main moved: rebase and push again, the way refresh.yml does,
+          # but never resolve a conflict automatically (a conflict means someone else committed
+          # link health meanwhile; theirs stands and this run fails loudly) and re-validate after
+          # every rebase, because the commits that landed may have withdrawn a record.
+          for attempt in 1 2 3; do
+            if git push; then exit 0; fi
+            echo "push rejected (attempt ${attempt}); rebasing onto origin/${GITHUB_REF_NAME}"
+            if ! git pull --rebase origin "${GITHUB_REF_NAME}"; then
+              git rebase --abort || true
+              echo "::error::The link-health files conflict with a newer commit; not pushed."
+              exit 1
+            fi
+            python scripts/link_health_guard.py validate
+          done
+          echo "::error::Could not push the link-health commit after three attempts."
+          exit 1
+
+      # States and dates only: no address, no record id.
+      - name: Summary
+        if: always()
+        run: python scripts/link_health_guard.py summary --impact-summary data/candidates/impacts22/link_check_summary.json >> "$GITHUB_STEP_SUMMARY"
