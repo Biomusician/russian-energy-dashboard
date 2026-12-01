@@ -469,6 +469,10 @@ export interface Snapshot {
   recovery_horizon_sensitivity?: {
     parameter: string;
     declared_refinery_horizon_days: number;
+    /** Iteration 24 (UX-10): the half-life the decay applies for that horizon, and the share left at
+     *  the horizon. Absent from older builds; the reader text then names no half-life figure. */
+    declared_refinery_half_life_days?: number;
+    reconstitution_residual?: number;
     declared_esdi: number;
     sweep: { scale: number; refinery_horizon_days: number; esdi: number }[];
     esdi_range: [number, number];

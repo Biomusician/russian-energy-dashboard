@@ -74,15 +74,29 @@ def _comparison(lo, hi, snapshot):
             "The horizon assumption shipped no sensitivity at all until iteration 13.")
 
 
+def _half_life(horizon_days):
+    """The decay half-life the index actually applies for a horizon (recovery.effective_half_life).
+
+    Served beside the horizon because the horizon alone reads as a repair time: "150 days for a
+    refinery" was taken for "recovers in 150 days" or for the half-life itself (iteration 24,
+    UX-10). The decay is 0.5 ** (days / half_life); the horizon is where only the residual is left."""
+    return round(horizon_days / recovery.FACTOR, 1)
+
+
 def build(build_index, build_kwargs, snapshot):
     rows = sweep(build_index, build_kwargs)
     declared = [r for r in rows if r["scale"] == 1.0][0]
     lo, hi = min(r["esdi"] for r in rows), max(r["esdi"] for r in rows)
     kinds = ((snapshot.get("recovery_stats") or {}).get("evidence_kind_counts")
              or (snapshot.get("recovery_stats") or {}).get("by_kind") or {})
+    horizon = declared["refinery_horizon_days"]
+    half_life = _half_life(horizon)
+    residual = recovery.RESIDUAL
     return {
         "parameter": "recovery.sector_fallback_horizon_days",
-        "declared_refinery_horizon_days": declared["refinery_horizon_days"],
+        "declared_refinery_horizon_days": horizon,
+        "declared_refinery_half_life_days": half_life,
+        "reconstitution_residual": residual,
         "declared_esdi": declared["esdi"],
         "sweep": rows,
         "esdi_range": [lo, hi],
@@ -90,6 +104,8 @@ def build(build_index, build_kwargs, snapshot):
         "note": (
             "The modelled reconstitution horizon is an ASSUMPTION, not an observation: no "
             "source says a struck refinery is substantially restored after this many days. "
+            f"The index applies it as a half-life: a refinery's contribution halves every "
+            f"{half_life:g} days, so {residual:.0%} of it is left after the {horizon:g}-day horizon. "
             "Almost the whole headline decays on it, because observed and estimated recovery "
             "evidence covers only a handful of facilities. Halving and doubling the horizons "
             f"moves the headline between {lo} and {hi} against a declared {declared['esdi']}. "

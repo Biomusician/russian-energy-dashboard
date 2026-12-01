@@ -146,7 +146,7 @@ const HELP_ALIASES: Partial<Record<HelpAnchor, string[]>> = {
   withheld: ["coordinates", "targeting", "exact location", "safeguards", "not published"],
   exports: ["export", "csv", "download", "print", "pdf", "png", "image", "share", "caveats"],
   "do-not-infer": ["ranking", "rank", "ranked", "risk", "resilience", "percentage", "capacity lost"],
-  recovery: ["restoration", "repair", "restart", "modelled recovery"],
+  recovery: ["restoration", "repair", "restart", "modelled recovery", "recovery horizon", "half-life"],
 };
 
 /** One option per Help section and addressable subsection: it opens that section. */

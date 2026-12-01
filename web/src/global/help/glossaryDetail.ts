@@ -128,6 +128,9 @@ export const GLOSSARY_DETAIL: Record<string, GlossaryDetail> = {
   "recovery-evidence": {
     detail: "The kind travels with every figure and the three are never merged. Modelled recovery is used only in the indexed area; the country systems show reported restorations and labelled estimates only. “No restoration report by the cut-off” is not “known to be still offline”, and a reported restart is not full recovery.",
   },
+  "recovery-horizon": {
+    detail: "Almost all of the index fades on modelled horizons, because very few disruptions have a published restoration report. That is the largest assumption in the number: the Help section on the index shows the horizon and half-life this build uses, and how far the headline moves when they are halved or doubled. A falling index is mostly this fading, not evidence of repair.",
+  },
   "reported-effect": {
     detail: "Each record says how specific the report is: quantified (a source gives a figure), described (a concrete effect without a figure) or general terms only. A reported effect is not capacity lost and is never turned into a score.",
     served: (m) => ["quantified", "described", "vague"]

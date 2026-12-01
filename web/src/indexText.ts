@@ -50,9 +50,17 @@ export function indexMoveText(label: string, before: number, after: number, sepa
 
 /** The served recovery-horizon sweep, in one sentence for the places the headline is explained
  *  (iteration 23, ESDI-02). Read from `snapshot.recovery_horizon_sensitivity`, never computed
- *  here. Null when the build serves no sweep, so nothing is claimed. */
+ *  here. Null when the build serves no sweep, so nothing is claimed.
+ *
+ *  Iteration 24 (UX-10): "a modelled recovery horizon (150 days for a refinery)" read as "a
+ *  refinery recovers in 150 days", or as the half-life, while the decay the index applies is a
+ *  half-life derived from that horizon. The sentence now names the half-life, and says the horizon
+ *  is the point where only the residual is left. Both figures are served; with an older build that
+ *  serves no half-life, the sentence names none rather than work one out here. */
 export function horizonSensitivityText(h: {
   declared_refinery_horizon_days: number;
+  declared_refinery_half_life_days?: number;
+  reconstitution_residual?: number;
   declared_esdi: number;
   esdi_range: [number, number];
   evidence_kind_counts?: Record<string, number>;
@@ -61,8 +69,15 @@ export function horizonSensitivityText(h: {
   const [lo, hi] = h.esdi_range;
   const kinds = h.evidence_kind_counts ?? {};
   const total = Object.values(kinds).reduce((a, b) => a + b, 0);
-  const share = total > 0 ? `${kinds.modelled ?? 0} of ${total} facilities still in the index decay on ` : "Facilities decay on ";
-  return `${share}a modelled recovery horizon (${h.declared_refinery_horizon_days} days for a refinery), `
-    + `an assumption no source supports. Halving or doubling the horizons gives ${fmtNum(lo, 1)} to ${fmtNum(hi, 1)} `
-    + `against the published ${fmtNum(h.declared_esdi, 1)}.`;
+  const who = total > 0 ? `${kinds.modelled ?? 0} of ${total} facilities still in the index fade` : "Facilities fade";
+  const horizon = h.declared_refinery_horizon_days;
+  const hl = h.declared_refinery_half_life_days;
+  const left = h.reconstitution_residual;
+  const how = hl != null && left != null
+    ? `${who} on a modelled half-life: a refinery's contribution halves every ${fmtNum(hl, 0)} days, `
+      + `so ${fmtNum(left * 100, 0)}% of it is left after ${horizon} days`
+    : `${who} on a modelled half-life, set so that only a small residual of a refinery's contribution `
+      + `is left after ${horizon} days`;
+  return `${how}. No source supports that assumption, and it is not a reported repair time. `
+    + `Halving or doubling it gives ${fmtNum(lo, 1)} to ${fmtNum(hi, 1)} against the published ${fmtNum(h.declared_esdi, 1)}.`;
 }
