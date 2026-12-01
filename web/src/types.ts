@@ -31,6 +31,8 @@ export interface Incident {
   attribution_confidence: string;
   confidence: Confidence;
   status?: Status;
+  /** The record's source types as curated (a curated row lists types and addresses separately). */
+  source_types?: string[];
   sources: Source[];
   origin: string;
   notes?: string | null;

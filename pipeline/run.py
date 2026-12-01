@@ -92,9 +92,15 @@ def load_curated_incidents():
                 "notes": row.get("notes"),
                 "first_seen": row.get("first_seen"),
                 "last_verified": row.get("last_verified"),
+                # The two columns are lists of the record's source types and of its addresses;
+                # SCHEMA.md never pairs them. Most rows list more types than addresses, so
+                # pairing by position typed a Kyiv Independent article "government" (iteration 24,
+                # SR-02). A type is attached to an address only when the counts match; the full
+                # list is always served at record level.
+                "source_types": types,
                 "sources": [
                     {"url": u, "publisher": None, "title": None,
-                     "source_type": types[i] if i < len(types) else None}
+                     "source_type": types[i] if len(types) == len(urls) else None}
                     for i, u in enumerate(urls)
                 ],
                 "origin": "curated",

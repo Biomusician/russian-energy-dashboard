@@ -200,3 +200,23 @@ def test_a_withdrawn_attempt_is_reported_like_a_withdrawn_disruption():
     assert [c["category"] for c in WN._impact(prev, curr)] == ["records_withdrawn"]
     # And an added attempt is listed as an added record.
     assert [c["category"] for c in WN._impact(curr, prev)] == ["impact_record_added"]
+
+
+# --------------------------------------------------------------------------
+# Theatre source types are not paired with addresses by position (SR-02)
+# --------------------------------------------------------------------------
+
+def test_a_theatre_source_type_is_attached_to_an_address_only_when_the_counts_match():
+    incidents = json.loads((ROOT / "data" / "processed" / "incidents.json").read_text(encoding="utf-8"))
+    curated = [i for i in incidents if i.get("origin") == "curated"]
+    assert curated
+    for inc in curated:
+        srcs = inc["sources"]
+        types = inc["source_types"]
+        if len(types) == len(srcs):
+            assert [s["source_type"] for s in srcs] == types
+        else:
+            assert all(s["source_type"] is None for s in srcs), inc["incident_id"]
+    # The case the audit found: two types, one address, and the first type is not the address's.
+    mismatched = [i for i in curated if len(i["source_types"]) > len(i["sources"])]
+    assert mismatched

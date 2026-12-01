@@ -95,7 +95,8 @@ def audit_theatre(states, ref):
     for inc in incidents:
         srcs = inc.get("sources") or []
         iurls = [s["url"] for s in srcs if s.get("url")]
-        types = [s.get("source_type") or "" for s in srcs]
+        # The record's own list (SR-02): a per-address type is served only when the counts match.
+        types = inc.get("source_types") or [s.get("source_type") or "" for s in srcs]
         urls += iurls
         origins = {registered_domain(s["url"]) for s in srcs
                    if s.get("url") and s.get("source_type") not in DISCOVERY_TYPES and "wikipedia" not in s["url"]}
