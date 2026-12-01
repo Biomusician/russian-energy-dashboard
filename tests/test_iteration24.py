@@ -162,3 +162,41 @@ def test_a_withdrawn_records_link_states_leave_the_link_file_with_it(tmp_path):
     assert report["withdrawn"] == [T22.USA]
     assert sorted(report["link_states_dropped"]) == sorted(set(cited))
     assert json.loads(link.read_text(encoding="utf-8"))["link_states"] == {}
+
+
+# --------------------------------------------------------------------------
+# What's New: a daily refresh does not "revise" the regional context (D52-01 / XL-02)
+# --------------------------------------------------------------------------
+
+from tests import test_iteration22_whats_new as WN  # noqa: E402
+
+
+def test_a_day_older_context_with_the_same_statements_is_not_reported_revised():
+    base = [WN._rec("imp-a", "2024-01-01")]
+    src = {"url": "https://example.org/a", "link_check": {"state": "reachable", "checked": "2026-11-20"}}
+    yesterday = {"id": "ctx-1", "claim": "a", "age_days": 29, "is_latest_of_type": True, "sources": [src]}
+    today = dict(yesterday, age_days=30, sources=[dict(src, link_check={"state": "blocked", "checked": "2026-12-01"})])
+    assert WN._impact(WN._layer(base, [yesterday]), WN._layer(base, [today])) == []
+    # What a statement says still counts.
+    revised = WN._impact(WN._layer(base, [yesterday]), WN._layer(base, [dict(today, claim="a, corrected")]))
+    assert revised[0]["notes"] == ["Statements in the regional context were revised or withdrawn."]
+
+
+def test_a_month_shaped_end_date_runs_to_the_end_of_its_month():
+    """D52-09: a record dated 2022-07 to 2023-08 ended on 31 Jul 2022 for this reader."""
+    W = WN.W
+    r = {"date": "2022-07", "date_end": "2023-08", "first_published": "2023-09-20"}
+    assert W.impact_timing(r) == "new_event"       # ended 31 Aug 2023, published 20 days later
+    assert W.impact_timing({**r, "date_end": "2022-08"}) == "backfill"
+    assert W.impact_timing({**r, "date_end": None}) == "backfill"
+
+
+def test_a_withdrawn_attempt_is_reported_like_a_withdrawn_disruption():
+    attempt = WN._rec("imp-att", "2025-04-25", record_kind="attempt_no_service_impact")
+    prev = WN._layer([WN._rec("imp-a", "2024-01-01")])
+    prev["impacts"]["attempts"] = [attempt]
+    curr = WN._layer([WN._rec("imp-a", "2024-01-01")])
+    curr["impacts"]["attempts"] = []
+    assert [c["category"] for c in WN._impact(prev, curr)] == ["records_withdrawn"]
+    # And an added attempt is listed as an added record.
+    assert [c["category"] for c in WN._impact(curr, prev)] == ["impact_record_added"]

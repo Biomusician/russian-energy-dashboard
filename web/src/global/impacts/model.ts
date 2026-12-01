@@ -124,21 +124,32 @@ export function startDay(r: ImpactRecord): string {
   return `${r.date.slice(0, 4)}-01-01`;
 }
 
-/** The last calendar day the record can refer to. A month-precision record spans its month. */
-export function endDay(r: ImpactRecord): string {
-  if (r.date_end && ISO_DAY.test(r.date_end)) return r.date_end;
-  if (ISO_DAY.test(r.date)) return r.date;
-  if (/^\d{4}-\d{2}$/.test(r.date)) {
-    const [y, m] = r.date.split("-").map(Number);
-    return `${r.date}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, "0")}`;
+/** The last calendar day a date of day, month or year shape can mean. */
+function periodEnd(d: string): string {
+  if (ISO_DAY.test(d)) return d;
+  if (/^\d{4}-\d{2}$/.test(d)) {
+    const [y, m] = d.split("-").map(Number);
+    return `${d}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, "0")}`;
   }
-  return `${r.date.slice(0, 4)}-12-31`;
+  return `${d.slice(0, 4)}-12-31`;
+}
+
+/** The last calendar day the record can refer to. A month-precision record spans its month, and a
+ *  month- or year-shaped end runs to the end of that period (iteration 24, D52-09: such an end was
+ *  ignored here while the evidence-confidence reader honoured it). */
+export function endDay(r: ImpactRecord): string {
+  return periodEnd(r.date_end || r.date);
+}
+
+/** A date in the shape the sources give it: a month as a month, a year as a year, never as a day. */
+function shapedDate(d: string): string {
+  return /^\d{4}-\d{2}(-\d{2})?$/.test(d) ? fmtDate(d) : d.slice(0, 4);
 }
 
 /** The date as the sources give it: a month-precision date is shown as a month, never as a day. */
 export function impactDateText(r: ImpactRecord): string {
   const start = r.date_precision === "month" ? fmtDate(r.date.slice(0, 7)) : r.date_precision === "year" ? r.date.slice(0, 4) : fmtDate(r.date);
-  return r.date_end && ISO_DAY.test(r.date_end) && r.date_end !== r.date ? `${start} – ${fmtDate(r.date_end)}` : start;
+  return r.date_end && r.date_end !== r.date ? `${start} – ${shapedDate(r.date_end)}` : start;
 }
 
 function daysBetween(from: string, to: string): number {

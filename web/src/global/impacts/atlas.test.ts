@@ -88,12 +88,24 @@ describe("filters", () => {
   });
 
   it("a month-precision record matches a range anywhere in its month, and nothing outside it", () => {
-    const r = records.find((x) => x.date_precision === "month")!;
+    const r = records.find((x) => x.date_precision === "month" && !x.date_end)!;
     expect(startDay(r)).toBe(`${r.date}-01`);
     expect(endDay(r).slice(0, 7)).toBe(r.date);
     expect(shown(`?f.date=${r.date}-15..${r.date}-20`)).toContain(r);
     expect(shown(`?f.date=..${r.date.slice(0, 4)}-01-01`).includes(r)).toBe(r.date.endsWith("-01") ? true : false);
     expect(impactDateText(r)).not.toMatch(/^\d{1,2} /);
+  });
+
+  it("a month- or year-shaped end runs to the end of its period and is shown in its own shape", () => {
+    // Iteration 24, D52-09: a record of Jul 2022 to Aug 2023 ended on 31 Jul 2022 here.
+    const base = records.find((x) => x.date_precision === "month")!;
+    const r = { ...base, date: "2022-07", date_end: "2023-08" } as ImpactRecord;
+    expect(endDay(r)).toBe("2023-08-31");
+    expect(impactDateText(r)).toBe("Jul 2022 – Aug 2023");
+    expect(endDay({ ...r, date_end: "2024" } as ImpactRecord)).toBe("2024-12-31");
+    // A served record with a month-shaped end is found by a range inside its last month.
+    const served = records.find((x) => !!x.date_end && /^\d{4}-\d{2}$/.test(x.date_end));
+    if (served) expect(shown(`?f.date=${served.date_end}-10..${served.date_end}-12`)).toContain(served);
   });
 
   it("records whose evidence was not assessed are their own filter bucket, not Preliminary and not dropped", () => {

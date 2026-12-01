@@ -600,8 +600,8 @@ Figures in context entries:
   and marks the latest of each type by `as_of`, so an older entry's newer statement can be drawn
   above or below it; the card says which, computed from the order drawn. A later source that
   restates or updates an entry does not move its `as_of` past its `date`: an update is its own
-  entry. The gate does not yet refuse `as_of` later than `date`, because one served entry has it
-  (listed for a data correction); the check is added once the data passes it.
+  entry. The gate refuses an `as_of` later than `date` (`context_problems`), and every served entry
+  passes it.
 
 ## 11. Served artifacts
 

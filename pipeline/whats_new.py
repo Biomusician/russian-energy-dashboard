@@ -591,7 +591,8 @@ def impact_timing(record):
     try:
         published = dt.date.fromisoformat(str(record.get("first_published"))[:10])
         end = record.get("date_end")
-        event_end = dt.date.fromisoformat(end) if isinstance(end, str) and len(end) == 10 else _period_end(record.get("date"))
+        # A month- or year-shaped end runs to the end of its period (iteration 24, D52-09).
+        event_end = _period_end(end) if isinstance(end, str) and end else _period_end(record.get("date"))
     except (TypeError, ValueError):
         return "unknown"
     return "backfill" if (published - event_end).days > BACKFILL_DAYS else "new_event"
@@ -606,7 +607,12 @@ def _impact_item(r, **extra):
 
 
 def _records(doc):
-    return {r["impact_id"]: r for r in (doc or {}).get("records") or [] if isinstance(r, dict) and r.get("impact_id")}
+    """Every published record of the layer: disruptions (`records`) and documented attempts
+    (`attempts`, listed apart). Reading `records` alone, a withdrawn attempt was never reported
+    (iteration 24: a rejected Canadian ransomware attempt left the layer unannounced)."""
+    doc = doc or {}
+    rows = list(doc.get("records") or []) + list(doc.get("attempts") or [])
+    return {r["impact_id"]: r for r in rows if isinstance(r, dict) and r.get("impact_id")}
 
 
 def _moved(prev, curr, path):
@@ -616,6 +622,20 @@ def _moved(prev, curr, path):
         return r
     return [(i, value(prev[i]), value(curr[i])) for i in sorted(prev.keys() & curr.keys())
             if value(prev[i]) != value(curr[i]) and value(curr[i]) is not None and value(prev[i]) is not None]
+
+
+# Fields the build derives from its own date or from another check, never what a statement says:
+# its age grows by one every day, and a link check is about the address. Comparing them reported
+# "revised" on every daily refresh (iteration 24, D52-01/XL-02).
+CONTEXT_DERIVED = ("age_days", "is_latest_of_type")
+
+
+def _context_content(entry):
+    out = {k: v for k, v in entry.items() if k not in CONTEXT_DERIVED}
+    if isinstance(out.get("sources"), list):
+        out["sources"] = [{k: v for k, v in s.items() if k != "link_check"} if isinstance(s, dict) else s
+                          for s in out["sources"]]
+    return out
 
 
 def impact_changes(prev, curr):
@@ -679,7 +699,7 @@ def impact_changes(prev, curr):
         else:
             if ce.keys() - pe.keys():
                 notes.append("Dated statements were added to the Gulf and Strait of Hormuz regional context.")
-            if pe.keys() - ce.keys() or any(pe[i] != ce[i] for i in pe.keys() & ce.keys()):
+            if pe.keys() - ce.keys() or any(_context_content(pe[i]) != _context_content(ce[i]) for i in pe.keys() & ce.keys()):
                 notes.append("Statements in the regional context were revised or withdrawn.")
         if notes:
             out.append({"category": "regional_context_updated", "notes": notes})
