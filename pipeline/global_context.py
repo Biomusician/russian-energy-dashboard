@@ -137,7 +137,21 @@ def _sort_key(name):
     return unicodedata.normalize("NFKD", name).casefold()
 
 
-def build(world, admin0=None, today=None, restricted=frozenset()):
+def context_names(world):
+    """`{a3: name}` for the national table, read from the world layer and nowhere else. The layer
+    already spells abbreviated map labels out (`build_systems.world_name`, iteration 24, UX-16), so a
+    country is called the same thing in this table, on the map and in the impact layer. This module
+    used to apply its own copy of that rule to admin-0, which could drift from the layer's."""
+    names = {}
+    for f in world["features"]:
+        p = f["properties"]
+        # Crimea and Sevastopol are drawn with a3 UKR but are not Ukraine's name.
+        if p.get("status") != "occupied":
+            names.setdefault(p.get("a3"), p.get("name"))
+    return names
+
+
+def build(world, today=None, restricted=frozenset()):
     """Write `global/energy_context.json`. `world` is the world layer, the source of map names.
 
     `restricted`: system ids under the campaign policy. Their countries show the common comparison
@@ -148,17 +162,7 @@ def build(world, admin0=None, today=None, restricted=frozenset()):
     validate(doc, today)
     # The registry, and only the registry, says what is monitored.
     owner = {a3: s["id"] for s in systems.SYSTEMS for a3 in s["admin0_a3"]}
-    names = {}
-    for f in world["features"]:
-        p = f["properties"]
-        # Crimea and Sevastopol are drawn with a3 UKR but are not Ukraine's name.
-        if p.get("status") != "occupied":
-            names.setdefault(p.get("a3"), p.get("name"))
-    # Natural Earth's short names abbreviate ("S. Sudan"); a table and a card spell them out.
-    for f in (admin0 or {}).get("features", []):
-        p = f["properties"]
-        if "." in (p.get("NAME") or "") and p.get("ADM0_A3") in names and p.get("NAME_LONG"):
-            names[p["ADM0_A3"]] = p["NAME_LONG"]
+    names = context_names(world)
     rows = []
     for c in doc["countries"]:
         rows.append({"a3": c["a3"], "name": names.get(c["a3"], c["name"]), "on_map": c["a3"] in names,

@@ -267,7 +267,8 @@ def test_a_new_reviewed_event_leaves_national_context_alone(tmp_path, monkeypatc
     import inspect
     # `restricted` (iteration 20) is a set of system ids by campaign state: it hides the newer national
     # year under the campaign policy and carries no event.
-    assert set(inspect.signature(G.build).parameters) == {"world", "admin0", "today", "restricted"}
+    # `admin0` went in iteration 24 (UX-16): country names come from the world layer only.
+    assert set(inspect.signature(G.build).parameters) == {"world", "today", "restricted"}
     src = inspect.getsource(G)
     assert "events.json" not in src and "load_events" not in src and "research_log" not in src
 
