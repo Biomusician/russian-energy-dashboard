@@ -92,9 +92,10 @@ def test_mode_switch_keeps_url_state():
     for setter in URL_STATE_SETTERS:
         assert setter not in switch, f"switching views calls {setter}"
     assert "enterBriefing()" in switch and "exitBriefing()" in switch and "setMapFocus(" in switch
-    # The URL mirror depends only on shareable state, never on the view.
+    # The URL mirror depends only on shareable state, never on the view. The open Inspector is
+    # shareable state since iteration 24 (UX-06): a link reopens "Why this number?".
     effect = app[app.index("const q = encodeDeepLink({"):]
-    effect = effect[:effect.index("}, [bundle, filters, selected, step, camera, compareRegions]);")]
+    effect = effect[:effect.index("}, [bundle, filters, selected, step, camera, compareRegions, inspect]);")]
     assert "mapFocus" not in effect and "briefing" not in effect.replace("Briefing", "")
     # And the bar's buttons go through it: one handler, three modes.
     assert "onMode={switchMode}" in app

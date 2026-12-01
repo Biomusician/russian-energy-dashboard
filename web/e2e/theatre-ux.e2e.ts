@@ -615,7 +615,10 @@ test.describe("sharing the theatre (UX-06)", () => {
     await expect(copy).toBeVisible();
     await copy.click();
     await expect(page.getByRole("status").filter({ hasText: "Link to this view copied." })).toBeVisible();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(page.url());
+    // The camera can reach the address a moment after the map settles (shareable() says why), so
+    // it is left out of the comparison; everything else must be the address bar's.
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(shareable(copied)).toEqual(shareable(page.url()));
   });
 
   test("a link opens a past date's decomposition, a sector, and nothing for a name the build lacks", async ({ app, page }) => {

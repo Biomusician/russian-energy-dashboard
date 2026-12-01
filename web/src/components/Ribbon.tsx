@@ -95,6 +95,9 @@ export default function Ribbon({
   const toggleNote = (n: "peak" | "assumption") => setNote((cur) => (cur === n ? null : n));
   const assumption = isLatest && esdi != null ? horizonSensitivityText(snapshot.recovery_horizon_sensitivity) : null;
   const peakNote = peak ? `The highest point of the weekly reconstruction to date, at ${fmtDate(peak.date)}: today's evidence and method applied at weekly steps, not a value the site published on that date.` : null;
+  // Scrubbed into the past the assumption sentence no longer applies (the sweep is this build's), so
+  // an open assumption note closes rather than show a Learn more with nothing before it.
+  const noteText = note === "peak" ? peakNote : note === "assumption" ? assumption : null;
 
   const tools: TheatreTool[] = [];
   if (onCompare) tools.push({ label: "Compare dates", pressedLabel: "✓ comparing dates", onClick: onCompare, pressed: !!comparing });
@@ -161,9 +164,9 @@ export default function Ribbon({
               <BuildDelta bundle={bundle} isLatest={isLatest} onExplain={onExplain} />
             </p>
             {/* Always in the DOM so both buttons' aria-controls name a real element. */}
-            <p id="hl-note" className="hl-note" hidden={!note}>
-              {note && <>
-                {note === "peak" ? peakNote : assumption}
+            <p id="hl-note" className="hl-note" hidden={!noteText}>
+              {noteText && <>
+                {noteText}
                 {" "}<LearnMore anchor={note === "peak" ? "history" : "g-recovery-horizon"} />
               </>}
             </p>
