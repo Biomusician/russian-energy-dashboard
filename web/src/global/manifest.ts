@@ -909,8 +909,8 @@ export const RECOVERY_KIND_LABEL: Record<string, string> = {
   partial_restart: "Partial restart only",
   service_restored: "Service restored (physical repair not implied)",
   // Not "no completion found" (UX-05): on some records completion was searched for and not found,
-  // on others it was not researched at all, and the label cannot tell which. The evidence note
-  // beside it says, in the record's own words.
+  // on others it was not researched at all, and the label cannot tell which. Nor can the record:
+  // some evidence notes say, most do not, and the card's "does not establish" line says exactly that.
   partial_restoration: "Partial restoration only — full restoration not established",
   estimate: "Estimate only — not an observed restoration",
   supply_unaffected_statement: "Supply-continuity statement — not a facility restart",

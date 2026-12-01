@@ -130,9 +130,10 @@ export function originLabel(origin: string): string {
 export function countLine(s: OriginSummary, reviewed: number | null = null): string {
   const p = `${s.pages} cited ${s.pages === 1 ? "page" : "pages"}`;
   const n = s.origins.length;
+  // "(independence not reviewed)" only where it is true: a reviewed count says the opposite.
   const o = n === 0 ? "no original publisher"
     : n === 1 ? "1 publisher"
-    : `${n} distinct publishers (independence not reviewed)`;
+    : `${n} distinct publishers${reviewed == null ? " (independence not reviewed)" : ""}`;
   const r = reviewed == null ? ""
     : ` · ${reviewed} originating ${reviewed === 1 ? "statement" : "statements"}, as established on review`;
   return `${p} · ${o}${r}`;
@@ -299,7 +300,10 @@ export function recoveryNotEstablished(e: CountryEvent): string {
       if (r.kind === "supply_unaffected_statement" || r.kind === "no_supply_lost")
         return "A statement about supply was found, not a report about the facility itself.";
       if (r.kind === "partial_restart" || r.kind === "partial_restoration")
-        return "An observed report of a partial return was found; full return is not established. The recovery note says whether a report of full return was searched for.";
+        // Not "the note says whether full return was searched for" (review of UX-05): most served
+        // partial records' notes do not say, and no field records it. Said as the record stands.
+        return "An observed report of a partial return was found; full return is not established. The record does not "
+          + "distinguish a search that found no report of full return from no search for one, unless its recovery note says which.";
       if (r.kind === "service_restored") return "An observed report that service was restored was found; physical repair is not implied.";
       return "An observed report of a return to service was found.";
     default:

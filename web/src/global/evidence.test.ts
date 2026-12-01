@@ -56,8 +56,10 @@ describe("originating statements mirror the pipeline rule", () => {
     const reviewed = reviewedOrigins({ ...e, evidence_confidence: { category: "HIGH", label: "High", reasons: [],
       components: { origins: { count: 2, points: 16, basis: "reviewed" } } } });
     expect(reviewed).toBe(2);
+    // Review finding: the reviewed line used to keep "(independence not reviewed)" beside the reviewed count.
     expect(countLine(originSummary(e), reviewed)).toBe(
-      "3 cited pages · 3 distinct publishers (independence not reviewed) · 2 originating statements, as established on review");
+      "3 cited pages · 3 distinct publishers · 2 originating statements, as established on review");
+    expect(countLine(originSummary(e), reviewed)).not.toMatch(/not reviewed/);
   });
 
   it("a short publisher word is matched as a whole word, never inside another", () => {
