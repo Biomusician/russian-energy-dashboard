@@ -476,22 +476,97 @@ def test_barrel_conversion_matches_published_figures():
 # Encoding — this machine defaults to cp1252 and the data is full of Cyrillic
 # --------------------------------------------------------------------------
 
-def test_every_file_open_declares_utf8():
-    """An implicit encoding corrupts Cyrillic silently, with no exception raised."""
+def _implicit_encodings(paths):
+    """Text I/O calls that take this machine's cp1252 default, found by walking the AST.
+
+    A regex over `open(` was the check until iteration 24; it never saw Path.read_text or
+    write_text, which is how most of this code reads and writes (ML-11). The rule per call:
+    - open / io.open / TextIOWrapper / (Named)TemporaryFile: a binary mode, or encoding=.
+    - read_text(encoding) / write_text(data, encoding): the encoding, by keyword or position.
+    - subprocess with text=True or universal_newlines=True: encoding= as well.
+    """
+    import ast
     offenders = []
-    for path in (ROOT / "pipeline").glob("*.py"):
-        src = path.read_text(encoding="utf-8")
-        for match in re.finditer(r"\bopen\s*\(", src):
-            line_start = src.rfind("\n", 0, match.start()) + 1
-            line_end = src.find("\n", match.end())
-            # Allow the call to span a couple of lines.
-            chunk = src[line_start : line_end + 200 if line_end > 0 else len(src)]
-            call = chunk[: chunk.find(")") + 1] if ")" in chunk else chunk
-            if '"rb"' in call or '"wb"' in call:
+    for path in paths:
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Call):
                 continue
-            if "encoding=" not in call:
-                offenders.append(f"{path.name}: {call.strip()[:80]}")
-    assert not offenders, "open() without explicit encoding:\n" + "\n".join(offenders)
+            f = node.func
+            name = f.id if isinstance(f, ast.Name) else f.attr if isinstance(f, ast.Attribute) else ""
+            kw = {k.arg: k.value for k in node.keywords}
+            if None in kw:                      # **kwargs: cannot tell, and none exists today
+                continue
+            has_encoding = "encoding" in kw
+            mode = kw.get("mode")
+            temp = name in ("TemporaryFile", "NamedTemporaryFile", "SpooledTemporaryFile")
+            # open(path, mode) and io.open(path, mode) take the path first; path.open(mode) does not.
+            method = (name == "open" and isinstance(f, ast.Attribute)
+                      and not (isinstance(f.value, ast.Name) and f.value.id in ("io", "os", "codecs", "gzip", "bz2")))
+            if mode is None and node.args:
+                if temp or method:
+                    mode = node.args[0]
+                elif name == "open" and len(node.args) > 1:
+                    mode = node.args[1]
+            binary = isinstance(mode, ast.Constant) and isinstance(mode.value, str) and "b" in mode.value
+            if temp:
+                binary = mode is None or binary      # these default to "w+b"
+            # An archive member opens as bytes: zipfile.ZipFile(p).open(name) takes no encoding.
+            receiver = f.value if isinstance(f, ast.Attribute) else None
+            if isinstance(receiver, ast.Call) and getattr(receiver.func, "attr", getattr(receiver.func, "id", "")) \
+                    in ("ZipFile", "TarFile"):
+                continue
+            bad = False
+            if name in ("open", "TextIOWrapper", "TemporaryFile", "NamedTemporaryFile", "SpooledTemporaryFile"):
+                bad = not binary and not has_encoding
+            elif name == "read_text":
+                bad = not has_encoding and not node.args
+            elif name == "write_text":
+                bad = not has_encoding and len(node.args) < 2
+            elif name in ("run", "check_output", "Popen", "call", "check_call"):
+                text = [kw.get(k) for k in ("text", "universal_newlines")]
+                bad = any(isinstance(v, ast.Constant) and v.value is True for v in text) and not has_encoding
+            if bad:
+                offenders.append(f"{path.relative_to(ROOT).as_posix()}:{node.lineno}: {ast.unparse(node)[:80]}")
+    return offenders
+
+
+def test_every_file_open_declares_utf8():
+    """An implicit encoding corrupts Cyrillic silently, with no exception raised. The pipeline
+    writes the payload, so this one gates publication."""
+    offenders = _implicit_encodings(sorted((ROOT / "pipeline").glob("*.py")))
+    assert not offenders, "text I/O without an explicit encoding:\n" + "\n".join(offenders)
+
+
+@pytest.mark.repo_hygiene
+def test_every_script_declares_utf8_for_its_text_io():
+    """scripts/ writes curated data too (import_candidates, check_source_links), and nothing
+    checked it (ML-11). Marked repo_hygiene: a script the refresh never runs must not be able to
+    freeze publication; ci.yml still runs it."""
+    paths = sorted((ROOT / "scripts").rglob("*.py"))
+    assert len(paths) > 10, "the scan read almost nothing"
+    offenders = _implicit_encodings(paths)
+    assert not offenders, "text I/O without an explicit encoding:\n" + "\n".join(offenders)
+
+
+def test_the_encoding_scan_sees_every_call_shape_it_claims_to():
+    """The scan above is only as good as its call shapes; each of these must be caught or passed."""
+    import tempfile
+    cases = {
+        'open(p)': True, 'open(p, "w")': True, 'open(p, "rb")': False, 'open(p, mode="wb")': False,
+        'open(p, encoding="utf-8")': False, 'p.read_text()': True, 'p.read_text(encoding="utf-8")': False,
+        'p.read_text("utf-8")': False, 'p.write_text(s)': True, 'p.write_text(s, encoding="utf-8")': False,
+        'p.write_text(s, "utf-8")': False, 'io.TextIOWrapper(b)': True, 'tempfile.TemporaryFile()': False,
+        'tempfile.NamedTemporaryFile("w")': True, 'subprocess.run(c, text=True)': True,
+        'subprocess.run(c, text=True, encoding="utf-8")': False, 'subprocess.run(c)': False,
+        'p.open()': True, 'p.open("rb")': False, 'p.open("w", encoding="utf-8")': False,
+        'io.open(p, "rb")': False, 'zipfile.ZipFile(z).open("a.txt")': False,
+    }
+    with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
+        for code, expected in cases.items():
+            probe = Path(tmp) / "probe.py"
+            probe.write_text(code + "\n", encoding="utf-8")
+            assert bool(_implicit_encodings([probe])) is expected, code
 
 
 # --------------------------------------------------------------------------
