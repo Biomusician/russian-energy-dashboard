@@ -775,16 +775,26 @@ def _served(sid, name):
 
 
 def _built():
-    """Whether the served payload was built by this version of the model. Looked for on every
-    country's events, not the first country's: the first has no events, and a guard that asked
-    only there called a stale payload built (`all([])` is true) and then failed on it."""
-    events = [e for sid in systems.COUNTRY_SYSTEMS for e in (_served(sid, "events.json") or {}).get("events", [])]
-    return bool(events) and all(
-        "basis" in ((e.get("evidence_confidence") or {}).get("components") or {}).get("origins", {})
-        and "dated" in e["evidence_confidence"]["components"]["contemporaneous"] for e in events)
+    """Whether a served payload exists at all. It used to also ask whether every served record had
+    this version's confidence shape, and skip when one did not; that turned the regression these
+    tests exist to catch, a record served without its confidence, into seven green skips (TA-04).
+    The shape is now a hard assertion of its own, below."""
+    return (WEB / "global" / "manifest.json").is_file()
 
 
-needs_build = pytest.mark.skipif(not _built(), reason="the served country payloads predate this version of evidence confidence; run pipeline.run")
+needs_build = pytest.mark.skipif(not _built(), reason="no built payload; run pipeline.run")
+
+
+@needs_build
+def test_every_served_country_record_carries_this_versions_confidence_shape():
+    """A record served without its confidence, or with an older shape, is a failure, never a skip."""
+    events = [(sid, e) for sid in systems.COUNTRY_SYSTEMS
+              for e in (_served(sid, "events.json") or {}).get("events", [])]
+    assert events, "the payload serves no country event, so nothing here was checked"
+    missing = [e["event_id"] for _sid, e in events
+               if "basis" not in (((e.get("evidence_confidence") or {}).get("components") or {}).get("origins") or {})
+               or "dated" not in ((e.get("evidence_confidence") or {}).get("components") or {}).get("contemporaneous", {})]
+    assert missing == [], f"served without this version's evidence confidence: {missing[:5]}"
 
 
 @needs_build
@@ -835,7 +845,8 @@ def _walk_keys(x):
 
 @needs_build
 def test_no_confidence_figure_reaches_the_manifest_or_any_cross_country_file():
-    """A count of High-confidence records beside each country is a league table of reporting."""
+    """A count of High-confidence records beside each country is a league table of reporting.
+    Depends on nothing about the shape of a country record, so it skips only with no payload."""
     for name in ("manifest.json", "gulf.json", "data_quality.json", "recent_evidence.json"):
         p = WEB / "global" / name
         if p.is_file():

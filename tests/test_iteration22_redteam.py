@@ -22,7 +22,7 @@ from tests.test_iteration22_confidence import (
     EVENT, REVIEWED, _built, _served, asrc, att, post, src)
 
 ROOT = Path(__file__).resolve().parent.parent
-needs_build = pytest.mark.skipif(not _built(), reason="the served country payloads predate this version of evidence confidence; run pipeline.run")
+needs_build = pytest.mark.skipif(not _built(), reason="no built payload; run pipeline.run")
 UNREVIEWED = {"roles": {"evidence": "accept", "safety": "accept", "taxonomy": "accept"}}     # a country record's review
 
 
