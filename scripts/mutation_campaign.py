@@ -4812,7 +4812,8 @@ ITER24_REDTEAM3_MUTATIONS = [
      [(I24RT3_GI, _cut('    r"|\\b(?:\\d+|одн?[аиу]|', 'м[иі]сяц\\w*|месяц\\w*)\\b"\n'))],
      "test_ml05_cyrillic_method_status_and_duration_on_an_abstracted_record"),
     ("I24RT3-35: an abstracted record's address is blind to Cyrillic and transliterated method words",
-     [(I24RT3_GI, _cut('    r"|\\b(?:удар\\w*|вибух\\w*|', 'dron(?:y|iv|ov|a)|shakhed\\w*)\\b",\n'))],
+     # The cut stops before the comma that ends the regex argument, so the file still parses.
+     [(I24RT3_GI, _cut('    r"|\\b(?:удар\\w*|вибух\\w*|', 'dron(?:y|iv|ov|a)|shakhed\\w*)\\b"'))],
      "test_ml05_a_transliterated_or_percent_encoded_slug_is_read"),
     ("I24RT3-36: a campaign basis naming a unit passes",
      [(I24RT3_BS, _text("        named = places_in(text, (unit_words or {}).get(sid) or [])", "        named = []"))],
