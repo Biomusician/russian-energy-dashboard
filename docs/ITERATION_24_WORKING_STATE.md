@@ -250,7 +250,7 @@ A record held at the confirmation round leaves its episode (`apply_reviews --con
   - the gate's two-letter native-name check;
   - the build-clock fix for production's failed 1 December refresh.
 - **DATA CHANGED:**
-  - country records re-sourced or corrected: US 11, CA 5, IN 0;
+  - country records re-sourced or corrected: US 11 plus 5 source-role or quote corrections, CA 6;
   - impact records added: 12; impact records corrected: 11;
   - a theatre citation replaced (Urengoy); source roles retyped.
 - **RECORDS HELD:** Milton FL and Keystone Kansas (OQ-24-17); five India IN6 events (OQ-24-21).
