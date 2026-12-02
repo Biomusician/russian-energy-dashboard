@@ -181,6 +181,25 @@ describe("trajectories leave a gap, never a drop to 0 (AB-14)", () => {
     expect(d.match(/M/g)!.length).toBe(2);
     expect(d).not.toMatch(/,54(\s|$)/);
   });
+
+  it("the timeline draws no line and prints a dash for a selected region with no series, not the monitored area's", () => {
+    // "Orphan" is in the snapshot but has no regional series; the monitored-area index is 1.0.
+    const orphan = {
+      ...bundle,
+      snapshot: { ...bundle.snapshot, regions: { ...bundle.snapshot.regions, "RU-ORP": region("RU-ORP", "Orphan") } },
+    } as unknown as Bundle;
+    const html = renderToStaticMarkup(
+      <Timeline bundle={orphan} step={1} setStep={() => {}} selected="RU-ORP" visibleIncidents={[]} />);
+    expect(text(html)).toContain("Orphan · — index");
+    expect(text(html)).not.toContain("1.0 index");
+    expect(html).toContain(`title="${NO_INDEX_VALUE}"`);
+    expect(html.match(/<path d="([^"]*)"/)![1]).toBe("");
+    // With no region selected, the monitored-area line and value are drawn exactly as before.
+    const national = renderToStaticMarkup(
+      <Timeline bundle={orphan} step={1} setStep={() => {}} selected={null} visibleIncidents={[]} />);
+    expect(text(national)).toContain("Monitored area · 1.0 index");
+    expect(national.match(/<path d="([^"]*)"/)![1].match(/M/g)!.length).toBe(1);
+  });
 });
 
 describe("the dossier (AB-14)", () => {
@@ -304,6 +323,8 @@ describe("no regional index read coerces to 0 in the source (AB-14)", () => {
       expect(s, p).not.toMatch(/esdi(\?\.)?\[[^\]]+\]\s*(\?\?|\|\|)\s*0\b/);
       expect(s, p).not.toMatch(/composite\s*(\?\?|\|\|)\s*0\b/);
       expect(s, p).not.toMatch(/\["coalesce", \["feature-state", "value"\], 0\]/);
+      // Nor does a region's missing series borrow the monitored area's: that is a value too.
+      expect(s, p).not.toMatch(/regions\[[^\]]+\]\?\.(esdi|sectors)\s*(\?\?|\|\|)\s*(bundle\.)?national\b/);
     }
   });
 });

@@ -27,7 +27,10 @@ export default function Timeline({
   const playing = useRef(false);
   const timer = useRef<number | null>(null);
 
-  const series = selected ? regional.regions[selected]?.esdi ?? national.esdi : national.esdi;
+  // A selected region with no series of its own has no value to draw: an empty series, so no line
+  // and a dash. Falling back to the monitored-area series printed that index under the region's
+  // name (AB-14 fix round).
+  const series = selected ? regional.regions[selected]?.esdi ?? [] : national.esdi;
 
   /** Events per timeline step, from the full unfiltered set so the bars describe the
    *  record rather than the current filter selection. */
