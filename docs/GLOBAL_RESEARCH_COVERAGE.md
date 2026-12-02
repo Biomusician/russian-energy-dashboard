@@ -4,10 +4,13 @@
 how was its record of events searched for? Whether its sources are current is a separate question,
 answered on each country page. It carries process facts only and is dated.
 
-*Lane states as the curated research logs stand after the iteration-18 pass of 2026-11-10, the last
-systematic pass of Canada, China, India and the United States. The later passes logged for Canada,
-China and the United States (iterations 23 and 24) were targeted re-readings and re-sourcings of
-published or held records, ran no search for new events and declare no lanes. Each country page shows the live state lane by lane
+*Lane states as the curated research logs stand after the iteration-18 pass of 2026-11-10 (China)
+and its iteration-24 resumption of 2026-12-01 (Canada, India and the United States), the last
+systematic passes of these four systems. The resumption ran only the declared queries of the
+iteration-18 plans that the shared search limit had stopped, kept that pass's window, and carried
+every other lane forward unchanged. The other passes logged in iterations 23 and 24 were targeted
+re-readings and re-sourcings of published or held records, ran no search for new events and declare
+no lanes. Each country page shows the live state lane by lane
 under Research coverage; if a later systematic pass is logged, the country page is right and this
 page is stale until it is updated (a test compares the table below with the logs).* Saudi Arabia,
 the fifth of the original country systems, is researched with the Gulf systems since iteration 19:
@@ -27,14 +30,16 @@ A reader is told one state computed from the two (`lane_summary_state`), in the 
 ## The four country systems outside the Gulf
 
 **The 2026-11-10 pass stopped early.** A shared limit of 200 web searches per turn was reached. It
-was not worked around. Each lane states what did not run.
+was not worked around. Each lane states what did not run. On 2026-12-01 four of the stopped lanes were
+resumed as declared (Canada CR1, India IN4 and IN6, US R1); Canada CG3 and US L1 were not, because
+each waits on an owner ruling (D-37 for CG3; terminals not operating in the window for L1).
 
 | System | Searched through the publisher's latest release | Planned searches run (not exhaustive) | Partly searched | Stopped at this site's search limit | Source unavailable | Detail |
 |---|---|---|---|---|---|---|
-| Canada | CG1, CG2 | none | CH1, CL1, CU1 | CG3, CR1 | CP1 | [CA_LANE_PASS_18](countries/CA_LANE_PASS_18.md) |
+| Canada | CG1, CG2 | CR1 | CH1, CL1, CU1 | CG3 | CP1 | [CA_LANE_PASS_18](countries/CA_LANE_PASS_18.md) |
 | China | CN1 | CN3, CN5, CN6 | none | none | CN2, CN4 | [CN_LANE_PASS_18](countries/CN_LANE_PASS_18.md) |
-| India | none | none | IN5 | IN4, IN6 | IN1, IN2, IN3, IN7 | [IN_LANE_PASS_18](countries/IN_LANE_PASS_18.md) |
-| United States | G1, H2 | C1 | H1 | L1, R1 | G2, P1, U1 | [US_LANE_PASS_18](countries/US_LANE_PASS_18.md) |
+| India | none | IN6 | IN4, IN5 | none | IN1, IN2, IN3, IN7 | [IN_LANE_PASS_18](countries/IN_LANE_PASS_18.md) |
+| United States | G1, H2 | C1, R1 | H1 | L1 | G2, P1, U1 | [US_LANE_PASS_18](countries/US_LANE_PASS_18.md) |
 
 No lane of these four reads "Every published item read" or "Not started". None of the states is
 complete knowledge: "Searched through the publisher's latest release" waits on the publisher's next
@@ -49,7 +54,7 @@ limit, because nothing in that pass's log shows that it was. (In iteration 17 bo
 because of that pass's personal search caps, as the record of that pass below says; the
 iteration-18 shortfall is a separate one.)
 
-US H1's lane entry is the iteration-18 one. The iteration-24 re-sourcing opened DOE situation
+US H1's lane entry is the iteration-18 one, carried forward by the resumption. The iteration-24 re-sourcing opened DOE situation
 reports for records already held; it is logged as a targeted pass, not as H1 lane work, and the
 lane's state changes only with a new systematic pass.
 
@@ -81,7 +86,8 @@ Read from the lane states above; it ranks lanes by what blocks them, never by co
 records a lane might yield.
 
 1. **Lanes stopped by this site's own search limit**, which can be resumed as declared: Canada CG3
-   and CR1, India IN4 and IN6, US L1 and R1. Three more lanes were stopped by the same limit but
+   and US L1 (Canada CR1, India IN4 and IN6 and US R1 were resumed on 2026-12-01; CG3 waits on D-37
+   and L1 on the ruling under 2). Three more lanes were stopped by the same limit but
    read "Source unavailable" in the table, because a source of theirs also refused access or could
    not be read, and that decides what a reader is told: China CN2 (3 of 18 declared queries ran;
    State Grid's site did not respond, NEA's listing is script-only), India IN2 (0 of 5; every PIB

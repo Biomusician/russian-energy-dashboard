@@ -73,3 +73,7 @@ Candidates 29: accepted after blind review 1, rejected 18, duplicate 1, held 6, 
 - **L1**: Three of nine terminals were searched (Sabine Pass, Cameron, Cove Point); twelve queries for terminals not yet operating in the window were not applicable. The rest were not run because the search limit was reached.
 - **R1**: Fifteen of 16 declared queries ran, through 2026-11-03. The 2026 re-check declared for this pass did not run because the search limit was reached.
 - **C1**: Carried from iteration 17 with no new work: 10 of 10 declared queries, which is a completed query set and not a census. Nothing covers 2026-11-04 to 2026-11-10, and MSHA's mine data retrieval system, the enumerable source for this class, has still not been downloaded or parsed. The execution value is the two-dimension name for iteration 17's '10 of 10'; it is not new coverage.
+
+## Iteration-24 resumption (2026-12-01)
+
+The search limit stopped R1 in this pass. On 2026-12-01 only the declared queries that had not run were run, exactly as declared, within this pass's window; every other lane was carried forward unchanged and the resumption is logged as a systematic pass of its own. R1 ran its one remaining declared query (the 2026 re-check) and re-read the CSB investigations list: 16 of 16, `declared_search_complete`, `no_census_exists`, covered through 2026-11-10. No new qualifying event. L1 was not resumed: it waits on the ruling about terminals not operating in the window.

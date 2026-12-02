@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "build_time": "2026-12-02T00:33:44+00:00",
+  "build_time": "2026-12-02T01:10:53+00:00",
   "selection": {
     "rule": "The first five country systems are the five largest total primary energy producers in the world, excluding Russia: Canada, China, India, Saudi Arabia and the United States.",
     "source": "U.S. EIA International Energy Statistics, total primary energy production, 2024",
@@ -70,21 +70,21 @@
   "order": "alphabetical by name; never by any figure",
   "corpus": {
     "countries": 12,
-    "records": 175,
-    "episodes": 149,
-    "independently_reviewed": 175,
-    "blind_reviewed": 80,
+    "records": 177,
+    "episodes": 151,
+    "independently_reviewed": 177,
+    "blind_reviewed": 82,
     "registry_sources": 106,
-    "records_with_observed_recovery": 108,
+    "records_with_observed_recovery": 109,
     "records_with_recovery_estimate_only": 14,
     "records_reported_fully_back": 14,
-    "research_lanes_complete": 25,
+    "research_lanes_complete": 28,
     "research_lane_states": {
       "blocked_by_source": 16,
       "current_through_latest_release": 5,
-      "declared_query_set_run": 20,
-      "partially_searched": 18,
-      "stopped_by_search_limit": 6
+      "declared_query_set_run": 23,
+      "partially_searched": 19,
+      "stopped_by_search_limit": 2
     },
     "research_lanes": 65,
     "note": "Totals for the country systems together. Counts what was reported, found and reviewed, not what occurred; reporting environments differ, so no share of these totals belongs to any one country in a comparable way. The theatre is not included."

@@ -62,7 +62,11 @@ describe("compareRows", () => {
       for (const c of cols) {
         if (!c.system) continue;
         const n = c.system.event_summary.recorded_events;
-        if (n > 9) expect(text, `${c.entry.id} event count`).not.toMatch(new RegExp(`\\b${n}\\b`));
+        // Dates are stripped first, and a number inside a decimal or a grouped figure is not the
+        // count: a research period ending "10 Nov 2026" and Iraq's "10.3 bcm" are not a count of 10
+        // (iteration 24: India reached 10 records).
+        const undated = text.replace(/\b\d{1,2} [A-Z][a-z]{2} \d{4}\b/g, "<date>");
+        if (n > 9) expect(undated, `${c.entry.id} event count`).not.toMatch(new RegExp(`(?<![\\d.,])\\b${n}\\b(?![.,]\\d)`));
         expect(text).not.toMatch(/qualifying (events|records)|held back|withheld/i);
         checked++;
       }

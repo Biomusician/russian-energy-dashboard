@@ -122,6 +122,25 @@ UX baseline: pending (wave 1b).
   - **Merge:** conflicts were resolved by combining both sides (D52-09 year-shaped end kept;
     Compare takes area C's rule in area A's vocabulary).
   - **Rebuild:** ESDI is 4.91, unchanged. Owner questions are in OQ-24-18.
+- `24-19d` (`ee453a8`): payload rebuilt after the UX merges. FULL GATE PASS on it: pytest 2,232
+  passed and 2 skipped; vitest 789; e2e 591/591 (31m40s).
+- `24-20` (`9327f12`): four country records re-sourced off discovery aids, and the Bermuda impact
+  correction.
+  - **The four country records** were blind-reviewed by three roles and confirmed; the Ontario
+    summary went through one correction round.
+    - **Quebec derecho:**
+      - Recovery and peak now come from Hydro-Québec's own post-event account.
+      - The hazard is now "Ontario-Quebec derecho (2022)", named by ECCC and Western's Northern
+        Tornadoes Project. Both derecho records and their episode carry it.
+    - **Holiday storm:** the Hydro-Québec release now cites its readable address.
+    - **Isaias:**
+      - IndexBox is typed as an aggregator.
+      - Effect and recovery now come from the federal regulator's daily releases.
+  - **Bermuda (DF-01):** the House-sitting clause stated one of two accounts in its source as
+    settled. The impact import was dry-run before the real run: 235 imported, none withdrawn.
+- Pre-release red teams (data, UX, safety, methodology; every finding independently verified): 22
+  findings survived and 1 was refuted; none is a blocker or a leak. Being fixed in `24-21`; owner
+  items in OQ-24-20.
 - Studies (local reports in `data/candidates/i24/`, owner packets to follow): recovery horizon (no class has enough completed cases to estimate a horizon; M1's 150-vs-47 compares a single-facility reading with a fleet-survival reading); refinery basis (a uniform basis covers 10 of 34 refineries only; Afipsky conversion artifact and TANECO stale vintage are scored inputs → owner); coverage matrix (87 lanes, ranked 78-item queue, 14 doc/log inconsistencies).
 
 - Run 1 (branch `run/01-durable-checks`): `scripts/gate.py`, `verify_production.py`, `safety_scan.py`, CLAUDE.md Commands; full gate PASS 2026-11-30 (pytest 2,133 passed / 2 skipped; tsc; vitest 726; build; Playwright 564/564).

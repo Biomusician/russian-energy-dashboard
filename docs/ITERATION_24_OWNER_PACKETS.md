@@ -271,7 +271,10 @@ changes a score, a record or an inclusion.
    country systems place records at first-level region at most. Canada's published text already
    says "eastern Ontario" in one recovery note. Should natural-hazard records ever name areas finer
    than a province? Lead recommendation: no; keep admin-1 as the ceiling for every cause. The
-   "eastern Ontario" wording is a candidate for the next correction pass.
+   "eastern Ontario" wording is a candidate for the next correction pass. Published practice
+   differs from that recommendation: city and facility names already appear in non-campaign records
+   (Texas City, Commerce City, a Delhi substation fire). The India Assam storm record published in
+   24-22 quotes its source's district and city figures. A ruling either way applies to all of these.
 2. **Independent system operators.** IESO, and AESO from 24-14, are typed `operator` (family
    "Company or operator"). `system_operator` exists in the vocabulary, but no published record uses
    it. Should independent system operators be shown as "System operator"? If so, retype IESO and
@@ -298,6 +301,23 @@ not been carried into any committed document.
   said "none were found" without saying so. The fix wave (24-21) adds that sentence to the panel,
   reading it from the system's placement policy. The open decision is whether such systems should
   also draw their governorates in a distinct "attacks not placed here" style on the map.
+
+### OQ-24-21 — from the resumed research lanes (24-22)
+
+1. **India's north Delhi outage id.** The record `in-2025-08-north-delhi-outage` is now dated to the
+   day (22 August 2025). Role C proposed renaming it `in-2025-08-22-north-delhi-outage` to match the
+   id pattern. Ids are permanent and renames are yours. Lead recommendation: keep the id; the
+   month-shaped id is accurate, only less precise.
+2. **Two plan-A.1 lanes are now "Planned searches run".** Canada CR1 and US R1 have run all 16
+   declared queries. In iteration 16 these lanes were called "partial by construction" until the
+   owner accepted the query set. The iteration-18 vocabulary was built for exactly this case:
+   `declared_search_complete` reads "Planned searches run (not exhaustive)". The lead applied it.
+   Revert both to `partial` if you have not accepted those query sets.
+3. **India IN6 holds that wait on standing rulings:**
+   - two supply-shortfall load-shedding cases (Assam 2023, Karnataka 2025): the supply-shortfall
+     cause question;
+   - a Rajasthan storm's aggregate renewable-evacuation loss: whether clause 4 can be met by an
+     aggregate across unnamed plants.
 
 ## C. Standing owner-only items (unchanged this iteration; triage priority)
 

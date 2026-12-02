@@ -5856,6 +5856,105 @@
       "field": "summary",
       "set": "A derecho crossed southern and eastern Ontario on 21 May 2022, downing power lines and damaging transmission towers and distribution equipment across the Hydro One and local-utility networks.",
       "reason": "Blind review, role(s) A: Confirmation round, role A: 'bringing down poles' rested only on the encyclopedia this pass removed. Still cited: ECCC ('downed power lines'), IESO (transmission circuits lost, tower damage, distribution damage)."
+    },
+    {
+      "event_id": "in-2025-04-28-assam-storm-outage",
+      "field": "summary",
+      "set": "A storm with strong winds and thunderstorms from the night of 28 April 2025 (date derived from 'Monday night' in a 29 April report) cut power to over 490,000 consumers across Assam; Kokrajhar, Bongaigaon and Cachar were reported among the worst affected.",
+      "reason": "Blind review, role(s) A: Role A: the opened source attributes the outages to strong winds and thunderstorms 'since Monday night' (rain fell early Tuesday) and says 'among the worst affected', not 'worst hit'."
+    },
+    {
+      "event_id": "in-2025-08-north-delhi-outage",
+      "field": "summary",
+      "set": "On the evening of 22 August 2025 a sudden load drop of 550 MW in the incoming supply from the 220 kV grid, as stated by a TPDDL spokesperson, cut power to about 800,000 consumers in north Delhi; restoration proceeded in phases.",
+      "reason": "Blind review, role(s) lane, A: Lane re-sourcing as corrected by role A: 550 MW is the TPDDL spokesperson's exact figure, the consumer count is 'about' given conflicting media figures, and no source states completion."
+    },
+    {
+      "event_id": "in-2025-08-north-delhi-outage",
+      "field": "effect",
+      "set": "About 8 lakh (800,000) consumers in north Delhi lost supply from about 18:30 (TPDDL spokesperson via PTI for the time); the consumer count is the media's own figure (India.com: 'over 8 lakh'; PTI: 'nearly 8 lakh', 'for hours'), not attributed to TPDDL or an official. Restoration in phases; completion time not stated.",
+      "reason": "Blind review, role(s) lane, A: Lane re-sourcing as corrected by role A: the consumer count is the media's own narration, not attributed to TPDDL or an official."
+    },
+    {
+      "event_id": "in-2025-08-north-delhi-outage",
+      "field": "threshold_basis",
+      "set": "Clause 5: a grid event affecting about 800,000 customers, above the roughly 100,000 threshold (figure as reported by India.com and PTI in their own narration, not attributed to an official).",
+      "reason": "Blind review, role(s) lane, A: Lane re-sourcing as corrected by role A: clause 5 met on India.com's and PTI's own figures, not an official's."
+    },
+    {
+      "event_id": "in-2025-08-north-delhi-outage",
+      "field": "capacity_affected",
+      "set": {
+        "value": 800000,
+        "unit": "customers",
+        "source_says": "affecting over 8 lakh consumers in these areas (India.com, own narration); nearly 8 lakh power consumers (PTI, own narration)"
+      },
+      "reason": "Blind review, role(s) lane, A: Lane's value and unit; source_says per role A, removing the incorrect '(officials)' attribution."
+    },
+    {
+      "event_id": "in-2025-08-north-delhi-outage",
+      "field": "operator",
+      "set": "Tata Power Delhi Distribution Ltd (TPDDL)",
+      "reason": "Blind review, role(s) lane: Lane re-sourcing, accepted by all three roles: both opened sources carry the TPDDL spokesperson's statement."
+    },
+    {
+      "event_id": "in-2025-08-north-delhi-outage",
+      "field": "cause",
+      "set": "technical",
+      "reason": "Blind review, role(s) lane: Lane re-sourcing, accepted by all three roles: a sudden load drop in incoming 220 kV supply, no weather or external cause stated."
+    },
+    {
+      "event_id": "in-2025-08-north-delhi-outage",
+      "field": "sources",
+      "set": [
+        {
+          "url": "https://www.india.com/news/india/delhi-power-cuts-massive-power-outage-hits-national-capital-due-to-load-drop-over-8-lakh-consumers-affected-officials-say-restoration-is-ongoing-tpddl-8028642/",
+          "publisher": "India.com",
+          "title": "Delhi power cuts: Massive power outage hits national capital due to load drop, over 8 lakh consumers affected, officials say restoration is ongoing",
+          "date": "2025-08-22",
+          "language": "en",
+          "source_role": "media",
+          "opened": true,
+          "quote": "affecting over 8 lakh consumers in these areas"
+        },
+        {
+          "url": "https://theprint.in/india/delhi-govt-to-draft-sop-for-faster-response-to-major-power-outages/2822042",
+          "publisher": "ThePrint (PTI)",
+          "title": "Delhi govt to draft SOP for faster response to major power outages",
+          "date": "2026-01-08",
+          "language": "en",
+          "source_role": "wire",
+          "opened": true,
+          "quote": "affected for hours nearly 8 lakh power consumers"
+        }
+      ],
+      "reason": "Blind review, role(s) lane: Lane's two opened sources replace the unopened (HTTP 403) Deccan Herald citation; the lane's 'supports' notes are left out because they repeat the '(officials)' count attribution role A corrected."
+    },
+    {
+      "event_id": "in-2025-08-north-delhi-outage",
+      "field": "suggested_disposition",
+      "set": "accept",
+      "reason": "Lead, after review24 res_in: Held in iteration 18 because its only source returned HTTP 403; re-sourced in the iteration-24 resumption of lane IN6 to two opened sources; accepted by three blind roles and reconciled; confirmation round follows."
+    },
+    {
+      "event_id": "in-2025-08-north-delhi-outage",
+      "field": "disposition_reason",
+      "set": "Held in iteration 18 because its only source returned HTTP 403; re-sourced in the iteration-24 resumption of lane IN6 to two opened sources; accepted by three blind roles and reconciled; confirmation round follows.",
+      "reason": "Lead, after review24 res_in."
+    },
+    {
+      "event_id": "in-2025-08-north-delhi-outage",
+      "field": "capacity_affected",
+      "set": {
+        "value": 800000,
+        "value_min": null,
+        "value_max": null,
+        "qualifier": "about",
+        "measure": "affected",
+        "unit": "customers",
+        "source_says": "affecting over 8 lakh consumers in these areas (India.com, own narration); nearly 8 lakh power consumers (PTI, own narration)"
+      },
+      "reason": "Blind review, role(s) A: Confirmation round, role A: 'at_least' 800,000 is a floor PTI's 'nearly 8 lakh' undercuts; the two sources together support about 800,000, as the effect already says."
     }
   ]
 }
