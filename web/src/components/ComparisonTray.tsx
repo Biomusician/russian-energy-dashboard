@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Bundle } from "../types";
 import { fmtNum, titleCase, windowRef } from "../data";
-import { fmtIndex, fmtIndexMove } from "../indexText";
+import { fmtIndex, fmtIndexMove, indexAt, NO_INDEX_VALUE } from "../indexText";
 import { severityColor, zeroIsUnmeasured } from "../palette";
 import { zeroReasonAt } from "../absence";
 import { Sparkline } from "./ui";
@@ -30,9 +30,11 @@ export default function ComparisonTray({
   const cols = codes.map((code) => {
     const snap = bundle.snapshot.regions[code];
     const series = bundle.regional.regions[code]?.esdi;
-    const esdiNow = series?.[step] ?? 0;
+    // Null, never 0, where the series has no value (AB-14): the column then prints a dash and says
+    // why, and the change is a dash too, since no comparison was made.
+    const esdiNow = indexAt(series, step);
     // One decimal, from the two levels, as every theatre index movement is printed (UX-RT-06).
-    const change = series ? fmtIndexMove(series[refStep] ?? 0, esdiNow) : "—";
+    const change = fmtIndexMove(indexAt(series, refStep), esdiNow);
     const topSector = snap
       // An uncovered sector is null (no value), never a candidate for the top sector.
       ? Object.entries(snap.sectors).filter((e): e is [string, number] => e[1] != null && e[1] > 0)
@@ -60,7 +62,7 @@ export default function ComparisonTray({
       {collapsed ? null : (
       <div className="compare-cols">
         {cols.map(({ code, snap, series, esdiNow, change, topSector, occupied, zeroWhy }) => {
-          const color = occupied ? "var(--violet)" : severityColor(esdiNow);
+          const color = occupied ? "var(--violet)" : esdiNow == null ? "var(--text-faint)" : severityColor(esdiNow);
           return (
             <div key={code} className="compare-col">
               <div className="compare-col-head">
@@ -71,6 +73,11 @@ export default function ComparisonTray({
               </div>
               <div className="num" style={{ fontSize: 22, color, lineHeight: 1.1 }}>{fmtIndex(esdiNow)}</div>
               <div className="eyebrow" style={{ marginBottom: 4 }}>ESDI{occupied ? " · occupied" : ""}</div>
+              {esdiNow == null && (
+                <div className="no-index-value" style={{ fontSize: 10, lineHeight: 1.35, marginBottom: 4, color: "var(--text-faint)" }}>
+                  {NO_INDEX_VALUE}
+                </div>
+              )}
               {zeroWhy && (
                 <div className="zero-why" style={{
                   fontSize: 10, lineHeight: 1.35, marginBottom: 4,

@@ -53,6 +53,23 @@ export const SEVERITY_STOPS: [number, string][] = [
   [12, "#c23a30"],
 ];
 
+/** The theatre map's fill for a region with no value on the surface shown (AB-14). The world
+ *  map's "no data" grey (`NO_DATA` in global/context.ts), so the two maps say "no value" alike.
+ *  Neutral and lighter than stop 0, so it cannot pass for "no exposure", and not Crimea's slate. */
+export const NO_VALUE_FILL = "#5a5e66";
+
+/** The choropleth's fill expression over a ramp. A region whose feature-state `value` is not a
+ *  number (null: no value; unset: not painted yet) takes NO_VALUE_FILL. It used to coalesce to 0
+ *  and take the ramp's lowest colour, which reads "measured, nothing disrupted". */
+export function choroplethFill(stops: [number, string][]): unknown[] {
+  return [
+    "case",
+    ["==", ["typeof", ["feature-state", "value"]], "number"],
+    ["interpolate", ["linear"], ["to-number", ["feature-state", "value"]], ...stops.flatMap(([stop, color]) => [stop, color])],
+    NO_VALUE_FILL,
+  ];
+}
+
 export function severityColor(value: number): string {
   let color = SEVERITY_STOPS[0][1];
   for (const [stop, c] of SEVERITY_STOPS) {

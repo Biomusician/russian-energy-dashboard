@@ -3,6 +3,8 @@ import type { Dispatch, SetStateAction } from "react";
 import type { Bundle, Incident } from "../types";
 import { fmtDate, fmtNum } from "../data";
 import { severityColor } from "../palette";
+import { indexAt, NO_INDEX_VALUE } from "../indexText";
+import { seriesRuns } from "./ui";
 
 const PLAY_MS = 110;
 
@@ -71,13 +73,16 @@ export default function Timeline({
 
   useEffect(() => stop, []);
 
-  const maxSeries = Math.max(1, ...series);
+  // A step with no index value is a gap in the line, never a drop to 0 (AB-14).
+  const runs = seriesRuns(series);
+  const maxSeries = Math.max(1, ...runs.flat().map(([, v]) => v));
+  const now = indexAt(series, step);
   const maxEvents = Math.max(1, ...eventsPerStep);
   const W = 1000;
   const H = 54;
 
-  const path = series
-    .map((v, i) => `${i === 0 ? "M" : "L"}${(i / last) * W},${H - (v / maxSeries) * H}`)
+  const path = runs
+    .map((run) => run.map(([i, v], k) => `${k === 0 ? "M" : "L"}${(i / last) * W},${H - (v / maxSeries) * H}`).join(" "))
     .join(" ");
 
   return (
@@ -88,7 +93,7 @@ export default function Timeline({
           <div className="tl-date">{fmtDate(dates[step])}</div>
           <div className="eyebrow">
             {selected ? bundle.snapshot.regions[selected]?.name : "Monitored area"} ·{" "}
-            {fmtNum(series[step], 1)} index · {visibleIncidents.length} events shown
+            <span title={now == null ? NO_INDEX_VALUE : undefined}>{fmtNum(now, 1)}</span> index · {visibleIncidents.length} events shown
           </div>
           {step !== dates.length - 1 && (
             <div className="eyebrow reconstruction-tag">current-evidence reconstruction</div>
@@ -117,7 +122,7 @@ export default function Timeline({
             x2={(step / last) * W}
             y1={0}
             y2={H}
-            stroke={severityColor(series[step])}
+            stroke={now == null ? "var(--text-faint)" : severityColor(now)}
             strokeWidth={1.2}
             vectorEffect="non-scaling-stroke"
           />

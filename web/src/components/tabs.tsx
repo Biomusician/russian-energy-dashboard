@@ -5,7 +5,7 @@
 import { useMemo, useState } from "react";
 import type { Bundle, CoverageDetail, Incident, LiveDisruption, RegionSnapshot } from "../types";
 import { addDays, displayName, fmtDate, fmtNum, inWindow, plural, titleCase, windowRef, withArticle } from "../data";
-import { fmtIndex, fmtIndexMove } from "../indexText";
+import { fmtIndex, fmtIndexMove, indexAt, NO_INDEX_VALUE } from "../indexText";
 import { countText, evidenceRowLabel, fullReconstitutions, isOwnEvidenceRow, reconstitutionTitle, substantialRestorations } from "../recoveryCounts";
 import {
   classColor, evidence, severityColor, zeroIsUnmeasured,
@@ -17,6 +17,9 @@ import {
   intensityText, recurrenceText, regionSectorReading, sectorList, zeroReasonAt,
 } from "../absence";
 import { NO_REPORT_LABEL, noReportMeaning } from "../statusDelay";
+
+/** A scored sector's series with no value at this step (AB-14). */
+const NO_SECTOR_VALUE = "no sector value exists for this date";
 
 /** What a still-in-the-index count means, for this bundle's publication date and policy.
  *  `withReport` only for the monitored-area count, the one figure the build breaks down. */
@@ -88,14 +91,17 @@ function Note({ children, warn }: { children: React.ReactNode; warn?: boolean })
 /** Inline ESDI trajectory (§18-19). Shows the series only UP TO the scrubber — never "future"
  *  relative to the selected date — with the current point marked, the 90-day change, and the
  *  peak-to-date. A trend at a glance without leaving the dossier. */
-function TrajectorySpark({ series, dates, step, color }: { series: number[] | undefined; dates: string[]; step: number; color?: string }) {
+function TrajectorySpark({ series, dates, step, color }: { series: readonly (number | null)[] | undefined; dates: string[]; step: number; color?: string }) {
   if (!series || series.length < 2) return null;
   const upto = series.slice(0, step + 1);
   if (upto.length < 2) return null;
-  const now = upto[upto.length - 1];
+  // A step with no value is not 0 (AB-14): the change then prints a dash, and the peak is taken
+  // over the steps that have one.
+  const now = indexAt(series, step);
   const ref = windowRef(dates, step, 90);
-  const then = series[ref.comparisonStep] ?? 0;
-  const peak = Math.max(...upto);
+  const then = indexAt(series, ref.comparisonStep);
+  const known = upto.filter((v): v is number => v != null);
+  const peak = known.length ? Math.max(...known) : null;
   // The change is drawn in the neutral text colour, rising or falling (iteration 24, UX-09): a calm
   // colour for a fall read as repair, and most of a fall is modelled decay. The sign carries direction.
   return (
@@ -161,8 +167,9 @@ export function WhatChangedTab(p: TabProps) {
   const measuredDurations = newRecovery.filter((e) => e.counts_toward_observed_episodes).length;
 
   const series = selected ? bundle.regional.regions[selected]?.esdi : bundle.national.esdi;
-  const esdiNow = series?.[step] ?? 0;
-  const esdiThen = series?.[ref.comparisonStep] ?? 0;
+  // Null, never 0, where the series has no value (AB-14): the level prints a dash, the change too.
+  const esdiNow = indexAt(series, step);
+  const esdiThen = indexAt(series, ref.comparisonStep);
 
   return (
     <>
@@ -305,11 +312,16 @@ export function OverviewTab(p: TabProps) {
   const atLatest = step === bundle.national.dates.length - 1;
 
   if (!region) {
-    const ranked = Object.values(bundle.snapshot.regions)
-      .map((r) => ({ r, value: bundle.regional.regions[r.code]?.esdi[step] ?? 0 }))
-      .filter((x) => x.value > 0 || (incidentsByRegion.get(x.r.code)?.length ?? 0) > 0)
+    const read = Object.values(bundle.snapshot.regions)
+      .map((r) => ({ r, value: indexAt(bundle.regional.regions[r.code]?.esdi, step) }));
+    const hasEvents = (code: string) => (incidentsByRegion.get(code)?.length ?? 0) > 0;
+    // Only an affected region WITH a value is ranked. One with no value at this step used to sort
+    // and draw as 0.0 (AB-14); it is named under the list instead, unranked.
+    const ranked = read
+      .filter((x): x is { r: RegionSnapshot; value: number } => x.value != null && (x.value > 0 || hasEvents(x.r.code)))
       .sort((a, b) => b.value - a.value)
       .slice(0, 12);
+    const unvalued = read.filter((x) => x.value == null && hasEvents(x.r.code)).map((x) => x.r.name).sort();
     return (
       <div className="tab-body">
         <TrajectorySpark series={bundle.national.esdi} dates={bundle.national.dates} step={step} />
@@ -326,16 +338,20 @@ export function OverviewTab(p: TabProps) {
           <KV k="Refining base tracked" v={`${fmtNum(bundle.snapshot.denominators.refining_mtpa, 0)} MTPA`} />
         </Block>
         <Block title="Most affected regions" right={<button className="ghost" style={{ padding: "1px 6px", fontSize: 10 }} onClick={() => p.onTab("Rankings")}>rankings ›</button>}>
-          {ranked.length === 0 && <div className="empty">No recorded disruption at this point in the timeline.</div>}
+          {ranked.length === 0 && unvalued.length === 0 && <div className="empty">No recorded disruption at this point in the timeline.</div>}
           {ranked.map(({ r, value }) => (
             <RegionMini key={r.code} region={r} value={value} count={incidentsByRegion.get(r.code)?.length ?? 0} onSelect={onSelect} atLatest={atLatest} />
           ))}
+          {unvalued.length > 0 && <UnrankedNote names={unvalued} why={NO_INDEX_VALUE} />}
         </Block>
       </div>
     );
   }
 
-  const esdiNow = bundle.regional.regions[region.code]?.esdi[step] ?? 0;
+  // Null, never 0, where the series has no value at this step (AB-14): the headline prints a dash
+  // and says why, in the faint colour, with no meter.
+  const esdiNow = indexAt(bundle.regional.regions[region.code]?.esdi, step);
+  const esdiColor = region.analytic_scope !== "aoi" ? "var(--violet)" : esdiNow == null ? "var(--text-faint)" : severityColor(esdiNow);
   const regionIncidents = incidentsByRegion.get(region.code) ?? [];
   // The 32px headline read a bare 0.00 in severity colour for nine regions with live disruption
   // the index cannot size (iteration 24, AB-03). Same short reason as the map and the rankings.
@@ -361,12 +377,17 @@ export function OverviewTab(p: TabProps) {
       )}
       <div style={{ padding: "12px 14px", borderBottom: "1px solid var(--line-soft)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <div className="num" style={{ fontSize: 32, color: isOccupied ? "var(--violet)" : severityColor(esdiNow) }}>{fmtIndex(esdiNow)}</div>
+          <div className="num" style={{ fontSize: 32, color: esdiColor }}>{fmtIndex(esdiNow)}</div>
           <div>
             <div className="eyebrow">Disruption exposure{isOccupied && " · occupied"}</div>
             <div style={{ fontSize: 11, color: "var(--text-dim)" }}>as at {fmtDate(currentDate)}</div>
           </div>
         </div>
+        {esdiNow == null && (
+          <div className="no-index-value" style={{ fontSize: 10.5, marginTop: 4, lineHeight: 1.4, color: "var(--text-faint)" }}>
+            —: {NO_INDEX_VALUE}, not zero.
+          </div>
+        )}
         {zeroWhy && (
           <div className="zero-why" style={{
             fontSize: 10.5, marginTop: 4, lineHeight: 1.4,
@@ -380,14 +401,14 @@ export function OverviewTab(p: TabProps) {
             0.00 at this date: {ZERO_REASON_LATEST_ONLY}.
           </div>
         )}
-        <div className="meter"><i style={{ width: `${Math.min(100, esdiNow * 4)}%`, background: isOccupied ? "var(--violet)" : severityColor(esdiNow) }} /></div>
+        <div className="meter">{esdiNow != null && <i style={{ width: `${Math.min(100, esdiNow * 4)}%`, background: esdiColor }} />}</div>
       </div>
 
       <TrajectorySpark
         series={bundle.regional.regions[region.code]?.esdi}
         dates={bundle.national.dates}
         step={step}
-        color={isOccupied ? "var(--violet)" : severityColor(esdiNow)}
+        color={esdiColor}
       />
 
       <Block title="Recorded activity">
@@ -459,6 +480,26 @@ export function OverviewTab(p: TabProps) {
   );
 }
 
+/** The affected regions a ranking leaves out because they have no value for it, and why. Named,
+ *  not dropped silently: no value is not "nothing happened" (AB-14). */
+function UnrankedNote({ names, why }: { names: string[]; why: string }) {
+  return (
+    <div className="unranked-note" style={{ fontSize: 10.5, color: "var(--text-faint)", marginTop: 6, lineHeight: 1.45 }}>
+      Not ranked, {why}: {names.join(", ")}. They have recorded events; no value is not zero.
+    </div>
+  );
+}
+
+/** A region left out of a ranking, by name, with the intensity gap it has where that is the
+ *  measure (the caveats an intensity row carried when unmeasured rows were still listed). */
+function unrankedName(r: RegionSnapshot, metricKey: string): string {
+  if (metricKey !== "intensity") return r.name;
+  const { noBase, unsized } = intensityCaveats(r.regional_intensity);
+  if (unsized.length > 0) return `${r.name} (no capacity figure for the disrupted facility: ${sectorList(unsized)})`;
+  if (noBase.length > 0) return `${r.name} (no regional base: ${sectorList(noBase)})`;
+  return r.name;
+}
+
 function RegionMini({ region, value, count, onSelect, atLatest }: {
   region: RegionSnapshot; value: number; count: number; onSelect: (c: string) => void; atLatest: boolean;
 }) {
@@ -495,12 +536,14 @@ interface Metric {
   desc: string;
   /** Null where the region has no value for this metric (it cannot be measured), never 0. */
   value: (code: string, ctx: RankCtx) => number | null;
+  /** Why a region has no value for this metric, for the note naming the regions left unranked. */
+  absent?: string;
   fmt?: (v: number) => string;
   current?: boolean; // counted at the publication date rather than the timeline position
   noReport?: boolean; // a "no restoration report" figure: the status-delay meaning follows it
 }
 
-interface RankCtx {
+export interface RankCtx {
   bundle: Bundle;
   step: number;
   incidentsByRegion: Map<string, Incident[]>;
@@ -512,7 +555,9 @@ const RANK_METRICS: Metric[] = [
     key: "exposure",
     label: "Contribution to National Exposure",
     desc: "This region's share of the NATIONAL disrupted-capacity exposure, evidence- and recency-weighted. A large region can rank high without being intensely disrupted itself. NOT measured capacity loss.",
-    value: (code, c) => c.bundle.regional.regions[code]?.esdi[c.step] ?? 0,
+    // Null where the series has no value at this step; it used to rank as 0.0 (AB-14).
+    value: (code, c) => indexAt(c.bundle.regional.regions[code]?.esdi, c.step),
+    absent: NO_INDEX_VALUE,
     fmt: (v) => fmtNum(v, 1),
   },
   {
@@ -522,6 +567,7 @@ const RANK_METRICS: Metric[] = [
     // Null when the region has no measurable intensity: no regional base, or a struck facility
     // with no capacity figure. It used to rank as 0.0 (iteration 24, AB-02).
     value: (code, c) => c.bundle.snapshot.regions[code]?.regional_intensity?.composite ?? null,
+    absent: "not measured",
     fmt: (v) => fmtNum(v, 1),
     current: true,
   },
@@ -587,6 +633,27 @@ function shift(date: string, days: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** One metric's ranking, and the affected regions it leaves out.
+ *
+ *  Only regions that have actually been affected are ever ranked; undamaged infrastructure never
+ *  is. And only a region WITH a value is ranked (AB-14). A region with no value for the metric
+ *  (no measurable intensity, no index value at this step) used to be listed after the measured
+ *  ones with a rank number of its own, and before iteration 24 ranked as 0.0. It is now returned
+ *  apart, by name, for the note under the list: unranked, and not silently dropped either. */
+export function rankRegions(metricKey: string, ctx: RankCtx, desc: boolean):
+  { rows: { r: RegionSnapshot; value: number }[]; unranked: RegionSnapshot[] } {
+  const metric = RANK_METRICS.find((m) => m.key === metricKey)!;
+  const read = Object.values(ctx.bundle.snapshot.regions).map((r) => ({ r, value: metric.value(r.code, ctx) }));
+  const hasEvents = (code: string) => (ctx.incidentsByRegion.get(code)?.length ?? 0) > 0;
+  const rows = read
+    .filter((x): x is { r: RegionSnapshot; value: number } => x.value != null && (x.value > 0 || hasEvents(x.r.code)))
+    .sort((a, b) => (desc ? b.value - a.value : a.value - b.value))
+    .slice(0, 40);
+  const unranked = read.filter((x) => x.value == null && hasEvents(x.r.code)).map((x) => x.r)
+    .sort((a, b) => a.name.localeCompare(b.name));
+  return { rows, unranked };
+}
+
 export function RankingsTab(p: TabProps) {
   const [metricKey, setMetricKey] = useState("exposure");
   const [desc, setDesc] = useState(true);
@@ -595,22 +662,10 @@ export function RankingsTab(p: TabProps) {
   const ctx: RankCtx = { bundle: p.bundle, step: p.step, incidentsByRegion: p.incidentsByRegion, currentDate: p.currentDate };
 
   const atLatest = p.step === p.bundle.national.dates.length - 1;
-  const rows = useMemo(() => {
-    return Object.values(p.bundle.snapshot.regions)
-      .map((r) => ({ r, value: metric.value(r.code, ctx) }))
-      // Only regions that have actually been affected are ever ranked. Never rank
-      // undamaged infrastructure.
-      .filter((x) => (p.incidentsByRegion.get(x.r.code)?.length ?? 0) > 0 || (x.value != null && x.value > 0))
-      // A region with no value for the metric is listed after every measured one, in either
-      // order: it is not the lowest, it is unmeasured.
-      .sort((a, b) => {
-        if (a.value == null || b.value == null) return (a.value == null ? 1 : 0) - (b.value == null ? 1 : 0);
-        return desc ? b.value - a.value : a.value - b.value;
-      })
-      .slice(0, 40);
-  }, [metricKey, desc, p.step, p.incidentsByRegion]);
+  const { rows, unranked } = useMemo(() => rankRegions(metricKey, ctx, desc),
+    [metricKey, desc, p.step, p.incidentsByRegion]);
 
-  const max = Math.max(1, ...rows.map((x) => x.value ?? 0));
+  const max = Math.max(1, ...rows.map((x) => x.value));
 
   if (view === "burden") return <ActiveBurdenTable p={p} onBack={() => setView("ranked")} />;
 
@@ -636,7 +691,7 @@ export function RankingsTab(p: TabProps) {
         </div>
       </div>
 
-      {rows.length === 0 && <div className="empty">No affected regions to rank at this point in the timeline.</div>}
+      {rows.length === 0 && unranked.length === 0 && <div className="empty">No affected regions to rank at this point in the timeline.</div>}
       {rows.map((x, i) => (
         <div
           key={x.r.code}
@@ -669,11 +724,14 @@ export function RankingsTab(p: TabProps) {
                 <span style={{ color: "var(--amber)" }}> · no capacity figure for the disrupted facility: {sectorList(intensityCaveats(x.r.regional_intensity).unsized)}</span>
               )}
             </div>
-            <div className="rank-bar">{x.value != null && <i style={{ width: `${(x.value / max) * 100}%`, background: metricKey === "confidence" ? "var(--accent)" : severityColor(metricKey === "exposure" || metricKey === "intensity" ? x.value : Math.min(12, x.value)) }} />}</div>
+            <div className="rank-bar"><i style={{ width: `${(x.value / max) * 100}%`, background: metricKey === "confidence" ? "var(--accent)" : severityColor(metricKey === "exposure" || metricKey === "intensity" ? x.value : Math.min(12, x.value)) }} /></div>
           </span>
-          <span className="rank-val">{x.value == null ? "not measured" : (metric.fmt ?? ((v) => String(Math.round(v))))(x.value)}</span>
+          <span className="rank-val">{(metric.fmt ?? ((v) => String(Math.round(v))))(x.value)}</span>
         </div>
       ))}
+      {unranked.length > 0 && (
+        <UnrankedNote names={unranked.map((r) => unrankedName(r, metricKey))} why={metric.absent ?? "no value for this measure"} />
+      )}
       <Note>Rankings only ever include regions with recorded disruption. Undamaged infrastructure is never ranked, and no ranking represents target value. "Contribution to National Exposure" and "Regional Intensity" answer different questions — a big region can top the first without topping the second.</Note>
     </div>
   );
@@ -1109,10 +1167,12 @@ export function EffectsTab(p: TabProps) {
   // reported" for a date before the disruption (iteration 24 review). The publication-date
   // reading, with its null and its caveats, applies at the latest step only.
   const regionSeries = region ? bundle.regional.regions[region.code]?.sectors : undefined;
-  const sectorNow = (s: string) => {
-    if (!region) return bundle.national.sectors[s]?.[step] ?? 0;
-    const past = !atLatest ? regionSeries?.[s]?.[step] : undefined;
-    return past ?? region.sectors[s] ?? 0;
+  // Null where the sector has no value at this step: drawn as no value, never an empty bar at 0
+  // (AB-14). An earlier step reads only its own series step; a missing one used to fall through
+  // to the publication-date snapshot.
+  const sectorNow = (s: string): number | null => {
+    if (!region) return indexAt(bundle.national.sectors[s], step);
+    return atLatest ? region.sectors[s] ?? null : indexAt(regionSeries?.[s], step);
   };
   const ad = bundle.snapshot.assessed_degradation;
   const econ = bundle.snapshot.economic_context;
@@ -1234,14 +1294,24 @@ export function EffectsTab(p: TabProps) {
                 </div>
               );
             }
-            return covered
-              ? <Bar key={k} label={label} value={sectorNow(k)} max={100} color="var(--amber)" suffix="" />
-              : (
+            if (!covered) {
+              return (
                 <div className="bar-row" key={k}>
                   <span style={{ color: "var(--text-faint)" }}>{label}</span>
                   <span style={{ gridColumn: "2 / span 2", color: "var(--text-faint)", fontStyle: "italic", fontSize: 10.5 }}>no capacity base — not scored</span>
                 </div>
               );
+            }
+            const now = sectorNow(k);
+            if (now == null) {
+              return (
+                <div className="bar-row sector-no-value" key={k}>
+                  <span style={{ color: "var(--text-dim)" }}>{label}</span>
+                  <span style={{ gridColumn: "2 / span 2", color: "var(--text-faint)", fontStyle: "italic", fontSize: 10.5 }}>— {NO_SECTOR_VALUE}, not zero</span>
+                </div>
+              );
+            }
+            return <Bar key={k} label={label} value={now} max={100} color="var(--amber)" suffix="" />;
           })}
         </div>
         {region && !atLatest && (region.unsized_sectors ?? []).length > 0 && (
@@ -1289,9 +1359,10 @@ function EconContext({ econ }: { econ: NonNullable<Bundle["snapshot"]["economic_
         {series.map((s) => (
           <div className="bar-row" key={s.reporting_month}>
             <span style={{ color: "var(--text-dim)" }}>{s.reporting_month}</span>
-            <span className="bar-track"><i style={{ width: `${((s.value ?? 0) / max) * 100}%`, background: "var(--accent-dim)" }} /></span>
+            {/* A month with no figure has no bar and a dash, not an empty bar at 0 (AB-14). */}
+            <span className="bar-track">{s.value != null && <i style={{ width: `${(s.value / max) * 100}%`, background: "var(--accent-dim)" }} />}</span>
             <span className="bar-num">
-              <a href={s.source_url ?? "#"} target="_blank" rel="noreferrer noopener" style={{ color: "var(--text-dim)" }}>{s.value}</a>
+              <a href={s.source_url ?? "#"} target="_blank" rel="noreferrer noopener" style={{ color: "var(--text-dim)" }}>{s.value ?? "—"}</a>
             </span>
           </div>
         ))}

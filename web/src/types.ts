@@ -611,7 +611,9 @@ export interface NationalSeries {
 
 export interface RegionalSeries {
   dates: string[];
-  regions: Record<string, { esdi: number[]; sectors: Record<string, (number | null)[]> }>;
+  /** `esdi` is typed to admit null although today's pipeline always emits a number: a step with
+   *  no value must never be read as 0 (AB-14), and the type makes every reader handle it. */
+  regions: Record<string, { esdi: (number | null)[]; sectors: Record<string, (number | null)[]> }>;
 }
 
 export interface Taxonomy {

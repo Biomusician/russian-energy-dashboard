@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { addDays, loadBundle, loadLines, stepFor } from "./data";
-import type { Asset, Bundle, Incident, RegionSnapshot, ProductionHistory } from "./types";
+import type { Asset, Bundle, Incident, ProductionHistory } from "./types";
 import { decodeDeepLink, encodeDeepLink, has, type CameraState } from "./urlState";
 import Ribbon from "./components/Ribbon";
 import StalenessNotice from "./components/StalenessNotice";
@@ -14,13 +14,13 @@ import { inspectorFromLink, inspectorLink } from "./inspectorLink";
 import type { CompareState } from "./components/Comparison";
 import Briefing, { type ExportSize } from "./components/Briefing";
 import {
-  DEFAULT_OPTIONS, briefingFilename, buildBriefingContext, exportPixelSize,
+  DEFAULT_OPTIONS, briefingFilename, buildBriefingContext, exportPixelSize, regionLabel,
 } from "./briefing";
 import { downloadBlob, exportMapPng, withSourceData } from "./mapExport";
 import { localISODate } from "./freshness";
-import { zeroReasonAt } from "./absence";
+import { indexAt } from "./indexText";
 import { drawBriefingFrame } from "./briefingFrame";
-import { fmtNum, loadHistorySeries, loadLifecycle, loadProductionHistory, resolvePoint } from "./data";
+import { loadHistorySeries, loadLifecycle, loadProductionHistory, resolvePoint } from "./data";
 import type maplibregl from "maplibre-gl";
 import type { HistorySeries, LifecyclePayload } from "./types";
 import ComparisonTray from "./components/ComparisonTray";
@@ -62,19 +62,6 @@ export interface FilterState {
 
 const ALL_CONFIDENCES = ["confirmed", "probable", "possible", "unverified"];
 
-/** A region's label for the briefing frame and the exported image.
- *
- *  It read "Krasnodar Krai · 0.00" for a region with live recorded impairment that the index
- *  cannot size — indistinguishable, in an image that will outlive this page, from a region that
- *  was looked at and found undisturbed. The zero taxonomy travels on the region record, so the
- *  label can say which zero it is. */
-function regionLabel(region: RegionSnapshot, value: number, atLatest: boolean): string {
-  const base = `${region.name} · ${fmtNum(value, 2)}`;
-  if (value !== 0) return base;
-  // The basis is true of the publication date only, so an earlier step gets no reason (AB-07).
-  const why = zeroReasonAt(value, region.zero_basis, atLatest);
-  return why ? `${base} — ${why}` : base;
-}
 
 export default function App() {
   // Deep-link the sender was looking at (§20-22), read once. Absent keys fall back to defaults.
@@ -454,7 +441,7 @@ export default function App() {
       ? `${selectedAsset.asset.name ?? selectedAsset.asset.asset_id}`
         + (selectedAsset.asset.precision === "region"
           ? " — administrative-region placement, not facility location" : "")
-      : region ? regionLabel(region, bundle.regional.regions[region.code]?.esdi[step] ?? 0, step === dates.length - 1)
+      : region ? regionLabel(region, indexAt(bundle.regional.regions[region.code]?.esdi, step), step === dates.length - 1)
       : null;
     return buildBriefingContext({
       bundle, step, currentDate,
