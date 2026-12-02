@@ -261,6 +261,61 @@ test.describe("the view switch: Analyze · Map focus · Briefing", () => {
       await expect(page.locator(".map-scope-note")).toBeVisible();
     });
   }
+
+  // Iteration 24 red team (AN-04): the headline left the ribbon without either honesty ratio. The
+  // frame now carries both beside the value, and the zoom buttons move below the line, in the
+  // wide fallback font too.
+  for (const wide of [false, true]) {
+    test(`desktop${wide ? ", wide font" : ""}: the briefing frame carries both honesty ratios beside the value, clear of the zoom buttons`, async ({ app, page }) => {
+      await page.setViewportSize(DESKTOP);
+      await app.open();
+      if (wide) await page.addStyleTag({ content: WIDE_FONT });
+      const snap = await payload(page, "snapshot.json");
+      const c = snap.coverage;
+      const ratio = `${c.enumerated_in_this_dataset} / ${c.reported_total_strikes} (${Math.round(c.coverage_ratio * 100)}%)`;
+      const quantified = `${snap.incidents_with_quantified_capacity} of ${snap.incident_total} events`;
+      await openTools(app, page);
+      await page.getByRole("group", { name: "View" }).getByRole("button", { name: "Briefing & export" }).click();
+      const known = page.locator(".brief-head .brief-known");
+      await expect(known).toContainText(ratio);
+      await expect(known).toContainText(quantified);
+      const zoom = (await page.locator(".maplibregl-ctrl-group").first().boundingBox())!;
+      expect(overlap(zoom, (await known.boundingBox())!), "the zoom buttons sit on the coverage line").toBe(false);
+      // Not an Include option: with the title off the line stays.
+      await app.button("Export options").click();
+      await page.getByRole("checkbox", { name: "Title and headline" }).uncheck();
+      await expect(page.locator(".brief-known-solo")).toContainText(ratio);
+      await expect(page.locator(".brief-known-solo")).toContainText(quantified);
+    });
+  }
+
+  // The legend sat at a fixed 72 px at the top right; the coverage line runs to 72ch from the left,
+  // and between about 640 and 820 px (font-dependent) the legend covered its end: the after-window
+  // count and capacity quantified, the clause no Include switch may drop. 1600 is the control.
+  for (const [w, h, wide] of [[700, 900, false], [768, 1024, true], [1024, 768, true], [1600, 900, false]] as const) {
+    test(`${w}x${h}${wide ? ", wide font" : ""}: the briefing legend sits clear of the coverage line and the footer, title on and off`, async ({ app, page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await app.open();
+      if (wide) await page.addStyleTag({ content: WIDE_FONT });
+      await openTools(app, page);
+      await page.getByRole("group", { name: "View" }).getByRole("button", { name: "Briefing & export" }).click();
+      const legend = page.locator(".map-legend");
+      for (const sel of [".brief-head .brief-known", ".brief-known-solo"]) {
+        if (sel === ".brief-known-solo") {
+          await app.button("Export options").click();
+          await page.getByRole("checkbox", { name: "Title and headline" }).uncheck();
+          await app.button("Export options").click();
+        }
+        const known = page.locator(sel);
+        await expect(known).toBeVisible();
+        // The variable is set from a ResizeObserver, a frame after the line lays out.
+        await expect.poll(async () => overlap((await legend.boundingBox())!, (await known.boundingBox())!),
+          { message: `the legend sits on ${sel}` }).toBe(false);
+        const foot = (await page.locator(".brief-foot").boundingBox())!;
+        expect(overlap((await legend.boundingBox())!, foot), "the footer caveats sit on the legend").toBe(false);
+      }
+    });
+  }
 });
 
 // The release of iteration 21 passed every layout cap here and failed three of them on CI, whose
@@ -405,8 +460,11 @@ test.describe("recovery figures say what is known, and whose they are", () => {
     asset_id: string; name: string; region_code: string | null;
     recovery: { scoring_evidence_kind: string; resolved: boolean; recovery_status: string; estimate_days: unknown };
   };
+  // Any released recovery report, whatever drives the scoring (iteration 24 red team, RE-06): a
+  // substantially restored facility scored on the modelled horizon used to be left off.
   const withEvidence = (d: Live) => d.recovery.scoring_evidence_kind !== "modelled" || d.recovery.resolved
-    || d.recovery.recovery_status === "partial_restart" || d.recovery.estimate_days != null;
+    || d.recovery.estimate_days != null
+    || (d.recovery.recovery_status != null && d.recovery.recovery_status !== "impaired" && d.recovery.recovery_status !== "unknown");
 
   test("a selected region's Recovery tab labels the pooled figures as area-wide and lists only that region's facilities", async ({ app, page }) => {
     await app.open();

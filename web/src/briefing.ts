@@ -113,6 +113,11 @@ export interface BriefingContext {
   haloDate: string | null;
   /** The sentence that says so. Never droppable by a toggle: the circles are in every capture. */
   haloNote: string | null;
+  /** The two honesty ratios the ribbon pins beside the headline (oil-strike coverage with its
+   *  benchmark window, and capacity quantified), drawn beside the value. The ribbon is not in the
+   *  exported image, so without this the image carried the number with neither (iteration 24 red
+   *  team, AN-04). Never droppable by a toggle, like the caveat. */
+  knownNote: string;
   scopeNote: string;
   crimeaNote: string | null;
   sourceFooter: string;
@@ -248,10 +253,33 @@ export const SCOPE_NOTE =
   "Monitored area: Belarus, western Russia and the Siberian Federal District, plus occupied "
   + "Crimea. Aggregated to administrative region.";
 
+// Events come from two places: a parsed public strike table and curated records whose sources
+// are news agencies and official statements. Crediting Wikipedia alone (still required by its
+// licence) left about a third of the events unaccounted for (iteration 24 red team, AN-10).
 export const SOURCE_FOOTER =
   "Public open sources only. Boundaries: Natural Earth. Grid and pipelines: OpenStreetMap "
   + "(ODbL), cross-referenced with Global Energy Monitor. Generation: WRI GPPD (CC BY 4.0). "
-  + "Events: Wikipedia (CC BY-SA 4.0).";
+  + "Events: a parsed public strike table (Wikipedia, CC BY-SA 4.0) and curated records citing "
+  + "news and official sources.";
+
+/** How much of the picture the headline can see: the ribbon's two ratios, in one line for an
+ *  exported frame. Every figure is the payload's (`snapshot.coverage`, the quantified-capacity
+ *  count and the event total), counted at the publication date over the whole record; a field
+ *  the build does not serve is said to be missing, never filled in. */
+export function knownNote(s: Pick<Bundle["snapshot"], "coverage" | "incidents_with_quantified_capacity" | "incident_total">): string {
+  const c = s.coverage;
+  const oil = c
+    ? `oil-strike coverage ${c.enumerated_in_this_dataset} / ${c.reported_total_strikes} `
+      + `(${Math.round(c.coverage_ratio * 100)}%), oil-sector strikes recorded`
+      + `${c.numerator_window_end ? ` to ${fmtDate(c.numerator_window_end)}, the benchmark's end` : ""}`
+      + `${c.enumerated_after_window != null ? ` (${c.enumerated_after_window} more recorded after it are outside the ratio)` : ""}`
+      + "; other sectors have no benchmark"
+    : "oil-strike coverage: benchmark unavailable";
+  const q = s.incidents_with_quantified_capacity != null && s.incident_total != null
+    ? `Capacity quantified: ${s.incidents_with_quantified_capacity} of ${s.incident_total} events state capacity removed in MW or Mt/yr`
+    : "Capacity quantified: not stated in this build";
+  return `HOW MUCH IS KNOWN (whole record, at the publication date): ${oil}. ${q}.`;
+}
 
 function sanitize(part: string): string {
   return part.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
@@ -554,6 +582,7 @@ export function buildBriefingContext(args: {
       asOf, bundle.snapshot.publication_freshness, args.now).banner,
     haloDate: halo.haloDate,
     haloNote: halo.haloNote,
+    knownNote: knownNote(bundle.snapshot),
     scopeNote: SCOPE_NOTE,
     crimeaNote: crimeaInScope ? CRIMEA_NOTE : null,
     sourceFooter: SOURCE_FOOTER,

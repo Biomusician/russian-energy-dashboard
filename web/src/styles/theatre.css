@@ -197,6 +197,8 @@ html[data-chrome="compact"] .theatre-ribbon .sector-cell {
 .sc-value { font-size: 16px; line-height: 1.1; }
 .sc-basis { font-size: 10px; color: var(--text-faint); line-height: 1.25; }
 .sc-uncovered { font-size: 12px; color: var(--text-dim); }
+/* Unsized facilities under a sector's value (AN-09): a limit on what the number measures. */
+.sc-unmeasured { color: var(--amber); }
 .theatre-ribbon .sector-cell.uncovered { opacity: 0.6; max-width: 170px; }
 .theatre-ribbon .sector-bar { margin-top: 2px; height: 3px; display: block; }
 
@@ -240,16 +242,26 @@ html[data-briefing="on"] .camera-controls,
 html[data-briefing="on"] .drawer-toggles { display: none; }
 .shell:has(.brief-foot .brief-scope) .map-scope-note { display: none; }
 /* Beats the drawer-toggle offset rule (`.shell:has(...)`), which still matches while the
-   toggles are hidden. */
-html[data-briefing="on"] .shell .maplibregl-ctrl-top-left { margin-top: 70px; }
+   toggles are hidden. It did not: that rule's `:has()` argument outweighs a plain `.shell`, so the
+   zoom buttons sat 36 px down, on the frame's title. The first selector repeats it to outrank it.
+   The offset clears the frame's measured top-left text (Briefing.tsx, AN-04). Not on a phone,
+   where that text is hidden and the map is too short to give up more of it. */
+@media (min-width: 641px) {
+  html[data-briefing="on"] .shell:has(.drawer-toggles:not(.right) .drawer-btn) .maplibregl-ctrl-top-left,
+  html[data-briefing="on"] .shell .maplibregl-ctrl-top-left { margin-top: max(70px, var(--brief-known-bottom, 70px)); }
+}
 /* The controls sit on the map, not over the timeline scrubber; the on-screen frame leaves room
    for them. Neither affects the exported image, which is drawn from the frame's data. */
 html[data-briefing="on"] .brief-controls { grid-area: map; bottom: 10px; right: 12px; }
 html[data-briefing="on"] .briefing-frame { padding-bottom: 54px; }
 html[data-briefing="on"] .brief-panel { grid-area: map; }
 /* The legend moves to the top right, under the frame's header, so the footer caveats never sit
-   on top of it. */
-html[data-briefing="on"] .map-legend { top: 72px; right: 12px; left: auto; bottom: auto; }
+   on top of it. "Under the header" is the coverage line's measured bottom, as for the zoom buttons:
+   the line (AN-04) runs to 72ch from the left, and from about 640 to 820 px wide (font-dependent)
+   a legend at a fixed 72 px covered its end, the after-window count and capacity quantified. A
+   width breakpoint would move with the font; the measurement does not. On a phone the line is
+   hidden, the variable is unset, and the legend keeps 72 px. */
+html[data-briefing="on"] .map-legend { top: max(72px, var(--brief-known-bottom, 72px)); right: 12px; left: auto; bottom: auto; }
 
 /* Iteration 24 (UX-06): "Copy view link" joined the tools, and at 1600 px the bar wrapped to a second
    row (31 px less map). Below 1700 px the picker's visible "Monitored system" label gives way, as it
@@ -445,7 +457,13 @@ html[data-briefing="on"] .map-legend { top: 72px; right: 12px; left: auto; botto
 @media (max-width: 640px) {
   html[data-briefing="on"] .legend-toggle,
   html[data-briefing="on"] .map-legend .legend-detail { display: none; }
-  html[data-briefing="on"] .brief-foot { padding-top: 14px; }
+  /* The source footer names both event sources since AN-10, a line longer on a phone; a tighter
+     line height keeps the caveats clear of the legend at 375 px as they were before. */
+  html[data-briefing="on"] .brief-foot { padding-top: 14px; line-height: 1.4; }
+  /* The coverage line (AN-04) would cover the map, its legend and its zoom buttons here. The
+     ribbon directly above the map shows the same two ratios at this width, and the exported
+     image draws the line whatever the screen (briefingFrame.ts). Print keeps it (theme.css). */
+  html[data-briefing="on"] .brief-known { display: none; }
 }
 
 /* Iteration 21 (a11y): the region search had no focus ring, only a faint border change. */

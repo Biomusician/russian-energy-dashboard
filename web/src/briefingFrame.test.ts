@@ -79,6 +79,7 @@ const CTX: BriefingContext = {
   filterNote: null,
   haloDate: null,
   haloNote: null,
+  knownNote: "HOW MUCH IS KNOWN (whole record, at the publication date): oil-strike coverage 116 / 305 (38%).",
   scopeNote: "Monitored area: Belarus, western Russia and the Siberian Federal District, plus "
     + "occupied Crimea. Aggregated to administrative region.",
   crimeaNote: "Crimea is internationally recognised as part of Ukraine and is shown separately; "

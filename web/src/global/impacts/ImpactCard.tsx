@@ -4,7 +4,7 @@ import { AiLine } from "./AiLine";
 import { AttributionLine } from "./AttributionLine";
 import { ConfidenceChip } from "./ConfidenceChip";
 import { ImpactInspector } from "./ImpactInspector";
-import { DISRUPTION, impactAnchor, impactDateText, impactRecoveryLine, isAbstracted, isHistoricalAddition, isItFailure, isMaliciousCause, placeText, serviceLine } from "./model";
+import { DISRUPTION, impactAnchor, impactDateText, impactRecoveryLine, isAbstracted, isHistoricalAddition, isItFailure, isMaliciousCause, placeText, quoteLang, serviceLine } from "./model";
 import { definitionOf, isAbsenceWord, labelOf, lowerLabel, useImpactVocab } from "./vocab";
 import type { ImpactRecord } from "./types";
 import "../../styles/country.css";
@@ -79,7 +79,10 @@ export function ImpactCard({ record, headingLevel = 4, linkable = false }: {
                   return (
                     <li key={i}>
                       <strong>{line.service}</strong> · {line.scope.toLowerCase()}
-                      {line.affected && <> · affected: {line.affected}</>}
+                      {/* The source's words, isolated so a right-to-left quote cannot reorder the
+                          line around it, in their own language where that is known (ML-08), as
+                          EventCard and ImpactInspector mark a source's headline. */}
+                      {line.affected && <> · affected: <bdi dir="auto" lang={quoteLang(s, r.sources)}>{line.affected}</bdi></>}
                       {line.unitNote && <span className="dim"> ({line.unitNote}; not converted)</span>}
                       {line.duration && <> · duration: {line.duration}</>}
                     </li>

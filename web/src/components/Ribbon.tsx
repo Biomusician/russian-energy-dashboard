@@ -240,14 +240,20 @@ export default function Ribbon({
               const basis = snapshot.explanations?.sectors?.[key]?.basis ?? null;
               const gloss = basis ? BASIS_GLOSS[basis] : undefined;
               const name = taxonomy.sectors[key] ?? key;
+              // AN-09: facilities with live disruption here but no capacity figure add nothing to
+              // the value, so "<0.1" can measure one facility of six. Said as the Inspector says it,
+              // and only at the latest step: the served list is the publication date's.
+              const ex = isLatest ? snapshot.explanations?.sectors?.[key] : undefined;
+              const unmeasured = ex && (ex.unsized_count ?? 0) > 0
+                ? `${ex.unsized_count} of ${ex.contributing_count} disrupted facilities unmeasured` : null;
               return (
                 <button
                   key={key}
                   type="button"
                   className="sector-cell as-button"
                   onClick={() => onExplain({ kind: "sector", sector: key })}
-                  title={gloss ? `${name}: ${gloss.long} Click to see how it is built.` : `Explain ${name}`}
-                  aria-label={`Explain ${name}: ${fmtIndex(value)}${gloss ? `, ${gloss.short}` : ""}`}
+                  title={gloss ? `${name}: ${gloss.long}${unmeasured ? ` ${unmeasured}: no capacity figure, so not measured; not measured is not zero.` : ""} Click to see how it is built.` : `Explain ${name}`}
+                  aria-label={`Explain ${name}: ${fmtIndex(value)}${gloss ? `, ${gloss.short}` : ""}${unmeasured ? `; ${unmeasured}` : ""}`}
                 >
                   <span className="sc-top">
                     <span className="sc-name">{name}</span>
@@ -256,6 +262,7 @@ export default function Ribbon({
                   {/* No value draws no bar, not an empty one at 0 (AB-14). */}
                   <span className="sector-bar">{value != null && <i style={{ width: `${Math.min(100, value)}%`, background: color }} />}</span>
                   {gloss && <span className="sc-basis">{gloss.short}</span>}
+                  {unmeasured && <span className="sc-basis sc-unmeasured">{unmeasured}</span>}
                 </button>
               );
             })}

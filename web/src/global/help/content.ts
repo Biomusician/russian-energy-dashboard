@@ -16,6 +16,7 @@
  */
 import type { HelpSectionId } from "./anchors";
 import { STATUS } from "../homeSelection";
+import { NO_REPORT_LABEL, NO_REPORT_SOME_MAY } from "../../statusDelay";
 
 export type HelpBlock =
   | { kind: "p"; text: string }
@@ -34,7 +35,8 @@ export type DerivedKey =
   | "build.date" | "build.note" | "reporting.environments" | "context.vintage"
   | "whatsnew.comparison" | "whatsnew.categories" | "whatsnew.note"
   | "history.first" | "groups" | "context.statement" | "context.not_built" | "cyber.mechanisms"
-  | "absence.words" | "placement.meanings" | "theatre.delay" | "comparability" | "theatre.cannot";
+  | "absence.words" | "placement.meanings" | "theatre.delay" | "comparability" | "theatre.cannot"
+  | "recovery.no_report";
 
 export interface HelpSubsection { id: "how-it-works" | "recovery"; blocks: HelpBlock[] }
 
@@ -175,7 +177,10 @@ export const HELP_SECTIONS: HelpSection[] = [
           "Modelled means no source said anything, and an assumption for that type of facility is used. A modelled value is never shown in the words of a report.",
         ] },
         { kind: "p", text: "A reported restart is not full reconstitution. “Operations resumed” is recorded as a partial restart and never turned into a restored-capacity percentage." },
-        { kind: "p", text: "“No restoration report by the cut-off” means none was found. It does not mean the facility is known to be still offline." },
+        // AN-06: the count's current label and the ribbon's own meaning (statusDelay), never the label
+        // retired in iteration 23, which said "none was found" of facilities that carry a report.
+        { kind: "p", text: `“${NO_REPORT_LABEL}” counts facilities the index still carries. It is not a finding that no report exists, and it does not mean the facility is known to be still offline.` },
+        { kind: "derived", key: "recovery.no_report" },
         { kind: "p", text: "A fall in the index over time is mostly modelled decay. It is not evidence that anything was repaired." },
         { kind: "p", text: "Modelled recovery is used only in the indexed area. The country systems show reported restorations and labelled estimates only: an event with no report says so and never ages out as recovered." },
       ] },
@@ -379,7 +384,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       { kind: "derived", key: "absence.words" },
       { kind: "p", text: "No record is not no disruption. “No qualifying records in the current reviewed corpus” is not evidence that no disruption occurred. Reporting rules differ, some sources cannot be read, and every search is partial." },
       { kind: "p", text: "An unshaded region on a country map is an empty dataset, not a quiet region. A country with context figures only was not searched for disruptions, so nothing can be said about what did or did not happen there. A country with impact records but no monitored system carries no claim that its record is complete." },
-      { kind: "p", text: "Recovery has absences of its own. No restoration report is not known still offline: “no restoration report by the cut-off” means none was found, not that the facility is known to be out of service. In the country systems no recovery is modelled, so an event with no report says so and never ages out as recovered." },
+      { kind: "p", text: `Recovery has absences of its own. No restoration report is not known still offline: “${NO_REPORT_LABEL}” is a model count, not a finding that no report was found and not a list of facilities known to be out of service. ${NO_REPORT_SOME_MAY} In the country systems no recovery is modelled, so an event with no report says so and never ages out as recovered.` },
       { kind: "p", text: "Where the publication safeguards apply, recovery is withheld. That is a different statement from “not reported”." },
     ],
     seeAlso: ["withheld", "research-coverage", "do-not-infer"],

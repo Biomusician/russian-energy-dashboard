@@ -926,10 +926,14 @@ export function ReconstitutionTab(p: TabProps) {
   // names that region, so these blocks say they are area-wide, and only the facility list is
   // filtered. Before iteration 21 national figures sat unlabelled under a region's name.
   const region = p.selected ? p.bundle.snapshot.regions[p.selected] ?? null : null;
+  // Any released recovery report counts, whatever drives the scoring. A substantially restored
+  // facility scored on the modelled horizon (an undated report) used to be dropped, and the list
+  // said its region had no published recovery evidence (iteration 24 red team, RE-06).
   const facilities = p.bundle.snapshot.live_disruptions
     .filter((d) => d.recovery.scoring_evidence_kind !== "modelled" ||
-      d.recovery.resolved || d.recovery.recovery_status === "partial_restart" ||
-      d.recovery.estimate_days != null)
+      d.recovery.resolved || d.recovery.estimate_days != null ||
+      (d.recovery.recovery_status != null && d.recovery.recovery_status !== "impaired"
+        && d.recovery.recovery_status !== "unknown"))
     .filter((d) => !region || d.region_code === region.code);
 
   return (
@@ -942,8 +946,8 @@ export function ReconstitutionTab(p: TabProps) {
         <Note>
           These figures cover every region together; recovery evidence is too thin to summarise
           one region at a time. Only the facility list at the end is limited to {region.name},
-          which has {plural(region.unresolved_count, "reported disruption")} with no restoration
-          report by the cut-off (see Overview).
+          which has {plural(region.unresolved_count, "reported disruption")} still in the index with
+          no full-restoration report by the cut-off (see Overview).
         </Note>
       )}
       <div className="concept-key">
@@ -1415,7 +1419,9 @@ export function CostsTab(p: TabProps) {
         </div>
         <KV k={NO_REPORT_LABEL} v={unresolved} hint={noReport(bundle)} />
         <KV k="Summed remaining reconstitution time (modelled)" v={`${backlogSource} d`} hint="sum over those facilities of the assumed repair time for their type minus the days elapsed since the strike; an assumption, not an observation" />
-        <KV k={`Partial restarts reported (not yet full)${areaWide}`} v={rs.partial_restart_episodes} hint="a source reported operations resuming but not full reconstitution" />
+        {/* RE-12: "not yet full" said full restoration was pending; some of these are reroutes
+            around a node reported destroyed, and the data cannot say "yet". */}
+        <KV k={`Partial restarts reported (full restoration not reported)${areaWide}`} v={rs.partial_restart_episodes} hint="a source reported operations resuming but not full reconstitution" />
         <KV k={`Substantially restored, not full reconstitution${areaWide}`} v={countText(substantialRestorations(rs))} hint="a source reported the facility substantially restored; that is a restoration, not a full reconstitution" />
         <KV k={`Full reconstitutions reported${areaWide}`} v={countText(fullReconstitutions(rs))} hint={reconstitutionTitle(rs)} />
       </Block>
@@ -1537,16 +1543,41 @@ export function SourcesTab(p: TabProps) {
   const totalSources = pool.reduce((a, i) => a + i.sources.length, 0);
 
   const maxYear = Math.max(1, ...Object.values(detail.by_year));
+  // The benchmark tiles are oil-sector strikes to the benchmark's last day, over the whole area.
+  // Labelled "Events enumerated" they read as a wrong event count beside the event total, and they
+  // ignored a region selection that the in-view blocks follow (iteration 24 red team, AN-05).
+  const region = p.selected ? bundle.snapshot.regions[p.selected] ?? null : null;
+  const windowEnd = cov?.numerator_window_end ? fmtDate(cov.numerator_window_end) : null;
 
   return (
     <div className="tab-body">
       {cov && (
-        <div className="tiles">
-          <Tile label="Events enumerated" value={cov.enumerated_in_this_dataset} />
-          <Tile label="Reported strike total" value={cov.reported_total_strikes} />
-          <Tile label="Coverage" value={`${Math.round(cov.coverage_ratio * 100)}%`} small />
-          <Tile label="Citations (in view)" value={totalSources} small />
-        </div>
+        <>
+          <div className="tiles">
+            <Tile label={`Oil-sector strikes enumerated${windowEnd ? ` (to ${windowEnd})` : ""}`} value={cov.enumerated_in_this_dataset} />
+            <Tile label="Reported oil-strike benchmark" value={cov.reported_total_strikes} />
+            <Tile label="Oil-strike coverage" value={`${Math.round(cov.coverage_ratio * 100)}%`} small />
+            <Tile label="Citations (in view)" value={totalSources} small />
+          </div>
+          <Note>
+            {region && <><b>The first three tiles are for the whole monitored area, not filtered to {region.name}.</b>{" "}</>}
+            {/* The served definition, word for word: it carries its own qualifiers (the benchmark's
+                source does not say whether it counts Crimea), which a hand-written "the same
+                universe" dropped. The ribbon shows the same string as its tooltip. */}
+            {cov.numerator_definition
+              ? <>They count {cov.numerator_definition}, against the strikes a public source reports.</>
+              : <>They count oil-sector strikes{windowEnd ? ` dated on or before ${windowEnd}` : ""}, against the
+                  strikes a public source reports; this build does not state how closely the two count the
+                  same strikes.</>}
+            {cov.enumerated_after_window != null && cov.enumerated_after_window > 0 && (
+              <> {cov.enumerated_after_window} more oil-sector strikes recorded
+                {windowEnd ? ` after ${windowEnd}` : " after the benchmark's end"} are outside the ratio.</>
+            )}
+            {" "}Other sectors have no benchmark
+            {cov.total_events_all_sectors != null ? ` (${cov.total_events_all_sectors} events in all)` : ""}, so
+            their coverage is not stated.
+          </Note>
+        </>
       )}
 
       <Block title="Confidence mix (in view)">
