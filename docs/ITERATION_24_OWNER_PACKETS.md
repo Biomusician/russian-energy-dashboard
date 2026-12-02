@@ -650,6 +650,58 @@ reconstitutions go from 2 to 0, and substantially restored episodes from 8 to 10
 
 **Lead recommendation:** demote Ust-Luga. Tuapse follows OQ-24-32.
 
+### OQ-24-35 — display choices made in the second red-team fix wave (`24-31` and the merges before it)
+
+Each change below is implemented and tested, and the owner can reverse any of them. None moves an
+index.
+
+1. **The phone theatre header is taller.**
+   - **What it now shows:** the What's New chip's qualifier (AN-01: these changes do not enter the
+     index, and the movement is not separated from time decay), and the share of today's headline
+     resting on events after the coverage benchmark (AN-03).
+   - **Cost:** at 390 × 844 the header is 312 px. The old cap was 31% of the screen, 262 px. The phone
+     tests now allow that 31% plus the measured height of those two lines.
+   - **The alternative:** drop something else from the phone header (the peak row, the scale line or
+     the sector toggle).
+2. **Briefing mode on a phone** hides the ribbon's "Sector scores & recovery" toggle, so the footer's
+   caveats clear the legend.
+3. **The briefing's live frame hides its coverage line at 640 px and below**, where the ribbon above
+   shows the same ratios. The exported image and print always carry it.
+4. **The live map's attribution strip still reads "Events: Wikipedia (CC BY-SA 4.0)".** The briefing
+   footer now names the curated records too (AN-10). The longer strip failed the 200%-zoom legend test;
+   changing it needs the legend offset reworked.
+5. **Briefing labels in a comparison** use the live legend's short words ("Disruption exposure · Date
+   A"), not the full index name.
+
+### OQ-24-36 — the stricter place gates: what they now refuse and what they no longer read alone (ML-01..07)
+
+The abstraction and campaign gates now read the following forms, each refused where a record may not
+name a place:
+- native-script names (Cyrillic by stem, Arabic with attached prefixes, Chinese and Japanese within a
+  run of text);
+- Crimea and Sevastopol on a Ukrainian record;
+- Belarusian spellings;
+- Russian and Ukrainian method, status and duration words.
+
+No published record is refused: the impact dry run stays at 235 imported and 99 refused. Calls the
+owner may revisit:
+- **Over-refusal (the safe direction):**
+  - "Дніпро / Днепр" also names the river;
+  - Saudi "Hail", English "Northern Borders" and Latin "Medina" are unit names, so a sentence using
+    those words on a Saudi campaign record is refused;
+  - Russian stems can catch surnames and streets.
+- **Under-reading (the unsafe direction):** to stop "eastern Europe" or "kindergarten" (رياض الأطفال)
+  being read as a Saudi region, a compass word or common noun that is also a unit name is no longer
+  read on its own. Some examples:
+  - "الشرقية" alone, without "منطقة";
+  - Qatar's "الشمال";
+  - Kuwait's and Bahrain's "العاصمة" without "محافظة".
+
+  A campaign record that names such a region only in that bare short form passes the region check.
+  The full forms, and "in/at + compass adjective", are still refused.
+- **Lead recommendation:** keep as built. Every gate is stricter than before this iteration, and each
+  short form above is a common word in ordinary Arabic.
+
 ## C. Standing owner-only items (unchanged this iteration; triage priority)
 
 High:
