@@ -137,7 +137,10 @@ Current state, plus the honesty metadata.
     "min_median_episodes": 5, "median_meaningful": false,
     "median_observed_restoration_days": null,       // suppressed below the episode gate
     "observed_restoration_values": [22, 72, 98],
-    "full_reconstitution_episodes": 3, "partial_restart_episodes": 1, "estimate_episodes": 2,
+    // Three claims, counted apart and never summed (iteration 24 red team, M-01): only a
+    // source reporting full reconstitution counts in full_reconstitution_episodes.
+    "full_reconstitution_episodes": 1, "substantially_restored_episodes": 2,
+    "partial_restart_episodes": 1, "estimate_episodes": 2,
     "median_impairment_age_days": 51, "impairment_age_sample": 33,
     "evidence_kind_counts": { "observed": 3, "estimated": 2, "modelled": 32 },
     "by_sector": { "refining": { "disrupted_facilities", "unresolved",

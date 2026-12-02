@@ -7,8 +7,8 @@ import type { Asset, Bundle, Incident, PipelineRegistry } from "../types";
 import {
   CLASS_COLOR, ESDI_DELTA_STOPS, SEVERITY_STOPS, zeroIsUnmeasured,
 } from "../palette";
-import { daysBetween, displayName, fmtDelta, fmtNum, loadContextLayer, loadPipelineRegistry, titleCase, windowRef } from "../data";
-import { fmtIndex } from "../indexText";
+import { daysBetween, displayName, fmtNum, loadContextLayer, loadPipelineRegistry, titleCase, windowRef } from "../data";
+import { fmtIndex, fmtIndexMove, regionMove } from "../indexText";
 import { ZERO_REASON_LATEST_ONLY, zeroReasonAt } from "../absence";
 import { iconImageId, prewarmIcons } from "../icons";
 import { AssetHoverCard } from "./AssetDetail";
@@ -113,6 +113,10 @@ interface HoverInfo {
   name: string;
   district: string;
   value: number;
+  /** On a change surface, the two levels `value` was taken between, so the hover prints the
+   *  movement as the dossier does (`fmtIndexMove`). Null on any other surface. */
+  before: number | null;
+  after: number | null;
   incidents: number;
   special: boolean;
   /** Which kind of zero, when the value is 0.00. Null when the payload does not carry it. */
@@ -869,7 +873,8 @@ export default function MapPanel({
       m.setFeatureState({ source: "regions", id: code }, { hover: true });
       m.getCanvas().style.cursor = "pointer";
       const meta = regionMeta.get(code);
-      const state = m.getFeatureState({ source: "regions", id: code }) as { value?: number };
+      const state = m.getFeatureState({ source: "regions", id: code }) as
+        { value?: number; before?: number | null; after?: number | null };
       setHover({
         x: e.point.x,
         y: e.point.y,
@@ -877,6 +882,8 @@ export default function MapPanel({
         name: meta?.name ?? code,
         district: meta?.district ?? "",
         value: state?.value ?? 0,
+        before: state?.before ?? null,
+        after: state?.after ?? null,
         incidents: incidentsByRegion.get(code)?.length ?? 0,
         zeroBasis: bundle.snapshot.regions[code]?.zero_basis ?? null,
         special: Boolean((f.properties as { special?: boolean } | undefined)?.special),
@@ -1044,20 +1051,26 @@ export default function MapPanel({
     for (const r of bundle.regions) {
       const series = bundle.regional.regions[r.code]?.esdi;
       let value: number;
+      // The levels travel with a change so the hover can print it from them (UX-RT-06 review);
+      // reset to null on every other surface, because feature state merges.
+      let before: number | null = null;
+      let after: number | null = null;
       if (comparison?.mode === "delta") {
-        value = series ? (series[comparison.stepB] ?? 0) - (series[comparison.stepA] ?? 0) : 0;
+        const mv = regionMove(series, comparison.stepA, comparison.stepB);
+        value = mv.value; before = mv.before; after = mv.after;
       } else if (comparison) {
         value = filters.metric === "incidents"
           ? incidentsByRegion.get(r.code)?.length ?? 0
           : series?.[cmpStep] ?? 0;
       } else if (deltaDays) {
-        value = series ? (series[step] ?? 0) - (series[refStep] ?? 0) : 0;
+        const mv = regionMove(series, refStep, step);
+        value = mv.value; before = mv.before; after = mv.after;
       } else if (filters.metric === "esdi") {
         value = series?.[step] ?? 0;
       } else {
         value = incidentsByRegion.get(r.code)?.length ?? 0;
       }
-      m.setFeatureState({ source: "regions", id: r.code }, { value });
+      m.setFeatureState({ source: "regions", id: r.code }, { value, before, after });
     }
   }, [ready, step, filters.metric, bundle.regions, bundle.regional, bundle.national.dates,
       incidentsByRegion, comparison]);
@@ -1462,14 +1475,14 @@ export default function MapPanel({
               <div className="kv" style={{ marginTop: 5 }}>
                 <span className="k">{metricLabel}</span>
                 <span className="v">
-                  {isDelta ? fmtDelta(hover.value) : filters.metric === "esdi" ? fmtIndex(hover.value) : hover.value}
+                  {isDelta ? fmtIndexMove(hover.before, hover.after) : filters.metric === "esdi" ? fmtIndex(hover.value) : hover.value}
                 </span>
               </div>
               <div className="kv">
                 <span className="k">Events to date</span>
                 <span className="v">{hover.incidents}</span>
               </div>
-              {/* A region with nothing ever recorded also reads ±0.00 on the delta surface. That
+              {/* A region with nothing ever recorded also reads ±0.0 on the delta surface. That
                   is "no basis to change", not "measured as unchanged" — unknown is not zero. */}
               {isDelta && hover.incidents === 0 && (
                 <div style={{ fontSize: 10, color: "var(--amber)", marginTop: 5, lineHeight: 1.4 }}>

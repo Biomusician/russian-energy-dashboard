@@ -38,6 +38,8 @@ and a mixed-endpoint summary is labelled mixed and demoted.
 import datetime as dt
 import statistics
 
+from pipeline import recovery
+
 # Below this, a set of observations is a list of anecdotes, not a distribution. Two points have a
 # median, a min and a max, and reporting them invites a reader to treat noise as a norm.
 MIN_SAMPLE = 3
@@ -238,15 +240,20 @@ def build_episode(incident, record, event, timeline, weight_fn, trace_fn, first_
         "cause": incident.get("cause"),
         "confidence": incident.get("confidence"),
         "status": incident.get("status"),
-        "recovery_status": (event or {}).get("recovery_status"),
+        # The record's own status when no dated event exists: a record with no date still says
+        # what state a source reported, and null read as "no recovery record".
+        "recovery_status": (event or {}).get("recovery_status") or (record or {}).get("recovery_status"),
         "evidence_family": family,
         "undated_restoration_claim": undated_restoration,
         "undated_restoration_note": (
             "A source states this facility was restored but records no date for it, so it "
             "appears on no timeline and drives no scoring change."
             if undated_restoration else None),
+        # What actually drives the decay, from the same resolver the scorer uses. It used to fall
+        # back to "estimated" whenever a record existed without a dated event, which labelled a
+        # modelled decay "estimated" beside half_life_kind "modelled" (iteration 24 red team, M-07).
         "scoring_evidence_kind": (event or {}).get("scoring_evidence_kind")
-        or ((record and "estimated") or "modelled"),
+        or recovery.assess(incident.get("asset_class"), record)[1],
         # Chronological, with stage order only as a tie-break. Sorting by stage alone would
         # place a partial restart after a rerouting that happened weeks later, presenting a
         # sequence of events in an order they did not occur in.

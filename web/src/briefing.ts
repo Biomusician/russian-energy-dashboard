@@ -13,6 +13,7 @@
 import type { Bundle, HistorySeries, LifecycleEpisode, ResolvedPoint, ProductionHistory } from "./types";
 import { FAMILY_LABEL, fmtDate, fmtNum, asPublishedOn } from "./data";
 import { assessFreshnessOn } from "./freshness";
+import { fmtIndex, fmtIndexMove } from "./indexText";
 
 export interface BriefingOptions {
   title: boolean;
@@ -315,7 +316,8 @@ export function buildBriefingContext(args: {
   if (metricId === "esdi") {
     // One decimal, as on the ribbon and the timeline: the headline is published at one decimal
     // because a second would claim a precision the modelled decay does not support. ("—", never
-    // 0.0, if absent.) Comparisons below keep two so a small move between two dates stays visible.
+    // 0.0, if absent.) Comparisons below use one decimal too, as the app does (iteration 24 red team,
+    // UX-RT-06); a move too small to show at one decimal is said in words, not rounded away.
     metricValue = fmtNum(bundle.national.esdi[step] ?? null, 1);
   } else if (metricId === "incidents") {
     // The count the MAP is showing: filtered, and up to the displayed date. `incident_total` is
@@ -337,9 +339,9 @@ export function buildBriefingContext(args: {
       aResolved: A ? A.as_of : compare.a,
       bRequested: compare.b,
       bResolved: B ? B.as_of : compare.b,
-      aValue: A ? fmtNum(A.esdi, 2) : "unavailable",
-      bValue: B ? fmtNum(B.esdi, 2) : "unavailable",
-      delta: d == null ? "—" : (d > 0 ? "+" : d < 0 ? "−" : "±") + Math.abs(d).toFixed(2),
+      aValue: A ? fmtIndex(A.esdi) : "unavailable",
+      bValue: B ? fmtIndex(B.esdi) : "unavailable",
+      delta: d == null ? "—" : fmtIndexMove(A?.esdi, B?.esdi),
       resolvedNote: (!A || !B)
         ? `No published build before ${pub?.earliest_reliable_as_published_date ?? "the first deploy"}: unavailable, not reconstructed.`
         : `Builds served: ${A.sha.slice(0, 7)} (analytical date ${A.as_of}) and ${B.sha.slice(0, 7)} (analytical date ${B.as_of}).`,
@@ -348,7 +350,6 @@ export function buildBriefingContext(args: {
   } else if (compare && pointA && pointB && history) {
     const a = history.esdi[pointA.step] ?? 0;
     const b = history.esdi[pointB.step] ?? 0;
-    const d = +(b - a).toFixed(2);
     comparison = {
       concept: "reconstruction",
       heading: historyHeading("reconstruction", pointA.resolved_series_date, pointB.resolved_series_date),
@@ -356,9 +357,9 @@ export function buildBriefingContext(args: {
       aResolved: pointA.resolved_series_date,
       bRequested: compare.b,
       bResolved: pointB.resolved_series_date,
-      aValue: fmtNum(a, 2),
-      bValue: fmtNum(b, 2),
-      delta: (d > 0 ? "+" : d < 0 ? "−" : "±") + Math.abs(d).toFixed(2),
+      aValue: fmtIndex(a),
+      bValue: fmtIndex(b),
+      delta: fmtIndexMove(a, b),
       // Only stated when a requested day actually differed from the series point used.
       resolvedNote: (!pointA.exact || !pointB.exact)
         ? `Weekly series: requested ${compare.a} and ${compare.b} resolved to `
@@ -376,8 +377,8 @@ export function buildBriefingContext(args: {
     ? {
       previousAsOf: bc.previous_as_of,
       currentAsOf: bc.current_as_of,
-      delta: (bc.esdi_delta > 0 ? "+" : bc.esdi_delta < 0 ? "−" : "±")
-        + Math.abs(bc.esdi_delta).toFixed(2),
+      // As the ribbon prints it, so an exported frame and the app agree on the same pair.
+      delta: fmtIndexMove(bc.esdi_before, bc.esdi_after),
     }
     : null;
 

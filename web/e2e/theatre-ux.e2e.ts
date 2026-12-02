@@ -742,6 +742,33 @@ test.describe("sharing the theatre (UX-06)", () => {
   }
 });
 
+test.describe("index movements are printed at the headline's one decimal (iteration 24 red team, UX-RT-06)", () => {
+  // One decimal, or a movement too small for it said in words. Never "−0.08" or "−2.52".
+  const ONE_DECIMAL = /^(?:[+−]\d+\.\d|±0\.0|(?:up|down) <0\.1)$/;
+
+  test("the ribbon chip, the ledger and the dossier's changes", async ({ app, page }) => {
+    await app.open();
+    const chip = page.locator(".build-delta .delta-value");
+    if (await chip.count()) {
+      expect((await chip.innerText()).trim()).toMatch(ONE_DECIMAL);
+      await page.locator(".build-delta").click();
+      const ledger = page.getByRole("dialog", { name: /evidence inspector/i }).locator(".ledger-head .delta");
+      expect((await ledger.innerText()).trim()).toMatch(ONE_DECIMAL);
+      await page.keyboard.press("Escape");
+    }
+    const regional = await payload(page, "index_regional.json");
+    const pick = (Object.entries(regional.regions) as [string, { esdi: number[] }][])
+      .sort((a, b) => b[1].esdi[b[1].esdi.length - 1] - a[1].esdi[a[1].esdi.length - 1])[0][0];
+    await app.open(`?sys=ru&r=${pick}`);
+    const spark = page.locator(".dossier").getByText("90-day change").locator(".num");
+    await expect(spark).toBeVisible();
+    expect((await spark.innerText()).trim()).toMatch(ONE_DECIMAL);
+    await page.locator(".dossier").getByRole("tab", { name: /what changed/i }).click();
+    const windowChange = page.locator(".dossier .kv").filter({ hasText: "Change over the window" }).locator(".num");
+    expect((await windowChange.innerText()).trim()).toMatch(ONE_DECIMAL);
+  });
+});
+
 test.describe("a region's index change is not coloured as good or bad news (UX-09, dossier and tray)", () => {
   test("the dossier's 90-day change, its change over the window and the tray's 90-day change use the text colour", async ({ app, page }) => {
     await app.open();

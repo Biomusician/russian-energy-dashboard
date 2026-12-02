@@ -249,8 +249,11 @@ export function plural(n: number, one: string, many = `${one}s`): string {
   return `${n} ${n === 1 ? one : many}`;
 }
 
-/** Signed, fixed-precision delta (e.g. "+1.21", "−0.69", "±0.00") for the change views. Uses a
- *  real minus sign so a negative never looks like a hyphenated range. */
+/** Signed, fixed-precision delta (e.g. "+1.21", "−0.69", "±0.00"). Uses a real minus sign so a
+ *  negative never looks like a hyphenated range. For the PARTS of a decomposition (a sector's or a
+ *  facility's points), which keep two decimals so they add up and say so beside them. An index
+ *  movement itself goes through `fmtIndexMove` (indexText.ts), at the headline's one decimal
+ *  (iteration 24 red team, UX-RT-06). */
 export function fmtDelta(v: number, digits = 2): string {
   return (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(v).toFixed(digits);
 }

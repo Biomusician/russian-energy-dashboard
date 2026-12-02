@@ -39,6 +39,13 @@ def render(snapshot, test_count):
     sweep = tx.get("saturation_sweep") or []
     sweep_lo = min((r["sector_value"] for r in sweep), default=None)
     sweep_hi = max((r["sector_value"] for r in sweep), default=None)
+    # A snapshot without substantially_restored_episodes predates the iteration-24 split (M-01):
+    # its full_reconstitution_episodes also counted substantial restorations, so it cannot stand
+    # under "fully reconstituted". Neither figure is served then, as the frontend's
+    # fullReconstitutions() already says with a dash.
+    split = "substantially_restored_episodes" in rs
+    substantial = rs.get("substantially_restored_episodes") if split else "not served"
+    full = rs.get("full_reconstitution_episodes") if split else "not served"
 
     def f(x, n=2):
         return "—" if x is None else f"{x:.{n}f}"
@@ -72,9 +79,10 @@ def render(snapshot, test_count):
         "",
         "## Recovery",
         f"- **Observed-restoration episodes (monitored area)**: n = {rs.get('observed_restoration_episodes')}",
-        f"- **Recovery records / partial / full / estimate**: "
-        f"{rs.get('recovery_record_count')} / {rs.get('partial_restart_episodes')} / "
-        f"{rs.get('full_reconstitution_episodes')} / {rs.get('estimate_episodes')}",
+        f"- **Recovery records / partial restart / substantially restored / fully reconstituted / "
+        f"estimate**: {rs.get('recovery_record_count')} / {rs.get('partial_restart_episodes')} / "
+        f"{substantial} / {full} / "
+        f"{rs.get('estimate_episodes')}",
         f"- **Per-class medians (n ≥ {rs.get('min_sector_median_episodes')})**: "
         + (", ".join(f"{k} {v}d" for k, v in (rs.get('sector_medians') or {}).items()) or "none yet"),
         f"- **Pooled cross-class median (mixed-infrastructure, not headline)**: "

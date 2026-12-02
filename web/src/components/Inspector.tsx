@@ -29,7 +29,9 @@ import {
   loadRegionalExplanations, titleCase,
 } from "../data";
 import { assessFreshness, localDayOf } from "../freshness";
-import { excludedSectorEventsText, horizonSensitivityText } from "../indexText";
+import {
+  excludedSectorEventsText, fmtIndex, fmtIndexMove, fmtPart, horizonSensitivityText,
+} from "../indexText";
 import { readerText } from "../global/readerText";
 import { severityColor } from "../palette";
 import { EvidenceChip, RecoveryLine, hostOf, theatreAttribution } from "./ui";
@@ -287,14 +289,16 @@ function HeadlineView({ bundle, onDrill }: { bundle: Bundle; onDrill: (t: Inspec
             <button key={c.sector} className="contrib-row"
                     onClick={() => onDrill({ kind: "sector", sector: c.sector })}>
               <span className="contrib-name">{taxonomy.sectors[c.sector] ?? titleCase(c.sector)}</span>
+              {/* AB-13: a real, positive part below display resolution reads "<0.01", never
+                  "0.00": the sector is included and does add to the headline. */}
               <span className="contrib-math mono">
-                {fmtNum(c.sector_value, 2)} × {c.effective_weight.toFixed(4)}
+                {fmtPart(c.sector_value, (c.raw_sector_value ?? 0) > 0)} × {c.effective_weight.toFixed(4)}
               </span>
               <span className="contrib-bar">
                 <i style={{ width: `${(c.index_points / maxPts) * 100}%`,
                             background: severityColor(c.sector_value) }} />
               </span>
-              <span className="contrib-pts mono">{fmtNum(c.index_points, 2)}</span>
+              <span className="contrib-pts mono">{fmtPart(c.index_points, (c.raw_index_points ?? 0) > 0)}</span>
             </button>
           ))}
         </div>
@@ -557,8 +561,10 @@ function RegionView({
   // A covered sector this region could not measure (its disrupted facilities carry no capacity
   // figure) has null points since iteration 24, not 0.0; it is named in unsized_sectors below.
   type Measured = RegionExplanation["contributions"][number] & { sector_value: number; index_points: number };
+  // A part that rounds to 0.00 but is above zero unrounded is still a part (AB-13): it stays in
+  // the list, printed "<0.01", rather than vanishing as if the sector added nothing here.
   const included = ex.contributions.filter((c): c is Measured =>
-    c.index_points != null && c.sector_value != null && c.index_points > 0);
+    c.index_points != null && c.sector_value != null && (c.raw_index_points ?? c.index_points) > 0);
   const max = Math.max(0.0001, ...included.map((c) => c.index_points));
 
   return (
@@ -576,13 +582,13 @@ function RegionView({
                     {bundle.taxonomy.sectors[c.sector] ?? titleCase(c.sector)}
                   </span>
                   <span className="contrib-math mono">
-                    {fmtNum(c.sector_value, 2)} × {c.effective_weight.toFixed(4)}
+                    {fmtPart(c.sector_value, (c.raw_sector_value ?? 0) > 0)} × {c.effective_weight.toFixed(4)}
                   </span>
                   <span className="contrib-bar">
                     <i style={{ width: `${(c.index_points / max) * 100}%`,
                                 background: severityColor(c.sector_value) }} />
                   </span>
-                  <span className="contrib-pts mono">{fmtNum(c.index_points, 2)}</span>
+                  <span className="contrib-pts mono">{fmtPart(c.index_points, (c.raw_index_points ?? 0) > 0)}</span>
                 </button>
               ))}
             </div>
@@ -931,12 +937,13 @@ function BuildLedgerView({
     <>
       <Block title="What moved">
         <div className="ledger-head">
-          <span className="mono big">{fmtNum(bc.esdi_before, 2)}</span>
+          {/* The headline's one decimal, as the ribbon and What's New print this pair (UX-RT-06). */}
+          <span className="mono big">{fmtIndex(bc.esdi_before)}</span>
           <span className="arrow">→</span>
-          <span className="mono big">{fmtNum(bc.esdi_after, 2)}</span>
+          <span className="mono big">{fmtIndex(bc.esdi_after)}</span>
           {/* Neutral either way (UX-09): a fall is mostly modelled decay, not repair. */}
           <span className="mono delta">
-            {bc.esdi_delta === null ? "—" : fmtDelta(bc.esdi_delta)}
+            {bc.esdi_delta === null ? "—" : fmtIndexMove(bc.esdi_before, bc.esdi_after)}
           </span>
         </div>
         <p className="small">
@@ -998,6 +1005,10 @@ function BuildLedgerView({
 
       {bc.sector_attribution && bc.sector_attribution.rows.length > 0 && (
         <Block title="Where the movement sits">
+          <p className="small">
+            The headline moves at one decimal. The parts below are shown to two decimals only so
+            that they visibly add up to the movement.
+          </p>
           <table className="mini">
             <thead>
               <tr><th>Sector</th><th>Before</th><th>After</th><th>Δ index pts</th></tr>
@@ -1009,8 +1020,8 @@ function BuildLedgerView({
                     {bundle.taxonomy.sectors[r.sector] ?? titleCase(r.sector)}
                     {r.rescaled && <span className="flag" title="denominator or weight changed">rescaled</span>}
                   </td>
-                  <td className="mono">{fmtNum(r.index_points_before, 2)}</td>
-                  <td className="mono">{fmtNum(r.index_points_after, 2)}</td>
+                  <td className="mono">{fmtPart(r.index_points_before, (r.sector_value_before ?? 0) > 0)}</td>
+                  <td className="mono">{fmtPart(r.index_points_after, (r.sector_value_after ?? 0) > 0)}</td>
                   <td className="mono">{fmtDelta(r.delta)}</td>
                 </tr>
               ))}
@@ -1026,6 +1037,10 @@ function BuildLedgerView({
       {bc.facility_attribution.length > 0 && (
         <Block title={`Facility movement (${bc.facility_attribution.length})`} tone="warn">
           <p className="small">{bc.attribution_note}</p>
+          <p className="small">
+            Facility points are shown to two decimals so that small movements stay visible; the
+            headline itself moves at one decimal.
+          </p>
           <div className="contrib-list">
             {bc.facility_attribution.slice(0, 40).map((r) => (
               <button
@@ -1406,6 +1421,7 @@ function HistoricalView({ bundle, step }: { bundle: Bundle; step: number }) {
     value: h.sector_values[s][step],
     weight: h.effective_weights[s],
     points: h.index_points[s][step],
+    positive: (h.raw_index_points[s]?.[step] ?? 0) > 0,
   }));
   const rawSum = h.covered.reduce((acc, s) => acc + h.raw_index_points[s][step], 0);
   const max = Math.max(0.0001, ...rows.map((r) => r.points));
@@ -1424,13 +1440,13 @@ function HistoricalView({ bundle, step }: { bundle: Bundle; step: number }) {
                 {bundle.taxonomy.sectors[r.sector] ?? titleCase(r.sector)}
               </span>
               <span className="contrib-math mono">
-                {fmtNum(r.value, 2)} × {r.weight.toFixed(4)}
+                {fmtPart(r.value, r.positive)} × {r.weight.toFixed(4)}
               </span>
               <span className="contrib-bar">
                 <i style={{ width: `${(r.points / max) * 100}%`,
                             background: severityColor(r.value) }} />
               </span>
-              <span className="contrib-pts mono">{fmtNum(r.points, 2)}</span>
+              <span className="contrib-pts mono">{fmtPart(r.points, r.positive)}</span>
             </div>
           ))}
         </div>

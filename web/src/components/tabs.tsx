@@ -4,8 +4,9 @@
 
 import { useMemo, useState } from "react";
 import type { Bundle, CoverageDetail, Incident, LiveDisruption, RegionSnapshot } from "../types";
-import { addDays, displayName, fmtDate, fmtDelta, fmtNum, inWindow, plural, titleCase, windowRef, withArticle } from "../data";
-import { fmtIndex } from "../indexText";
+import { addDays, displayName, fmtDate, fmtNum, inWindow, plural, titleCase, windowRef, withArticle } from "../data";
+import { fmtIndex, fmtIndexMove } from "../indexText";
+import { countText, evidenceRowLabel, fullReconstitutions, isOwnEvidenceRow, reconstitutionTitle, substantialRestorations } from "../recoveryCounts";
 import {
   classColor, evidence, severityColor, zeroIsUnmeasured,
 } from "../palette";
@@ -93,7 +94,7 @@ function TrajectorySpark({ series, dates, step, color }: { series: number[] | un
   if (upto.length < 2) return null;
   const now = upto[upto.length - 1];
   const ref = windowRef(dates, step, 90);
-  const change = now - (series[ref.comparisonStep] ?? 0);
+  const then = series[ref.comparisonStep] ?? 0;
   const peak = Math.max(...upto);
   // The change is drawn in the neutral text colour, rising or falling (iteration 24, UX-09): a calm
   // colour for a fall read as repair, and most of a fall is modelled decay. The sign carries direction.
@@ -106,7 +107,8 @@ function TrajectorySpark({ series, dates, step, color }: { series: number[] | un
       <Sparkline values={upto} markIndex={step} color={color ?? "var(--accent)"} ariaLabel="ESDI trajectory" />
       <div style={{ display: "flex", gap: 16, marginTop: 6, fontSize: 10.5, color: "var(--text-dim)" }}>
         <span title={`Weekly series: compared with ${fmtDate(ref.comparisonDate)}, ${ref.actualComparisonDays} days back.`}>
-          90-day change <span className="num" style={{ color: "var(--text)" }}>{fmtDelta(change)}</span>
+          {/* One decimal, like the peak beside it (UX-RT-06): it read "−2.52". */}
+          90-day change <span className="num" style={{ color: "var(--text)" }}>{fmtIndexMove(then, now)}</span>
         </span>
         <span>peak to date <span className="num">{fmtNum(peak, 1)}</span></span>
       </div>
@@ -151,7 +153,7 @@ export function WhatChangedTab(p: TabProps) {
   const newRecovery = useMemo(
     () => inWindow(
       bundle.snapshot.recovery_events ?? [], (e) => e.evidence_date, windowStart, currentDate,
-      (e) => (!selected || e.region_code === selected)
+      (e) => isOwnEvidenceRow(e) && (!selected || e.region_code === selected)
         && (!p.activeClasses || !e.asset_class || p.activeClasses.has(e.asset_class)),
     ).sort((a, b) => b.evidence_date.localeCompare(a.evidence_date)),
     [bundle.snapshot.recovery_events, windowStart, currentDate, selected, p.activeClasses],
@@ -161,7 +163,6 @@ export function WhatChangedTab(p: TabProps) {
   const series = selected ? bundle.regional.regions[selected]?.esdi : bundle.national.esdi;
   const esdiNow = series?.[step] ?? 0;
   const esdiThen = series?.[ref.comparisonStep] ?? 0;
-  const esdiDelta = esdiNow - esdiThen;
 
   return (
     <>
@@ -232,10 +233,9 @@ export function WhatChangedTab(p: TabProps) {
                   <span className="num" style={{ fontSize: 11, color: "var(--text-dim)", whiteSpace: "nowrap" }}>{fmtDate(e.evidence_date)}</span>
                 </div>
                 <div className="event-meta">
-                  {/* A partial restart is not a full restoration; the row says which it is. */}
-                  <span className="tag">
-                    {e.evidence_date_kind === "partial_restart" ? "partial restart" : "restoration observed"}
-                  </span>
+                  {/* A partial restart is not a full restoration, and a substantial restoration is
+                      not full reconstitution; the row says which claim the source made. */}
+                  <span className="tag">{evidenceRowLabel(e)}</span>
                   {e.evidence_family && <span className="tag">{titleCase(e.evidence_family)}</span>}
                   <EvidenceChip kind={e.scoring_evidence_kind} />
                   {e.counts_toward_observed_episodes && e.observed_days != null && (
@@ -272,13 +272,14 @@ export function WhatChangedTab(p: TabProps) {
       </Block>
 
       <Block title="Change in exposure index (ESDI)">
-        <KV k={scope ? `${scope.name} — now` : "Monitored area — now"} v={<span className="num">{fmtNum(esdiNow, 2)}</span>} />
+        {/* At the headline's one decimal, levels and change alike (UX-RT-06). */}
+        <KV k={scope ? `${scope.name} — now` : "Monitored area — now"} v={<span className="num">{fmtIndex(esdiNow)}</span>} />
         <KV
           k={`Compared with ${fmtDate(ref.comparisonDate)}`}
-          v={<span className="num">{fmtNum(esdiThen, 2)}</span>}
+          v={<span className="num">{fmtIndex(esdiThen)}</span>}
           hint={`The index series is weekly, so the nearest earlier step to ${win} days back is used.`}
         />
-        <KV k="Change over the window" v={<span className="num" style={{ color: "var(--text)" }}>{fmtDelta(esdiDelta)}</span>} />
+        <KV k="Change over the window" v={<span className="num" style={{ color: "var(--text)" }}>{fmtIndexMove(esdiThen, esdiNow)}</span>} />
         <Note>
           {/* Never assert an exact 30/90-day observation when the weekly series resolved to a
               different span — say the real one. */}
@@ -900,9 +901,11 @@ export function ReconstitutionTab(p: TabProps) {
           value={rs.observed_restoration_episodes}
           unit="episodes" kind="observed"
         />
+        {/* Three different claims, each from its own field (iteration 24 red team, M-01): this
+            tile read "Reconstitution" over a count that included substantial restorations. */}
         <Tile
-          label="Reconstitution / partial-restart episodes"
-          value={`${rs.full_reconstitution_episodes} / ${rs.partial_restart_episodes}`}
+          label="Episodes: fully reconstituted / substantially restored / partial restart"
+          value={`${countText(fullReconstitutions(rs))} / ${countText(substantialRestorations(rs))} / ${rs.partial_restart_episodes}`}
           small
         />
       </div>
@@ -1327,7 +1330,7 @@ export function CostsTab(p: TabProps) {
         <Tile label={NO_REPORT_LABEL} value={unresolved} />
         <Tile label="Modelled reconstitution backlog (days)" value={backlogSource} small />
         <Tile label={`Median days since disruption, no report${areaWide}`} value={rs.median_impairment_age_days ?? "—"} small />
-        <Tile label={`Full reconstitutions observed${areaWide}`} value={rs.full_reconstitution_episodes} small />
+        <Tile label={`Full reconstitutions reported${areaWide}`} value={countText(fullReconstitutions(rs))} small />
       </div>
 
       <Block title="Reconstitution burden — the non-monetary cost">
@@ -1342,7 +1345,8 @@ export function CostsTab(p: TabProps) {
         <KV k={NO_REPORT_LABEL} v={unresolved} hint={noReport(bundle)} />
         <KV k="Summed remaining reconstitution time (modelled)" v={`${backlogSource} d`} hint="sum over those facilities of the assumed repair time for their type minus the days elapsed since the strike; an assumption, not an observation" />
         <KV k={`Partial restarts reported (not yet full)${areaWide}`} v={rs.partial_restart_episodes} hint="a source reported operations resuming but not full reconstitution" />
-        <KV k={`Observed full reconstitutions${areaWide}`} v={rs.full_reconstitution_episodes} />
+        <KV k={`Substantially restored, not full reconstitution${areaWide}`} v={countText(substantialRestorations(rs))} hint="a source reported the facility substantially restored; that is a restoration, not a full reconstitution" />
+        <KV k={`Full reconstitutions reported${areaWide}`} v={countText(fullReconstitutions(rs))} hint={reconstitutionTitle(rs)} />
       </Block>
 
       {bundle.snapshot.campaign_policy?.applied && (

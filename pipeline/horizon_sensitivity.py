@@ -83,6 +83,22 @@ def _half_life(horizon_days):
     return round(horizon_days / recovery.FACTOR, 1)
 
 
+def _reach(kinds):
+    """How many facilities still in the index decay on the modelled horizon, from the served
+    evidence-kind counts. The sentence used to say "almost the whole headline ... only a handful
+    of facilities" as a fixed fact, beside counts showing all 48 of 48 modelled (iteration 24 red
+    team, M-06). It is a facility count, not a share of the headline, and says so."""
+    total = sum(v for v in kinds.values() if isinstance(v, (int, float)))
+    modelled = kinds.get("modelled", 0)
+    if not total:
+        return "This build counts no facility still in the index, so nothing decays on it now."
+    if modelled == total:
+        return (f"All {total} facilities still in the index decay on it: none has observed or "
+                "sourced-estimate recovery timing.")
+    return (f"{modelled} of the {total} facilities still in the index decay on it; the other "
+            f"{total - modelled} carry observed or sourced-estimate recovery timing.")
+
+
 def build(build_index, build_kwargs, snapshot):
     rows = sweep(build_index, build_kwargs)
     declared = [r for r in rows if r["scale"] == 1.0][0]
@@ -106,8 +122,7 @@ def build(build_index, build_kwargs, snapshot):
             "source says a struck refinery is substantially restored after this many days. "
             f"The index applies it as a half-life: a refinery's contribution halves every "
             f"{half_life:g} days, so {residual:.0%} of it is left after the {horizon:g}-day horizon. "
-            "Almost the whole headline decays on it, because observed and estimated recovery "
-            "evidence covers only a handful of facilities. Halving and doubling the horizons "
+            f"{_reach(kinds)} Halving and doubling the horizons "
             f"moves the headline between {lo} and {hi} against a declared {declared['esdi']}. "
             "Published as a sensitivity, not a tuning knob — the declared horizons are "
             "unchanged, and the way to narrow this range is recovery evidence, not a better "

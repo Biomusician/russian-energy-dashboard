@@ -160,9 +160,11 @@ describe("comparison export", () => {
     // §28.5.
     const c = ctx({ compare, pointA, pointB, history });
     expect(c.comparison).toBeTruthy();
-    expect(c.comparison!.aValue).toBe("4.34");
-    expect(c.comparison!.bValue).toBe("16.98");
-    expect(c.comparison!.delta).toBe("+12.64");
+    // One decimal, as the app's comparison view prints the same pair (iteration 24, UX-RT-06):
+    // the movement is the difference of the printed levels, 17.0 − 4.3.
+    expect(c.comparison!.aValue).toBe("4.3");
+    expect(c.comparison!.bValue).toBe("17.0");
+    expect(c.comparison!.delta).toBe("+12.7");
   });
 
   it("exposes a resolved series date when the requested day was not one", () => {
@@ -201,8 +203,9 @@ describe("comparison export", () => {
                     pointA, pointB, history, published });
     expect(c.comparison!.concept).toBe("published");
     expect(c.comparison!.heading).toBe("AS PUBLISHED ON 2026-09-01 AND 2026-10-10");
-    expect(c.comparison!.aValue).toBe("15.34");
-    expect(c.comparison!.bValue).toBe("14.40");
+    expect(c.comparison!.aValue).toBe("15.3");
+    expect(c.comparison!.bValue).toBe("14.4");
+    expect(c.comparison!.delta).toBe("−0.9");
     expect(c.comparison!.resolvedNote).toContain("aaaaaaa");
     // Red team, iteration 16: the export used to call these figures "Reconstructed".
     expect(c.caveat).not.toContain("Reconstructed");
@@ -222,17 +225,36 @@ describe("comparison export", () => {
 describe("build ledger in exports", () => {
   const valid = {
     lineage: { valid: true, current_commit: "abc1234" },
+    // diff_builds serves esdi_delta only beside both levels.
+    esdi_before: 5.1,
+    esdi_after: 4.93,
     esdi_delta: -0.17,
     previous_as_of: "2026-09-02",
     current_as_of: "2026-09-03",
   };
 
   it("includes the build delta with both dates when lineage is provable", () => {
-    // §28.11.
+    // §28.11. One decimal, from the two levels (UX-RT-06): 5.1 → 4.9.
     const c = ctx({ bundle: bundle({ buildChanges: valid }) });
     expect(c.buildDelta).toEqual({
-      previousAsOf: "2026-09-02", currentAsOf: "2026-09-03", delta: "−0.17",
+      previousAsOf: "2026-09-02", currentAsOf: "2026-09-03", delta: "−0.2",
     });
+  });
+
+  it("never rounds a bare delta by a second rule when a level is missing", () => {
+    // diff_builds never serves this shape; if it did, the export says no comparison was printed
+    // rather than rounding −0.17 on its own (fix-round review: one rounding rule for movements).
+    const c = ctx({ bundle: bundle({ buildChanges: { ...valid, esdi_before: null } }) });
+    expect(c.buildDelta!.delta).toBe("—");
+  });
+
+  it("prints the build delta as the ribbon and What's New print the same pair (UX-RT-06)", () => {
+    // 5.04 → 4.96: printed 5.0 → 5.0, so the movement is below the one published decimal and is
+    // said in words; it used to export "−0.08" beside a headline published to one decimal.
+    const c = ctx({ bundle: bundle({ buildChanges: { ...valid, esdi_before: 5.04, esdi_after: 4.96, esdi_delta: -0.08 } }) });
+    expect(c.buildDelta!.delta).toBe("down <0.1");
+    const c2 = ctx({ bundle: bundle({ buildChanges: { ...valid, esdi_before: 4.96, esdi_after: 4.94, esdi_delta: -0.02 } }) });
+    expect(c2.buildDelta!.delta).toBe("−0.1");
   });
 
   it("omits it entirely when lineage is invalid", () => {

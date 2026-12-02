@@ -28,7 +28,11 @@ def _labels(ids):
 
 
 def _contributions(snapshot):
-    """Each sector's part of the headline, under its reader label. No mechanism key, no raw value.
+    """Each sector's part of the headline, under its reader label. No mechanism key.
+
+    The unrounded value and points ride beside the served ones for one reason only: so the page can
+    print a real part below display resolution as "<0.01" instead of "0.00" (iteration 24 red team,
+    AB-13). Help never prints them; the served, rounded figures are what it shows.
 
     A left-out sector carries no value, weight or points: the explanation's arithmetic writes 0.0
     for it, but a zero would read "measured, nothing wrong", and it was never measured (no capacity
@@ -43,6 +47,10 @@ def _contributions(snapshot):
             "nominal_weight": c.get("nominal_weight"),
             "effective_weight": c.get("effective_weight") if included else None,
             "index_points": c.get("index_points") if included else None,
+            # Unrounded, beside the served figures, so Help can print a real part below display
+            # resolution as "<0.01" rather than "0.00" (iteration 24 red team, AB-13).
+            "raw_sector_value": c.get("raw_sector_value") if included else None,
+            "raw_index_points": c.get("raw_index_points") if included else None,
             "excluded_reason": c.get("excluded_reason"),
         })
     return out

@@ -6,6 +6,7 @@
  *  markup, so the Python tests render it with the served data.
  */
 import { fmtDate, fmtNum } from "../../data";
+import { fmtPart } from "../../indexText";
 import { COVERAGE_STATES, COVERAGE_STATE_MEANING, LANE_STATE_LABEL } from "../laneCoverage";
 import { ENVIRONMENT_LABEL, labelFor, type Manifest, type WhatsNew } from "../manifest";
 import { PLACEMENTS, PLACEMENT_LABEL, PLACEMENT_MEANING } from "../placement";
@@ -65,6 +66,11 @@ export function go(href: string) {
 }
 
 const dec = (n: number | null | undefined, d = 2) => (n == null ? "not stated" : fmtNum(n, d));
+/** A part of the headline (AB-13): a real, positive part that rounds to 0.00 reads "<0.01". The
+ *  unrounded value says it is positive; a facts file built before it was served falls back on the
+ *  sector's value, since an included sector's points are its value times a positive weight. */
+const part = (n: number | null | undefined, raw?: number | null, value?: number | null) =>
+  (n == null ? "not stated" : fmtPart(n, (raw ?? value ?? 0) > 0));
 
 export function Derived({ k, data }: { k: DerivedKey; data: HelpData }) {
   const f = data.facts.value, m = data.manifest.value, meth = data.method.value, wn = data.whatsNew.value;
@@ -141,7 +147,7 @@ export function Derived({ k, data }: { k: DerivedKey; data: HelpData }) {
                 <tr key={c.sector}>
                   <th scope="row">{c.sector}</th>
                   {c.included
-                    ? <><td>{dec(c.sector_value)}</td><td>{dec(c.effective_weight)}</td><td>{dec(c.index_points)}</td></>
+                    ? <><td>{part(c.sector_value, c.raw_sector_value)}</td><td>{dec(c.effective_weight)}</td><td>{part(c.index_points, c.raw_index_points, c.sector_value)}</td></>
                     : <td colSpan={3}>Left out: {c.excluded_reason ?? "no capacity base"}</td>}
                 </tr>
               ))}

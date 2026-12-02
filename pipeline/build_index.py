@@ -1380,6 +1380,11 @@ def _snapshot(incidents, by_facility, facility_info, denominators, region_meta,
     }
 
 
+# The statuses whose observed_date is a RESTORATION date. A partial restart's observed_date is
+# the restart, which is already emitted as its own partial_restart row.
+RESTORED_STATUSES = ("substantially_restored", "fully_reconstituted")
+
+
 def _recovery_events(incidents, recovery_by_incident, facility_info):
     """Every dated restoration observation in the corpus, one row per (episode, evidence date).
 
@@ -1406,9 +1411,13 @@ def _recovery_events(incidents, recovery_by_incident, facility_info):
         status = rec.get("recovery_status")
         family = rec.get("evidence_family") or recovery.evidence_family(status, rec.get("recovery_kind"))
         # A record can carry a full-restoration date and/or a partial-restart date; both are
-        # dated restoration evidence, and each is emitted once per episode.
+        # dated restoration evidence, and each is emitted once per episode. The restoration row
+        # needs a RESTORED status as well as a date: a partial-restart record also fills
+        # observed_date (with its restart date), and emitting it as "restoration observed" showed
+        # one restart twice, once as a restoration (iteration 24 red team, M-02).
+        restored = status in RESTORED_STATUSES
         for date_kind, date_value in (
-            ("observed_restoration", rec.get("observed_date")),
+            ("observed_restoration", rec.get("observed_date") if restored else None),
             ("partial_restart", rec.get("partial_operations_resumed_at")),
         ):
             if not date_value:
@@ -1511,6 +1520,7 @@ def _recovery_stats(live, incidents, recovery_by_incident, facility_info):
     records = 0
     observed_by_episode = {}   # episode_id -> observed days (first seen)
     partial_episodes, full_episodes, estimate_episodes = set(), set(), set()
+    substantial_episodes = set()
     obs_by_sector = collections.defaultdict(dict)  # sector -> {episode: days}
     partial_by_sector = collections.defaultdict(set)  # sector -> {episode} (partial restarts)
     by_family = collections.defaultdict(set)  # §15: evidence_family -> {episode}
@@ -1529,8 +1539,14 @@ def _recovery_stats(live, incidents, recovery_by_incident, facility_info):
             partial_episodes.add(episode)
             if sector:
                 partial_by_sector[sector].add(episode)
-        if status in ("fully_reconstituted", "substantially_restored"):
+        # Two different claims, counted apart (iteration 24 red team, M-01). Only a source that
+        # says the facility was fully reconstituted is a full reconstitution; a substantial
+        # restoration is a weaker claim, and folding it in labelled 10 episodes "full
+        # reconstitutions" where the evidence has 2.
+        if status == "fully_reconstituted":
             full_episodes.add(episode)
+        elif status == "substantially_restored":
+            substantial_episodes.add(episode)
         if rec.get("estimate_central_days"):
             estimate_episodes.add(episode)
         if kind == "observed" and rec.get("observed_days") and episode not in observed_by_episode:
@@ -1600,7 +1616,11 @@ def _recovery_stats(live, incidents, recovery_by_incident, facility_info):
         "median_impairment_age_days": _median(ages) if len(ages) >= MIN_MEDIAN_EPISODES else None,
         "impairment_age_sample": len(ages),
         "partial_restart_episodes": len(partial_episodes),
+        # Episodes a source reports FULLY reconstituted. Nothing weaker is counted here.
         "full_reconstitution_episodes": len(full_episodes),
+        # Episodes reported substantially restored and not also fully reconstituted: a
+        # restoration, but not a full reconstitution, so never added to the count above.
+        "substantially_restored_episodes": len(substantial_episodes - full_episodes),
         "estimate_episodes": len(estimate_episodes),
         "recovery_record_count": records,
         "evidence_kind_counts": dict(by_kind),
