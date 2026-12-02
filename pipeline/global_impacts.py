@@ -116,7 +116,15 @@ DURATION_WORDING = re.compile(
     r"(?:more\s+)?(?:hours?|days?|weeks?|months?)\b"
     r"|\bmulti-?(?:hour|day|week|month)\b"
     r"|\bwithout\s+(?:power|electricity|service|supply|water|heat(?:ing)?)\s+since\b"
-    r"|\b(?:hours?|days?|weeks?)[- ]long\b", re.I)
+    r"|\b(?:hours?|days?|weeks?)[- ]long\b"
+    # Russian, Ukrainian and Belarusian, as written and folded (iteration 24, ML-05): "через три дні",
+    # "три дня", "кілька годин", "несколько суток", "на протяжении недели".
+    r"|\b(?:\d+|одн?[аиу]|один|одного|дв[аеиі]|двох|двух|тр[иь]|трох|трьох|тр[её]х|чотир\w*|четыр\w*|"
+    r"п['’ʼ]?ят[ьи]|ш[иі]ст[ьи]|шест[ьи]|с[иі]м|сем[ьи]|в[иі]с[иі]м|восем[ьи]|дев['’ʼ]?ят[ьи]|дес[яе]т[ьи]|"
+    r"к[иі]лька|к[иі]лькох|дек[иі]лька|дек[иі]лькох|несколько|нескольких|багато|много|многих|некальк\w*)\s+"
+    r"(?:годин\w*|час(?:а|ов)?|гадз[иі]н\w*|дн(?:[иі]|я|ей|[иі]в)|д[её]н|дз[её]н|доб(?:а|и|у)|сут(?:ок|ки|ак)|"
+    r"тижн(?:я|[иі]|[иі]в)|тиждень|недел[ьяи]|тыдн(?:я|[иі]|я[ўу])|тыдзень|м[иі]сяц\w*|месяц\w*)\b"
+    r"|\b(?:протягом|упродовж|в течение|на протяжении)\s+(?:доби|суток|тижня|недели|м[иі]сяця|месяца)\b", re.I)
 # The scopes that are a national or regional service (inclusion basis 4); "local" is not one.
 WIDE_SCOPES = ("national", "regional", "multi_region", "multi_country")
 # The one mechanism a record that is not a cyberattack may carry (methodology §4).
@@ -289,7 +297,7 @@ LOG_FIGURE = re.compile(
 # imp-<date>-<a3>-<sector>-<slug>: the sector is its vocabulary id as written ("fuel_supply").
 ID_STANDARD = re.compile(r"imp-(\d{4}(?:-\d{2}){0,2})-([a-z]{3,5})-([a-z_]+)-([a-z0-9]+(?:-[a-z0-9]+)*)")
 ADMIN1_CODE = re.compile(r"[A-Z]{2}-[A-Z0-9]{1,3}")
-_ARTICLES = ("al", "ad", "an", "ar", "as", "ash", "at", "az", "el")
+_ARTICLES = B.PLACE_ARTICLES
 
 
 # --- small readers --------------------------------------------------------------------------------
@@ -366,43 +374,41 @@ def _phrase_words(text):
 
 
 def name_phrases(names, exclude=()):
-    """Unit names as the folded phrases the text check looks for, with and without a leading
-    article ("Al-Basrah" is also "Basrah"). `exclude` holds the country's own names: a governorate
-    that shares its country's name must not refuse every sentence that names the country."""
-    out = set()
-    skip = {" ".join(_phrase_words(x)) for x in exclude}
-    for n in names:
-        w = _phrase_words(n)
-        for seq in (w, w[1:] if w and w[0] in _ARTICLES else []):
-            p = " ".join(seq)
-            # Three letters for a Latin phrase (a shorter one is a common word), but a native-script
-            # unit name can be two ("قم", Qom): below three it was never checked, so a campaign
-            # record could name a province the gate exists to keep out (iteration 24, SAFE-24-02).
-            if (len(p) >= 3 or (len(p) == 2 and not p.isascii())) and p not in skip:
-                out.add(p)
-    return sorted(out)
+    """Unit names as the folded phrases the text check looks for: with and without a leading
+    article ("Al-Basrah" is also "Basrah"), an apostrophe or a kind word ("Харківська область" is
+    also "Харківська"). `exclude` holds the country's own names: a governorate that shares its
+    country's name must not refuse every sentence that names the country. The rules are
+    build_systems.place_phrases, shared with the country systems' campaign check."""
+    return B.place_phrases(names, exclude)
 
 
 def names_in(text, phrases):
-    padded = " " + " ".join(_phrase_words(text)) + " "
-    return sorted(p for p in phrases if f" {p} " in padded)
+    """The phrases a text names: whole words, a word with an attached Arabic prefix, a Cyrillic word
+    by its stem, a Chinese or Japanese name inside a run of text (build_systems.places_in)."""
+    return B.places_in(text, phrases)
 
 
 _ADMIN = {}
 
+# First-level unit names Natural Earth does not give a country outside the systems, which the
+# abstraction check reads all the same (iteration 24, ML-01): sources say "Dnipro region" for the
+# oblast Natural Earth calls Dnipropetrovsk, and name Zaporizhzhia oblast by its city. Gate only:
+# nothing here is served.
+GATE_UNIT_NAMES = {
+    "UKR": ("Dnipro", "Дніпро", "Днепр", "Запоріжжя", "Запорожье"),
+}
+
 
 def system_unit_phrases(system_id):
     """Every name a first-level unit of a country system goes by, plus the system's own region
-    words (a federal region, a coast), as folded phrases. The same rows the country import reads."""
+    words (a federal region, a coast), as folded phrases. The same rows the country import reads,
+    and Natural Earth's native-script names of the same units (iteration 24, ML-03): the Persian
+    name of an Iraqi governorate, the Arabic of a Saudi region."""
     if "admin" not in _ADMIN:
         _ADMIN["admin"] = (B.load_admin1(), B.load_admin0())
     admin1, admin0 = _ADMIN["admin"]
     doc = read_json(B.SYSTEMS_CURATED / system_id / "system.json")
-    rows = B.unit_name_rows(doc, B.units(system_id, admin1, admin0))
-    words = [name for _, name in rows]
-    words += ((doc.get("geography") or {}).get("precision_policy") or {}).get("region_words") or []
-    s = systems.system(system_id)
-    return name_phrases(words, exclude=(s["name"],) + tuple(s.get("aliases") or ()))
+    return B.system_place_phrases(system_id, doc, admin1, admin0)
 
 
 # --- context: what the gate and the builder need to know about the world -----------------------------
@@ -471,10 +477,22 @@ def country_unit_phrases(ctx, a3):
     if key not in ctx["unit_names"]:
         if "admin" not in _ADMIN:
             _ADMIN["admin"] = (B.load_admin1(), B.load_admin0())
-        names = {f["properties"][k] for f in _ADMIN["admin"][0]["features"]
-                 if f["properties"].get("adm0_a3") == a3 for k in ("name", "name_en") if f["properties"].get(k)}
+        names = {n for f in _ADMIN["admin"][0]["features"] if _unit_of(f["properties"], a3, ctx)
+                 for n in B.ne_names(f["properties"])} | set(GATE_UNIT_NAMES.get(a3, ()))
         ctx["unit_names"][key] = name_phrases(sorted(names), exclude=(ctx["names"].get(a3, ""),))
+        # The country's own name in every language Natural Earth gives is not a region of it.
+        own = set(name_phrases(B.country_names([a3], _ADMIN["admin"][1])))
+        ctx["unit_names"][key] = [p for p in ctx["unit_names"][key] if p not in own]
     return ctx["unit_names"][key]
+
+
+def _unit_of(props, a3, ctx):
+    """Whether an admin-1 feature is a unit of this country for the abstraction check: Natural
+    Earth's admin-0 code, or an ISO 3166-2 code under the country's own alpha-2 (ML-02). Natural
+    Earth files Crimea and Sevastopol (UA-43, UA-40) under RUS; a Ukrainian record that names them
+    names a place, the theatre's own sovereignty-neutral reading. The Russian list keeps them too."""
+    a2 = ctx.get("a2", {}).get(a3)
+    return props.get("adm0_a3") == a3 or bool(a2 and str(props.get("iso_3166_2") or "").startswith(a2 + "-"))
 
 
 def restricted_systems(r, ctx):
@@ -1122,7 +1140,13 @@ def abstracted_stem(r):
 # is shared with the country systems, where "strike" is also a labour strike and an address naming a
 # strike is no leak; on a record published without its method, "...-strikes-..." in the address says
 # how the attack was carried out (iteration 22 closure, a served address that named it).
-ABSTRACTED_ADDRESS_METHOD = re.compile(r"\b(strikes?|struck|shell(ed|ing)|explosions?|explosives?|blasts?|arson)\b", re.I)
+ABSTRACTED_ADDRESS_METHOD = re.compile(
+    r"\b(strikes?|struck|shell(ed|ing)|explosions?|explosives?|blasts?|arson)\b"
+    # Russian, Ukrainian and Belarusian (iteration 24, ML-05): strike, explosion, arson, as written and
+    # folded; and the method words as a transliterated slug writes them ("raketnyi-udar-...").
+    r"|\b(?:удар\w*|вибух\w*|взрыв\w*|выбух\w*|п[иі]дпал\w*|поджог\w*|падпал\w*|"
+    r"raket\w*|udar\w*|vybukh\w*|vibukh\w*|vzryv\w*|obstr[ie]l\w*|bpla|be[zs]pilot\w*|dron(?:y|iv|ov|a)|shakhed\w*)\b",
+    re.I)
 
 
 # A short or redirecting address form (round-2 ruling R8, findings X-1 and S-6): an opaque alias

@@ -22,6 +22,7 @@ WHAT IT DELIBERATELY DOES NOT DO.
 """
 
 import datetime as dt
+import functools
 import re
 import unicodedata
 from urllib.parse import unquote
@@ -617,7 +618,13 @@ STATUS_WORDING = re.compile(
     # stopped. Either yeh is accepted, and the half-space in a compound may be a space or absent,
     # because agencies and their addresses write all three.
     r"راه[\u200c ]?انداز[یي] مجدد|از ?سرگ[یي]ر[یي]|از سر گرفته|بازگشت به مدار|به مدار بازگشت|"
-    r"در مدار قرار گرفت|تعم[یي]ر|ترم[یي]م|بازساز[یي]|باز[یي]اب[یي]|همچنان متوقف",
+    r"در مدار قرار گرفت|تعم[یي]ر|ترم[یي]م|بازساز[یي]|باز[یي]اب[یي]|همچنان متوقف|"
+    # Russian, Ukrainian and Belarusian, as written, as `fold` writes them, and transliterated in a
+    # slug (iteration 24, ML-05): restored, resumed, renewed, repair. Not the renewable-energy words
+    # that share the stem ("відновлювана", "возобновляемая", "vidnovliuvana").
+    r"в[иі]дновл(?!юван)|в[иі]дновив|в[иі]дновит|восстан[ао]вл|восстановил|возобнов(?!ля[ея]м)|поновл|"
+    r"ремонт|адно[ўу]л|адна[ўу]л|аднав[иі]л|"
+    r"vidnovl(?![iy]uvan)|vidnovyl|vosstanovl|vozobnovl(?![iy]aem)|remont",
     re.I)
 
 
@@ -664,12 +671,25 @@ METHOD_WORDING = re.compile(
     r"\b(drones?|uavs?|missiles?|rockets?|shahed|projectiles?|katyusha|ballistic|cruise|loitering|shelling|"
     r"bomb(ing|ed|s)?|intercept\w*|mortars?|ieds?|artillery|air ?strikes?)\b|"
     r"مسي[ّ]?رة|مسيرات|مسي[ّ]?رتين|صاروخ|صواريخ|درون|پهپاد|موشک|راکت|"
+    # Russian, Ukrainian and Belarusian, as written and as `fold` writes them (і as и): the method
+    # check was blind to the theatre countries' own languages (iteration 24, ML-05). Only words that
+    # are a method wherever they stand; "удар" (strike) and "вибух" (explosion) are also a heat stroke
+    # and a gas explosion, so they sit with the abstracted records' own list (ABSTRACTED_ADDRESS_METHOD).
+    r"\b(?:ракет\w*|дрон\w*|бпла|безп[иі]лот\w*|беспилот\w*|шахед\w*|обстр[иіе]л\w*|абстрэл\w*|"
+    r"артилер\w*|артиллер\w*|м[иі]номет\w*|бал[иі]стичн\w*|перехоп\w*|перехват\w*)|"
     # The same words as `fold` writes them (heh for teh marbuta, Arabic kaf and yeh), and more.
     r"مسيره|مسيرتين|موشك|راكت|قصف|قذيفه|هاون|كاتيوشا|عبوه ناسفه|بمباران|حمله هوايي", re.I)
 
 # Letter variants that spell one word: Persian yeh and keheh, alef maqsura, teh marbuta, hamza seats.
+# Since iteration 24 (ML-03) the same as the site search's fold (web/src/global/searchNormalize.ts):
+# the zero-width non-joiner is removed, not made a space, so "هه‌ولێر" is one word, and the Kurdish
+# and Urdu letter forms reach the Arabic letter a reader without that keyboard types. Cyrillic:
+# Ukrainian and Belarusian і, є and ґ read as и, е and г, so "Мінськ" and "Минск" share a stem
+# (ё, ї, й and ў already lose their marks to NFKD in `fold`).
 _FOLD = str.maketrans({"ی": "ي", "ى": "ي", "ک": "ك", "ة": "ه", "ۀ": "ه", "ؤ": "و", "ئ": "ي",
-                       "ٱ": "ا", "\u0640": "", "\u200c": " ", "\u200d": ""})
+                       "ٱ": "ا", "\u0640": "", "\u200c": "", "\u200d": "",
+                       "ە": "ه", "ھ": "ه", "ہ": "ه", "ێ": "ي", "ۆ": "و", "ڕ": "ر", "ڵ": "ل",
+                       "і": "и", "І": "и", "є": "е", "Є": "е", "ґ": "г", "Ґ": "г"})
 
 
 def fold(text):
@@ -696,6 +716,230 @@ def address_words(url):
 def method_in_address(url):
     path = address_words(re.sub(r"^https?://[^/]+", "", url or ""))
     return bool(METHOD_WORDING.search(path))
+
+
+# --- place names in any script (iteration 24, multilingual red team ML-01..ML-07) ----------------
+#
+# The impact layer's region checks read text against the names of a country's first-level units.
+# They matched whole folded words only, so a name was missed in Cyrillic case forms ("у Харківській
+# області"), with an attached Arabic preposition ("بالبصرة"), or in a script written without spaces
+# ("广东省停电"). One matcher, here, for every caller: `place_phrases` turns names into the phrases
+# to look for, and `places_in` finds them in a text.
+
+# An Arabic word can carry the article and a one-letter preposition or conjunction in front:
+# "بالبصرة" is "in Basra". A word is also read without them. The country import keeps the same rule
+# in scripts/import_candidates.py (a test holds the two equal).
+ARABIC_PREFIXES = ("وال", "بال", "فال", "كال", "لل", "ال", "و", "ب", "ل", "ف")
+
+
+def word_forms(w):
+    out = {w}
+    if not w.isascii():
+        for pre in ARABIC_PREFIXES:
+            if w.startswith(pre) and len(w) - len(pre) >= 3:
+                out.add(w[len(pre):])
+    return out
+
+
+# Natural Earth's name fields that the gate seeds from (docs/GLOBAL_GEOGRAPHY.md §5.3). `name_alt`
+# and `name_local` hold several names separated by "|".
+NE_NAME_FIELDS = ("name", "name_en", "name_alt", "name_local", "name_ru", "name_uk", "name_be",
+                  "name_ar", "name_fa", "name_zh", "name_zht")
+# A country system's other names are curated (unit_aliases, gate_aliases); from Natural Earth it
+# takes the native-script fields only. `name_alt` also carries what is not the unit's name: Iran's
+# Bushehr lists "Persian Gulf", which would refuse every Iranian record that names the sea.
+NE_NATIVE_FIELDS = ("name_local", "name_ru", "name_uk", "name_be", "name_ar", "name_fa", "name_zh", "name_zht")
+# Natural Earth's admin-0 name fields: a country's own name in each language, never a unit's.
+NE_COUNTRY_FIELDS = ("NAME", "NAME_LONG", "NAME_EN", "NAME_AR", "NAME_FA", "NAME_RU", "NAME_UK", "NAME_ZH", "NAME_ZHT")
+
+
+def ne_names(props, fields=NE_NAME_FIELDS):
+    """Every name one Natural Earth feature gives in `fields`."""
+    out = []
+    for k in fields:
+        v = props.get(k)
+        if isinstance(v, str):
+            out += [x.strip() for x in v.split("|") if x.strip()]
+    return out
+
+
+def native_unit_names(system_id, admin1):
+    """A country system's unit names in Natural Earth's native-script fields: the Persian name of an
+    Iraqi governorate, the Arabic of a Saudi region, the Chinese of a province."""
+    a3s = set(systems.system(system_id)["admin0_a3"]) - set(SAR_UNITS.get(system_id, {}))
+    return sorted({n for f in admin1["features"] if f["properties"].get("adm0_a3") in a3s
+                   for n in ne_names(f["properties"], NE_NATIVE_FIELDS)})
+
+
+def country_names(a3s, admin0):
+    """The countries' own names in every language Natural Earth gives: spared by the region check, so
+    a unit called after its country ("محافظة العاصمة في الكويت") does not refuse every record that
+    names the country."""
+    return sorted({n for f in admin0["features"] if f["properties"].get("ADM0_A3") in set(a3s)
+                   for n in ne_names(f["properties"], NE_COUNTRY_FIELDS)})
+
+
+PLACE_ARTICLES = ("al", "ad", "an", "ar", "as", "ash", "at", "az", "el")
+# Words that say what kind of unit a name is, not which one. Dropped from either end of a name, so
+# "Харківська область" is also read as "Харківська" and "محافظة البصرة" as "البصرة". Not the English
+# "region", "province", "governorate" or "city": "Capital Governorate" without its kind word is
+# "capital", which is not a place.
+UNIT_KIND_WORDS = frozenset(fold(w) for w in (
+    "oblast", "voblasts", "voblasc", "krai", "kray", "okrug", "autonomous", "republic", "of",
+    "область", "обл", "вобласць", "край", "республика", "республіка", "рэспубліка", "автономна",
+    "автономная", "автономный", "округ", "провинция", "провінція", "город", "місто", "горад",
+    "محافظة", "منطقة", "المنطقة", "استان", "منطقه", "ولاية", "إقليم", "أوبلاست", "إمارة", "جمهورية"))
+# Administrative suffixes in Chinese and Japanese names, which are written without spaces: "广东省"
+# is also "广东" (docs/GLOBAL_GEOGRAPHY.md §5.3).
+CJK_SUFFIXES = ("特别行政区", "特別行政區", "自治共和国", "自治区", "自治區", "壮族", "壯族", "回族",
+                "维吾尔", "維吾爾", "省", "市", "州", "县", "縣", "都", "府", "道")
+# A transliterated Russian or Ukrainian region adjective before its kind word ("Homel'skaja
+# voblasc'", "Belgorodskaya Oblast"): the place is the part before the ending.
+_LATIN_ADJ = re.compile(r"s?k(?:aya|aja|aia|a|yy|yi|iy|ij|ii)$")
+_CYRILLIC = re.compile(r"[Ѐ-ӿ]")
+_CJK = re.compile(r"[぀-ヿ㐀-䶿一-鿿豈-﫿]")
+_APOSTROPHES = re.compile(r"['’ʼ`ʻ]")
+
+
+def _name_words(text):
+    return re.findall(r"[^\W\d_]+", fold(str(text)))
+
+
+def _cores(words):
+    """A name's words, and the same without its kind words at either end."""
+    out = [words]
+    w = list(words)
+    while w and w[0] in UNIT_KIND_WORDS:
+        w = w[1:]
+    stripped = False
+    while w and w[-1] in UNIT_KIND_WORDS:
+        w, stripped = w[:-1], True
+    if w and w != words:
+        out.append(w)
+        m = _LATIN_ADJ.search(w[-1]) if stripped and w[-1].isascii() else None
+        if m and m.start() >= 4:
+            out.append(w[:-1] + [w[-1][:m.start()]])
+    return out
+
+
+def _cjk_forms(p):
+    out = {p}
+    changed = True
+    while changed:
+        changed = False
+        for q in list(out):
+            for suf in CJK_SUFFIXES:
+                if q.endswith(suf) and len(q) - len(suf) >= 2 and q[:-len(suf)] not in out:
+                    out.add(q[:-len(suf)])
+                    changed = True
+    return out
+
+
+def place_phrases(names, exclude=()):
+    """Unit names as the folded phrases `places_in` looks for: as written, without an apostrophe
+    ("Khar'kov" is also "Kharkov"), without their kind word, and without a leading article ("Al-Basrah"
+    is also "Basrah", "البصرة" also "بصره", as a Persian source writes it). `exclude` holds the
+    country's own names: a governorate that shares its country's name must not refuse every sentence
+    that names the country."""
+    skip = set()
+    for x in exclude:
+        for core in _cores(_name_words(x)):
+            skip.add(" ".join(core))
+    out = set()
+    for n in names:
+        raw = str(n)
+        for form in {raw, _APOSTROPHES.sub("", raw), raw.replace("‌", " ")}:
+            for core in _cores(_name_words(form)):
+                seqs = [core]
+                if core and core[0] in PLACE_ARTICLES:
+                    seqs.append(core[1:])
+                if core and not core[0].isascii() and core[0].startswith("ال") and len(core[0]) >= 5:
+                    seqs.append([core[0][2:]] + core[1:])
+                for seq in seqs:
+                    p = " ".join(seq)
+                    for q in (_cjk_forms(p) if _CJK.search(p) else {p}):
+                        # Three letters for a Latin phrase (a shorter one is a common word), but a
+                        # native-script unit name can be two ("قم", Qom; "广东"): below three it was
+                        # never checked (iteration 24, SAFE-24-02).
+                        if (len(q) >= 3 or (len(q) == 2 and not q.isascii())) and q not in skip:
+                            out.add(q)
+    return sorted(out)
+
+
+# Cyrillic names are read by stem (ML-01): "Харківська" is the stem "харків" plus an adjective ending,
+# and the text may say "у Харківській області", "Харкові" or "Харківщина". A word matches a stem when
+# what follows it is a case ending, an adjective ending, or the Ukrainian region suffix "-щина"; never
+# any longer rest, so "крим" does not match "кримінальний".
+# Russian "-ская" and "-ьская", Ukrainian "-ська" and "-цька" (folded: й is и).
+_CYR_ADJ = re.compile(r"(?:ь?сь?|ь)?к(?:ая|ии|ое|ои|а|е|и)$")
+_CYR_NOUN_REST = re.compile(r"(?:а|я|у|ю|е|и|ы|о|ь|ом|ем|ои|еи|ам|ям|ах|ях|ами|ями|ою|ею|ов|ев|ье|ья|ью|ьи|ьем)?")
+_CYR_ADJ_REST = re.compile(r"(?:(?:ь?сь?|ь)?к|щин)(?:ая|ии|ое|ои|ого|ому|ом|им|ими|их|ыи|ых|ою|ую|а|е|и|у|о|ы)?")
+# "по московскому времени", "за київським часом": a time zone, not a place.
+_TIME_WORDS = frozenset(fold(w) for w in ("времени", "время", "часу", "часом", "часа", "час", "часам"))
+
+
+@functools.lru_cache(maxsize=None)
+def _cyrillic_stems(q):
+    m = _CYR_ADJ.search(q) if len(q) >= 6 else None
+    if m:
+        s = q[:m.start()]
+    elif len(q) >= 5 and q[-1] in "аяоеиыуюь":
+        s = q[:-1]
+    else:
+        s = q
+    out = {s}
+    # Ukrainian і in a closed last syllable is о or е in every other form: Харків, Харкова, Харкові;
+    # Київ, Києва; Тернопіль, Тернополя. Read only for those endings: "Крим" is not "крем".
+    if len(s) >= 4 and s[-2:] in ("ив", "ил"):
+        out |= {s[:-2] + v + s[-1] for v in "ое"}
+    return tuple(sorted(x for x in out if len(x) >= 3))
+
+
+def _stem_match(q, w):
+    for s in _cyrillic_stems(q):
+        if w.startswith(s):
+            rest = w[len(s):]
+            if _CYR_ADJ_REST.fullmatch(rest):
+                return True
+            # A stem of three letters takes only an adjective ending: "сум" (Sumy) is not "сума".
+            if len(s) >= 4 and (_CYR_NOUN_REST.fullmatch(rest)
+                                or (rest[:1] == s[-1] and _CYR_NOUN_REST.fullmatch(rest[1:]))):
+                return True
+    return False
+
+
+def _word_match(q, w):
+    return q == w or q in word_forms(w) or bool(_CYRILLIC.search(q) and _CYRILLIC.search(w) and _stem_match(q, w))
+
+
+def places_in(text, phrases):
+    """The phrases of `phrases` (from `place_phrases`) that `text` names, sorted. A word is read as
+    written and without an attached Arabic prefix; a Cyrillic name by its stem; a Chinese or Japanese
+    name anywhere inside a run of text, since those scripts put no space between words."""
+    words = _name_words(text)
+    if not words:
+        return []
+    at = {}
+    for i, w in enumerate(words):
+        for f in word_forms(w):
+            at.setdefault(f, []).append(i)
+    cyrillic = [i for i, w in enumerate(words) if _CYRILLIC.search(w)]
+    cjk = [w for w in words if _CJK.search(w)]
+    found = []
+    for p in phrases:
+        if _CJK.search(p):
+            if any(p.replace(" ", "") in w for w in cjk):
+                found.append(p)
+            continue
+        q = p.split(" ")
+        starts = list(at.get(q[0], ()))
+        if cyrillic and _CYRILLIC.search(q[0]):
+            starts += [i for i in cyrillic if _stem_match(q[0], words[i])
+                       and not (i + 1 < len(words) and words[i + 1] in _TIME_WORDS and words[i] != q[0])]
+        if any(i + len(q) <= len(words) and all(_word_match(x, words[i + j]) for j, x in enumerate(q) if j)
+               for i in starts):
+            found.append(p)
+    return sorted(found)
 
 
 # An encyclopedia is a discovery aid (evidence_confidence.is_discovery_aid): it may point a reviewer
@@ -1062,6 +1306,19 @@ def unit_name_rows(doc, us):
     return rows
 
 
+def system_place_phrases(system_id, doc, admin1, admin0):
+    """Every name a country system's first-level units go by, as `places_in` phrases: the rows the
+    country import reads (`unit_name_rows`), Natural Earth's native-script names of the same units
+    (iteration 24, ML-03: the Persian name of an Iraqi governorate, the Arabic of a Saudi region) and
+    the system's region words. The country's own names, in every language, are spared."""
+    rows = unit_name_rows(doc, units(system_id, admin1, admin0))
+    words = [name for _, name in rows] + native_unit_names(system_id, admin1)
+    words += ((doc.get("geography") or {}).get("precision_policy") or {}).get("region_words") or []
+    s = systems.system(system_id)
+    own = (s["name"],) + tuple(s.get("aliases") or ()) + tuple(country_names(s["admin0_a3"], admin0))
+    return place_phrases(words, exclude=own)
+
+
 # Curated geography keys the import gate reads and no served file carries (release closure round 3, NS-2).
 GATE_ONLY_GEOGRAPHY = ("gate_aliases", "gate_aliases_note")
 
@@ -1338,7 +1595,8 @@ CAMPAIGN_STATUS = re.compile(
 
 def campaign_text_problems(campaigns, unit_words=None):
     """Sentences of the campaign file that say more than "attacks are reported". `unit_words` maps
-    a system to the words of its first-level unit names, where the caller has them."""
+    a system to the phrases of its first-level unit names (`system_place_phrases`), where the caller
+    has them; the build passes the system it is building."""
     out = []
 
     def check(where, sid, text):
@@ -1347,10 +1605,11 @@ def campaign_text_problems(campaigns, unit_words=None):
         m = CAMPAIGN_TEXT.search(text) or METHOD_WORDING.search(text) or CAMPAIGN_STATUS.search(text)
         if m:
             out.append(f"{where}: {m.group(0)!r} is more than a campaign basis may say")
-        words = set(re.findall(r"[^\W\d_]{4,}", text.lower()))
-        named = words & set((unit_words or {}).get(sid) or [])
+        # Folded and read as phrases, the impact layer's matcher (iteration 24, ML-06): a set of
+        # lower-cased words of four letters or more never met "Dhi Qar", "Qom" or "في البصرة".
+        named = places_in(text, (unit_words or {}).get(sid) or [])
         if named:
-            out.append(f"{where}: names a first-level unit ({sorted(named)[0]})")
+            out.append(f"{where}: names a first-level unit ({named[0]})")
 
     for c in campaigns.get("campaigns", []):
         sid = c.get("system_id")
@@ -1843,10 +2102,14 @@ def attack_record_detail(events):
             "campaign_covered": any(bool(e.get("publication")) for e in hits)}
 
 
-def record_problems(system_id, doc, events, profile, campaigns, research_log):
+def record_problems(system_id, doc, events, profile, campaigns, research_log, unit_phrases=None):
     """Every text and placement rule a system's records must pass before publication. One function
-    the build calls, so a test can run the same list without the map data (iteration 23)."""
+    the build calls, so a test can run the same list without the map data (iteration 23).
+    `unit_phrases` (`system_place_phrases`, which needs the map data) adds the check that the
+    campaign file names none of this system's units: the build passes it (iteration 24, ML-06)."""
     problems = precision_problems(system_id, doc, events) + campaign_problems(campaigns)
+    if unit_phrases is not None:
+        problems += [p for p in campaign_text_problems(campaigns, {system_id: unit_phrases}) if p not in problems]
     problems += encyclopedia_attribution_problems(events)
     # Text rules new in iteration 19 apply to systems that state a precision policy, i.e. those
     # onboarded under them. Earlier systems' records were reviewed under the rules of their day.
@@ -1883,7 +2146,8 @@ def build_system(system_id, admin1, admin0, as_of):
     for e in events:
         e["episode_id"] = episode_of.get(e["event_id"], e["event_id"])
     validate(system_id, doc, events, unit_codes)
-    problems = record_problems(system_id, doc, events, profile, campaigns, research_log)
+    problems = record_problems(system_id, doc, events, profile, campaigns, research_log,
+                               system_place_phrases(system_id, doc, admin1, admin0))
     if problems:
         raise ValueError(f"system {system_id}: " + "; ".join(problems))
     apply_publication_policy(system_id, events, campaigns)

@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from pipeline import build_systems as B, calendars as C
+from pipeline import build_systems as B, calendars as C, systems
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "web" / "public" / "data"
@@ -721,7 +721,12 @@ def test_method_and_route_wording_is_read_after_folding():
 
 
 def test_every_unit_of_a_country_policy_system_has_a_native_script_and_a_latin_name():
-    for cc in ("ae", "bh", "iq", "ir", "kw", "om", "qa"):
+    # Every system under the campaign policy, read from the campaign file, not a list typed here:
+    # the seven left Saudi Arabia out, whose gate held 23 Latin names (iteration 24, ML-04).
+    states = B.load_campaigns().get("system_states") or {}
+    restricted = {sid for sid, s in states.items() if s.get("state") in B.RESTRICTING_STATES} & set(systems.COUNTRY_SYSTEMS)
+    assert {"ae", "bh", "iq", "ir", "kw", "om", "qa", "sa"} <= restricted
+    for cc in sorted(restricted):
         doc = json.loads((CURATED / cc / "system.json").read_text(encoding="utf-8"))
         al = doc["geography"].get("unit_aliases") or {}
         feats = json.loads((WEB / "systems" / cc / "regions.geojson").read_text(encoding="utf-8"))["features"]

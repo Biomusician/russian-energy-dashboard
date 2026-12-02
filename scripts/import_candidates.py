@@ -173,8 +173,10 @@ def _generic():
 
 
 # An Arabic word can carry the article and a one-letter preposition or conjunction in front:
-# "بالبصرة" is "in Basra". A word is also read without them.
-ARABIC_PREFIXES = ("وال", "بال", "فال", "كال", "لل", "ال", "و", "ب", "ل", "ف")
+# "بالبصرة" is "in Basra". A word is also read without them. The prefixes are the impact layer's
+# (build_systems.ARABIC_PREFIXES, iteration 24 ML-03), so the two gates under one campaign policy
+# read the same text the same way; a test holds this function equal to build_systems.word_forms.
+ARABIC_PREFIXES = build_systems.ARABIC_PREFIXES
 
 
 def word_forms(w):
