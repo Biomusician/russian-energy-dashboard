@@ -138,6 +138,14 @@ UX baseline: pending (wave 1b).
       - Effect and recovery now come from the federal regulator's daily releases.
   - **Bermuda (DF-01):** the House-sitting clause stated one of two accounts in its source as
     settled. The impact import was dry-run before the real run: 235 imported, none withdrawn.
+- `24-22` (`25b7cdb`): the four country lanes stopped by the search limit were resumed as declared,
+  29 searches in all: CA CR1, US R1, IN IN4 and IN IN6.
+  - Logged as a systematic resumption pass per country, inside the iteration-18 window, with every
+    other lane carried forward.
+  - CR1, R1 and IN6 now read "Planned searches run"; IN4 reads "Partly searched".
+  - Two India records were published after blind review: the Assam storm and the north Delhi
+    outage (held since iteration 18). Five holds wait on standing questions (OQ-24-21).
+  - The compare count-guard test was fixed: it had matched dates and decimals.
 - Pre-release red teams (data, UX, safety, methodology; every finding independently verified): 22
   findings survived and 1 was refuted; none is a blocker or a leak. Being fixed in `24-21`; owner
   items in OQ-24-20.
