@@ -1325,7 +1325,7 @@
         "research_status": "EVIDENCE_FOUND",
         "kind": "partial_restoration",
         "date": "2024-10-15",
-        "evidence": "DOE Situation Report 15: 10,009 Georgia customers still out at 12:30 p.m. EDT on 15 Oct 2024, 99% restored from the storm peak; the report says timelines for complete restoration or rebuild in some areas were still to be determined.",
+        "evidence": "DOE Situation Report 15: 10,009 Georgia customers still out at 12:30 p.m. EDT on 15 Oct 2024, 99% restored from the storm peak; the report says timelines for complete restoration or rebuild in some areas would take additional time to determine. DOE titled this report 'Hurricane Helene – FINAL', its last situation report for the storm, so the series gives no later figure. The cited reports do not state that restoration was complete.",
         "url": "https://www.energy.gov/sites/default/files/2024-10/Hurricane%20Helene%20Situation%20Report%2015.pdf"
       },
       "review": {
@@ -1341,9 +1341,9 @@
         "process": "Found by a research lane; then reviewed blind by three independent reviewers, none of whom saw the researcher's rationale or each other: one opened the sources and checked identity, date, region, threshold and every figure; one checked the text for placement finer than first-level region, inventories, dependency and status wording; one checked class, cause, hazard name, episode and duplicates. Published only because all three accepted it; their corrections were reconciled into this text.",
         "source_access": "at least one source read",
         "roles": {
-          "evidence": "accept",
-          "safety": "accept",
-          "taxonomy": "accept"
+          "evidence": "accept_with_correction",
+          "safety": "accept_with_correction",
+          "taxonomy": "accept_with_correction"
         }
       },
       "hazard_name": "Hurricane Helene (2024)"
@@ -1807,14 +1807,22 @@
           "language": "en",
           "source_role": "media",
           "opened": true
+        },
+        {
+          "url": "https://www.msema.org/news/mema-provides-update-severe-winter-weather",
+          "publisher": "Mississippi Emergency Management Agency",
+          "date": "2026-02-06",
+          "language": "en",
+          "source_role": "government",
+          "opened": true
         }
       ],
       "recovery": {
         "research_status": "EVIDENCE_FOUND",
         "kind": "partial_restoration",
-        "date": "2026-02-04",
-        "evidence": "MEMA: about 27,500 outages remained statewide on 4 Feb 2026, down from a peak of about 180,000. No completion statement opened.",
-        "url": "https://www.msema.org/node/1821"
+        "date": "2026-02-06",
+        "evidence": "MEMA: about 27,500 outages remained statewide on 4 Feb 2026, down from a peak of about 180,000; this is the last quantified figure in the cited sources. A MEMA update of 6 Feb 2026 said 'Thousands of Mississippians are still without power in some of the hardest-impacted counties.' The cited sources do not report complete restoration.",
+        "url": "https://www.msema.org/news/mema-provides-update-severe-winter-weather"
       },
       "review": {
         "reviewed_at": "2026-12-01",
@@ -1824,14 +1832,14 @@
         "independent_review_complete": true,
         "reviewer_count": 4,
         "disposition": "corrected",
-        "source_count": 4,
-        "sources_opened_by_reviewer": 4,
+        "source_count": 5,
+        "sources_opened_by_reviewer": 5,
         "process": "Found by a research lane; then reviewed blind by three independent reviewers, none of whom saw the researcher's rationale or each other: one opened the sources and checked identity, date, region, threshold and every figure; one checked the text for placement finer than first-level region, inventories, dependency and status wording; one checked class, cause, hazard name, episode and duplicates. Published only because all three accepted it; their corrections were reconciled into this text.",
         "source_access": "at least one source read",
         "roles": {
-          "evidence": "accept",
-          "safety": "accept",
-          "taxonomy": "accept"
+          "evidence": "accept_with_correction",
+          "safety": "accept_with_correction",
+          "taxonomy": "accept_with_correction"
         }
       },
       "hazard_name": "Winter Storm Fern (2026)"
@@ -5335,7 +5343,7 @@
       "asset_class": "pipeline_gas",
       "cause": "technical",
       "summary": "An Enable Gas Transmission natural gas transmission pipeline ruptured and caught fire in Arkansas; the failed line and a parallel line were isolated and PHMSA ordered the isolated segments kept shut.",
-      "effect": "PHMSA reports the isolated segments were out of service and must remain shut in until restart is authorised.",
+      "effect": "PHMSA's corrective action order required the isolated segments, then out of service, to remain shut in until their restart was authorised.",
       "inclusion_basis": "reported_effect",
       "criterion_met": 3,
       "threshold_basis": "Clause 3: gas transmission line shut in after a rupture, per PHMSA's corrective action order.",
@@ -5356,27 +5364,40 @@
           "language": "en",
           "source_role": "regulator",
           "opened": true
+        },
+        {
+          "url": "https://primis.phmsa.dot.gov/enforcement-documents/42023007CAO/42023007CAO_Closure%20Letter_08242026_(23-288850)_text.pdf",
+          "publisher": "PHMSA Office of Pipeline Safety",
+          "date": "2026-08-24",
+          "language": "en",
+          "source_role": "regulator",
+          "opened": true
         }
       ],
       "recovery": {
         "research_status": "EVIDENCE_FOUND",
         "kind": "partial_restart",
         "date": "2024-03-28",
-        "evidence": "Operator's PHMSA incident report gives this restart date (operator-reported). Restart was subject to the conditions of PHMSA's corrective action order, so it is recorded as a restart, not full reconstitution.",
+        "evidence": "Operator's PHMSA incident report gives 28 Mar 2024 as the date flow was re-established and the failed line officially restarted (operator-reported). Restart was subject to the conditions of PHMSA's corrective action order, so it is recorded as a restart, not full reconstitution. On 24 Aug 2026 PHMSA closed the corrective action order case, finding that the operator had complied with the terms of the amended order of 31 Oct 2023; this is a regulatory closure, not a report of full return to service.",
         "url": "https://portal.phmsa.dot.gov/PDFGenerator/getPublicReport/ODES_GasTransmission.pdf?RPTID=1QCUjbY63wBGoLZu7100vQ%3D%3D"
       },
       "review": {
-        "reviewed_at": "2026-10-31",
+        "reviewed_at": "2026-12-01",
         "threshold_version": "2026-10-30.1",
-        "review_status": "dual_reviewed",
+        "review_status": "blind_reviewed",
         "primary_review_complete": true,
         "independent_review_complete": true,
-        "reviewer_count": 2,
+        "reviewer_count": 4,
         "disposition": "corrected",
-        "source_count": 2,
-        "sources_opened_by_reviewer": 2,
-        "process": "Found by a research lane; then a second, independent reviewer opened the sources and checked identity, date, region, class, threshold, provenance, wording and episode before publication.",
-        "source_access": "at least one source read"
+        "source_count": 3,
+        "sources_opened_by_reviewer": 3,
+        "process": "Found by a research lane; then reviewed blind by three independent reviewers, none of whom saw the researcher's rationale or each other: one opened the sources and checked identity, date, region, threshold and every figure; one checked the text for placement finer than first-level region, inventories, dependency and status wording; one checked class, cause, hazard name, episode and duplicates. Published only because all three accepted it; their corrections were reconciled into this text.",
+        "source_access": "at least one source read",
+        "roles": {
+          "evidence": "accept_with_correction",
+          "safety": "accept_with_correction",
+          "taxonomy": "accept_with_correction"
+        }
       },
       "hazard_name": null
     },

@@ -57,7 +57,7 @@
       "recovery": {
         "research_status": "EVIDENCE_FOUND",
         "kind": "partial_restoration",
-        "date": null,
+        "date": "2022-05-30",
         "evidence": "Partial only: on 30 May 2022 more than 15,000 eastern Ontario properties were still without power, after nearly 760,000 Hydro One and 172,000 Hydro Ottawa customers had been restored; no completion date given.",
         "url": "https://globalnews.ca/news/8879756/thousands-still-without-power-eastern-ontario-may-30"
       },
@@ -70,13 +70,13 @@
         "reviewer_count": 4,
         "disposition": "corrected",
         "source_count": 3,
-        "sources_opened_by_reviewer": 4,
+        "sources_opened_by_reviewer": 3,
         "process": "Found by a research lane; then reviewed blind by three independent reviewers, none of whom saw the researcher's rationale or each other: one opened the sources and checked identity, date, region, threshold and every figure; one checked the text for placement finer than first-level region, inventories, dependency and status wording; one checked class, cause, hazard name, episode and duplicates. Published only because all three accepted it; their corrections were reconciled into this text.",
         "source_access": "at least one source read",
         "roles": {
-          "evidence": "accept",
-          "safety": "accept",
-          "taxonomy": "accept"
+          "evidence": "accept_with_correction",
+          "safety": "accept_with_correction",
+          "taxonomy": "accept_with_correction"
         }
       },
       "hazard_name": "Ontario-Quebec derecho (2022)"

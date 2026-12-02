@@ -5955,6 +5955,151 @@
         "source_says": "affecting over 8 lakh consumers in these areas (India.com, own narration); nearly 8 lakh power consumers (PTI, own narration)"
       },
       "reason": "Blind review, role(s) A: Confirmation round, role A: 'at_least' 800,000 is a floor PTI's 'nearly 8 lakh' undercuts; the two sources together support about 800,000, as the effect already says."
+    },
+    {
+      "event_id": "us-2026-01-24-winter-storm-fern-mississippi-outages",
+      "field": "recovery",
+      "set": {
+        "research_status": "EVIDENCE_FOUND",
+        "kind": "partial_restoration",
+        "date": "2026-02-06",
+        "evidence": "MEMA: about 27,500 outages remained statewide on 4 Feb 2026, down from a peak of about 180,000; this is the last quantified figure in the cited sources. A MEMA update of 6 Feb 2026 said 'Thousands of Mississippians are still without power in some of the hardest-impacted counties.' The cited sources do not report complete restoration.",
+        "url": "https://www.msema.org/news/mema-provides-update-severe-winter-weather"
+      },
+      "reason": "Blind review, role(s) A, B, C: date and url move to MEMA's 6 Feb 2026 update (A, B, C); 6 Feb statement quoted verbatim as A verified it, 4 Feb figure kept as the last quantified one (A, C); research-process phrase restated for readers (B) without B's broader 'has been found' claim; kind unchanged (A)"
+    },
+    {
+      "event_id": "us-2026-01-24-winter-storm-fern-mississippi-outages",
+      "field": "sources",
+      "set": [
+        {
+          "url": "https://governorreeves.ms.gov/?p=1592",
+          "publisher": "Office of the Governor of Mississippi",
+          "date": "2026-01-28",
+          "language": "en",
+          "source_role": "government",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://www.msema.org/node/1821",
+          "publisher": "Mississippi Emergency Management Agency",
+          "date": "2026-02-04",
+          "language": "en",
+          "source_role": "government",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://www.mpbonline.org/blogs/news/national-guard-deployed-as-mississippi-faces-slow-recovery-from-winter-storm-fern/",
+          "publisher": "Mississippi Public Broadcasting",
+          "date": "2026-01-27",
+          "language": "en",
+          "source_role": "media",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://www.yahoo.com/news/articles/winter-storm-causes-120-000-140055205.html",
+          "publisher": "WJTV (via Yahoo News)",
+          "date": "2026-01-25",
+          "language": "en",
+          "source_role": "media",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://www.msema.org/news/mema-provides-update-severe-winter-weather",
+          "publisher": "Mississippi Emergency Management Agency",
+          "date": "2026-02-06",
+          "language": "en",
+          "source_role": "government",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        }
+      ],
+      "reason": "Blind review, role(s) A, B, C: MEMA's 6 Feb 2026 update appended so the recovery url is cited (B, C order; A same content); opened: true because A opened it; existing four unchanged"
+    },
+    {
+      "event_id": "us-2023-10-04-enable-gas-transmission-arkansas-rupture",
+      "field": "effect",
+      "set": "PHMSA's corrective action order required the isolated segments, then out of service, to remain shut in until their restart was authorised.",
+      "reason": "Blind review, role(s) B: past tense removes the stale present-tense status claim (B); worded as the order's requirement because A verified a restart only for the failed line, so B's 'kept ... until restart was authorised' would imply every segment was restarted"
+    },
+    {
+      "event_id": "us-2023-10-04-enable-gas-transmission-arkansas-rupture",
+      "field": "recovery",
+      "set": {
+        "research_status": "EVIDENCE_FOUND",
+        "kind": "partial_restart",
+        "date": "2024-03-28",
+        "evidence": "Operator's PHMSA incident report gives 28 Mar 2024 as the date flow was re-established and the failed line officially restarted (operator-reported). Restart was subject to the conditions of PHMSA's corrective action order, so it is recorded as a restart, not full reconstitution. On 24 Aug 2026 PHMSA closed the corrective action order case, finding that the operator had complied with the terms of the amended order of 31 Oct 2023; this is a regulatory closure, not a report of full return to service.",
+        "url": "https://portal.phmsa.dot.gov/PDFGenerator/getPublicReport/ODES_GasTransmission.pdf?RPTID=1QCUjbY63wBGoLZu7100vQ%3D%3D"
+      },
+      "reason": "Blind review, role(s) A, B, C: closure of 24 Aug 2026 appended as a regulatory closure, not return to service (A, B, C); restart narrowed to the failed line as A verified (A); kind, date and url unchanged (A, C)"
+    },
+    {
+      "event_id": "us-2023-10-04-enable-gas-transmission-arkansas-rupture",
+      "field": "sources",
+      "set": [
+        {
+          "url": "https://primis.phmsa.dot.gov/enforcement-documents/42023007CAO/42023007CAO_Corrective%20Action%20Order_10132023_(23-288850)_text.pdf",
+          "publisher": "PHMSA Office of Pipeline Safety",
+          "title": "Corrective Action Order CPF 42023007CAO",
+          "date": "2023-10-13",
+          "language": "en",
+          "source_role": "regulator",
+          "opened": true
+        },
+        {
+          "url": "https://portal.phmsa.dot.gov/PDFGenerator/getPublicReport/ODES_GasTransmission.pdf?RPTID=1QCUjbY63wBGoLZu7100vQ%3D%3D",
+          "publisher": "PHMSA (operator incident report)",
+          "title": "Gas transmission incident report (30-day form)",
+          "date": null,
+          "language": "en",
+          "source_role": "regulator",
+          "opened": true
+        },
+        {
+          "url": "https://primis.phmsa.dot.gov/enforcement-documents/42023007CAO/42023007CAO_Closure%20Letter_08242026_(23-288850)_text.pdf",
+          "publisher": "PHMSA Office of Pipeline Safety",
+          "title": null,
+          "date": "2026-08-24",
+          "language": "en",
+          "source_role": "regulator",
+          "opened": true
+        }
+      ],
+      "reason": "Blind review, role(s) A, B, C: PHMSA closure letter of 24 Aug 2026 appended so the closure sentence is cited; opened: true because A opened it; title null (no correction names one); existing two unchanged"
+    },
+    {
+      "event_id": "us-2024-09-27-hurricane-helene-georgia-outages",
+      "field": "recovery",
+      "set": {
+        "research_status": "EVIDENCE_FOUND",
+        "kind": "partial_restoration",
+        "date": "2024-10-15",
+        "evidence": "DOE Situation Report 15: 10,009 Georgia customers still out at 12:30 p.m. EDT on 15 Oct 2024, 99% restored from the storm peak; the report says timelines for complete restoration or rebuild in some areas would take additional time to determine. DOE titled this report 'Hurricane Helene – FINAL', its last situation report for the storm, so the series gives no later figure. The cited reports do not state that restoration was complete.",
+        "url": "https://www.energy.gov/sites/default/files/2024-10/Hurricane%20Helene%20Situation%20Report%2015.pdf"
+      },
+      "reason": "Blind review, role(s) A, B, C: 'FINAL' title added (A verified, B, C); claim narrowed to the situation-report series (A, C) rather than B's 'no later DOE figure is available'; timeline wording moved closer to the report's own (A); completion note restated for readers (A, B); kind, date and url unchanged"
+    },
+    {
+      "event_id": "ca-2022-05-21-derecho-ontario",
+      "field": "recovery",
+      "set": {
+        "research_status": "EVIDENCE_FOUND",
+        "kind": "partial_restoration",
+        "date": "2022-05-30",
+        "evidence": "Partial only: on 30 May 2022 more than 15,000 eastern Ontario properties were still without power, after nearly 760,000 Hydro One and 172,000 Hydro Ottawa customers had been restored; no completion date given.",
+        "url": "https://globalnews.ca/news/8879756/thousands-still-without-power-eastern-ontario-may-30"
+      },
+      "reason": "Blind review, role(s) A, B, C: recovery.date set to 2022-05-30, the date of the Global News partial service-restoration status (all three roles); kind stays partial_restoration, evidence and url unchanged: a status date, not a completion or repair date."
     }
   ]
 }
