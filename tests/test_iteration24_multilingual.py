@@ -298,14 +298,14 @@ def test_ml06_a_campaign_basis_naming_a_unit_is_refused(sid, names, basis):
     assert not B.campaign_text_problems(_campaign_doc(sid, "Attacks on energy facilities were reported in 2026."), words)
 
 
-def test_ml06_the_build_passes_unit_phrases_to_the_record_checks():
-    doc = {"geography": {}}
+def test_ml06_the_build_reads_the_campaign_file_for_its_own_units():
     campaigns = {"campaigns": [], "system_states": {"iq": {"basis": "Attacks were reported in Dhi Qar.", "checked": "2026-11-01"}}}
-    got = B.record_problems("iq", doc, [], {}, campaigns, {}, B.place_phrases(["Dhi Qar"]))
-    assert any("names a first-level unit (dhi qar)" in p for p in got), got
+    got = B.campaign_unit_problems("iq", campaigns, B.place_phrases(["Dhi Qar"]))
+    assert got == ["system state iq basis: names a first-level unit (dhi qar)"], got
+    assert B.campaign_unit_problems("ir", campaigns, B.place_phrases(["Qom"])) == [], "only the system's own sentences"
     src = (ROOT / "pipeline" / "build_systems.py").read_text(encoding="utf-8")
     body = src[src.index("def build_system("):src.index("def build_world(")]
-    assert "system_place_phrases(system_id, doc, admin1, admin0)" in body
+    assert "problems += campaign_unit_problems(system_id, campaigns, system_place_phrases(system_id, doc, admin1, admin0))" in body
 
 
 # --- ML-07: Chinese and Japanese names, written without spaces -----------------------------------------

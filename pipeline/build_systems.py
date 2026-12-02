@@ -2102,14 +2102,16 @@ def attack_record_detail(events):
             "campaign_covered": any(bool(e.get("publication")) for e in hits)}
 
 
-def record_problems(system_id, doc, events, profile, campaigns, research_log, unit_phrases=None):
+def campaign_unit_problems(system_id, campaigns, unit_phrases):
+    """The campaign file's sentences about this system that name one of its units (iteration 24,
+    ML-06). The build passed no unit names to campaign_text_problems, so it never read them."""
+    return [p for p in campaign_text_problems(campaigns, {system_id: unit_phrases}) if "names a first-level unit" in p]
+
+
+def record_problems(system_id, doc, events, profile, campaigns, research_log):
     """Every text and placement rule a system's records must pass before publication. One function
-    the build calls, so a test can run the same list without the map data (iteration 23).
-    `unit_phrases` (`system_place_phrases`, which needs the map data) adds the check that the
-    campaign file names none of this system's units: the build passes it (iteration 24, ML-06)."""
+    the build calls, so a test can run the same list without the map data (iteration 23)."""
     problems = precision_problems(system_id, doc, events) + campaign_problems(campaigns)
-    if unit_phrases is not None:
-        problems += [p for p in campaign_text_problems(campaigns, {system_id: unit_phrases}) if p not in problems]
     problems += encyclopedia_attribution_problems(events)
     # Text rules new in iteration 19 apply to systems that state a precision policy, i.e. those
     # onboarded under them. Earlier systems' records were reviewed under the rules of their day.
@@ -2146,8 +2148,10 @@ def build_system(system_id, admin1, admin0, as_of):
     for e in events:
         e["episode_id"] = episode_of.get(e["event_id"], e["event_id"])
     validate(system_id, doc, events, unit_codes)
-    problems = record_problems(system_id, doc, events, profile, campaigns, research_log,
-                               system_place_phrases(system_id, doc, admin1, admin0))
+    problems = record_problems(system_id, doc, events, profile, campaigns, research_log)
+    # The campaign file names none of this system's units (iteration 24, ML-06): read here, where the
+    # map data is loaded; record_problems runs without it.
+    problems += campaign_unit_problems(system_id, campaigns, system_place_phrases(system_id, doc, admin1, admin0))
     if problems:
         raise ValueError(f"system {system_id}: " + "; ".join(problems))
     apply_publication_policy(system_id, events, campaigns)
