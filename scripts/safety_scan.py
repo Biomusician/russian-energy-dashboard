@@ -12,7 +12,10 @@ group names in attribution). A new hit is a question, not a verdict.
 Reads only web/public/data, never the candidate queue. Exit 0 whenever the scan ran.
 
 Probe classes:
-  campaign-place       place words on records of the eight campaign-policy systems
+  campaign-place       place words on records of the eight campaign-policy systems: served unit
+                       names and aliases in any script, folded as the build folds them. Wider than
+                       the build's gate: a two-letter native-script name, which the gate's phrase
+                       match cannot see, is matched here as a whole word
   abstracted           kinetic/sabotage records that are not abstracted, or carry a region,
                        headline, status wording, or an id not in the keyed form
   abstracted-citation  every citation address on an abstracted record, listed for manual reading
@@ -27,11 +30,19 @@ import glob
 import json
 import re
 import sys
+from functools import lru_cache
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "web" / "public" / "data"
+
+sys.path.insert(0, str(ROOT))
+# The build's own name folding and phrase match, so the sweep reads a Persian or Arabic name exactly
+# as the campaign gate does (iteration 24 red team, SAFE-24-02).
+from pipeline import global_impacts as G  # noqa: E402
+from pipeline import systems as SYSTEMS  # noqa: E402
+from pipeline.build_systems import fold  # noqa: E402
 
 PROBES = ("campaign-place", "abstracted", "abstracted-citation", "regional-context", "context-citation",
           "cyber-detail", "importance-wording", "ai-claim")
@@ -95,8 +106,15 @@ def countries(record):
     return a if isinstance(a, list) else [a]
 
 
+NAME_PATH = re.compile(r"(^|\.)(name|name_en|admin1_name|unit_name)$")
+# Every served spelling of a unit (iteration 24 red team, SAFE-24-02): the system file's
+# geography.unit_aliases (Persian and Arabic forms among them) and its display names. Reading only the
+# fields above left the probe blind to any name not written in Latin letters.
+ALIAS_PATH = re.compile(r"(^|\.)geography\.(unit_aliases\.[^.\[]+\[\d+\]|display_names\.[^.\[]+)$")
+
+
 def region_names(data_dir):
-    """Region names of the campaign systems, from their served files."""
+    """Region names of the campaign systems, from their served files, aliases included."""
     out = {}
     for a3, sid in CAMPAIGN.items():
         names = set()
@@ -106,10 +124,44 @@ def region_names(data_dir):
             except (OSError, ValueError):
                 continue
             for path, s in strings(d):
-                if re.search(r"(^|\.)(name|name_en|admin1_name|unit_name)$", path) and 3 < len(s) < 40:
+                if NAME_PATH.search(path) and 3 < len(s) < 40:
                     names.add(s)
-        out[a3] = {n for n in names if not re.search(COUNTRY_NAMES, n)}
+                elif ALIAS_PATH.search(path) and 1 < len(s) < 40:
+                    # A native-script name can be two or three letters long ("قم", "یزد"). Kept here;
+                    # whether it can match is _folded_phrases's business (the build's floor is three).
+                    names.add(s)
+        own = {fold(x).strip() for x in _own_names(a3)}
+        out[a3] = {n for n in names if not re.search(COUNTRY_NAMES, n) and fold(n).strip() not in own}
     return out
+
+
+def _own_names(a3):
+    """The country's own names (registry name and aliases, native scripts included)."""
+    try:
+        s = SYSTEMS.system(CAMPAIGN.get(a3))
+    except KeyError:
+        return ()
+    return (s["name"],) + tuple(s.get("aliases") or ())
+
+
+@lru_cache(maxsize=None)
+def _folded_phrases(a3, names):
+    """The names as the build's campaign check folds them, the country's own names excluded the way
+    the build excludes them (pipeline.global_impacts.system_unit_phrases): a governorate that shares
+    the country's name must not report every sentence that names the country.
+
+    The build's phrase match (G.name_phrases) keeps only folded phrases of three letters or more, so a
+    two-letter native-script name ("قم", Qom) can match neither there nor through it here. The sweep
+    is meant to read wider than the gate it re-reads, so such a name is added back and matched as a
+    whole folded word. A two-letter Latin form is not: it would hit ordinary words in every sentence."""
+    own = _own_names(a3)
+    phrases = set(G.name_phrases(names, exclude=own))
+    skip = {" ".join(G._phrase_words(x)) for x in own}
+    for n in names:
+        p = " ".join(G._phrase_words(n))
+        if len(p) == 2 and not re.search(r"[a-z]", p) and p not in skip:
+            phrases.add(p)
+    return tuple(sorted(phrases))
 
 
 def place_hits(a3, text, regions):
@@ -119,6 +171,9 @@ def place_hits(a3, text, regions):
         n = name.lower()
         if len(n) >= 4 and re.search(r"(?<![a-z])" + re.escape(n) + r"(?![a-z])", t):
             hits.add(n)
+    # Both sides through the build's folding (diacritics, hamza seats, Persian yeh and kaf, articles),
+    # so a native-script name matches as the campaign gate would match it.
+    hits.update(G.names_in(text, _folded_phrases(a3, frozenset(regions.get(a3, ())))))
     return hits
 
 

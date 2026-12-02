@@ -3772,10 +3772,8 @@ ITER23_HOME_MUTATIONS = [
                  '      actions: [{ label: "Open impact records", href: impactsHref(), ret: "card:impacts", primary: true }, ...occ.actions],'))],
      "each_card_offers_only"),
     ("an attempt-only country links the atlas with its country filter",
-     [(HS, _text('      // Unfiltered: the atlas ignores a country filter that matches no disruption.\n'
-                 '      actions: [{ label: "Open the Impact Atlas", href: impactsHref(), ret: "card:impacts" }, ...occ.actions],',
-                 '      // Unfiltered: the atlas ignores a country filter that matches no disruption.\n'
-                 '      actions: [{ label: "Open the Impact Atlas", href: impactRecordsHref(key), ret: "card:impacts" }, ...occ.actions],'))],
+     [(HS, _text('      actions: [{ label: "Open the incidents in the Impact Atlas", href: impactIncidentsHref(), ret: "card:impacts" }, ...occ.actions],',
+                 '      actions: [{ label: "Open the incidents in the Impact Atlas", href: impactRecordsHref(key), ret: "card:impacts" }, ...occ.actions],'))],
      "each_card_offers_only"),
     ("a country with no system and no record gets a dashboard button",
      [(HS, _text('  return { ...base, lines: [notSearched, ...occ.lines], actions: occ.actions, contextA3: key };',

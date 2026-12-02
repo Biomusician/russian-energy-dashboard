@@ -254,7 +254,10 @@ function checksCell(col: CompareColumn): Cell {
     }
     if (!lo || !hi) return { kind: "no_data", text: "No check date recorded", lines: ["No check date recorded"] };
     return value(lo === hi ? `All checked on ${fmtDate(lo)}` : `Last checked between ${fmtDate(lo)} and ${fmtDate(hi)}`,
-      "When each registered source was last read. A check says a source was read then, not that it reports everything.");
+      // The country page's words (iteration 24 red team, UX-RT-07): this said "last read", and the
+      // country page says a re-check is not a reading of the source.
+      "When each registered source's entry was last re-checked on schedule. A re-check is not a reading of the source, "
+      + "and says nothing about whether the source reports everything.");
   });
 }
 

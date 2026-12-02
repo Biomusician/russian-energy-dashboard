@@ -54,6 +54,18 @@ export function impactsHref(filterQuery = ""): string {
   return `?view=${IMPACTS_VIEW}${filterQuery ? `&${filterQuery}` : ""}`;
 }
 
+/** The fragment that opens the Atlas's own section of incidents with no reported disruption of the
+ *  service itself, and the link to it (iteration 24 red team, UX-RT-05). The home knows only that a
+ *  country has such incidents (the manifest's presence list carries codes, never record ids), and
+ *  the Atlas's country filter offers only countries with a disruption, so this is the nearest true
+ *  link.
+ *  Not an `impact-` fragment: that names one record. */
+export const IMPACT_INCIDENTS_ANCHOR = "atlas-incidents";
+
+export function impactIncidentsHref(): string {
+  return `${impactsHref()}#${IMPACT_INCIDENTS_ANCHOR}`;
+}
+
 // Every key the theatre's URL state has ever written (urlState.ts). Order is irrelevant.
 const THEATRE_KEYS = ["m", "a", "d", "r", "cls", "cau", "con", "ly", "cam", "cmp"];
 

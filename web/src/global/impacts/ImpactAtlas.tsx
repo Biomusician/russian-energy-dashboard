@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import SystemSwitcher from "../SystemSwitcher";
 import { GlobalNavBar } from "../GlobalNav";
 import { LearnMore } from "../help/LearnMore";
@@ -10,7 +10,7 @@ import {
 } from "../recordFilters";
 import { showImpact, useLinkedImpact } from "./linkedImpact";
 import { IMPACT_COLUMNS, IMPACT_FIELDS, csvFilename, impactRecordsCsv, readmeFilename, readmeText } from "../recordCsv";
-import { LOCATION_EVENT } from "../router";
+import { IMPACT_INCIDENTS_ANCHOR, LOCATION_EVENT } from "../router";
 import { downloadBlob } from "../../download";
 import { localISODate } from "../../freshness";
 import { fmtDate } from "../../data";
@@ -348,7 +348,7 @@ function AtlasBody({ payload, method }: { payload: ImpactsPayload; method: Confi
       )}
 
       <AttemptsSection label={payload.attempts_label ?? labelOf("record_kinds", "attempt_no_service_impact")}
-                       note={payload.field_notes?.attempts ?? null} all={attempts} shown={shownAttempts} filtered={filterLines.length > 0} />
+                       all={attempts} shown={shownAttempts} filtered={filterLines.length > 0} />
     </>
   );
 }
@@ -421,19 +421,36 @@ function CountryList({ listed, chosen, onPick }: { listed: ImpactCountry[]; chos
   );
 }
 
-/** Attempts: their own collapsed section, labelled in the served words, never in the timeline. */
-function AttemptsSection({ label, note, all, shown, filtered }: {
-  label: string; note: string | null; all: ImpactRecord[]; shown: ImpactRecord[]; filtered: boolean;
+/** Attempts: their own collapsed section, labelled in the served words, never in the timeline.
+ *  The payload's field note for this list is its data-dictionary entry and says what the section
+ *  note says; printing both put the same statement on screen twice (iteration 24 red team, UX-RT-03). */
+function AttemptsSection({ label, all, shown, filtered }: {
+  label: string; all: ImpactRecord[]; shown: ImpactRecord[]; filtered: boolean;
 }) {
-  if (all.length === 0) return null;
+  // `#atlas-incidents` (the home's card for a country with only such incidents) opens this section
+  // and brings it into view: closed, at the foot of a long page, the reader would not find it.
+  const ref = useRef<HTMLDetailsElement | null>(null);
+  const present = all.length > 0;
+  useEffect(() => {
+    const show = () => {
+      const el = ref.current;
+      if (!el || window.location.hash !== `#${IMPACT_INCIDENTS_ANCHOR}`) return;
+      el.open = true;
+      el.scrollIntoView({ block: "start" });
+      el.querySelector<HTMLElement>("summary")?.focus({ preventScroll: true });
+    };
+    show();
+    window.addEventListener("hashchange", show);
+    return () => window.removeEventListener("hashchange", show);
+  }, [present]);
+  if (!present) return null;
   return (
-    <details className="panel atlas-attempts">
+    <details className="panel atlas-attempts" id={IMPACT_INCIDENTS_ANCHOR} ref={ref}>
       <summary>
         <span className="impact-attempt-label">{label}</span>{" "}
         <span className="small dim">Listed apart. Not in the timeline and not in any count.</span>
       </summary>
       <p className="small dim">{ATTEMPTS_SECTION_NOTE}</p>
-      {note && <p className="small dim">{note}</p>}
       <p className="small" role="status">
         {filtered ? `${shown.length} of ${all.length} such ${all.length === 1 ? "incident matches" : "incidents match"} the filters.`
           : `${all.length} such ${all.length === 1 ? "incident" : "incidents"}.`}

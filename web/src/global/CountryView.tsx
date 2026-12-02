@@ -12,7 +12,7 @@ import {
 import { EventCard, fmtEventDate } from "./EventCard";
 import { EmptyCorpus } from "./EmptyCorpus";
 import { Disclosure, ResearchPreviewBadge } from "./Disclosure";
-import { NO_SCORE_NOT_ZERO, RESEARCH_PREVIEW_DEFINITION, RESEARCH_PREVIEW_LABEL, inSentence, noScorePlain } from "./countryCopy";
+import { NO_SCORE_NOT_ZERO, RESEARCH_PREVIEW_DEFINITION, RESEARCH_PREVIEW_LABEL, attacksNotPlacedText, inSentence, noScorePlain } from "./countryCopy";
 import { LearnMore } from "./help/LearnMore";
 import { confidenceOptions, eventAnchor } from "./evidence";
 import { ConfidenceSummary } from "./ConfidenceSummary";
@@ -683,6 +683,7 @@ function EventsPanel({ events, region, regionName, regionStatus, onClear, bundle
   filterNotes: string[];
 }) {
   const unit = bundle.system.geography.unit_label;
+  const attacksNotPlaced = attacksNotPlacedText(bundle.system.geography.precision_policy?.kinetic, unit);
   const [exportMsg, setExportMsg] = useState<string | null>(null);
   if (events.length === 0 && !region) {
     return (
@@ -764,6 +765,10 @@ function EventsPanel({ events, region, regionName, regionStatus, onClear, bundle
           <p className="small dim">No qualifying events recorded for {regionName}. That means none
             were found in the sources monitored. It is not evidence that none occurred.</p>
         ) : null}
+        {regionStatus !== "disputed_unassigned" && regionStatus !== "not_placed" && attacksNotPlaced && (
+          <p className="small dim region-attacks-note">{attacksNotPlaced}{" "}
+            <button type="button" className="linkish" onClick={onClear}>Show the national list</button></p>
+        )}
         {filterBar}
         <ol className="event-list">
           {[...placed].reverse().map((e) => <EventCard key={e.event_id} e={e} bundle={bundle} targeted={e.event_id === target} />)}

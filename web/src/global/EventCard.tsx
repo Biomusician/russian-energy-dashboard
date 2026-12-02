@@ -25,10 +25,21 @@ import "../styles/country.css";
  *  no headline, no capacity figure, no later status of the facility.
  */
 
-/** A month-precision date is shown as a month: printing "1 Apr" would invent a day. */
+/** The words for a partial return in a date line. Only these kinds: a full restart or a restored
+ *  service may close the span. */
+const PARTIAL_RETURN: Record<string, string> = { partial_restart: "partial restart", partial_restoration: "partial restoration" };
+
+/** A month-precision date is shown as a month: printing "1 Apr" would invent a day.
+ *
+ *  A record whose recovery evidence is a partial return is never shown as a closed span (iteration
+ *  24 red team, UX-RT-08): most such records carry the partial-return date as `date_end`, and
+ *  "25 Aug 2026 – 13 Sep 2026" above "Partial restart only" read as an event that ended. The onset
+ *  is shown with the partial return marked instead. No data changes. */
 export function fmtEventDate(e: CountryEvent): string {
   // Formatted from the string, never through the browser's Date parser (iteration 20).
   const d = e.date_precision === "month" ? fmtDate(e.date.slice(0, 7)) : fmtDate(e.date);
+  const partial = e.recovery?.research_status === "EVIDENCE_FOUND" ? PARTIAL_RETURN[e.recovery.kind ?? ""] : undefined;
+  if (partial) return e.recovery.date ? `${d} · ${partial} ${fmtDate(e.recovery.date)}` : d;
   return e.date_end ? `${d} – ${fmtDate(e.date_end)}` : d;
 }
 

@@ -1479,7 +1479,13 @@ FIELD_NOTES = {
     "lead_normalisation": "Present and true in a review block where, after every blind role accepted the record, the "
                           "lead rewrote a spelling or a wording into the contract's; lead_normalisation_at is the date. "
                           "It changes no verdict.",
-    "attempts": "Documented attempts with no reported service disruption. Listed apart and never counted with disruptions.",
+    # Iteration 24 red team (UX-RT-03): the iteration-24 relabel, not the old "attempts" wording, which
+    # read as "the attack failed". The page shows its own note beside this list, so this one is the
+    # field's dictionary entry and is not printed there as well.
+    "attempts": "Incidents shown as " + next(k["label"] for k in TAXONOMY["record_kinds"] if k["id"] == ATTEMPT)
+                + ": no source reports the service itself disrupted. Billing, customer, website or other "
+                  "business systems may have been affected, and data may have been taken: it does not mean the "
+                  "attack failed. Served apart from records and never counted with disruptions.",
     "null": TAXONOMY["null_means"],
 }
 VOCABULARIES = ("domains", "sectors", "technologies", "cause_families", "cyber_mechanisms", "digital_categories",

@@ -156,6 +156,20 @@ describe("compareRows", () => {
     const sourcing = rows.find((r) => r.id === "sourcing")!;
     for (const c of sourcing.cells) expect(c.text).not.toMatch(/%/);
   });
+
+  it("says a source check is a re-check, not a reading of the source, as the country page does (UX-RT-07)", () => {
+    const rows = compareRows(columns(["us", "ca"]), ctx, manifest);
+    const checks = rows.find((r) => r.id === "source_checks")!;
+    const dated = checks.cells.filter((c) => c.kind === "value");
+    expect(dated.length).toBeGreaterThan(0);
+    for (const c of dated) {
+      expect(c.detail).toMatch(/a re-check is not a reading of the source/i);
+      expect(c.detail).not.toMatch(/\blast read\b|\bwas read\b/i);
+    }
+    // The country page's own sentence, so the two cannot drift apart again.
+    const country = readFileSync(fileURLToPath(new URL("./CountryView.tsx", import.meta.url)), "utf-8");
+    expect(country).toMatch(/a re-check is not a reading of the source/);
+  });
 });
 
 describe("laneBuckets", () => {
