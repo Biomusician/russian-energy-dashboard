@@ -122,12 +122,44 @@ export function regionSurfaceValue(series: readonly (number | null)[] | undefine
   const none = { before: null, after: null };
   if (o.comparison?.mode === "delta") return regionMove(series, o.comparison.stepA, o.comparison.stepB);
   if (o.comparison) {
+    // The level at the date, whatever the Choropleth choice: see `mapSurface`.
     const cmpStep = o.comparison.mode === "A" ? o.comparison.stepA : o.comparison.stepB;
-    return { value: o.metric === "incidents" ? o.incidents : indexAt(series, cmpStep), ...none };
+    return { value: indexAt(series, cmpStep), ...none };
   }
   if (o.deltaDays) return regionMove(series, o.refStep, o.step);
   if (o.metric === "esdi") return { value: indexAt(series, o.step), ...none };
   return { value: o.incidents, ...none };
+}
+
+/** What the theatre map is drawing: an index level, a change in the index, or a recorded-event
+ *  count, and the name the legend and the hover give it. One answer for the fill's colour scale,
+ *  the legend, the hover label and the hover value, so they cannot disagree.
+ *
+ *  A two-date comparison sets the surface, whatever the Choropleth choice: its own control says
+ *  "Map shows Date A / Date B / Δ (B − A)". Before this (iteration 24, next to AB-14) the colour
+ *  scale and the legend still followed the Choropleth choice: with "Change in ESDI · 30 days"
+ *  chosen, Date A painted each region's LEVEL on the diverging change scale under "Change in ESDI
+ *  … Actual span compared: 31 days", and the hover printed the change formatter on a level, a dash
+ *  for every region. With "Recorded events" chosen, Date A drew the event count to the scrubber's
+ *  date under "Disruption exposure · Date A". */
+export type MapSurfaceKind = "level" | "change" | "events";
+export function mapSurface(metric: string, comparison: { mode: "A" | "B" | "delta" } | null | undefined):
+  { kind: MapSurfaceKind; label: string } {
+  if (comparison?.mode === "delta") return { kind: "change", label: "Change in modelled exposure · B − A" };
+  if (comparison) return { kind: "level", label: `Disruption exposure · Date ${comparison.mode}` };
+  if (metric === "esdi_delta_30d") return { kind: "change", label: "Change in ESDI · 30 days" };
+  if (metric === "esdi_delta_90d") return { kind: "change", label: "Change in ESDI · 90 days" };
+  if (metric === "incidents") return { kind: "events", label: "Recorded events" };
+  return { kind: "level", label: "Disruption exposure" };
+}
+
+/** The hover's value for one region on the surface `kind` names. A change is printed from its two
+ *  levels (`fmtIndexMove`), a level at the headline's one decimal, a count as it is; a missing
+ *  value is a dash on every surface. */
+export function surfaceValueText(kind: MapSurfaceKind, v: { value: number | null; before: number | null; after: number | null }): string {
+  if (kind === "change") return fmtIndexMove(v.before, v.after);
+  if (kind === "level") return fmtIndex(v.value);
+  return v.value == null ? "—" : String(v.value);
 }
 
 /** One part of a decomposition (a sector's value or its index points) at the two decimals a

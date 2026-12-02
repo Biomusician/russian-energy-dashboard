@@ -617,6 +617,7 @@ export default function App() {
         onPickRegion={pickRegionFromSearch}
         onPickAsset={pickAssetFromSearch}
         compareCount={compareRegions.length}
+        comparingDates={!!compare && compare.history !== "published"}
       />
       <MapPanel
         bundle={bundle}
