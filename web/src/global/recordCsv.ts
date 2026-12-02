@@ -86,7 +86,10 @@ export const COUNTRY_EVENT_FIELDS: Record<(typeof COUNTRY_EVENT_COLUMNS)[number]
   country: "The country system's name.",
   date: "The day the event began (ISO 8601, YYYY-MM-DD), or the month (YYYY-MM) where only the month is known. See date_precision.",
   date_precision: "day, month or year: how precisely the sources date the event.",
-  date_end: "The last day of the event, where the sources give one.",
+  // Iteration 24 red team (UX-RT-08): most records with a partial return carry that day here.
+  date_end: "The last day recorded for the event, where the sources give one. Where recovery_kind is partial_restart or "
+    + "partial_restoration and this equals recovery_date, it is the day of that partial return, not the end of the "
+    + "disruption: full return is not established.",
   placement: "How precisely the record is placed: one region, several regions, national, or national under safeguards.",
   region_code: "First-level region code (ISO 3166-2 style), for a record placed in one region. Never finer than a first-level region.",
   region_name: "That region's name.",

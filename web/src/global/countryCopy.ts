@@ -26,6 +26,17 @@ export const RESEARCH_PREVIEW_EXPORT_LINE = RESEARCH_PREVIEW_DEFINITION.replace(
 export const EMPTY_CORPUS_LEAD =
   "No qualifying records in the current reviewed corpus — this is not evidence that no disruption occurred.";
 
+/** What one selected first-level unit cannot show where attack and sabotage records are kept for the
+ *  country as a whole (`precision_policy.kinetic === "country"`), or null where they are placed like
+ *  any other record (iteration 24 red team, M-05 / AB-09). An empty governorate otherwise read "none
+ *  were found in the sources monitored", which is not true of attacks: they are never placed there. */
+export function attacksNotPlacedText(kinetic: string | undefined, unit: string): string | null {
+  return kinetic === "country"
+    ? `Attack and sabotage records in this country are kept for the country as a whole and are never placed in a ${unit}, `
+      + `so none can appear here. They are in the national list.`
+    : null;
+}
+
 /** The plain first paragraph of "Why no score". */
 export function noScorePlain(country: string): string {
   return `The exposure index (ESDI) on the Russia, Belarus & Crimea page was designed for one conflict and one energy system. `
