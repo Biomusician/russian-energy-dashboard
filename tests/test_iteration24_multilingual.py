@@ -101,6 +101,28 @@ def test_ml01_the_matcher_reads_stems_case_forms_and_time_zones():
     assert not B.places_in("курс валют", kursk)
 
 
+def test_ml01_a_two_letter_stem_keeps_its_sk_and_reads_the_city():
+    """"Омская" has the stem "ом", which is too short to read alone: kept as "омск", it reads the
+    city Омск in every case, and still no common word that starts with "ом"."""
+    omsk = B.place_phrases(["Омская область", "Омська область"])
+    assert B._cyrillic_stems("омская") == ("омск",)
+    for text in ("в Омске", "Омск", "омского", "омскую", "в Омську", "Омської області"):
+        assert B.places_in(text, omsk), text
+    for text in ("ом", "дом", "номер", "Омега", "Омар", "омлет"):
+        assert not B.places_in(text, omsk), text
+
+
+def test_ml01_belarusian_spellings_of_belarusian_units_are_read():
+    """Natural Earth has no Belarusian-script name for any Belarusian unit; the gate's own list does,
+    and Belarusian ў is в in every other case: Магілёў, у Магілёве."""
+    blr = B.place_phrases(G.GATE_UNIT_NAMES["BLR"])
+    for text in ("у Магілёве", "Магілёва", "Магілёўскай вобласці", "Віцебск", "у Віцебску", "Брэст", "у Брэсце",
+                 "у Гродне", "Гродзенская вобласць", "у Мінску"):
+        assert B.places_in(text, blr), text
+    for text in ("магіла", "брэх", "гром"):
+        assert not B.places_in(text, blr), text
+
+
 def test_ml01_a_latin_adjective_before_its_kind_word_yields_the_place():
     assert "homel" in B.place_phrases(["Homel'skaja voblasc'"])
     assert "belgorod" in B.place_phrases(["Belgorodskaya Oblast"])
@@ -112,7 +134,8 @@ def test_ml01_a_latin_adjective_before_its_kind_word_yields_the_place():
 @pytest.mark.parametrize("a3,text", [
     ("UKR", "у Харківській області"), ("UKR", "в Харьковской области"), ("UKR", "Odesa"), ("UKR", "Zaporizhia"),
     ("UKR", "Kharkov"), ("UKR", "Dnipro region"), ("RUS", "в Белгородской области"), ("BLR", "Гомельская область"),
-    ("BLR", "Homel"), ("BLR", "у Гомелі")])
+    ("BLR", "Homel"), ("BLR", "у Гомелі"), ("RUS", "в Омске"), ("RUS", "Омск"), ("BLR", "у Магілёве"),
+    ("BLR", "Віцебск"), ("BLR", "у Брэсце")])
 @pytest.mark.needs_raw_cache
 @pytest.mark.skipif(not HAS_NE, reason="Natural Earth cache not present")
 def test_ml01_natural_earths_names_in_every_field_are_read(a3, text):
@@ -235,6 +258,37 @@ def test_ml04_a_saudi_region_named_on_a_campaign_record_is_refused(text):
     assert G.campaign_problems(r, ctx), text
 
 
+# Saudi and Omani unit names as Natural Earth and the curated aliases spell them.
+GULF_GENERIC_NAMES = ["المنطقة الشرقية", "استان شرقی", "منطقة الحدود الشمالية", "استان مرزهای شمالی",
+                      "الرياض", "منطقة الرياض", "استان ریاض", "منطقة المدينة المنورة", "استان مدینه",
+                      "محافظة الوسطى", "محافظة العاصمة", "بلدية الشمال", "استان مرکزی"]
+
+
+@pytest.mark.parametrize("text", ["أوروبا الشرقية", "القدس الشرقية", "على الحدود الشرقية", "رياض الأطفال",
+                                  "في رياض الأطفال", "على الحدود الشمالية للعراق", "مرزهای شمالی عراق",
+                                  "في المدينة", "عاصمة البلاد", "شمال العراق", "البنك المركزي", "شرقيه"])
+def test_ml04_a_compass_word_or_common_noun_is_not_a_region(text):
+    """Without its kind word a unit name can be only "eastern", "the northern borders", "gardens",
+    "city", "capital" or "central": the gate read Eastern Europe and kindergartens as Saudi regions."""
+    assert not B.places_in(text, B.place_phrases(GULF_GENERIC_NAMES)), text
+
+
+@pytest.mark.parametrize("text", ["المنطقة الشرقية", "انقطاع في الشرقية", "وبالشرقية", "منطقة الحدود الشمالية",
+                                  "استان مرزهای شمالی", "الرياض", "بالرياض", "در ریاض", "المدينة المنورة",
+                                  "استان مدینه", "محافظة الوسطى", "في الوسطى", "محافظة العاصمة", "استان مرکزی"])
+def test_ml04_the_same_regions_named_in_full_are_still_read(text):
+    assert B.places_in(text, B.place_phrases(GULF_GENERIC_NAMES)), text
+
+
+@pytest.mark.needs_raw_cache
+@pytest.mark.skipif(not HAS_NE, reason="Natural Earth cache not present")
+@pytest.mark.parametrize("text", ["أوروبا الشرقية", "القدس الشرقية", "رياض الأطفال", "على الحدود الشمالية للعراق"])
+def test_ml04_a_saudi_campaign_record_quoting_a_common_word_is_not_refused(text):
+    ctx = G.load_context(WORLD, link_states={})
+    r = {"country_a3": "SAU", "summary": f"Synthetic: {text}.", "sources": []}
+    assert not G.names_in(r["summary"], G._unit_phrases(ctx, "sa")), text
+
+
 # --- ML-05: Russian, Ukrainian and Belarusian method, status and duration -------------------------------
 
 @pytest.mark.parametrize("text,expect", [
@@ -264,8 +318,27 @@ def test_ml05_a_transliterated_or_percent_encoded_slug_is_read(path):
     assert any("carries status wording" in p for p in got), got
 
 
+@pytest.mark.parametrize("text", ["енергетики відновили електропостачання", "Укренерго відновило живлення",
+                                  "компанія відновила подачу", "електропостачання поновили", "енергетики поновили",
+                                  "planuiut vidnovyty"])
+def test_ml05_the_ukrainian_past_tense_of_restore_is_status_wording(text):
+    """"Відновили", "відновила", "відновило": how Ukrainian news says power came back. Only
+    "відновив" and "відновлено" were read."""
+    assert B.status_wording(text), text
+    got = _problems(_says(f"Synthetic: {text}."))
+    assert any("status wording" in p for p in got), (text, got)
+
+
+@pytest.mark.parametrize("text", ["без світла впродовж трьох діб", "без світла п'яти діб", "впродовж доби",
+                                  "без світла упродовж трьох діб"])
+def test_ml05_ukrainian_days_after_a_number_and_vprodovzh_are_duration(text):
+    """"Діб" is the form a number takes ("трьох діб"); "впродовж" is "упродовж" after a vowel."""
+    got = _problems(_says(f"Synthetic: {text}."))
+    assert any("how long service" in p for p in got), (text, got)
+
+
 @pytest.mark.parametrize("text", ["відновлювана енергетика", "возобновляемая энергетика", "vidnovliuvana enerhetyka",
-                                  "тепловий удар не зафіксовано"])
+                                  "тепловий удар не зафіксовано", "поновлювані джерела енергії"])
 def test_ml05_renewables_are_not_restoration(text):
     """"Відновлювана" and "возобновляемая" (renewable) share a stem with restored: not status."""
     assert not B.status_wording(text), text

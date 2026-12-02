@@ -621,10 +621,13 @@ STATUS_WORDING = re.compile(
     r"در مدار قرار گرفت|تعم[یي]ر|ترم[یي]م|بازساز[یي]|باز[یي]اب[یي]|همچنان متوقف|"
     # Russian, Ukrainian and Belarusian, as written, as `fold` writes them, and transliterated in a
     # slug (iteration 24, ML-05): restored, resumed, renewed, repair. Not the renewable-energy words
-    # that share the stem ("відновлювана", "возобновляемая", "vidnovliuvana").
-    r"в[иі]дновл(?!юван)|в[иі]дновив|в[иі]дновит|восстан[ао]вл|восстановил|возобнов(?!ля[ея]м)|поновл|"
+    # that share the stem ("відновлювана", "поновлювана", "возобновляемая", "vidnovliuvana"). The
+    # Ukrainian past tense in every gender and number, "відновив", "відновила", "відновило",
+    # "відновили", is how news says power came back, and the infinitive "відновити" too.
+    r"в[иі]дновл(?!юван)|в[иі]днови[влт]|восстан[ао]вл|восстановил|возобнов(?!ля[ея]м)|"
+    r"поновл(?!юван)|понови[влт]|"
     r"ремонт|адно[ўу]л|адна[ўу]л|аднав[иі]л|"
-    r"vidnovl(?![iy]uvan)|vidnovyl|vosstanovl|vozobnovl(?![iy]aem)|remont",
+    r"vidnovl(?![iy]uvan)|vidnovy[lvt]|ponovl(?![iy]uvan)|ponovy[lvt]|vosstanovl|vozobnovl(?![iy]aem)|remont",
     re.I)
 
 
@@ -780,6 +783,24 @@ def country_names(a3s, admin0):
 
 
 PLACE_ARTICLES = ("al", "ad", "an", "ar", "as", "ash", "at", "az", "el")
+# Arabic-script words that are common words before they are names (iteration 24, ML-04 review): a
+# compass point or "central" ("الشرقية", "الوسطى", "شمال"), "borders", "city", "capital", and
+# "رياض" ("gardens", which is also Riyadh without its article). Once a kind word or an article is
+# dropped, a unit name can be nothing but these, and then "أوروبا الشرقية" (Eastern Europe), "رياض
+# الأطفال" (kindergartens) and "على الحدود الشمالية" (on the northern border) read as Saudi regions.
+# A name made only of them is read with its kind word ("المنطقة الشرقية", "منطقة الحدود الشمالية").
+_COMPASS = ("شرق", "غرب", "شمال", "جنوب", "وسط")
+NOT_A_PLACE_ALONE = frozenset([fold(a + w) for a in ("", "ال") for w in (
+    *_COMPASS, *(c + "ي" for c in _COMPASS), *(c + "ية" for c in _COMPASS), "وسطى",
+    "مركزي", "مركزية", "حدود", "مدينة", "عاصمة")]
+    # "الرياض" stays Riyadh; Persian "borders" ("مرزهای شمالی", Saudi Arabia's Northern Borders).
+    + [fold(w) for w in ("رياض", "مرز", "مرزهای", "مرزها")])
+# The compass adjectives that name a region by themselves (Saudi Arabia's and Oman's Sharqiyah, Oman's
+# Wusta) still do so straight after "in", where nothing precedes them that they could describe; and
+# Persian, which writes Riyadh without the article, names it after "in", "to" or "from" (the Arabic
+# "في رياض الأطفال" is not read).
+PLACE_AFTER_IN = {fold("ال" + w): ("في ", "ب") for w in (*(c + "ية" for c in _COMPASS), "وسطى")}
+PLACE_AFTER_IN[fold("رياض")] = ("در ", "به ", "از ")
 # Words that say what kind of unit a name is, not which one. Dropped from either end of a name, so
 # "Харківська область" is also read as "Харківська" and "محافظة البصرة" as "البصرة". Not the English
 # "region", "province", "governorate" or "city": "Capital Governorate" without its kind word is
@@ -857,6 +878,12 @@ def place_phrases(names, exclude=()):
                     seqs.append([core[0][2:]] + core[1:])
                 for seq in seqs:
                     p = " ".join(seq)
+                    if all(x in NOT_A_PLACE_ALONE for x in seq):
+                        # "الشرقية" is "eastern" and "رياض" is "gardens": a name made only of such
+                        # words is read with its kind word ("المنطقة الشرقية"), and an adjective name
+                        # also straight after "in" ("في الشرقية", "بالشرقية"), where it stands alone.
+                        out |= {pre + p for pre in PLACE_AFTER_IN.get(p, ())}
+                        continue
                     for q in (_cjk_forms(p) if _CJK.search(p) else {p}):
                         # Three letters for a Latin phrase (a shorter one is a common word), but a
                         # native-script unit name can be two ("قم", Qom; "广东"): below three it was
@@ -873,7 +900,12 @@ def place_phrases(names, exclude=()):
 # Russian "-ская" and "-ьская", Ukrainian "-ська" and "-цька" (folded: й is и).
 _CYR_ADJ = re.compile(r"(?:ь?сь?|ь)?к(?:ая|ии|ое|ои|а|е|и)$")
 _CYR_NOUN_REST = re.compile(r"(?:а|я|у|ю|е|и|ы|о|ь|ом|ем|ои|еи|ам|ям|ах|ях|ами|ями|ою|ею|ов|ев|ье|ья|ью|ьи|ьем)?")
-_CYR_ADJ_REST = re.compile(r"(?:(?:ь?сь?|ь)?к|щин)(?:ая|ии|ое|ои|ого|ому|ом|им|ими|их|ыи|ых|ою|ую|а|е|и|у|о|ы)?")
+# Russian, Ukrainian and Belarusian adjective endings, folded (й is и): Belarusian adds "-ай",
+# "-ага", "-аму" ("у Магілёўскай вобласці").
+_ADJ_ENDINGS = r"(?:ая|ии|ое|ои|ого|ому|ом|им|ими|их|ыи|ых|ою|ую|аи|ага|аму|а|е|и|у|о|ы)?"
+_CYR_ADJ_REST = re.compile(r"(?:(?:ь?сь?|ь)?к|щин)" + _ADJ_ENDINGS)
+_CYR_ADJ_END = re.compile(_ADJ_ENDINGS)
+_CYR_VOWELS = "аяоеиыуюэ"
 # "по московскому времени", "за київським часом": a time zone, not a place.
 _TIME_WORDS = frozenset(fold(w) for w in ("времени", "время", "часу", "часом", "часа", "час", "часам"))
 
@@ -883,6 +915,10 @@ def _cyrillic_stems(q):
     m = _CYR_ADJ.search(q) if len(q) >= 6 else None
     if m:
         s = q[:m.start()]
+        # A stem too short to stand alone keeps its "-ск": "Омская" is "омск", the city Омск and its
+        # case forms, not "ом" (which every Cyrillic stem rule below three letters drops).
+        if len(s) < 3:
+            s = q[:m.start() + m.group(0).index("к") + 1]
     elif len(q) >= 5 and q[-1] in "аяоеиыуюь":
         s = q[:-1]
     else:
@@ -892,6 +928,11 @@ def _cyrillic_stems(q):
     # Київ, Києва; Тернопіль, Тернополя. Read only for those endings: "Крим" is not "крем".
     if len(s) >= 4 and s[-2:] in ("ив", "ил"):
         out |= {s[:-2] + v + s[-1] for v in "ое"}
+    # Belarusian ў after a vowel is в in every other form: Магілёў, у Магілёве, Магілёва (`fold` writes
+    # ў as у). Read only after a vowel, where Russian and Ukrainian names do not end in у.
+    t = s if m else q
+    if len(t) >= 5 and t[-1] == "у" and t[-2] in _CYR_VOWELS:
+        out.add(t[:-1] + "в")
     return tuple(sorted(x for x in out if len(x) >= 3))
 
 
@@ -900,6 +941,10 @@ def _stem_match(q, w):
         if w.startswith(s):
             rest = w[len(s):]
             if _CYR_ADJ_REST.fullmatch(rest):
+                return True
+            # A stem that already ends in its "-ск" (Омск, Томск, Иркутск) takes the adjective's
+            # endings straight on: "омского", "омскую".
+            if s[-1] == "к" and len(s) >= 4 and _CYR_ADJ_END.fullmatch(rest):
                 return True
             # A stem of three letters takes only an adjective ending: "сум" (Sumy) is not "сума".
             if len(s) >= 4 and (_CYR_NOUN_REST.fullmatch(rest)
