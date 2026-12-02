@@ -72,9 +72,10 @@ def render(snapshot, test_count):
         "",
         "## Recovery",
         f"- **Observed-restoration episodes (monitored area)**: n = {rs.get('observed_restoration_episodes')}",
-        f"- **Recovery records / partial / full / estimate**: "
-        f"{rs.get('recovery_record_count')} / {rs.get('partial_restart_episodes')} / "
-        f"{rs.get('full_reconstitution_episodes')} / {rs.get('estimate_episodes')}",
+        f"- **Recovery records / partial restart / substantially restored / fully reconstituted / "
+        f"estimate**: {rs.get('recovery_record_count')} / {rs.get('partial_restart_episodes')} / "
+        f"{rs.get('substantially_restored_episodes', 'not served')} / {rs.get('full_reconstitution_episodes')} / "
+        f"{rs.get('estimate_episodes')}",
         f"- **Per-class medians (n ≥ {rs.get('min_sector_median_episodes')})**: "
         + (", ".join(f"{k} {v}d" for k, v in (rs.get('sector_medians') or {}).items()) or "none yet"),
         f"- **Pooled cross-class median (mixed-infrastructure, not headline)**: "

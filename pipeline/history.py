@@ -128,9 +128,13 @@ def build(dates, timeline_fracs, contributor_ids, weights, covered,
         "incidents_to_date": _cumulative(dates, [i.get("date") for i in incidents]),
         "recovery_evidence_to_date": _cumulative(
             dates, [r.get("evidence_date") for r in recovery_events]),
+        # Only the reconstitution row itself. A fully reconstituted record can also carry an
+        # earlier partial-restart row, and counting that too dated the reconstitution to the
+        # restart and counted the episode twice (iteration 24 red team, M-01/M-02).
         "reconstitutions_to_date": _cumulative(
             dates, [r.get("evidence_date") for r in recovery_events
-                    if r.get("recovery_status") == "fully_reconstituted"]),
+                    if r.get("recovery_status") == "fully_reconstituted"
+                    and r.get("evidence_date_kind") == "observed_restoration"]),
         "semantics": SEMANTICS,
     }
 
