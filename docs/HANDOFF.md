@@ -38,8 +38,8 @@ Current, durable state of the project. Read this first when resuming.
 ## Iteration 24 end state (theme: data fidelity, evidence depth, research completeness, product maturity — no new country, no new score)
 
 **Release pending.** Branch `iteration-24` (local, not pushed), release candidate `2f59696` plus the
-release documents. Read [ITERATION_24_REVIEW.md](ITERATION_24_REVIEW.md) (§31–§34 are filled at
-release), the ledger [ITERATION_24_WORKING_STATE.md](ITERATION_24_WORKING_STATE.md) and
+release documents (merged as `f3edcdb`). Read [ITERATION_24_REVIEW.md](ITERATION_24_REVIEW.md)
+(§26 and §29–§34 are filled at release), the ledger [ITERATION_24_WORKING_STATE.md](ITERATION_24_WORKING_STATE.md) and
 [ITERATION_24_OWNER_PACKETS.md](ITERATION_24_OWNER_PACKETS.md). Nothing was ruled on the owner's
 behalf. Every reviewer was a Claude agent.
 
@@ -87,10 +87,16 @@ behalf. Every reviewer was a Claude agent.
   action", step 4): fetch and merge `origin/main`, commit the merge, rebuild; next-day simulation
   on `main`; full gate and the complete mutation campaign (1,186 mutants, never commit while it
   runs); push only with the owner's go; CI; `verify_production.py --live`; `safety_scan.py`;
-  production red team; performance after-measurement. Then fill review §29–§34, remove the
+  production red team; performance after-measurement. Then fill review §26 and §29–§34, remove the
   in-progress marker, move the three `current-iteration` markers to 24, and refresh
   [CHATGPT_HANDOFF_24.md](CHATGPT_HANDOFF_24.md) §3–§4 if anything moved. Iteration 25 starts from
   review §37.
+- **Iteration-25 work already on other branches.** On 2 December 2026 the owner asked for indices
+  outside the theatre. A provisional design (`docs/ITERATION_25_COUNTRY_INDICES_DESIGN.md` and
+  `docs/DECISIONS.md` on `design/25-country-indices`) and implementation branches (`feat/25-*`)
+  exist. They are not part of the iteration-24 release and stay off `iteration-24`; nothing from
+  them reaches production until the owner ratifies the design's provisional §9 choices (a gate in
+  code enforces it). The Gulf systems get no measure (review §37 item 8).
 
 ## Iteration 23 end state (theme: map-first navigation, a Help Center, methodology red teams — no new country, no new score)
 

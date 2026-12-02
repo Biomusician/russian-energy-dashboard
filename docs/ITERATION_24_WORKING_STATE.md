@@ -206,6 +206,10 @@ UX baseline: pending (wave 1b).
 
 ## Pending (in priority order)
 
+Status on 2 December 2026: items 1 to 4 are done (merges `0c216c9`, `828e70b`, the effect pass
+`24-29` and the second red-team round `24-30a`, `24-30b`, `24-31` with the `fix/24-rt2-*` merges);
+item 5, the release, is what remains (Next exact action).
+
 1. AB-14's adjacent items, in review:
    - three global-layer `?? 0` coercions (NationalContext, the context mix share, the
      ConfidenceChip "0 points");
@@ -286,6 +290,9 @@ A record held at the confirmation round leaves its episode (`apply_reviews --con
 
 ## Tests run
 
+- 2026-12-02: FULL GATE PASS run after `2f59696` (main checkout, `.logs/gate-full.log`, finished
+  07:48 UTC): pytest 2,505 passed / 2 skipped; typecheck; vitest 940; build-tsc; build; Playwright
+  611/611 (17.7 min); 25m17s in all.
 - 2026-12-01: quick gate PASS on `6e4b494`: pytest 2,289 passed / 2 skipped; typecheck; vitest 903.
 - 2026-12-01: FULL GATE PASS on the merged UX wave (`24-19d`, `ee453a8`): pytest 2,232 passed / 2
   skipped; typecheck; vitest 789; build-tsc; build; Playwright 591/591 (31m40s).
@@ -329,6 +336,9 @@ A record held at the confirmation round leaves its episode (`apply_reviews --con
 - **NEXT FIRST ACTION:** see below.
 
 ## Next exact action
+
+Status on 2 December 2026: steps 1 to 3 are done; step 5's documents are written and merged
+(`f3edcdb`), with review §26 and §29–§34 left for the release; step 4 is next.
 
 1. Merge the AB-14 adjacent branch and the studies follow-up branch after review.
 2. Finish the study correction candidates:
