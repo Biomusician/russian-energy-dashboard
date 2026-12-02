@@ -30,7 +30,7 @@ import {
 } from "../data";
 import { assessFreshness, localDayOf } from "../freshness";
 import {
-  excludedSectorEventsText, fmtIndex, fmtIndexDelta, fmtIndexMove, fmtPart, horizonSensitivityText,
+  excludedSectorEventsText, fmtIndex, fmtIndexMove, fmtPart, horizonSensitivityText,
 } from "../indexText";
 import { readerText } from "../global/readerText";
 import { severityColor } from "../palette";
@@ -963,9 +963,7 @@ function BuildLedgerView({
           <span className="mono big">{fmtIndex(bc.esdi_after)}</span>
           {/* Neutral either way (UX-09): a fall is mostly modelled decay, not repair. */}
           <span className="mono delta">
-            {bc.esdi_delta === null ? "—"
-              : bc.esdi_before != null && bc.esdi_after != null ? fmtIndexMove(bc.esdi_before, bc.esdi_after)
-              : fmtIndexDelta(bc.esdi_delta)}
+            {bc.esdi_delta === null ? "—" : fmtIndexMove(bc.esdi_before, bc.esdi_after)}
           </span>
         </div>
         <p className="small">

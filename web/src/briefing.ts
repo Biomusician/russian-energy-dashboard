@@ -13,7 +13,7 @@
 import type { Bundle, HistorySeries, LifecycleEpisode, ResolvedPoint, ProductionHistory } from "./types";
 import { FAMILY_LABEL, fmtDate, fmtNum, asPublishedOn } from "./data";
 import { assessFreshnessOn } from "./freshness";
-import { fmtIndex, fmtIndexDelta, fmtIndexMove } from "./indexText";
+import { fmtIndex, fmtIndexMove } from "./indexText";
 
 export interface BriefingOptions {
   title: boolean;
@@ -378,8 +378,7 @@ export function buildBriefingContext(args: {
       previousAsOf: bc.previous_as_of,
       currentAsOf: bc.current_as_of,
       // As the ribbon prints it, so an exported frame and the app agree on the same pair.
-      delta: bc.esdi_before != null && bc.esdi_after != null
-        ? fmtIndexMove(bc.esdi_before, bc.esdi_after) : fmtIndexDelta(bc.esdi_delta),
+      delta: fmtIndexMove(bc.esdi_before, bc.esdi_after),
     }
     : null;
 

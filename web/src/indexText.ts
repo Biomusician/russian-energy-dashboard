@@ -75,14 +75,19 @@ export function fmtIndexMove(before: number | null | undefined, after: number | 
   return `${shown > 0 ? "+" : "−"}${Math.abs(shown).toFixed(1)}`;
 }
 
-/** An index movement when only the movement is known (a region's change on the map), at one
- *  decimal by the same rules as `fmtIndexMove`. */
-export function fmtIndexDelta(delta: number | null | undefined): string {
-  if (delta == null || Number.isNaN(delta)) return "—";
-  const d = +delta.toFixed(2);
-  if (d === 0) return "±0.0";
-  if (Math.abs(d) < 0.05) return `${d > 0 ? "up" : "down"} <0.1`;
-  return `${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(1)}`;
+/** A region's change between two steps of its own ESDI series: the signed `value` the map's change
+ *  surface paints, and the two levels it was taken between. The map's hover prints the movement
+ *  from those levels with `fmtIndexMove`, so it says what the dossier, the comparison tray and the
+ *  Comparison view say for the same region and window. Rounding the bare delta instead was a
+ *  second rule: Leningrad 2.16 to 0.33 printed −1.8 on the map and −1.9 in the dossier (fix-round
+ *  review of UX-RT-06). There is deliberately no formatter for a bare movement. A missing step reads
+ *  0, as every one of those views reads it; no series at all has no levels, and prints a dash. */
+export function regionMove(series: number[] | undefined, fromStep: number, toStep: number):
+  { value: number; before: number | null; after: number | null } {
+  if (!series) return { value: 0, before: null, after: null };
+  const before = series[fromStep] ?? 0;
+  const after = series[toStep] ?? 0;
+  return { value: after - before, before, after };
 }
 
 /** One part of a decomposition (a sector's value or its index points) at the two decimals a

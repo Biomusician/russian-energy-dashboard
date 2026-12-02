@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Bundle } from "../types";
 import { fmtDate, fmtNum } from "../data";
-import { buildDeltaTitle, fmtIndex, fmtIndexDelta, fmtIndexMove, horizonSensitivityText } from "../indexText";
+import { buildDeltaTitle, fmtIndex, fmtIndexMove, horizonSensitivityText } from "../indexText";
 import { assessFreshness } from "../freshness";
 import { HEADLINE_SHARE, HEADLINE_WEIGHTING, TRANSMISSION_CAVEAT, reconstructionLabel } from "../briefing";
 import { severityColor } from "../palette";
@@ -354,12 +354,9 @@ function BuildDelta({
       title={buildDeltaTitle(bc.previous_build)}
     >
       {/* Neutral, whichever way it moved (UX-09): theme.css says why. One decimal, read from the
-          two levels as What's New reads them (UX-RT-06); a build without levels falls back to the
-          movement alone. */}
-      <span className="delta-value">
-        {bc.esdi_before != null && bc.esdi_after != null
-          ? fmtIndexMove(bc.esdi_before, bc.esdi_after) : fmtIndexDelta(bc.esdi_delta)}
-      </span>
+          two levels as What's New reads them (UX-RT-06). diff_builds serves esdi_delta only when
+          both levels are served, so a missing level is a dash, never a second rounding rule. */}
+      <span className="delta-value">{fmtIndexMove(bc.esdi_before, bc.esdi_after)}</span>
       {" "}since last build · {label}
     </button>
   );

@@ -5,12 +5,15 @@
  *  here and not only in a reader's eyes.
  */
 
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { CostsTab, ReconstitutionTab, WhatChangedTab, type TabProps } from "./components/tabs";
+import { windowRef } from "./data";
 import { Derived, type HelpData } from "./global/help/HelpDerived";
 import type { HelpFacts } from "./global/help/facts";
-import { fmtIndexDelta, fmtIndexMove, fmtPart, indexMoveText } from "./indexText";
+import { fmtIndexMove, fmtPart, indexMoveText, regionMove } from "./indexText";
 import {
   countText, evidenceRowLabel, fullReconstitutions, isOwnEvidenceRow, reconstitutionTitle,
   substantialRestorations,
@@ -86,11 +89,54 @@ describe("index movements at one decimal (UX-RT-06)", () => {
     expect(fmtIndexMove(4.91, 4.91)).toBe("±0.0");
     expect(fmtIndexMove(null, 4.91)).toBe("—");
   });
-  it("formats a bare movement the same way", () => {
-    expect(fmtIndexDelta(-0.08)).toBe("−0.1");
-    expect(fmtIndexDelta(-2.52)).toBe("−2.5");
-    expect(fmtIndexDelta(0.03)).toBe("up <0.1");
-    expect(fmtIndexDelta(0)).toBe("±0.0");
+  // Fix-round review: the map's change hover rounded the bare delta (−1.8 for Leningrad 2.16 → 0.33)
+  // while the dossier, tray and Comparison took the difference of the printed levels (−1.9). One
+  // rule now: every index movement is printed from its two levels.
+  it("prints a region's change on the map as the dossier prints it, for the reviewer's cases", () => {
+    const hover = (before: number, after: number) => {
+      const mv = regionMove([before, after], 0, 1);
+      return fmtIndexMove(mv.before, mv.after);
+    };
+    expect(hover(2.16, 0.33)).toBe("−1.9");       // RU-LEN, 90 days to 2026-12-01 (map said −1.8)
+    expect(hover(0.73, 0.17)).toBe("−0.5");       // RU-YAR (map said −0.6)
+    expect(hover(0.24, 0.37)).toBe("+0.2");       // RU-BA (map said +0.1)
+    expect(hover(1.08, 1.13)).toBe("up <0.1");    // RU-OMS, 2026-11-28 (map said +0.1)
+    expect(regionMove(undefined, 0, 1)).toEqual({ value: 0, before: null, after: null });
+    expect(fmtIndexMove(null, null)).toBe("—");
+  });
+
+  it("agrees with the dossier and the comparison views for every region, step and window served", () => {
+    const read = (name: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../public/data/${name}`, import.meta.url)), "utf-8"));
+    const dates: string[] = read("index_national.json").dates;
+    const regions: Record<string, { esdi: number[] }> = read("index_regional.json").regions;
+    let compared = 0;
+    for (const [code, { esdi }] of Object.entries(regions)) {
+      for (let step = 1; step < dates.length; step += 1) {
+        for (const days of [30, 90]) {
+          // MapPanel's change surface: regionMove(series, refStep, step), printed from its levels.
+          const refStep = windowRef(dates, step, days).comparisonStep;
+          const mv = regionMove(esdi, refStep, step);
+          expect(mv.value).toBe((esdi[step] ?? 0) - (esdi[refStep] ?? 0));   // the painted value is unchanged
+          // The dossier's TrajectorySpark and the ComparisonTray: fmtIndexMove(series[ref], series[step]).
+          const dossier = fmtIndexMove(esdi[refStep] ?? 0, esdi[step]);
+          expect(`${code}@${step}/${days}: ${fmtIndexMove(mv.before, mv.after)}`).toBe(`${code}@${step}/${days}: ${dossier}`);
+          compared += 1;
+        }
+      }
+    }
+    expect(compared).toBeGreaterThan(1000);
+  });
+
+  it("leaves no second formatter for a bare movement in the source", () => {
+    const src = (p: string) => readFileSync(fileURLToPath(new URL(p, import.meta.url)), "utf-8");
+    const map = src("./components/MapPanel.tsx");
+    expect(map).toContain("fmtIndexMove(hover.before, hover.after)");
+    // The hover never formats the painted delta itself.
+    expect(map).not.toMatch(/isDelta \? fmt\w*\(hover\.value\)/);
+    for (const p of ["./indexText.ts", "./components/MapPanel.tsx", "./components/Ribbon.tsx",
+                     "./components/Inspector.tsx", "./briefing.ts"]) {
+      expect(src(p), p).not.toContain("fmtIndexDelta");
+    }
   });
 
   it("agrees with What's New for every pair of builds", () => {

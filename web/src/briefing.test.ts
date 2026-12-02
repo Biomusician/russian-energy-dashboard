@@ -225,18 +225,27 @@ describe("comparison export", () => {
 describe("build ledger in exports", () => {
   const valid = {
     lineage: { valid: true, current_commit: "abc1234" },
+    // diff_builds serves esdi_delta only beside both levels.
+    esdi_before: 5.1,
+    esdi_after: 4.93,
     esdi_delta: -0.17,
     previous_as_of: "2026-09-02",
     current_as_of: "2026-09-03",
   };
 
   it("includes the build delta with both dates when lineage is provable", () => {
-    // §28.11.
+    // §28.11. One decimal, from the two levels (UX-RT-06): 5.1 → 4.9.
     const c = ctx({ bundle: bundle({ buildChanges: valid }) });
-    // A ledger with no levels: the movement alone, at one decimal (UX-RT-06).
     expect(c.buildDelta).toEqual({
       previousAsOf: "2026-09-02", currentAsOf: "2026-09-03", delta: "−0.2",
     });
+  });
+
+  it("never rounds a bare delta by a second rule when a level is missing", () => {
+    // diff_builds never serves this shape; if it did, the export says no comparison was printed
+    // rather than rounding −0.17 on its own (fix-round review: one rounding rule for movements).
+    const c = ctx({ bundle: bundle({ buildChanges: { ...valid, esdi_before: null } }) });
+    expect(c.buildDelta!.delta).toBe("—");
   });
 
   it("prints the build delta as the ribbon and What's New print the same pair (UX-RT-06)", () => {
