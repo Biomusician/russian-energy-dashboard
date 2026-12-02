@@ -93,6 +93,17 @@ def build(processed):
                 "enumerated_oil_strikes": bench.get("enumerated_oil_strikes"),
                 "reported_oil_strikes": bench.get("reported_oil_strikes"),
                 "coverage_ratio": bench.get("coverage_ratio"),
+                # The window the ratio counts, and what lies outside it (iteration 24 red team,
+                # AN-07): without them Help's line read as every oil strike in this build.
+                "numerator_window_end": bench.get("numerator_window_end"),
+                "enumerated_after_window": bench.get("enumerated_after_window"),
+                # How much of today's headline rests on events after the window, and the newest
+                # recorded event (AN-03). Served by the build, never typed into Help.
+                "headline_after_window": (snapshot.get("coverage") or {}).get("headline_after_window"),
+                "newest_event_date": (snapshot.get("coverage") or {}).get("newest_event_date"),
+                # Why Help's capacity answer counts fewer events than this line (AN-07): events
+                # with no capacity dimension are not asked the question.
+                "incidents_capacity_applicable": (snapshot.get("capacity_measurement_audit") or {}).get("applicable_events"),
                 "incidents_with_quantified_capacity": snapshot.get("incidents_with_quantified_capacity"),
                 "incidents_with_reported_effect": snapshot.get("incidents_with_reported_effect"),
                 "incident_total": snapshot.get("incident_total"),

@@ -127,7 +127,10 @@ export const HELP_SECTIONS: HelpSection[] = [
   },
   {
     id: "esdi",
-    answer: "The ESDI is a 0 to 100 figure for Russia, Belarus & Crimea showing how much tracked energy capacity sits at recently disrupted sites, weighted by evidence, cause and time elapsed; it measures exposure, not output lost and not current damage.",
+    // The ribbon's own words (HEADLINE_SCALE in briefing.ts; a test holds them together). It used to
+    // say only "how much tracked energy capacity sits at recently disrupted sites", leaving out the
+    // transmission event-count part (iteration 24 red team, AN-08).
+    answer: "The ESDI is a 0 to 100 figure for Russia, Belarus & Crimea: mostly capacity shares at recently disrupted sites, plus a transmission event count, weighted by evidence, cause and elapsed time; it measures exposure, not output lost and not current damage.",
     blocks: [
       { kind: "derived", key: "esdi.headline" },
       { kind: "p", text: "Read these limits before the number:" },

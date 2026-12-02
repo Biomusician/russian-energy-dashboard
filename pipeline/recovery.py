@@ -21,6 +21,7 @@ the residual and never invents a restored-capacity percentage.
 """
 
 import datetime as dt
+import re
 
 from pipeline.config import CURATED, METHODOLOGY_DIR
 from pipeline.util import log, read_csv, read_json
@@ -135,20 +136,31 @@ def load_recovery_records():
 # §15 evidence families — what KIND of restoration the source actually established. Kept
 # separate so the UI never collapses a service re-energisation and a physical rebuild into one
 # "recovery" number. Derived from (recovery_status, recovery_kind), never a stored duplicate.
+# Output or throughput back (a terminal pumping again, a plant's output restored) is the service
+# the facility provides, not a named unit restarting: the Kursk NPP row says outright that its
+# source does not say whether the damaged equipment was repaired or bypassed (iteration 24 red
+# team, RE-07). They used to sit with the unit kinds and read "A specific unit restarted".
 _SERVICE_KINDS = {"grid_reenergised", "partial_line_energised", "loadings_resumed",
-                  "partial_operations_resumed", "interim_restart", "service_restored"}
+                  "partial_operations_resumed", "interim_restart", "service_restored",
+                  "throughput_restored", "capacity_restored"}
 _FLOW_KINDS = {"flow_rerouted"}
-_UNIT_KINDS = {"unit_restarted", "primary_unit_repaired", "throughput_restored", "capacity_restored"}
-_RECON_KINDS = {"unit_rebuilt", "substation_rebuilt", "transformer_replaced", "primary_unit_offline"}
+_UNIT_KINDS = {"unit_restarted", "primary_unit_repaired"}
+# A kind that says the unit is still down establishes no restoration of any family. It sat with the
+# rebuild kinds, so a record saying a unit was still offline would have been served as "the damaged
+# equipment itself returned" (RE-07; no curated row uses it yet).
+_NO_RESTORATION_KINDS = {"primary_unit_offline"}
 
 EVIDENCE_FAMILIES = ("facility_reconstitution", "unit_restart", "service_restoration",
-                     "flow_rerouting", "estimate", "unknown")
+                     "partial_operations", "flow_rerouting", "estimate", "unknown")
 
 
 def evidence_family(recovery_status, recovery_kind):
     """Map a recovery record to its evidence family (§15). Physical reconstitution is only ever
-    claimed when the source proves the damaged equipment itself returned — a service/flow
-    restart never counts as facility repair."""
+    claimed when the SOURCE STATUS is full reconstitution: no kind can claim the damaged
+    equipment returned on its own (RE-07). A partial restart is its own family, never a service
+    restoration or a unit restart, whatever its kind says (RE-01): resuming some operations at
+    reduced capacity is a different claim from the service being restored, and the lifecycle
+    served each one twice, once as each. A flow reroute stays a flow reroute."""
     k = (recovery_kind or "").strip()
     if recovery_status == "impaired":
         return "estimate"
@@ -156,16 +168,16 @@ def evidence_family(recovery_status, recovery_kind):
         return "facility_reconstitution"
     if k in _FLOW_KINDS:
         return "flow_rerouting"
-    if k in _RECON_KINDS:
-        return "facility_reconstitution"
+    if recovery_status == "partial_restart":
+        return "partial_operations"
+    if k in _NO_RESTORATION_KINDS:
+        return "unknown"
     if k in _UNIT_KINDS:
         return "unit_restart"
     if k in _SERVICE_KINDS:
         return "service_restoration"
     if recovery_status == "substantially_restored":
         return "unit_restart"
-    if recovery_status == "partial_restart":
-        return "service_restoration"
     return "unknown"
 
 
@@ -377,6 +389,47 @@ def young_campaign_records(records, incidents, today, embargo_days=None):
 # status -- and waits like recovery evidence. The same window as a country system's late-citation
 # rule (build_systems.LATE_CITATION_DAYS).
 AT_THE_TIME_DAYS = 7
+
+
+# "Ukrainska Pravda (22 Aug 2026): ..." -- the publisher, then the report's own date in the first
+# parenthesis, before the first colon. Read only in that position: a date later in the text is
+# about the event, not the report.
+_LEAD_PAREN = re.compile(r"^([^:(]{1,120})\(([^)]*)\)")
+_TEXT_DAY = re.compile(
+    r"\b(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?,?\s+(\d{4})\b", re.I)
+_MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
+
+
+def stated_report_date(value_text):
+    """The publication date an effect's own text gives for its source, or None where it gives none."""
+    m = _LEAD_PAREN.match(value_text or "")
+    if not m:
+        return None
+    d = _TEXT_DAY.search(m.group(2))
+    if not d:
+        return None
+    try:
+        return dt.date(int(d.group(3)), _MONTHS.index(d.group(2).lower()[:3]) + 1, int(d.group(1)))
+    except ValueError:
+        return None
+
+
+def effect_report_date_problems(rows):
+    """Effects whose as_of_date is earlier than the publication date their own text states.
+
+    `as_of_date` is when the effect was REPORTED: within AT_THE_TIME_DAYS of the strike it counts as
+    reported at the time and is published at once, later it is status and waits out the embargo
+    (`effect_release_date`). The Novokuibyshevsk row carried the strike date a 22 Aug 2026 article
+    gave (10 June), so its release date fell on 9 Aug, before the article existed (iteration 24 red
+    team, RE-10). The build refuses such a row rather than guess which date was meant."""
+    out = []
+    for row in rows:
+        stated = stated_report_date(row.get("value_text"))
+        seen = _date(row.get("as_of_date"))
+        if stated and seen and seen < stated:
+            out.append(f"{row.get('incident_id') or '(national)'}: as_of_date {seen.isoformat()} is earlier "
+                       f"than the publication date its own text states ({stated.isoformat()})")
+    return out
 
 
 def effect_release_date(effect, incident_date, embargo_days):

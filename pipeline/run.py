@@ -255,7 +255,13 @@ def load_effects(valid_incident_ids):
         return {"national": [], "by_incident": {}}
     national, by_incident = [], collections.defaultdict(list)
     orphaned = []
-    for row in read_csv(path):
+    rows = read_csv(path)
+    # An as_of_date before the report's own stated date moves the effect's release date before the
+    # report existed (iteration 24 red team, RE-10). Refused, never guessed.
+    bad_dates = recovery_mod.effect_report_date_problems(rows)
+    if bad_dates:
+        raise ValueError("effects.csv: " + "; ".join(bad_dates))
+    for row in rows:
         kind = (row.get("evidence_kind") or "unknown").strip()
         if kind not in _EFFECT_KINDS:
             log(f"  WARN effects: unknown evidence_kind '{kind}' for {row.get('incident_id')}")
@@ -429,6 +435,56 @@ def _inventory(sector, asset_fc, classes_of, snapshot):
                 "events that name them. The oil pipelines on the map are route geometry, not a "
                 "facility inventory.")
     return sum(asset_fc.get(c, 0) for c in classes_of.get(sector, [])), "asset_layer", None
+
+
+def headline_after_window(snapshot, incidents, window_end):
+    """The share of today's headline resting on events dated after the coverage benchmark's window.
+
+    The ribbon's one coverage ratio describes strikes up to the benchmark's end, while at the time of
+    the finding almost all of the headline came from facilities whose driving event is later, where recording is
+    not benchmarked at all (iteration 24 red team, AN-03). Read from the build's own decomposition:
+    each contributing facility's sector points, weighted as the headline weights its sector, split by
+    the date of the event that drives it. Arithmetic on served figures, never a new estimate, and it
+    enters nothing. None when there is no window or no decomposition to read."""
+    if not window_end:
+        return None
+    expl = snapshot.get("explanations") or {}
+    weights = {c["sector"]: c.get("raw_effective_weight") for c in (expl.get("headline") or {}).get("contributions") or []
+               if c.get("included")}
+    dates = {i["incident_id"]: i.get("date") for i in incidents}
+    after = within = undated = 0.0
+    for sector, w in weights.items():
+        if not w:
+            continue
+        for f in ((expl.get("sectors") or {}).get(sector) or {}).get("contributing") or []:
+            pts = (f.get("raw_sector_points") or 0.0) * w
+            day = dates.get(f.get("driving_incident_id"))
+            if not day:
+                undated += pts
+            elif str(day)[:10] > window_end:
+                after += pts
+            else:
+                within += pts
+    total = after + within + undated
+    if total <= 0:
+        return None
+    return {
+        "window_end": window_end,
+        "share": round(after / total, 2),
+        "index_points_after": round(after, 2),
+        "index_points_within": round(within, 2),
+        # A contributor whose driving event could not be matched to a date: said, never assigned.
+        "index_points_unmatched": round(undated, 2),
+        "basis": ("each facility's contribution to today's headline, by the date of the event that drives it; "
+                  "recording after the benchmark's last period is not benchmarked"),
+    }
+
+
+def newest_event_date(incidents, as_of):
+    """The latest event date in the record up to the build's as-of. A fall in recording and a real
+    decline look alike in the headline; this date lets a reader tell (AN-03)."""
+    days = [str(i.get("date")) for i in incidents if i.get("date") and (not as_of or str(i["date"])[:10] <= as_of)]
+    return max(days) if days else None
 
 
 def _build_coverage(in_aoi, benchmark, snapshot):
@@ -731,6 +787,11 @@ def main():
             wiki_warnings.append(
                 "coverage benchmark: the last period label of the strike-total table could not be "
                 "read as a date, so the coverage numerator is not limited to the benchmark's window")
+        # How much of today's headline the ratio above can speak for (iteration 24 red team, AN-03).
+        coverage["headline_after_window"] = headline_after_window(
+            snapshot, in_aoi, oil_benchmark["numerator_window_end"])
+    if coverage is not None:
+        coverage["newest_event_date"] = newest_event_date(in_aoi, snapshot.get("as_of"))
     snapshot["coverage"] = coverage
     snapshot["coverage_matrix"] = coverage_matrix
     snapshot["parser_warnings"] = wiki_warnings

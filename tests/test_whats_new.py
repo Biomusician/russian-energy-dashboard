@@ -536,8 +536,13 @@ def test_the_served_panel_holds_the_same_refusals():
             checked += 1
             assert c["category"] in W.CATEGORY_IDS
             for it in c.get("items") or []:
+                # `returned` (iteration 24 red team, AN-02): a record shown before, held and published
+                # again. Never under the campaign rule, and only on an added record.
                 assert set(it) <= {"date", "date_precision", "region", "class", "key", "fields",
-                                   "recovery_kind", "evidence_date", "record_id"}, it
+                                   "recovery_kind", "evidence_date", "record_id", "returned"}, it
+                if "returned" in it:
+                    assert r["system_id"] not in under_rule and c["category"] == "records_added", it
+                    assert set(it["returned"]) == {"shown_until", "fields"}, it
                 assert re.fullmatch(rf"{r['system_id']}-change-\d\d", it["key"])
                 if "record_id" in it:
                     assert r["system_id"] not in under_rule and r["system_id"] != systems.THEATRE, it

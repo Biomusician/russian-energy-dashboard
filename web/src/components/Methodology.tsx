@@ -3,6 +3,7 @@ import { localDayOf } from "../freshness";
 import type { Bundle } from "../types";
 import { fmtDate, fmtNum, titleCase } from "../data";
 import { HEADLINE_SCALE } from "../briefing";
+import { unbenchmarkedLabel } from "../indexText";
 import { readerText } from "../global/readerText";
 import { inventoryText } from "../absence";
 
@@ -86,7 +87,9 @@ export default function Methodology({ bundle, onClose }: { bundle: Bundle; onClo
               <li>The headline ({fmtNum(s.esdi, 1)}, on a 0–100 scale) is <b>exposure</b>: {HEADLINE_SCALE} — not measured loss.</li>
               <li>Each event fades on a half-life set by recovery evidence: observed, then estimated, then a modelled assumption.</li>
               <li>Sectors without a capacity base ({s.sectors_uncovered.map(titleCase).join(", ") || "none"}) are left out and their weight shared, never counted as zero.</li>
-              <li>{s.incidents_with_quantified_capacity} of {s.incident_total} events state capacity removed in MW or Mt/yr{s.incidents_with_reported_effect != null ? `, and ${s.incidents_with_reported_effect} report a halt, outage or throughput effect that is shown but not scored` : ""}; coverage of oil strikes is measured against a public benchmark, other sectors have none.</li>
+              <li>{s.incidents_with_quantified_capacity} of {s.incident_total} events state capacity removed in MW or Mt/yr{s.incidents_with_reported_effect != null ? `, and ${s.incidents_with_reported_effect} report a halt, outage or throughput effect that is shown but not scored` : ""}; coverage of oil strikes is measured against a public benchmark, other sectors have none{s.coverage?.headline_after_window
+                ? `, and ${Math.round(s.coverage.headline_after_window.share * 100)}% of today's index rests on events after the benchmark's end, where recording is not benchmarked`
+                : ""}.</li>
               <li>Public sources only, aggregated to administrative region. Crimea is shown as occupied Ukrainian territory and included in the index as an analytic choice.</li>
             </ul>
           </div>
@@ -351,6 +354,12 @@ export default function Methodology({ bundle, onClose }: { bundle: Bundle; onClo
               sectors) by this oil-only benchmark, which overstated coverage; that is corrected.
               Other sectors have no known-total benchmark and are shown as unbenchmarked, never a
               fabricated percentage.
+              {/* Iteration 24 red team (AN-03): what the ratio can speak for in today's headline. */}
+              {s.coverage.headline_after_window && <>
+                {" "}<b>{Math.round(s.coverage.headline_after_window.share * 100)}%</b>{" "}
+                {unbenchmarkedLabel(s.coverage.headline_after_window, s.coverage.newest_event_date)}
+                {" "}A fall in recording after that date and a real decline look alike in the headline.
+              </>}
             </p>
           )}
           {s.coverage_matrix && (
@@ -430,7 +439,13 @@ export default function Methodology({ bundle, onClose }: { bundle: Bundle; onClo
             <>
               <H>Parser warnings from this build</H>
               <ul>
-                {s.parser_warnings.map((w, i) => <li key={i} style={{ color: "var(--amber)" }}>{w}</li>)}
+                {/* The warnings are the parser's own text, with ISO days; the page prints dates as a
+                    reader reads them, as everywhere else in this panel. */}
+                {s.parser_warnings.map((w, i) => (
+                  <li key={i} style={{ color: "var(--amber)" }}>
+                    {w.replace(/\b\d{4}-\d{2}-\d{2}\b/g, (d) => fmtDate(d))}
+                  </li>
+                ))}
               </ul>
             </>
           )}

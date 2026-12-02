@@ -56,7 +56,8 @@ CATEGORIES = (
     ("records_added", "New published records",
      "Records found by research and reviewed before publication. The dates shown are when the events "
      "happened, not when they were found: a record dated before the previous build is the record catching "
-     "up, not a new disruption."),
+     "up, not a new disruption. A record shown in an earlier build, held for re-review and published again "
+     "says so, with what was corrected."),
     ("records_withdrawn", "Records withdrawn or held on review",
      "Records the previous build showed and this one does not: withdrawn, or held while a review is "
      "repeated. The record changed, not the world."),
@@ -292,13 +293,32 @@ def _source_keys(e):
                   for s in e.get("sources") or [] if isinstance(s, dict) and s.get("url"))
 
 
-def _record_changes(prev_events, curr_events, previous_as_of, is_restricted, labels):
+def _corrected_fields(a, b):
+    """The reader's words for what differs between two versions of one record."""
+    return sorted({FIELD_LABEL[f] for f in FIELD_LABEL if a.get(f) != b.get(f)}
+                  | ({"sources"} if _source_keys(a) != _source_keys(b) else set()))
+
+
+def _record_changes(prev_events, curr_events, previous_as_of, is_restricted, labels, earlier=None):
+    """`earlier` (iteration 24 red team, AN-02): {event_id: {"shown_until", "record"}} for records
+    absent from the previous build that an earlier served build showed. Such a record was held on
+    review and is published again: not a research find, and what changed since it was shown is a
+    correction the panel names."""
     out = []
     p = {e["event_id"]: e for e in prev_events if e.get("event_id")}
     c = {e["event_id"]: e for e in curr_events if e.get("event_id")}
+    earlier = earlier or {}
 
     linkable = not is_restricted
-    added = [(_item(c[i], labels, with_id=linkable), i) for i in c.keys() - p.keys()]
+    added = []
+    for i in c.keys() - p.keys():
+        item = _item(c[i], labels, with_id=linkable)
+        # Under the campaign rule which record came back, and what was corrected, is not said: a
+        # returned attack record is a statement about what review held back.
+        if linkable and i in earlier:
+            item["returned"] = {"shown_until": earlier[i]["shown_until"],
+                                "fields": _corrected_fields(earlier[i]["record"], c[i])}
+        added.append((item, i))
     if added:
         items, more = _capped(added)
         dates = sorted(str(c[i].get("date")) for i in c.keys() - p.keys())
@@ -306,9 +326,15 @@ def _record_changes(prev_events, curr_events, previous_as_of, is_restricted, lab
         # build. With no previous date the claim cannot be made either way, so it is not made.
         predates = bool(previous_as_of) and all(
             _wholly_before(d, previous_as_of) for d in dates)
-        out.append({"category": "records_added", "event_dates": [dates[0], dates[-1]],
-                    "all_predate_previous_build": predates, "items": items, "more": more,
-                    "notes": []})
+        row = {"category": "records_added", "event_dates": [dates[0], dates[-1]],
+               "all_predate_previous_build": predates, "items": items, "more": more,
+               "notes": []}
+        returned = [it for it, _i in added if it.get("returned")]
+        if returned:
+            # Said on the row, so a returned record beyond the item cap is not presented as a find.
+            row["includes_returned"] = True
+            row["all_returned"] = len(returned) == len(added)
+        out.append(row)
 
     gone = p.keys() - c.keys()
     if gone:
@@ -328,8 +354,7 @@ def _record_changes(prev_events, curr_events, previous_as_of, is_restricted, lab
     corrected, recovered = [], []
     for i in sorted(p.keys() & c.keys()):
         a, b = p[i], c[i]
-        fields = sorted({FIELD_LABEL[f] for f in FIELD_LABEL if a.get(f) != b.get(f)}
-                        | ({"sources"} if _source_keys(a) != _source_keys(b) else set()))
+        fields = _corrected_fields(a, b)
         ra, rb = a.get("recovery") or {}, b.get("recovery") or {}
         rec_moved = any(ra.get(k) != rb.get(k) for k in ("research_status", "kind", "date"))
         if is_restricted:
@@ -490,9 +515,10 @@ def _with_links(sid, changes):
     return changes
 
 
-def country_changes(sid, prev, curr, previous_as_of):
+def country_changes(sid, prev, curr, previous_as_of, earlier=None):
     """Every change to one country system, in category order. `prev`/`curr` are
-    {"system": system.json, "events": events.json}; `prev` is None for a system new in this build."""
+    {"system": system.json, "events": events.json}; `prev` is None for a system new in this build.
+    `earlier`: records an older served build showed, by id (see `_record_changes`)."""
     labels = _labels()
     if not prev:
         return _with_links(sid, [{"category": "research_coverage",
@@ -500,7 +526,7 @@ def country_changes(sid, prev, curr, previous_as_of):
     is_restricted = restricted(prev, curr)
     out = _record_changes((prev.get("events") or {}).get("events") or [],
                           (curr.get("events") or {}).get("events") or [],
-                          previous_as_of, is_restricted, labels)
+                          previous_as_of, is_restricted, labels, earlier)
     out += _system_level_changes(prev.get("system") or {}, curr.get("system") or {}, is_restricted)
     if not out and _comparable(prev, is_restricted) != _comparable(curr, is_restricted):
         out.append({"category": "build_only",
@@ -547,6 +573,12 @@ def theatre_changes(ledger):
         if moved:
             note["notes"].append("The index also moved. With an edited input beside the date change, this "
                                  "comparison does not separate how much of the movement is time decay.")
+    elif moved and diff_builds.changes_enter_index(rows) is False:
+        # Citation corrections alone beside a moved index (iteration 24 red team, AN-01): the
+        # scorer reads none of them, so the panel says so rather than leave "Data correction" as
+        # the only visible reason the index moved.
+        note = next(c for c in out if c["category"] == "data_correction")
+        note["notes"].append(diff_builds.INERT_CHANGES_NOTE)
     elif not out and moved:
         why = ("the two builds' input fingerprints cannot be compared, so " if ledger.get("input_fingerprints_comparable") is False
                else "")
@@ -882,9 +914,11 @@ def _assign_row_keys(sid, changes):
     return changes
 
 
-def derive(prev, curr, theatre_ledger, comparison):
+def derive(prev, curr, theatre_ledger, comparison, earlier=None):
     """Pure: the panel from two published states. Each state is
-    {"systems": {sid: {"system", "events"} | None}, "energy_context": {...}}."""
+    {"systems": {sid: {"system", "events"} | None}, "energy_context": {...}}. `earlier` is
+    {sid: {event_id: {"shown_until", "record"}}}: added records an older served build showed."""
+    earlier = earlier or {}
     previous_as_of = comparison.get("previous_as_of")
     rows, unchanged = [], []
     for s in systems.SYSTEMS:
@@ -899,12 +933,16 @@ def derive(prev, curr, theatre_ledger, comparison):
                 continue
             row["index"] = {"label": "Monitored-Area ESDI", "before": theatre_ledger.get("esdi_before"),
                             "after": theatre_ledger.get("esdi_after"),
-                            "separable": bool(theatre_ledger.get("attribution_separable"))}
+                            "separable": bool(theatre_ledger.get("attribution_separable")),
+                            # Not separable because the fingerprints cannot be compared, not because
+                            # the method is known to have changed (PV-03): the panel says which.
+                            "fingerprints_comparable": theatre_ledger.get("input_fingerprints_comparable") is not False}
         else:
             c = (curr.get("systems") or {}).get(sid)
             if not c:
                 continue
-            changes = _assign_row_keys(sid, country_changes(sid, (prev.get("systems") or {}).get(sid), c, previous_as_of))
+            changes = _assign_row_keys(sid, country_changes(sid, (prev.get("systems") or {}).get(sid), c, previous_as_of,
+                                                            earlier.get(sid)))
             row = {"system_id": sid, "name": s["name"], "kind": s["kind"], "changes": changes}
         if row["changes"]:
             rows.append(row)
@@ -991,4 +1029,44 @@ def build(root, processed, snapshot, incidents, assets):
     if meta["mode"] == "development":
         comparison["note"] = ("Built from a development copy, compared with the last published build: this "
                               "shows what would change if this copy were published.")
-    return derive(_published_state(prev_read), _published_state(curr_read), ledger, comparison)
+    prev_state, curr_state = _published_state(prev_read), _published_state(curr_read)
+    earlier = earlier_records(prev_state, curr_state, lineage.served_builds_before(root, sha),
+                              lambda c, rel: lineage.show_json(root, c, f"{PAYLOAD_DIR}/{rel}"))
+    return derive(prev_state, curr_state, ledger, comparison, earlier)
+
+
+def earlier_records(prev, curr, older_builds, read):
+    """{sid: {event_id: {"shown_until", "record"}}} for country records this build adds that an
+    older served build showed (iteration 24 red team, AN-02). Records held for a re-review and
+    published again were listed as "found by research", and what was corrected since readers last
+    saw them was never said. `older_builds` are served builds before the previous one, newest
+    first; the first one that shows a record gives its "shown until" date (that build's as-of)."""
+    wanted = {}
+    for sid, c in (curr.get("systems") or {}).items():
+        p = (prev.get("systems") or {}).get(sid)
+        if not c or not p:
+            continue
+        pe = {e.get("event_id") for e in (p.get("events") or {}).get("events") or []}
+        added = {e.get("event_id") for e in (c.get("events") or {}).get("events") or []} - pe - {None}
+        if added:
+            wanted[sid] = added
+    found = {}
+    for build_sha in older_builds:
+        if not any(wanted.values()):
+            break
+        as_of = None
+        for sid in sorted(wanted):
+            if not wanted[sid]:
+                continue
+            doc = read(build_sha, f"{systems.root(sid)}/events.json") or {}
+            hits = [e for e in doc.get("events") or [] if e.get("event_id") in wanted[sid]]
+            if not hits:
+                continue
+            if as_of is None:
+                as_of = (read(build_sha, "snapshot.json") or {}).get("as_of")
+            if not as_of:
+                continue  # an older build with no date to give says nothing
+            for e in hits:
+                found.setdefault(sid, {})[e["event_id"]] = {"shown_until": as_of, "record": e}
+                wanted[sid].discard(e["event_id"])
+    return found

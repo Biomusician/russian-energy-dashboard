@@ -6,7 +6,7 @@
  *  markup, so the Python tests render it with the served data.
  */
 import { fmtDate, fmtNum } from "../../data";
-import { fmtPart } from "../../indexText";
+import { fmtPart, unbenchmarkedLabel } from "../../indexText";
 import { COVERAGE_STATES, COVERAGE_STATE_MEANING, LANE_STATE_LABEL } from "../laneCoverage";
 import { ENVIRONMENT_LABEL, labelFor, type Manifest, type WhatsNew } from "../manifest";
 import { PLACEMENTS, PLACEMENT_LABEL, PLACEMENT_MEANING } from "../placement";
@@ -233,11 +233,20 @@ export function Derived({ k, data }: { k: DerivedKey; data: HelpData }) {
     case "theatre.coverage": {
       if (!f) return needFacts("coverage of the indexed area");
       const c = f.theatre.coverage;
+      // Iteration 24 red team (AN-07, AN-03): the window the ratio counts, what lies outside it, how
+      // much of today's headline rests on that later period, and why the capacity answer counts
+      // fewer events. Every figure is served; a facts file built before the fix omits them.
+      const capNa = c.incidents_capacity_applicable != null && c.incident_total != null
+        ? c.incident_total - c.incidents_capacity_applicable : null;
       return (
-        <p className="help-served">In this build: {c.enumerated_oil_strikes ?? "an unstated number of"} oil-sector strikes enumerated against a reported
-          benchmark of {c.reported_oil_strikes ?? "an unstated number"}{c.coverage_ratio != null ? ` (${Math.round(c.coverage_ratio * 100)}%)` : ""};
+        <p className="help-served">In this build: {c.enumerated_oil_strikes ?? "an unstated number of"} oil-sector strikes
+          {c.numerator_window_end ? ` dated to ${fmtDate(c.numerator_window_end)}, the benchmark's end,` : ""} enumerated against a reported
+          benchmark of {c.reported_oil_strikes ?? "an unstated number"}{c.coverage_ratio != null ? ` (${Math.round(c.coverage_ratio * 100)}%)` : ""}
+          {c.enumerated_after_window ? `; ${c.enumerated_after_window} later strikes are outside the ratio` : ""};
           {" "}{c.incidents_with_quantified_capacity ?? "an unstated number"} of {c.incident_total ?? "an unstated number of"} disruptions state capacity removed in MW or Mt/yr
-          {c.incidents_with_reported_effect != null ? `, and ${c.incidents_with_reported_effect} report a halt, outage or throughput effect that is shown but never scored` : ""}.</p>
+          {c.incidents_with_reported_effect != null ? `, and ${c.incidents_with_reported_effect} report a halt, outage or throughput effect that is shown but never scored` : ""}.
+          {capNa ? ` The capacity answer elsewhere in Help counts ${c.incidents_capacity_applicable} events, not ${c.incident_total}: the other ${capNa} struck facilities with no capacity unit in this model, where the question has no answer to be unknown.` : ""}
+          {c.headline_after_window ? ` ${Math.round(c.headline_after_window.share * 100)}% ${unbenchmarkedLabel(c.headline_after_window, c.newest_event_date)}` : ""}</p>
       );
     }
     case "build.date":

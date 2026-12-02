@@ -102,8 +102,17 @@ test.describe("the headline and what it means", () => {
       await expect(known).toContainText(`${snap.coverage.enumerated_in_this_dataset} / ${snap.coverage.reported_total_strikes}`);
       await expect(known).toContainText(`${snap.incidents_with_quantified_capacity} of ${snap.incident_total}`);
       const sizes = await known.locator(".known-num").evaluateAll((els) => els.map((e) => getComputedStyle(e).fontSize));
-      expect(sizes.length).toBe(2);
-      expect(new Set(sizes).size, "the two ratios are at different weights").toBe(1);
+      // Iteration 24 red team (AN-03): a third figure, the share of today's headline resting on
+      // events after the benchmark's window, stands at the ratios' weight. A phone has no room
+      // for it beside them; there the Methodology summary says it.
+      const after = snap.coverage.headline_after_window;
+      expect(sizes.length).toBe(after ? 3 : 2);
+      expect(new Set(sizes).size, "the ratios are at different weights").toBe(1);
+      if (after) {
+        const third = known.locator(".known-unbenchmarked .known-num");
+        if (w > 640) await expect(third).toHaveText(`${Math.round(after.share * 100)}%`);
+        else await expect(third).toBeHidden();
+      }
       // F-4: the ratios stand at the headline's weight: same typeface and weight, at least 2/3 its size.
       const head = await page.locator(".theatre-ribbon .esdi-value").evaluate((e) => {
         const c = getComputedStyle(e); return { size: parseFloat(c.fontSize), weight: c.fontWeight, family: c.fontFamily };

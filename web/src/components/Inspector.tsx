@@ -967,6 +967,8 @@ function BuildLedgerView({
         {!bc.attribution_separable && bc.non_separable_reason && (
           <p className="decay-note">{bc.non_separable_reason}</p>
         )}
+        {/* Citation corrections only, beside a moved index (iteration 24 red team, AN-01). */}
+        {bc.inert_changes_note && <p className="decay-note">{bc.inert_changes_note}</p>}
         <LineageBadge bc={bc} />
       </Block>
 

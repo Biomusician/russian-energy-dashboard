@@ -168,9 +168,11 @@ def test_no_served_restoration_row_belongs_to_a_partial_restart():
 # ---------------------------------------------------------------------- M-06
 
 def test_the_horizon_note_derives_its_reach_from_the_served_counts():
+    # Reworded in iteration 24's second red-team round (RE-08): "none has ... recovery timing" read
+    # as "no source reported anything" beside facilities that show a reported partial restart.
     assert horizon_sensitivity._reach({"modelled": 48}) == (
-        "All 48 facilities still in the index decay on it: none has observed or sourced-estimate "
-        "recovery timing.")
+        "All 48 facilities still in the index decay on it: for none does an observed restoration or a "
+        "sourced estimate drive the decay.")
     mixed = horizon_sensitivity._reach({"modelled": 40, "observed": 5, "estimated": 3})
     assert mixed.startswith("40 of the 48 facilities still in the index decay on it")
     assert "other 8" in mixed
@@ -201,12 +203,17 @@ def test_the_built_horizon_note_states_the_reach_its_counts_give(kinds):
 
 
 def test_the_served_horizon_note_matches_its_own_counts():
-    sens = _json("snapshot.json")["recovery_horizon_sensitivity"]
+    snap = _json("snapshot.json")
+    sens = snap["recovery_horizon_sensitivity"]
     if _payload_predates_the_fixes():
         pytest.skip(PREDATES)
+    # The second red-team round (RE-08) reworded the reach and added the count of shown-but-unscored
+    # reports; a payload built before it carries no such count, and the lead rebuilds after merging.
+    if "modelled_with_unscored_recovery_report" not in snap["recovery_stats"]:
+        pytest.skip("payload predates the iteration-24 second-round RE-08 wording; the lead rebuilds after merging")
     kinds = sens["evidence_kind_counts"]
     assert "handful of facilities" not in sens["note"]
-    assert horizon_sensitivity._reach(kinds) in sens["note"]
+    assert horizon_sensitivity._reach(kinds, snap["recovery_stats"]["modelled_with_unscored_recovery_report"]) in sens["note"]
     # The half-life sentence is kept.
     assert f"halves every {sens['declared_refinery_half_life_days']:g} days" in sens["note"]
     assert sens["note"] == _json("global/help_facts.json")["theatre"]["recovery_horizon_sensitivity"]["note"]

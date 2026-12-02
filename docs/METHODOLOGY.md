@@ -226,7 +226,11 @@ Records are deduplicated by `episode_id` — a multi-day strike is one episode. 
 redesigned how the median is presented: the pooled cross-class figure is now shown only as
 "mixed-infrastructure evidence" (a 2-day terminal restart and a 205-day gas-plant repair are
 not one repair time), and a **per-class** median appears only once a class has ≥ 3 of its own
-observed episodes. The dashboard leads with the national observed-episode count, not the mixed
+observed episodes, all of one evidence family. Since iteration 24's red team (RE-05) a class
+whose observed episodes mix families (a unit restart and a physical reconstitution measure
+different endpoints) shows no class median, only a median per (class, family) where that family
+alone clears the gate. A partial restart is its own evidence family (RE-01): its date is shown,
+never counted as a service restoration or pooled with one. The dashboard leads with the national observed-episode count, not the mixed
 median. The dashboard shows this whole breakdown rather than hiding how much rests on assumption.
 
 > **Live corpus counts (episodes, records, per-class medians) are generated:** see

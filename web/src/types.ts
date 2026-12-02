@@ -166,7 +166,8 @@ export interface RecoveryState {
    *  station_rebuilt…). Distinct from recovery_status, the scoring bucket. */
   recovery_kind?: string | null;
   /** §15 evidence family: facility_reconstitution | unit_restart | service_restoration |
-   *  flow_rerouting | estimate. Only facility_reconstitution means the equipment itself returned. */
+   *  partial_operations | flow_rerouting | estimate. Only facility_reconstitution means the
+   *  equipment itself returned. */
   evidence_family?: string | null;
   /** §31 lightweight source-quality tier (major_wire, government, national_regional…). */
   source_quality?: string | null;
@@ -224,8 +225,13 @@ export interface RecoveryStats {
   /** §15: episode count per evidence family (service_restoration vs unit_restart vs
    *  facility_reconstitution vs flow_rerouting vs estimate). */
   evidence_family_counts?: Record<string, number>;
-  /** Per-class medians that individually clear the per-class gate (may be empty). */
+  /** Per-class medians that individually clear the per-class gate (may be empty), for classes
+   *  whose observed episodes are all one evidence family (iteration 24 red team, RE-05). */
   sector_medians?: Record<string, number>;
+  /** Every (class, evidence family) median that clears the gate, mixed classes included. */
+  sector_family_medians?: Record<string, Record<string, number>>;
+  /** Modelled facilities that carry a shown-but-unscored recovery report (RE-08). */
+  modelled_with_unscored_recovery_report?: number;
   median_impairment_age_days: number | null;
   impairment_age_sample: number;
   partial_restart_episodes: number;
@@ -243,8 +249,13 @@ export interface RecoveryStats {
     unresolved: number;
     observed_restoration_episodes: number;
     observed_restoration_values?: number[];
+    /** The same episodes by evidence family; a class median exists only when there is one (RE-05). */
+    observed_restoration_by_family?: Record<string, number[]>;
+    mixed_evidence_families?: boolean;
     partial_restart_episodes?: number;
     median_observed_restoration_days: number | null;
+    median_evidence_family?: string | null;
+    median_by_family?: Record<string, number>;
   }>;
   note: string;
 }
@@ -391,9 +402,23 @@ export interface Coverage {
   numerator_window_end?: string | null;
   /** Oil strikes recorded but dated after the benchmark's last period, so outside the ratio. */
   enumerated_after_window?: number;
+  /** Iteration 24 red team (AN-03): how much of today's headline rests on events dated after the
+   *  benchmark's window, where recording is not benchmarked. Computed in the pipeline. */
+  headline_after_window?: HeadlineAfterWindow | null;
+  /** The latest event date in the record up to the as-of (AN-03). */
+  newest_event_date?: string | null;
   by_period: { period: string; strikes: number; cumulative: number }[];
   source_url: string;
   note: string;
+}
+
+export interface HeadlineAfterWindow {
+  window_end: string;
+  share: number;
+  index_points_after: number;
+  index_points_within: number;
+  index_points_unmatched: number;
+  basis: string;
 }
 
 /** Per-sector coverage matrix (iteration 6, §5). EVENT / ASSET-INVENTORY / RECOVERY-EVIDENCE
@@ -1060,6 +1085,11 @@ export interface BuildChanges {
   lineage: Lineage | null;
   attribution_separable: boolean;
   non_separable_reason: string | null;
+  /** False when there are changes and none can move the index (only citation corrections);
+   *  null with no changes. Absent in a ledger built before iteration 24's red team (AN-01). */
+  changes_enter_index?: boolean | null;
+  /** Set when the index moved beside changes that cannot move it: say it, never imply it. */
+  inert_changes_note?: string | null;
   change_count: number;
   by_nature: Record<ChangeNature, number>;
   by_category: Record<string, number>;
@@ -1288,6 +1318,8 @@ export interface ResolvedPoint {
 
 export type EvidenceFamily =
   | "service_restoration" | "unit_restart" | "facility_reconstitution"
+  /** A partial restart: its own family, never a service restoration (iteration 24, RE-01). */
+  | "partial_operations"
   | "flow_rerouting" | "estimate";
 
 export interface Milestone {

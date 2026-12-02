@@ -83,20 +83,27 @@ def _half_life(horizon_days):
     return round(horizon_days / recovery.FACTOR, 1)
 
 
-def _reach(kinds):
+def _reach(kinds, reported=None):
     """How many facilities still in the index decay on the modelled horizon, from the served
     evidence-kind counts. The sentence used to say "almost the whole headline ... only a handful
     of facilities" as a fixed fact, beside counts showing all 48 of 48 modelled (iteration 24 red
-    team, M-06). It is a facility count, not a share of the headline, and says so."""
+    team, M-06). It is a facility count, not a share of the headline, and says so.
+
+    `reported`: how many of the modelled ones carry a recovery report that is shown but does not
+    drive the decay (a partial restart, an undated restoration). "None has observed or sourced-
+    estimate recovery timing" read as "no source reported anything" beside five facility cards
+    that show a reported status (iteration 24 red team, RE-08)."""
     total = sum(v for v in kinds.values() if isinstance(v, (int, float)))
     modelled = kinds.get("modelled", 0)
     if not total:
         return "This build counts no facility still in the index, so nothing decays on it now."
+    shown = (f" {reported} of them carry a partial-restart or undated restoration report that is shown "
+             "but does not drive the decay." if reported else "")
     if modelled == total:
-        return (f"All {total} facilities still in the index decay on it: none has observed or "
-                "sourced-estimate recovery timing.")
+        return (f"All {total} facilities still in the index decay on it: for none does an observed "
+                f"restoration or a sourced estimate drive the decay.{shown}")
     return (f"{modelled} of the {total} facilities still in the index decay on it; the other "
-            f"{total - modelled} carry observed or sourced-estimate recovery timing.")
+            f"{total - modelled} carry observed or sourced-estimate recovery timing.{shown}")
 
 
 def build(build_index, build_kwargs, snapshot):
@@ -122,7 +129,8 @@ def build(build_index, build_kwargs, snapshot):
             "source says a struck refinery is substantially restored after this many days. "
             f"The index applies it as a half-life: a refinery's contribution halves every "
             f"{half_life:g} days, so {residual:.0%} of it is left after the {horizon:g}-day horizon. "
-            f"{_reach(kinds)} Halving and doubling the horizons "
+            f"{_reach(kinds, (snapshot.get('recovery_stats') or {}).get('modelled_with_unscored_recovery_report'))} "
+            "Halving and doubling the horizons "
             f"moves the headline between {lo} and {hi} against a declared {declared['esdi']}. "
             "Published as a sensitivity, not a tuning knob — the declared horizons are "
             "unchanged, and the way to narrow this range is recovery evidence, not a better "

@@ -58,6 +58,16 @@ def test_help_facts_is_built_from_the_payloads_and_carries_every_derived_value()
         for c in expected["theatre"]["contributions"]:
             c.pop("raw_sector_value", None)
             c.pop("raw_index_points", None)
+    # Iteration 24's second red-team round (AN-03, AN-07) added the coverage window, the strikes
+    # after it, the unbenchmarked share, the newest event and the capacity-applicable count. A
+    # payload built before that differs by those keys alone; the same rule as AB-13 above.
+    round2_keys = ("numerator_window_end", "enumerated_after_window", "headline_after_window",
+                   "newest_event_date", "incidents_capacity_applicable")
+    predates_round2 = "numerator_window_end" not in served["theatre"]["coverage"]
+    if predates_round2:
+        for k in round2_keys:
+            expected["theatre"]["coverage"].pop(k, None)
+        predates = True
     assert expected == served, "the served help facts are not what the build makes from this build's payloads"
     assert (WEB / help_facts.OUT).read_bytes() == (PROCESSED / help_facts.OUT).read_bytes()
     snap = json.loads((PROCESSED / "snapshot.json").read_text(encoding="utf-8"))
@@ -77,7 +87,8 @@ def test_help_facts_is_built_from_the_payloads_and_carries_every_derived_value()
     # Small: Help never downloads the snapshot or the impact corpus.
     assert (PROCESSED / help_facts.OUT).stat().st_size < 30_000
     if predates:
-        pytest.skip("help_facts.json predates the AB-13 raw contribution fields; the lead rebuilds after merging")
+        pytest.skip("help_facts.json predates the AB-13 raw contribution fields or the second-round coverage "
+                    "fields; the lead rebuilds after merging")
 
 
 def test_pr1_a_left_out_sector_carries_no_zero_in_help_facts():

@@ -163,6 +163,13 @@ html[data-chrome="compact"] .known-num { font-size: 23px; }
 .known-num .dimmer { color: var(--text-faint); font-size: 15px; font-weight: 400; }
 .known-num .dim { color: var(--text-dim); font-size: 15px; font-weight: 400; }
 .known-label { font-size: 10.5px; line-height: 1.35; color: var(--text-dim); }
+/* The share of the headline resting on events after the benchmark's window (iteration 24 red team,
+   AN-03), at the ratios' weight. A fixed narrow column that widens the block by its own width, so
+   the two ratios keep the room they had and the header grows no taller. */
+.known-unbenchmarked { flex: 0 0 132px; }
+@media (min-width: 641px) {
+  .known-block:has(.known-unbenchmarked) { flex-basis: 550px; }
+}
 
 /* ---------- sectors and recovery: wrap, never scroll ---------- */
 .theatre-ribbon .ribbon-scroll,
@@ -347,6 +354,11 @@ html[data-briefing="on"] .map-legend { top: 72px; right: 12px; left: auto; botto
   /* On a phone the two ratios keep their numbers and names at equal weight; the explanatory
      line moves to the tooltip and to Methodology's summary, so the map keeps the screen. */
   .known-label { display: none; }
+  /* A third figure has no room beside the two ratios at 390 px without wrapping them, and the
+     header has no row to spare (iteration 24 red team, AN-03). On a phone it is said in the
+     Methodology summary's coverage line instead, as the ratios' explanatory lines are; and the
+     change chip's qualifier is said in the ledger it opens. */
+  .known-unbenchmarked, .build-delta .bd-qualifier { display: none; }
   .hl-block .eyebrow { letter-spacing: 0.1em; }
   /* The date and the change since the last build share the first full-width row; the peak, with
      its qualifier and date (UX-07: both used to be hidden here), has the second. The peak is a
@@ -361,6 +373,8 @@ html[data-briefing="on"] .map-legend { top: 72px; right: 12px; left: auto; botto
 @media (min-width: 641px) and (max-width: 1499px) {
   .hl-block { flex: 1 1 360px; max-width: 440px; }
   .known-block { flex: 1 1 320px; max-width: 400px; }
+  /* The third figure brings its own width (AN-03), so the two ratios keep theirs. */
+  .known-block:has(.known-unbenchmarked) { flex-basis: 470px; max-width: 550px; }
 }
 /* Below 1500px the header cannot hold the headline, both ratios AND the sector row on one line
    (at 1440 they wrapped to a ~210px header). The sector and recovery row folds behind a toggle. */

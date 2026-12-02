@@ -303,7 +303,9 @@ def test_evidence_family_is_a_deterministic_partition():
     # estimate (impaired) beats everything.
     assert recovery.evidence_family("fully_reconstituted", "grid_reenergised") == "facility_reconstitution"
     assert recovery.evidence_family("partial_restart", "flow_rerouted") == "flow_rerouting"
-    assert recovery.evidence_family("partial_restart", "grid_reenergised") == "service_restoration"
+    # A partial restart is its own family, never a service restoration (iteration 24 red team,
+    # RE-01: this line pinned "service_restoration", which served every partial restart twice).
+    assert recovery.evidence_family("partial_restart", "grid_reenergised") == "partial_operations"
     assert recovery.evidence_family("impaired", "unit_restarted") == "estimate"
 
 
@@ -7399,7 +7401,9 @@ def test_the_review_block_says_how_a_record_was_reviewed():
                                                              "corrected", "sources_opened": 2}})["review"]
     assert new["review_status"] == "dual_reviewed" and new["reviewer_count"] == 2
     assert new["reviewed_at"] == "2026-10-31" and new["disposition"] == "corrected"
-    assert new["process"] == imp.DUAL_PROCESS and new["sources_opened_by_reviewer"] == 2
+    # The reviewer opened 2 pages; the record publishes 1 source, so the served count is capped at 1
+    # (iteration 24 red team, PV-08: a higher count says a further source exists and is not shown).
+    assert new["process"] == imp.DUAL_PROCESS and new["sources_opened_by_reviewer"] == 1
 
 
 @needs_systems

@@ -42,10 +42,19 @@ def imp(iid="imp-2024-03-10-synthetic", sources=None, effect="Power was lost in 
             "sources": sources if sources is not None else [src()]}
 
 
-def run(impacts=(), theatre=(), country=(), states=None, page_dates=None, published=None):
+def rec(iid="synthetic-refinery:2026-06-09", status="substantially_restored", observed="2026-08-21",
+        partial=None, evidence_as_of=None, dates=(None,)):
+    """A theatre recovery record as the audit loads it: one citation per date in `dates`."""
+    return {"incident_id": iid, "recovery_status": status, "observed_date": observed,
+            "partial_operations_resumed_at": partial, "evidence_as_of": evidence_as_of,
+            "sources": [{"url": f"https://news.example/r{i}", "date": d} for i, d in enumerate(dates)]}
+
+
+def run(impacts=(), theatre=(), country=(), states=None, page_dates=None, published=None, recovery=()):
     corpora = {"theatre": [(None, r["incident_id"], r) for r in theatre],
                "country_systems": [("zz", r["event_id"], r) for r in country],
-               "impact_layer": [(None, r["impact_id"], r) for r in impacts]}
+               "impact_layer": [(None, r["impact_id"], r) for r in impacts],
+               "theatre_recovery": [(None, r["incident_id"], r) for r in recovery]}
     ids = {rid for rows in corpora.values() for _, rid, _ in rows} if published is None else published
     return audit.build(ref="2026-11-30", corpora=corpora, published=ids,
                        states={**NO_LINKS, **(states or {})}, page_dates=page_dates or {})
@@ -179,6 +188,41 @@ def test_the_theatres_written_dates_are_read():
     assert audit.cite_iso("2 June 2026") == "2026-06-02" and audit.cite_iso("2026-06") == "2026-06"
 
 
+def test_a_recovery_date_no_recorded_citation_could_state_is_a_target():
+    """Iteration 24 red team, PV-02. Kuibyshev serves a restart on 21 Aug 2026 from two pages dated
+    10 June that report only the halt; recovery.csv was never read, so nothing could notice."""
+    report = run(recovery=[rec()])
+    (t,) = checks(report, check="recovery_date_not_stated")
+    assert t["corpus"] == "theatre_recovery" and t["claim"] == "restoration_date" and t["priority"] == "high"
+    assert "2026-08-21" in t["detail"] and "carry no recorded date" in t["detail"]
+    # A citation dated before the restart cannot be the page that states it.
+    report = run(recovery=[rec(dates=("2026-06-10",))])
+    assert checks(report, check="recovery_citation_dated_before_restart", priority="high")
+    assert checks(report, check="recovery_date_not_stated")
+    # A partial restart's date is shown, never scored: the same doubt weighs less.
+    report = run(recovery=[rec(status="partial_restart", observed=None, partial="2026-07-05")])
+    (t,) = checks(report, check="recovery_date_not_stated")
+    assert t["claim"] == "partial_restart_date" and t["priority"] == "medium"
+
+
+def test_a_recovery_date_a_recorded_source_or_evidence_date_covers_is_not_a_target():
+    for clean in (rec(dates=("2026-08-22",)), rec(evidence_as_of="2026-08-21"),
+                  rec(status="partial_restart", observed="2026-08-21")):   # the restored date is not served
+        assert run(recovery=[clean])["targets"] == [], clean
+
+
+def test_the_real_recovery_records_are_read_and_only_reported():
+    """The audit reads data/curated/recovery.csv, lists its targets as review targets, and the build
+    never reads this tool: it reports, it never refuses."""
+    report = audit.build()
+    rows = audit.recovery_rows([])
+    assert report["coverage"]["theatre_recovery"]["records"] == len(rows) > 0
+    found = {t["record_id"] for t in report["targets"] if t["corpus"] == "theatre_recovery"}
+    assert found <= {rid for _, rid, _ in rows}
+    for path in (ROOT / "pipeline").glob("*.py"):
+        assert "source_claim_audit" not in path.read_text(encoding="utf-8"), path
+
+
 def test_a_country_record_is_checked_with_its_own_rules():
     event = {"event_id": "zz-2024-03-10-synthetic", "date": "2024-03-10", "date_end": None, "effect": "x",
              "sources": [{"url": "https://news.example/a/b-c-d", "publisher": "p", "date": "2025-01-01",
@@ -208,6 +252,8 @@ def test_every_check_is_shown_able_to_fire():
         run(impacts=[imp(effect="About 12,000 customers lost power.")]),
         run(impacts=[imp(sources=[src(opened=False)])]),
         run(impacts=[imp()], states={"impact_layer": {url: "dead"}}),
+        run(recovery=[rec()]),
+        run(recovery=[rec(dates=("2026-06-10",))]),
     ]
     assert set().union(*(fired(r) for r in scenarios)) == set(audit.CHECKS)
 

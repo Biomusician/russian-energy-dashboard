@@ -591,8 +591,12 @@ def to_event(system_id, r, grandfathered=frozenset(), campaigns=None, policy=Non
         # 19). If it was the only one the build refuses the record, which is the right outcome.
         ev["sources"] = [s for s in ev["sources"] if not build_systems.route_problems([{"event_id": "x", "sources": [s]}])]
         ev["review"]["source_count"] = len(ev["sources"])
-        if ev["review"].get("sources_opened_by_reviewer") is not None:
-            ev["review"]["sources_opened_by_reviewer"] = min(ev["review"]["sources_opened_by_reviewer"], len(ev["sources"]))
+    # A reviewer-opened count above the published count says a further source exists and is not
+    # shown. It was capped only on the policy and campaign paths, so 18 ordinary records served
+    # more pages opened than sources (a recovery page counted, iteration 24 red team, PV-08).
+    # Capped on every path; the campaign path below caps again after its own filtering.
+    if ev["review"].get("sources_opened_by_reviewer") is not None:
+        ev["review"]["sources_opened_by_reviewer"] = min(ev["review"]["sources_opened_by_reviewer"], len(ev["sources"]))
     # A date only where the page states one; a researcher's date is never overwritten. Applied
     # before the campaign filter so a citation found to be late is withheld like any other.
     for s in ev["sources"]:
