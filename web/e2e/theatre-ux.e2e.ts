@@ -432,8 +432,11 @@ test.describe("recovery figures say what is known, and whose they are", () => {
     asset_id: string; name: string; region_code: string | null;
     recovery: { scoring_evidence_kind: string; resolved: boolean; recovery_status: string; estimate_days: unknown };
   };
+  // Any released recovery report, whatever drives the scoring (iteration 24 red team, RE-06): a
+  // substantially restored facility scored on the modelled horizon used to be left off.
   const withEvidence = (d: Live) => d.recovery.scoring_evidence_kind !== "modelled" || d.recovery.resolved
-    || d.recovery.recovery_status === "partial_restart" || d.recovery.estimate_days != null;
+    || d.recovery.estimate_days != null
+    || (d.recovery.recovery_status != null && d.recovery.recovery_status !== "impaired" && d.recovery.recovery_status !== "unknown");
 
   test("a selected region's Recovery tab labels the pooled figures as area-wide and lists only that region's facilities", async ({ app, page }) => {
     await app.open();
