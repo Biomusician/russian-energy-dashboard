@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "build_time": "2026-12-02T02:19:20+00:00",
+  "build_time": "2026-12-02T03:52:49+00:00",
   "selection": {
     "rule": "The first five country systems are the five largest total primary energy producers in the world, excluding Russia: Canada, China, India, Saudi Arabia and the United States.",
     "source": "U.S. EIA International Energy Statistics, total primary energy production, 2024",
@@ -73,7 +73,7 @@
     "records": 177,
     "episodes": 151,
     "independently_reviewed": 177,
-    "blind_reviewed": 82,
+    "blind_reviewed": 83,
     "registry_sources": 106,
     "records_with_observed_recovery": 109,
     "records_with_recovery_estimate_only": 14,
