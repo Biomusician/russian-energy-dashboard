@@ -580,6 +580,22 @@
         "accepted": 3,
         "held": 0
       }
+    },
+    {
+      "date": "2026-12-01",
+      "by": "iteration-24 re-sourcing off discovery aids",
+      "kind": "targeted",
+      "window": [
+        "2022-01-01",
+        "2026-12-01"
+      ],
+      "scope": "one published record whose recovery figure was cited only to a content aggregator was re-sourced to the federal regulator's daily releases, and the aggregator retyped as a discovery aid; reviewed again blind by three independent roles and confirmed on its final text; no new search for events was run",
+      "status": "partial",
+      "status_reason": "a re-sourcing of records already published, not a search for new ones",
+      "outcome": {
+        "accepted": 1,
+        "held": 0
+      }
     }
   ]
 }

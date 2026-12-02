@@ -5619,6 +5619,243 @@
         "source_says": "The dam is part of the 1,200 megawatts (MW) Teesta Stage III Hydro Electric Project."
       },
       "reason": "Blind review, role(s) A: Confirmation round, role A: the old quote existed only in the unopened (403) Renewable Energy World URL slug; quote instead the cited Down To Earth sentence verbatim, which states the same 1,200 MW installed size, so value, unit, measure and qualifier still agree."
+    },
+    {
+      "event_id": "us-2026-10-09-hurricane-isaias-gulf-shut-ins",
+      "field": "effect",
+      "set": "Most Gulf oil and gas production shut in: an estimated 71.51% of daily oil and 58.84% of daily gas production on 9 October (federal estimates from operators' daily reports).",
+      "reason": "Blind review, role(s) lane, A: the 9 October regulator shares replace the aggregator's 12 October figure (lane); labelled as estimates, as the release states (A)"
+    },
+    {
+      "event_id": "us-2026-10-09-hurricane-isaias-gulf-shut-ins",
+      "field": "sources",
+      "set": [
+        {
+          "url": "https://nbcmontana.com/news/nation-world/hurricane-isaias-shuts-in-nearly-63-of-gulf-oil-output-raising-pump-price-concerns-category-3-hurricane-strong-wind-speeds-aaa-gas-prices-florida-news",
+          "publisher": "NBC Montana (Sinclair)",
+          "title": null,
+          "date": "2026-10-09",
+          "language": "en",
+          "source_role": "media",
+          "opened": true
+        },
+        {
+          "url": "https://www.indexbox.io/blog/us-gulf-oil-and-gas-output-recovers-after-hurricane-isaias/",
+          "publisher": "IndexBox (citing ICIS)",
+          "title": null,
+          "date": "2026-10-14",
+          "language": "en",
+          "source_role": "aggregator",
+          "opened": true
+        },
+        {
+          "url": "https://www.bsee.gov/newsroom/latest-news/statements-and-releases/press-releases/mma-monitors-gulf-response-isaias3",
+          "publisher": "Marine Minerals Administration (release hosted on bsee.gov)",
+          "title": null,
+          "date": "2026-10-09",
+          "language": "en",
+          "source_role": "regulator",
+          "opened": true
+        },
+        {
+          "url": "https://www.bsee.gov/newsroom/latest-news/statements-and-releases/press-releases/mma-monitors-gulf-response-isaias8",
+          "publisher": "Marine Minerals Administration (release hosted on bsee.gov)",
+          "title": null,
+          "date": "2026-10-14",
+          "language": "en",
+          "source_role": "regulator",
+          "opened": true
+        }
+      ],
+      "reason": "Blind review, role(s) lane: IndexBox industry -> aggregator; the regulator's 9 and 14 October releases added; all four opened by A; accepted by all three roles"
+    },
+    {
+      "event_id": "us-2026-10-09-hurricane-isaias-gulf-shut-ins",
+      "field": "recovery",
+      "set": {
+        "research_status": "EVIDENCE_FOUND",
+        "kind": "partial_restoration",
+        "date": "2026-10-14",
+        "evidence": "On 14 October the Marine Minerals Administration estimated, from operator reports, that 9.92% of current daily Gulf oil production and 11.07% of natural gas production was still shut in, down from 71.51% and 58.84% on 9 October. These are at-one-time daily figures, not event totals. The cited releases do not report full restoration.",
+        "url": "https://www.bsee.gov/newsroom/latest-news/statements-and-releases/press-releases/mma-monitors-gulf-response-isaias8"
+      },
+      "reason": "Blind review, role(s) lane, B: evidence, url and date move to the regulator's 14 October release (lane); process phrase restated for readers (B)"
+    },
+    {
+      "event_id": "ca-2022-05-21-derecho-quebec",
+      "field": "effect",
+      "set": "Hydro-Québec reported over 550,000 customers without power at the storm's peak (554,649 affected at 8 p.m. on 21 May); same-night media reports put the figure at nearly 540,000.",
+      "reason": "Blind review, role(s) A: A: the now-cited Hydro-Québec account (14 June 2022) states 'Over 550,000 customers lost power at the storm's peak' and '554,649 customers affected as at 8 p.m. on May 21'; the 540,000 is MétéoMédia's same-night figure, verbatim in that article per A. A's clause naming three sub-provincial regions is left out (finer than admin-1; B never reviewed it)."
+    },
+    {
+      "event_id": "ca-2022-05-21-derecho-quebec",
+      "field": "capacity_affected",
+      "set": {
+        "value": null,
+        "value_min": 550000,
+        "value_max": null,
+        "qualifier": "at_least",
+        "measure": "affected",
+        "unit": "customers",
+        "source_says": "Over 550,000 customers lost power at the storm's peak."
+      },
+      "reason": "Blind review, role(s) A: A: served figure moves to the operator's own stated peak, quoted verbatim from Hydro-Québec's cited post-event account (A opened it and records the sentence); 'over' is a lower bound, so value_min with at_least."
+    },
+    {
+      "event_id": "ca-2022-05-21-derecho-quebec",
+      "field": "hazard_name",
+      "set": "Ontario-Quebec derecho (2022)",
+      "reason": "Blind review, role(s) C: C: the opened source's own name ('Ontario-Quebec derecho', Northern Tornadoes Project) in the project's 'Name (year)' form; replaces both the encyclopedia title and the lane's '21 May 2022 Ontario-Quebec derecho'."
+    },
+    {
+      "event_id": "ca-2022-05-21-derecho-quebec",
+      "field": "recovery",
+      "set": {
+        "research_status": "EVIDENCE_FOUND",
+        "kind": "partial_restoration",
+        "date": "2022-05-27",
+        "evidence": "Partial only: Hydro-Québec's own post-event account (14 June 2022) says 85% of affected customers were reconnected within 72 hours of the event's peak and 95% within 125 hours, or midnight on 27 May. It does not state a date on which all customers were restored; completion is not established.",
+        "url": "https://news.hydroquebec.com/news/press-releases/all-quebec/a-look-at-the-outages-caused-by-the-may-21-derecho.html"
+      },
+      "reason": "Blind review, role(s) lane: Lane re-sourcing: evidence, url and 27 May date (95% milestone) move from the encyclopedia to Hydro-Québec's account; kind unchanged; accepted unchanged by A (text matches the operator exactly), B and C."
+    },
+    {
+      "event_id": "ca-2022-05-21-derecho-quebec",
+      "field": "sources",
+      "set": [
+        {
+          "url": "https://www.meteomedia.com/ca/nouvelles/article/arbres-deracines-toitures-abimees-et-140-000-pannes",
+          "publisher": "MétéoMédia",
+          "title": "Rafale à 120+ km/h, 320 000+ pannes : les orages ont violemment frappé le Québec",
+          "date": "2022-05-21",
+          "language": "fr",
+          "source_role": "media",
+          "opened": null
+        },
+        {
+          "url": "https://www.narcity.com/fr/orages-violents-plus-de-235-000-personnes-sans-electricite-hydro-quebec",
+          "publisher": "Narcity",
+          "title": "Orages violents au Québec : Plus de 235 000 personnes sans électricité",
+          "date": "2022-05-21",
+          "language": "fr",
+          "source_role": "media",
+          "opened": null
+        },
+        {
+          "url": "https://news.hydroquebec.com/news/press-releases/all-quebec/a-look-at-the-outages-caused-by-the-may-21-derecho.html",
+          "publisher": "Hydro-Québec",
+          "date": "2022-06-14",
+          "language": "en",
+          "source_role": "operator",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://www.canada.ca/en/environment-climate-change/services/top-ten-weather-stories/2022.html",
+          "publisher": "Environment and Climate Change Canada",
+          "date": "2022-12-21",
+          "language": "en",
+          "source_role": "government",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        }
+      ],
+      "reason": "Blind review, role(s) lane: Lane re-sourcing: encyclopedia citation removed; Hydro-Québec's 14 June 2022 account and ECCC's 2022 top-ten weather stories added (both opened by A); accepted unchanged by A, B and C. MétéoMédia keeps its queue address, which the import canonicalises to the published one."
+    },
+    {
+      "event_id": "ca-2022-05-21-derecho-ontario",
+      "field": "hazard_name",
+      "set": "Ontario-Quebec derecho (2022)",
+      "reason": "Blind review, role(s) C: C: same string as the Quebec record and the episode hazard (one hazard name per episode), the Northern Tornadoes Project's name in 'Name (year)' form."
+    },
+    {
+      "event_id": "ca-2022-05-21-derecho-ontario",
+      "field": "recovery",
+      "set": {
+        "research_status": "EVIDENCE_FOUND",
+        "kind": "partial_restoration",
+        "date": null,
+        "evidence": "Partial only: on 30 May 2022 more than 15,000 eastern Ontario properties were still without power, after nearly 760,000 Hydro One and 172,000 Hydro Ottawa customers had been restored; no completion date given.",
+        "url": "https://globalnews.ca/news/8879756/thousands-still-without-power-eastern-ontario-may-30"
+      },
+      "reason": "Blind review, role(s) A: A: Global News says '172,000 Hydro Ottawa customers' and 'Over 15,000 properties in eastern Ontario are still without power'; only recovery.evidence changes."
+    },
+    {
+      "event_id": "ca-2022-05-21-derecho-ontario",
+      "field": "sources",
+      "set": [
+        {
+          "url": "https://www.ieso.ca/-/media/Files/IESO/Document-Library/public-info-session/2022/20220627-mkt-ops-awareness-presentation.pdf",
+          "publisher": "IESO",
+          "title": "Market Operations Awareness session (27 June 2022)",
+          "date": "2022-06-27",
+          "language": "en",
+          "source_role": "operator",
+          "opened": null
+        },
+        {
+          "url": "https://globalnews.ca/news/8879756/thousands-still-without-power-eastern-ontario-may-30",
+          "publisher": "Global News",
+          "title": "Thousands still without power in eastern Ontario",
+          "date": "2022-05-30",
+          "language": "en",
+          "source_role": "media",
+          "opened": null
+        },
+        {
+          "url": "https://www.canada.ca/en/environment-climate-change/services/top-ten-weather-stories/2022.html",
+          "publisher": "Environment and Climate Change Canada",
+          "date": "2022-12-21",
+          "language": "en",
+          "source_role": "government",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        }
+      ],
+      "reason": "Blind review, role(s) A, C: C: encyclopedia citation removed and ECCC added as on the Quebec record (A opened it in this packet); A and C: IESO 'official' retyped, resolved to 'operator' because every grid operator in the Canada system (AESO in both Alberta records, Hydro-Québec, Hydro One, BC Hydro, Nova Scotia Power) is typed 'operator' and no published record anywhere uses 'system_operator'; both values are direct and both fix the government-news family A objected to."
+    },
+    {
+      "event_id": "ca-2022-12-23-holiday-storm-quebec",
+      "field": "sources",
+      "set": [
+        {
+          "url": "https://amp.cbc.ca/lite/story/1.6696318",
+          "publisher": "CBC News",
+          "title": "Power outages grip Quebec after snow, freezing rain and high winds hit province",
+          "date": "2022-12-23",
+          "language": "en",
+          "source_role": "media",
+          "opened": null
+        },
+        {
+          "url": "https://globalnews.ca/news/9381376/11-hydro-quebec-customers-who-lost-power-in-winter-storm-yet-to-be-reconnected",
+          "publisher": "Global News / Canadian Press",
+          "title": "11 Hydro-Québec customers who lost power in winter storm yet to be reconnected",
+          "date": "2023-01-01",
+          "language": "en",
+          "source_role": "media",
+          "opened": null
+        },
+        {
+          "url": "https://news.hydroquebec.com/news/press-releases/all-quebec/update-on-the-power-outages-that-affected-quebec-during-the-2022-holiday-season.html",
+          "publisher": "Hydro-Québec",
+          "title": "Update on the power outages that affected Quebec during the 2022 holiday season",
+          "date": "2023-01-19",
+          "language": "en",
+          "source_role": "operator",
+          "opened": true
+        }
+      ],
+      "reason": "Blind review, role(s) lane: Lane: sources[2] moves from the newsroom-shell address to the readable copy of the same release (same title, 19 January 2023), which A opened; accepted unchanged by A, B and C. No figure depends on it."
+    },
+    {
+      "event_id": "ca-2022-05-21-derecho-ontario",
+      "field": "summary",
+      "set": "A derecho crossed southern and eastern Ontario on 21 May 2022, downing power lines and damaging transmission towers and distribution equipment across the Hydro One and local-utility networks.",
+      "reason": "Blind review, role(s) A: Confirmation round, role A: 'bringing down poles' rested only on the encyclopedia this pass removed. Still cited: ECCC ('downed power lines'), IESO (transmission circuits lost, tower damage, distribution damage)."
     }
   ]
 }

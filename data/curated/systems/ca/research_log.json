@@ -518,6 +518,22 @@
         "accepted": 1,
         "held": 0
       }
+    },
+    {
+      "date": "2026-12-01",
+      "by": "iteration-24 re-sourcing off discovery aids",
+      "kind": "targeted",
+      "window": [
+        "2022-01-01",
+        "2026-12-01"
+      ],
+      "scope": "three published records that leaned on an encyclopedia or a page shell were re-sourced: the Quebec derecho's recovery and peak to the operator's post-event account, the derecho's hazard name (both records and their episode) to the national weather service, and an operator release to its readable address; reviewed again blind by three independent roles and confirmed on their final text, one after a correction round; no new search for events was run",
+      "status": "partial",
+      "status_reason": "a re-sourcing of records already published, not a search for new ones",
+      "outcome": {
+        "accepted": 3,
+        "held": 0
+      }
     }
   ]
 }

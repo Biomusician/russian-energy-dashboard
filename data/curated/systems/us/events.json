@@ -2051,7 +2051,7 @@
       "asset_class": "upstream_production",
       "cause": "natural_hazard",
       "summary": "Ahead of Hurricane Isaias, offshore operators shut in most US Gulf oil and gas production. Federal figures reported on 9 October showed most Gulf oil output shut in.",
-      "effect": "Most Gulf oil and gas production shut in; less than 30% of oil and 25% of gas output was still shut in on 12 October.",
+      "effect": "Most Gulf oil and gas production shut in: an estimated 71.51% of daily oil and 58.84% of daily gas production on 9 October (federal estimates from operators' daily reports).",
       "inclusion_basis": "reported_effect",
       "criterion_met": 7,
       "threshold_basis": "Production shut in at a reported, material volume.",
@@ -2070,29 +2070,50 @@
           "publisher": "IndexBox (citing ICIS)",
           "date": "2026-10-14",
           "language": "en",
-          "source_role": "industry",
+          "source_role": "aggregator",
+          "opened": true
+        },
+        {
+          "url": "https://www.bsee.gov/newsroom/latest-news/statements-and-releases/press-releases/mma-monitors-gulf-response-isaias3",
+          "publisher": "Marine Minerals Administration (release hosted on bsee.gov)",
+          "date": "2026-10-09",
+          "language": "en",
+          "source_role": "regulator",
+          "opened": true
+        },
+        {
+          "url": "https://www.bsee.gov/newsroom/latest-news/statements-and-releases/press-releases/mma-monitors-gulf-response-isaias8",
+          "publisher": "Marine Minerals Administration (release hosted on bsee.gov)",
+          "date": "2026-10-14",
+          "language": "en",
+          "source_role": "regulator",
           "opened": true
         }
       ],
       "recovery": {
         "research_status": "EVIDENCE_FOUND",
         "kind": "partial_restoration",
-        "date": "2026-10-12",
-        "evidence": "Less than 30% of Gulf oil output and 25% of gas output remained shut in on 12 October, according to federal data reported by ICIS. Completion was not researched.",
-        "url": "https://www.indexbox.io/blog/us-gulf-oil-and-gas-output-recovers-after-hurricane-isaias/"
+        "date": "2026-10-14",
+        "evidence": "On 14 October the Marine Minerals Administration estimated, from operator reports, that 9.92% of current daily Gulf oil production and 11.07% of natural gas production was still shut in, down from 71.51% and 58.84% on 9 October. These are at-one-time daily figures, not event totals. The cited releases do not report full restoration.",
+        "url": "https://www.bsee.gov/newsroom/latest-news/statements-and-releases/press-releases/mma-monitors-gulf-response-isaias8"
       },
       "review": {
-        "reviewed_at": "2026-10-31",
+        "reviewed_at": "2026-12-01",
         "threshold_version": "2026-10-30.1",
-        "review_status": "dual_reviewed",
+        "review_status": "blind_reviewed",
         "primary_review_complete": true,
         "independent_review_complete": true,
-        "reviewer_count": 2,
+        "reviewer_count": 4,
         "disposition": "corrected",
-        "source_count": 2,
-        "sources_opened_by_reviewer": 2,
-        "process": "Found by a research lane; then a second, independent reviewer opened the sources and checked identity, date, region, class, threshold, provenance, wording and episode before publication.",
-        "source_access": "at least one source read"
+        "source_count": 4,
+        "sources_opened_by_reviewer": 4,
+        "process": "Found by a research lane; then reviewed blind by three independent reviewers, none of whom saw the researcher's rationale or each other: one opened the sources and checked identity, date, region, threshold and every figure; one checked the text for placement finer than first-level region, inventories, dependency and status wording; one checked class, cause, hazard name, episode and duplicates. Published only because all three accepted it; their corrections were reconciled into this text.",
+        "source_access": "at least one source read",
+        "roles": {
+          "evidence": "accept_with_correction",
+          "safety": "accept_with_correction",
+          "taxonomy": "accept"
+        }
       },
       "hazard_name": "Hurricane Isaias (2026)"
     },

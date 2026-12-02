@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "build_time": "2026-12-01T23:49:20+00:00",
+  "build_time": "2026-12-02T00:33:44+00:00",
   "files": [
     {
       "name": "assets.json",
@@ -9,7 +9,7 @@
     },
     {
       "name": "build_changes.json",
-      "bytes": 7397,
+      "bytes": 7396,
       "optional": false
     },
     {

@@ -219,6 +219,86 @@ this iteration, and both leave the published set at the next release unless deci
     3. re-source a stated capacity.
   - **Lead recommendation:** 2.
 
+### OQ-24-18 — open questions from the UX wave (24-19)
+
+Each item below is already implemented as described. The owner can reverse any of them; none
+changes a score, a record or an inclusion.
+
+1. **The impact layer's attempt label.** Readers now see "INCIDENT — NO REPORTED DISRUPTION OF THE
+   SERVICE ITSELF" instead of "ATTEMPT — NO REPORTED SERVICE DISRUPTION". The definition says that
+   billing, customer or business systems may have been affected and data taken, so the label no
+   longer suggests the attack failed. Only the wording changed: `methodology/impact_taxonomy.json`,
+   with `record_kind` unchanged. Lead recommendation: keep.
+2. **Iraq and Iran `precision_policy.reason`.** These two curated strings now say
+   "kinetic-attack or physical-sabotage record" and name a cyber incident as outside the rule. The
+   lead counts this as wording: no policy key, record or placement changed. Lead recommendation:
+   keep.
+3. **Recovery on impact records.** The layer has no restoration research step. A disruption with no
+   sourced end now reads "No end date in the cited sources" and points to Reported effect. If the
+   owner wants restoration researched for impact records, that needs a new curated field.
+4. **"Searched and not found" versus "not searched" on partial restorations.** No country record
+   stores this distinction. The card now says the record does not distinguish the two unless its
+   note does. A per-record answer needs a curated field (for example
+   `completion_search: searched | not_searched`) and a pass over the 83 partial records.
+5. **Theatre bar layout.**
+   - At 1280–1535 px the view switch shows its short labels (Analyze / Focus / Brief), as phones
+     already do.
+   - Below 1700 px the "Monitored system" caption is hidden, so Copy view link fits on one row.
+   - The alternative is a second bar row, which costs 31 px of map.
+   - 1280–1420 px already took two rows before this iteration.
+   - Lead recommendation: keep.
+6. **The change-mode map colours.** The map uses blue/red diverging colours (blue where the index
+   fell, red where it rose). UX-09 made every signed number neutral. This map encodes direction,
+   not a value, but it carries the same warm-for-rise connotation. A neutral two-hue scale is
+   possible.
+7. **The phone home map's zoom row.** The world is now framed below the zoom row. Canada's Arctic
+   islands north of about 77°N still reach under it, and clearing them means moving the controls
+   off the map on phones, which costs first-screen height. The country, regional and Gulf maps
+   still draw the zoom row over their own top-left corner (for example Yukon); turning on
+   `clearTools` there changes their goldens.
+8. **Country names.** The world layer now uses Natural Earth's long names, and the impact layer
+   reads them (Bosnia and Herzegovina, Dominican Republic, Democratic Republic of the Congo). For
+   the Falklands this is "Falkland Islands / Malvinas", Natural Earth's own long name and the one
+   the national-context table already showed. Confirm.
+9. **Filters on a country's impact tab** are kept in the page, not the address. Help and the tab
+   say so. Putting them in the address would need keys distinct from the country page's own
+   `f.*` keys.
+
+### OQ-24-19 — from the second source-role pass (role2, 24-20)
+
+1. **Areas inside a province on natural-hazard records.** A reviewer's correction to the Quebec
+   derecho record named three regions inside Quebec. The reconciler left them out because the
+   country systems place records at first-level region at most. Canada's published text already
+   says "eastern Ontario" in one recovery note. Should natural-hazard records ever name areas finer
+   than a province? Lead recommendation: no; keep admin-1 as the ceiling for every cause. The
+   "eastern Ontario" wording is a candidate for the next correction pass.
+2. **Independent system operators.** IESO, and AESO from 24-14, are typed `operator` (family
+   "Company or operator"). `system_operator` exists in the vocabulary, but no published record uses
+   it. Should independent system operators be shown as "System operator"? If so, retype IESO and
+   both AESO citations together.
+
+### OQ-24-20 — absence-audit items that never reached a packet (AB-08, AB-09)
+
+Found by the wave-1b absence audit and flagged as needing an owner decision. The 24-16 merge
+covered AB-01..07 and 10-12 only. The pre-release methodology red team found that these two had
+not been carried into any committed document.
+
+- **AB-08: energy context zeros.**
+  - Six territories (French Guiana, Guadeloupe, Martinique, the Northern Mariana Islands, Réunion
+    and Tuvalu) are served with total production 0 and total consumption 0. On the world map,
+    Tuvalu and the Northern Marianas are coloured as a reported zero.
+  - The build script itself treats production 0 with consumption 0 as no basis.
+  - Options:
+    1. serve null with "no basis in the source year" whenever both totals are 0;
+    2. keep the source's zeros as reported.
+  - Lead recommendation: 1. A territory that consumes no energy is not a plausible observation; it
+    is the source's absence, and the project keeps "unknown" apart from a measured zero.
+- **AB-09: country-level placement and empty governorates.** In Iraq, Iran, Kuwait, Oman and Qatar,
+  attack and sabotage records are kept for the country as a whole. An empty governorate's panel
+  said "none were found" without saying so. The fix wave (24-21) adds that sentence to the panel,
+  reading it from the system's placement policy. The open decision is whether such systems should
+  also draw their governorates in a distinct "attacks not placed here" style on the map.
+
 ## C. Standing owner-only items (unchanged this iteration; triage priority)
 
 High:

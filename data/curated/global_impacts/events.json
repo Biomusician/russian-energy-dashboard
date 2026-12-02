@@ -9039,7 +9039,7 @@
       "contributing_factors": [],
       "cyber_mechanism": "unknown_cyber_mechanism",
       "summary": "A cyber incident that began on 21 September 2023 disrupted the IT systems of every department of the Government of Bermuda, interrupting government internet, email and telephone services and the public services that depend on them.",
-      "effect": "Government internet, email and telephone services were interrupted across all departments; government cashiers accepted only cash and cheques, payroll and vendor payments were delayed, immigration and Transport Control Department services were disrupted, and a scheduled House of Assembly sitting was called off. Police emergency and non-emergency telephone numbers operated as usual.",
+      "effect": "Government internet, email and telephone services were interrupted, with all departments affected; government cashiers accepted only cash and cheques, and payroll and vendor payment delays were expected. Police emergency and non-emergency telephone numbers operated as usual.",
       "effect_specificity": "described",
       "inclusion_basis": 4,
       "civilian_service_impact": [
@@ -12466,6 +12466,7 @@
       "publication_policy": "country_abstracted",
       "research_pass": "i22-eurasia",
       "first_published": "2026-11-20",
+      "last_revised": "2026-11-21",
       "review": {
         "reviewed_at": "2026-11-19",
         "review_status": "blind_reviewed",
@@ -12478,8 +12479,7 @@
         "disposition": "corrected",
         "lead_normalisation": true,
         "lead_normalisation_at": "2026-11-21"
-      },
-      "last_revised": "2026-11-21"
+      }
     },
     {
       "impact_id": "imp-2024-05-24-arg-fuel_supply-cold-wave-gas-cuts-industry-cng",
@@ -24270,6 +24270,7 @@
       "publication_policy": "country_abstracted",
       "research_pass": "i22-eurasia",
       "first_published": "2026-11-20",
+      "last_revised": "2026-11-21",
       "review": {
         "reviewed_at": "2026-11-19",
         "review_status": "blind_reviewed",
@@ -24282,8 +24283,7 @@
         "disposition": "corrected",
         "lead_normalisation": true,
         "lead_normalisation_at": "2026-11-19"
-      },
-      "last_revised": "2026-11-21"
+      }
     },
     {
       "impact_id": "imp-2026-01-14-usa-telecom-wireless-outage",

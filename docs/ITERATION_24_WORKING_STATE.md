@@ -92,6 +92,36 @@ UX baseline: pending (wave 1b).
 - `24-16` (`710e2d7`): absence semantics merged (AB-01..07, 10-12): "not measured", never a bare 0; index byte-identical.
 - `24-17` (merge + `5438d5f`): coverage pages and research-log corrections (dated notes, one evidence standard for six Gulf lanes; pages tested against the logs).
 - `24-08` (`e236103`): What's New said "regional context revised" on every daily refresh since 2026-11-23 (it compared the growing `age_days`); it never saw attempts at all (so 24-07's withdrawal was silent until fixed); a month-shaped impact end date ended at its start month in three readers.
+- `24-18` (`09c3a4c`): mutation campaign grows by 23 I24 mutants, one per iteration-24 guard; all
+  caught, each by the test that names the guarded behaviour (campaign now 1,053 mutants). Three
+  guards that no test exercised gained tests first. An independent check found I24-19 unfaithful
+  (it scored the excluded sector instead of restoring the old zero row); it was rewritten.
+- `24-19` (`784c3ef` and its two parent merges): UX wave from the production red team. There were
+  three areas, each implemented in a worktree, reviewed blind and given a fix round.
+  - **Area A**
+    - UX-01: a Wikipedia page re-read with unchanged tables is time decay in both What's New and
+      the ledger. The fingerprint now hashes what the build parsed, with a `basis` marker, so the
+      first build after the change says "fingerprints cannot be compared" once.
+    - UX-02: attempt relabel (wording only).
+    - UX-03: "kinetic-attack or physical-sabotage" in every abstraction disclosure.
+    - UX-04: "publishers (independence not reviewed)", not "originating statements".
+    - UX-05: recovery wording claims only what the record holds.
+    - UX-13: evidence-confidence caps are stated.
+  - **Area B**
+    - UX-06 (theatre): Copy view link, and a copy link inside the open "Why this number?" panel.
+    - UX-07: the phone peak keeps its qualifier.
+    - UX-09: index changes are drawn neutral everywhere.
+    - UX-10: the recovery assumption is named as a half-life, served as
+      `declared_refinery_half_life_days` 45.2.
+  - **Area C**
+    - UX-06: impact-record links.
+    - UX-08, 11, 12, 15: country-page summaries and pointers.
+    - UX-14: Compare shows no sourcing figures.
+    - UX-16: full country names; the phone home map is framed below the zoom row.
+    - Gulf CLS: the overview is revealed at once.
+  - **Merge:** conflicts were resolved by combining both sides (D52-09 year-shaped end kept;
+    Compare takes area C's rule in area A's vocabulary).
+  - **Rebuild:** ESDI is 4.91, unchanged. Owner questions are in OQ-24-18.
 - Studies (local reports in `data/candidates/i24/`, owner packets to follow): recovery horizon (no class has enough completed cases to estimate a horizon; M1's 150-vs-47 compares a single-facility reading with a fleet-survival reading); refinery basis (a uniform basis covers 10 of 34 refineries only; Afipsky conversion artifact and TANECO stale vintage are scored inputs → owner); coverage matrix (87 lanes, ranked 78-item queue, 14 doc/log inconsistencies).
 
 - Run 1 (branch `run/01-durable-checks`): `scripts/gate.py`, `verify_production.py`, `safety_scan.py`, CLAUDE.md Commands; full gate PASS 2026-11-30 (pytest 2,133 passed / 2 skipped; tsc; vitest 726; build; Playwright 564/564).
@@ -128,7 +158,13 @@ From the source-role review (SR-08/09), reviewer notes not applied in that pass:
 - `ca-2022-12-23-holiday-storm-quebec`: the Hydro-Québec release returns only a newsroom shell
   (re-check; no figure depends on it).
 
-- Japan port-ransomware impact record: three citations relay one association notice (provenance correction, through impact review).
+- Japan port-ransomware impact record: done in `24-12` (its three citations share one origin, the
+  association's notices).
+- AB-14 (absence audit): latent null-to-zero coercions on the regional series and the intensity
+  ranking (`?? 0` in tabs.tsx, MapPanel.tsx, ComparisonTray.tsx, Comparison.tsx, briefing.ts,
+  App.tsx). Harmless on today's data (no null regional step; the only null composite is never
+  ranked), but they are the pattern iteration 14 removed from the ribbon. Fix in the next code
+  pass.
 - Iranian water impact record: owner question OQ-24-1 first (should one shared official quote merge two otherwise independent reporting chains under publisher joining?).
 
 ## Lead calls the owner may reverse
@@ -141,6 +177,12 @@ From the source-role review (SR-08/09), reviewer notes not applied in that pass:
   treats this as a stricter figure correction inside the existing clause, not the clause re-base
   D-35 asks about. Milton was not touched. If the owner reads D-35 as covering any change to these
   records, the three revert to held with one queue edit each.
+- **Full-reconstitution count (24-21, M-01).** The theatre's "Full reconstitutions observed"
+  served 10. It counted 8 substantially restored episodes as full, while the curated data has 2
+  full reconstitutions. The count now holds only fully reconstituted episodes, and substantially
+  restored episodes are served as their own count. This is a display correction, not a scoring
+  change: the index is byte-identical. The owner may prefer one merged figure, labelled
+  "substantial or full restoration reported".
 - **XL-01 window (24-07).** Three days, thirty for a cyber pair, chosen by the lead; the rule says
   "no override", so a wider net (more refusals the lead must answer) was preferred to a narrower one.
 
@@ -167,8 +209,22 @@ A record held at the confirmation round leaves its episode (`apply_reviews --con
 
 ## Next exact action
 
-Absence-semantics workflow (worktree; AB-01..07, 10-12) → review its branch, merge, rebuild, gate.
-Then the UX wave from the red team (What's New contradiction, attempt label, abstraction disclosure,
-origin count vs Why?, recovery not-found vs not-researched, share links, mobile peak qualifier, Iran
-IR6 summary, Gulf CLS), country source-role retypes (SR-08/09 through review), doc/log
-inconsistencies from the coverage matrix, perf after-measurement, red teams, release.
+1. Full gate on the merged UX wave (`24-19`), then check it in the browser.
+2. Perf after-measurement (`data/candidates/i24/ux_baseline/measure.mjs`): run against production
+   after the release deploys. The baseline was measured on production, and a local preview's
+   timings are not comparable with it.
+3. Retype the country source roles through review (the four items under "Data changes awaiting
+   review").
+4. Red teams: data, UX, safety, methodology.
+5. Release:
+   1. merge `origin/main`;
+   2. rebuild;
+   3. next-day simulation;
+   4. full gate plus the full mutation campaign;
+   5. push;
+   6. `verify_production --live` and `safety_scan`;
+   7. production red team.
+6. `docs/ITERATION_24_REVIEW.md` and HANDOFF.
+7. Owner request, 2026-12-01: when the work is done, update the ChatGPT handover (successor to
+   `docs/CHATGPT_HANDOFF_22.md`, and `docs/CHATGPT_ITERATION_PROMPT.md`) for three kinds of next
+   run: another improvement run, feature development, and UI improvement.

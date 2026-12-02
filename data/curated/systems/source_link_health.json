@@ -3,10 +3,10 @@
  "note": "One automated visit to each cited page. Blocked means the site refused an automated visitor, not that the page is gone. Redirects to a home page or listing count as gone; redirects to a bot check count as blocked.",
  "by_system": {
   "ca": {
-   "reachable": 52,
+   "reachable": 51,
    "redirected": 0,
    "blocked": 3,
-   "dead": 2,
+   "dead": 1,
    "error": 0
   },
   "cn": {
@@ -241,7 +241,6 @@
   "https://en.wikipedia.org/wiki/Hurricane_Beryl": "reachable",
   "https://en.wikipedia.org/wiki/January_13%E2%80%9316,_2024_North_American_winter_storm": "reachable",
   "https://en.wikipedia.org/wiki/Keystone_Pipeline": "reachable",
-  "https://en.wikipedia.org/wiki/May_2022_Canadian_derecho": "reachable",
   "https://energy.gov/sites/default/files/2024-10/TLP%20CLEAR_Milton_ESF%2012-Sit%20Rep_101024.pdf": "error",
   "https://english.aawsat.com/world/4457506-typhoon-doksuri-hits-china-destroys-power-lines": "reachable",
   "https://foxbusiness.com/lifestyle/nicole-leaves-florida-customers-without-power": "reachable",
@@ -280,7 +279,6 @@
   "https://naturalgasworld.com/tamarack-valley-shuts-alberta-production-after-gas-plant-fire-110688": "reachable",
   "https://nbcmontana.com/news/nation-world/hurricane-isaias-shuts-in-nearly-63-of-gulf-oil-output-raising-pump-price-concerns-category-3-hurricane-strong-wind-speeds-aaa-gas-prices-florida-news": "reachable",
   "https://news.cgtn.com/news/2022-08-18/China-rations-power-amid-record-high-heat-wave-1cBeTnLWmYw/share_amp.html": "reachable",
-  "https://news.hydroquebec.com/en/press-releases/1914/update-on-the-power-outages-that-affected-quebec-during-the-2022-holiday-season/": "dead",
   "https://news4jax.com/weather/2024/08/05/gov-desantis-4-florida-deaths-attributed-to-debby-250000-without-power": "reachable",
   "https://newswire.ca/news-releases/work-stoppage-by-ilwu-local-502-881746579.html": "blocked",
   "https://nouvelles.hydroquebec.com/nouvelles/communiques/tout-quebec/hydro-quebec-point-pannes-electricite-causees-neige-lourde.html": "reachable",

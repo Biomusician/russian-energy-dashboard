@@ -14,7 +14,7 @@
       "operator": "Hydro One (plus local distribution companies)",
       "asset_class": "system_wide",
       "cause": "natural_hazard",
-      "summary": "A derecho crossed southern and eastern Ontario on 21 May 2022, bringing down poles and lines across the Hydro One and local-utility networks.",
+      "summary": "A derecho crossed southern and eastern Ontario on 21 May 2022, downing power lines and damaging transmission towers and distribution equipment across the Hydro One and local-utility networks.",
       "effect": "About 586,000 customer outages in Ontario (IESO storm summary, not stated as a simultaneous peak); more than 15,000 properties in eastern Ontario were still without power on 30 May.",
       "inclusion_basis": "reported_effect",
       "criterion_met": 5,
@@ -34,15 +34,7 @@
           "publisher": "IESO",
           "date": "2022-06-27",
           "language": "en",
-          "source_role": "official",
-          "opened": null
-        },
-        {
-          "url": "https://en.wikipedia.org/wiki/May_2022_Canadian_derecho",
-          "publisher": "Wikipedia",
-          "date": "2022-05-22",
-          "language": "en",
-          "source_role": "aggregator",
+          "source_role": "operator",
           "opened": null
         },
         {
@@ -52,13 +44,21 @@
           "language": "en",
           "source_role": "media",
           "opened": null
+        },
+        {
+          "url": "https://www.canada.ca/en/environment-climate-change/services/top-ten-weather-stories/2022.html",
+          "publisher": "Environment and Climate Change Canada",
+          "date": "2022-12-21",
+          "language": "en",
+          "source_role": "government",
+          "opened": true
         }
       ],
       "recovery": {
         "research_status": "EVIDENCE_FOUND",
         "kind": "partial_restoration",
         "date": null,
-        "evidence": "Partial only: on 30 May 2022 more than 15,000 Ontario properties were still without power, after nearly 760,000 Hydro One and 172,000 local-utility customers had been restored; no completion date given.",
+        "evidence": "Partial only: on 30 May 2022 more than 15,000 eastern Ontario properties were still without power, after nearly 760,000 Hydro One and 172,000 Hydro Ottawa customers had been restored; no completion date given.",
         "url": "https://globalnews.ca/news/8879756/thousands-still-without-power-eastern-ontario-may-30"
       },
       "review": {
@@ -70,16 +70,16 @@
         "reviewer_count": 4,
         "disposition": "corrected",
         "source_count": 3,
-        "sources_opened_by_reviewer": 3,
+        "sources_opened_by_reviewer": 4,
         "process": "Found by a research lane; then reviewed blind by three independent reviewers, none of whom saw the researcher's rationale or each other: one opened the sources and checked identity, date, region, threshold and every figure; one checked the text for placement finer than first-level region, inventories, dependency and status wording; one checked class, cause, hazard name, episode and duplicates. Published only because all three accepted it; their corrections were reconciled into this text.",
-        "source_access": "not recorded by the research lane",
+        "source_access": "at least one source read",
         "roles": {
-          "evidence": "accept_with_correction",
+          "evidence": "accept",
           "safety": "accept",
           "taxonomy": "accept"
         }
       },
-      "hazard_name": "May 2022 Canadian derecho"
+      "hazard_name": "Ontario-Quebec derecho (2022)"
     },
     {
       "event_id": "ca-2022-05-21-derecho-quebec",
@@ -95,18 +95,18 @@
       "asset_class": "system_wide",
       "cause": "natural_hazard",
       "summary": "The same 21 May 2022 derecho caused widespread outages in western and southern Quebec.",
-      "effect": "Hydro-Québec reported nearly 540,000 customers without power at the height of the storms (550,000 in other reports).",
+      "effect": "Hydro-Québec reported over 550,000 customers without power at the storm's peak (554,649 affected at 8 p.m. on 21 May); same-night media reports put the figure at nearly 540,000.",
       "inclusion_basis": "reported_effect",
       "criterion_met": 5,
       "threshold_basis": "Loss of supply to >=100,000 customers.",
       "capacity_affected": {
-        "value": 540000,
-        "value_min": null,
+        "value": null,
+        "value_min": 550000,
         "value_max": null,
-        "qualifier": "about",
+        "qualifier": "at_least",
         "measure": "affected",
         "unit": "customers",
-        "source_says": "près de 540 000 clients ont été privés d'électricité, selon Hydro-Québec"
+        "source_says": "Over 550,000 customers lost power at the storm's peak."
       },
       "sources": [
         {
@@ -126,20 +126,28 @@
           "opened": null
         },
         {
-          "url": "https://en.wikipedia.org/wiki/May_2022_Canadian_derecho",
-          "publisher": "Wikipedia",
-          "date": "2022-05-22",
+          "url": "https://news.hydroquebec.com/news/press-releases/all-quebec/a-look-at-the-outages-caused-by-the-may-21-derecho.html",
+          "publisher": "Hydro-Québec",
+          "date": "2022-06-14",
           "language": "en",
-          "source_role": "aggregator",
-          "opened": null
+          "source_role": "operator",
+          "opened": true
+        },
+        {
+          "url": "https://www.canada.ca/en/environment-climate-change/services/top-ten-weather-stories/2022.html",
+          "publisher": "Environment and Climate Change Canada",
+          "date": "2022-12-21",
+          "language": "en",
+          "source_role": "government",
+          "opened": true
         }
       ],
       "recovery": {
         "research_status": "EVIDENCE_FOUND",
         "kind": "partial_restoration",
-        "date": null,
-        "evidence": "Partial only: forty percent of Hydro-Québec outages continued two days after the storm, and five percent of customers were without power for more than a week; no completion date found.",
-        "url": "https://en.wikipedia.org/wiki/May_2022_Canadian_derecho"
+        "date": "2022-05-27",
+        "evidence": "Partial only: Hydro-Québec's own post-event account (14 June 2022) says 85% of affected customers were reconnected within 72 hours of the event's peak and 95% within 125 hours, or midnight on 27 May. It does not state a date on which all customers were restored; completion is not established.",
+        "url": "https://news.hydroquebec.com/news/press-releases/all-quebec/a-look-at-the-outages-caused-by-the-may-21-derecho.html"
       },
       "review": {
         "reviewed_at": "2026-12-01",
@@ -149,17 +157,17 @@
         "independent_review_complete": true,
         "reviewer_count": 4,
         "disposition": "corrected",
-        "source_count": 3,
-        "sources_opened_by_reviewer": 3,
+        "source_count": 4,
+        "sources_opened_by_reviewer": 5,
         "process": "Found by a research lane; then reviewed blind by three independent reviewers, none of whom saw the researcher's rationale or each other: one opened the sources and checked identity, date, region, threshold and every figure; one checked the text for placement finer than first-level region, inventories, dependency and status wording; one checked class, cause, hazard name, episode and duplicates. Published only because all three accepted it; their corrections were reconciled into this text.",
-        "source_access": "not recorded by the research lane",
+        "source_access": "at least one source read",
         "roles": {
-          "evidence": "accept",
+          "evidence": "accept_with_correction",
           "safety": "accept",
-          "taxonomy": "accept"
+          "taxonomy": "accept_with_correction"
         }
       },
-      "hazard_name": "May 2022 Canadian derecho"
+      "hazard_name": "Ontario-Quebec derecho (2022)"
     },
     {
       "event_id": "ca-2022-09-16-westshore-strike",
@@ -390,12 +398,12 @@
           "opened": null
         },
         {
-          "url": "https://news.hydroquebec.com/en/press-releases/1914/update-on-the-power-outages-that-affected-quebec-during-the-2022-holiday-season/",
+          "url": "https://news.hydroquebec.com/news/press-releases/all-quebec/update-on-the-power-outages-that-affected-quebec-during-the-2022-holiday-season.html",
           "publisher": "Hydro-Québec",
           "date": "2023-01-19",
           "language": "en",
           "source_role": "operator",
-          "opened": null
+          "opened": true
         }
       ],
       "recovery": {
@@ -414,9 +422,9 @@
         "reviewer_count": 4,
         "disposition": "corrected",
         "source_count": 3,
-        "sources_opened_by_reviewer": 1,
+        "sources_opened_by_reviewer": 2,
         "process": "Found by a research lane; then reviewed blind by three independent reviewers, none of whom saw the researcher's rationale or each other: one opened the sources and checked identity, date, region, threshold and every figure; one checked the text for placement finer than first-level region, inventories, dependency and status wording; one checked class, cause, hazard name, episode and duplicates. Published only because all three accepted it; their corrections were reconciled into this text.",
-        "source_access": "not recorded by the research lane",
+        "source_access": "at least one source read",
         "roles": {
           "evidence": "accept",
           "safety": "accept",
