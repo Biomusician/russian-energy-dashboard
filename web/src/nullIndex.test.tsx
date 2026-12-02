@@ -297,7 +297,7 @@ describe("the briefing export (AB-14)", () => {
 describe("no regional index read coerces to 0 in the source (AB-14)", () => {
   it("has no `?? 0` or `|| 0` on a regional ESDI step or an intensity composite", () => {
     const src = (p: string) => readFileSync(fileURLToPath(new URL(p, import.meta.url)), "utf-8");
-    for (const p of ["./App.tsx", "./briefing.ts", "./indexText.ts", "./components/tabs.tsx",
+    for (const p of ["./App.tsx", "./briefing.ts", "./indexText.ts", "./palette.ts", "./components/tabs.tsx",
                      "./components/MapPanel.tsx", "./components/ComparisonTray.tsx",
                      "./components/Comparison.tsx", "./components/Timeline.tsx"]) {
       const s = src(p);
