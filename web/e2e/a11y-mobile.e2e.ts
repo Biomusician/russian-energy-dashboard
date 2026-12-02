@@ -186,11 +186,14 @@ test.describe("landmarks, headings and names", () => {
     });
   }
 
-  test("a country page's navigation bar stays above the map on a phone, inside the reading order", async ({ page }) => {
+  // Also in a wide font: CI's Linux runner draws the page in DejaVu Sans, wider than this machine's
+  // fonts, and Verdana is as wide (CLAUDE.md, iteration 23; TA-06, iteration 24).
+  for (const wide of [false, true]) test(`a country page's navigation bar stays above the map on a phone${wide ? " in a wide font" : ""}, inside the reading order`, async ({ page }) => {
     await page.setViewportSize(PHONE);
     let checked = 0;
-    for (const q of ["?sys=us", "?sys=bh"]) {
+    for (const q of ["?sys=us", "?sys=bh", "?sys=ca", "?sys=cn", "?sys=in"]) {
       await openView(page, q);
+      if (wide) await page.addStyleTag({ content: ":root { --sans: Verdana, 'DejaVu Sans', sans-serif !important; }" });
       const nav = await page.getByRole("navigation", { name: "Breadcrumb" }).boundingBox();
       const map = await page.locator("[data-map-state]").boundingBox();
       const head = await page.getByRole("heading", { level: 1 }).boundingBox();
@@ -200,7 +203,7 @@ test.describe("landmarks, headings and names", () => {
       expect(map!.y, "the map starts below the first screen").toBeLessThan(PHONE.height - 150);
       checked++;
     }
-    expect(checked).toBe(2);
+    expect(checked).toBe(5);
   });
 
   test("the home page does not move focus on a first visit", async ({ page }) => {

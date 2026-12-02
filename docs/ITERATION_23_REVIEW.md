@@ -119,6 +119,17 @@ wide-font style (`WIDE_FONT`), and it caught two iteration-23 regressions before
 sideways scrollers carry an edge fade. Measured map tops at 390x844 in the wide font, iteration-23
 build: UAE 679, Bahrain 666, Oman 663, Kuwait 631, Iran 627, home 346 (limit 694).
 
+**Correction (2 December 2026, iteration 24 red team, TA-06).** "Every first-screen phone check" was
+not true when written: the wide font ran on five Gulf country pages at 390x844, the theatre ribbon
+and briefing, and the search sheet. The home's own first-screen check, the Gulf overview's, and the
+`?sys=us`/`?sys=bh` phone check never ran in it, and no committed test measured the "home 346" above.
+Since that fix the wide font also runs in the home's first-screen check at 390x844 and 430x932 (map
+top under half the screen), the Gulf overview's first-screen and phone checks (390x844, and 430x932
+for the phone sections), every Gulf country page at 390x844 (Iraq, Qatar and Saudi Arabia added), and
+the phone navigation check for `?sys=us`, `bh`, `ca`, `cn` and `in`. Still not run in it: the other
+phone sizes of the per-country checks, Help, Compare, the impact atlas, and the theatre page beyond
+its ribbon and briefing.
+
 ## 11. Accessibility
 
 Choosing a country from the A–Z list or search, or returning to a restored card with Back, moves

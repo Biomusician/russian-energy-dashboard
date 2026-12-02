@@ -593,11 +593,14 @@ test.describe("Gulf overview: impact brief", () => {
 });
 
 test.describe("Gulf overview: phones", () => {
-  for (const [w, h] of [[390, 844], [430, 932]] as const) {
-    test(`${w}x${h}: every section fits the width, the navigation swipes inside itself, and the block opens from a button`, async ({ app, page }) => {
+  // Each size also in a wide font: CI's Linux runner draws the page in DejaVu Sans, wider than this
+  // machine's fonts, and Verdana is as wide (CLAUDE.md, iteration 23; TA-06, iteration 24).
+  for (const [w, h, wide] of [[390, 844, false], [430, 932, false], [390, 844, true], [430, 932, true]] as const) {
+    test(`${w}x${h}${wide ? " in a wide font" : ""}: every section fits the width, the navigation swipes inside itself, and the block opens from a button`, async ({ app, page }) => {
       await page.setViewportSize({ width: w, height: h });
       await serveLayer(page);
       await app.open("?group=gulf");
+      if (wide) await page.addStyleTag({ content: ":root { --sans: Verdana, 'DejaVu Sans', sans-serif !important; }" });
       expect(await sideways(page), "sideways scroll at the top").toBeLessThanOrEqual(1);
       // The map is still in the first screen (iteration 21's rule).
       const map = await page.locator("[data-map-state]").boundingBox();

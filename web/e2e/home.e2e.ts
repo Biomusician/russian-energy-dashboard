@@ -56,11 +56,18 @@ function pick(m: Manifest, list: [string, string, number, number][], want: "impa
   return hit!;
 }
 
+// CI's Linux runner draws the page in DejaVu Sans, wider than this machine's fonts; Verdana is as
+// wide, so a phone's first screen is also checked in it (CLAUDE.md, iteration 23; TA-06, iteration 24).
+const WIDE_FONT = ":root { --sans: Verdana, 'DejaVu Sans', sans-serif !important; }";
+const FIRST_SCREENS = [[1440, 900, false], [1024, 768, false], [430, 932, false], [390, 844, false],
+  [430, 932, true], [390, 844, true]] as const;
+
 test.describe("home first screen", () => {
-  for (const [w, h] of [[1440, 900], [1024, 768], [430, 932], [390, 844]] as const) {
-    test(`at ${w}x${h} the purpose, the search, the map and the theatre headline open the page`, async ({ app, page }) => {
+  for (const [w, h, wide] of FIRST_SCREENS) {
+    test(`at ${w}x${h}${wide ? " in a wide font" : ""} the purpose, the search, the map and the theatre headline open the page`, async ({ app, page }) => {
       await page.setViewportSize({ width: w, height: h });
       await app.open("");
+      if (wide) await page.addStyleTag({ content: WIDE_FONT });
       await expect(page.getByRole("heading", { name: "Energy Disruption Monitor", level: 1 })).toBeInViewport();
       await expect(page.getByRole("combobox", { name: SEARCH })).toBeInViewport();
       await expect(page.locator(".home-meta")).toContainText(/Built \d{1,2} \w{3} \d{4} · rebuilt daily · What's new/);
