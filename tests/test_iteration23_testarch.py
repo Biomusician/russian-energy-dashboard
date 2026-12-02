@@ -12,6 +12,8 @@ import json
 import re
 from pathlib import Path
 
+import pytest
+
 from pipeline import fetch_wikipedia as FW
 from pipeline import recovery as R
 
@@ -65,6 +67,7 @@ def test_t1_an_inactive_campaign_withholds_nothing(monkeypatch):
 
 # ---- T-3: the Python job installs the bundler and refuses to skip without it -----------------------
 
+@pytest.mark.repo_hygiene
 def test_t3_ci_python_job_installs_the_bundler_and_requires_it():
     ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
     job = ci[:ci.index("\n  frontend:")]

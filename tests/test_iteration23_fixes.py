@@ -193,6 +193,7 @@ def test_mu01_every_small_system_gets_one_neutral_marker_and_a_shared_click_is_a
     assert not re.search(r"\d", out["card"]["status"] + " ".join(out["card"]["lines"]))
 
 
+@pytest.mark.repo_hygiene
 def test_mu01_the_markers_are_drawn_in_the_monitored_colour_in_the_default_mode_only():
     world = _code("global/WorldContext.tsx")
     assert "markers={explore ? markers : null}" in world
@@ -202,6 +203,7 @@ def test_mu01_the_markers_are_drawn_in_the_monitored_colour_in_the_default_mode_
     assert 'core: at("markers"), near: at("markers-hit")' in simple and "onPickMany(hits, { touch })" in simple
 
 
+@pytest.mark.repo_hygiene
 def test_mu02_a_phone_group_zoom_keeps_little_padding_and_show_on_map_scrolls_to_the_map():
     simple = _code("global/SimpleMap.tsx")
     assert "clientWidth < 600 ? FIT_PADDING / 2 : FIT_PADDING * 2" in simple
@@ -209,6 +211,7 @@ def test_mu02_a_phone_group_zoom_keeps_little_padding_and_show_on_map_scrolls_to
     assert 'if (narrow) stageRef.current?.querySelector(".home-stage-map")?.scrollIntoView(' in stage
 
 
+@pytest.mark.repo_hygiene
 def test_mu03_mu07_a_choice_from_the_list_the_search_or_a_restored_entry_focuses_the_card():
     stage = _code("global/HomeStage.tsx")
     assert "focus: opts.fromList" in stage, "a choice from the list or the search no longer moves focus"
@@ -218,6 +221,7 @@ def test_mu03_mu07_a_choice_from_the_list_the_search_or_a_restored_entry_focuses
     assert 'id="sel-card-title" className="sel-card-title" tabIndex={-1}' in card
 
 
+@pytest.mark.repo_hygiene
 def test_mu04_the_a_to_z_list_is_one_vertical_column():
     css = (SRC / "styles" / "home.css").read_text(encoding="utf-8")
     rule = re.search(r"\.hp-az-list \{([^}]*)\}", css).group(1)
@@ -302,6 +306,7 @@ def test_h06_every_list_of_theatre_records_says_where_they_come_from(tmp_path_fa
     assert tabs.count("<TheatreRecordsNote />") >= 2, "a list of theatre records lost its provenance line"
 
 
+@pytest.mark.repo_hygiene
 def test_h09_the_index_and_recovery_help_is_reachable_on_a_phone_and_from_the_inspector():
     ribbon = _code("components/Ribbon.tsx")
     help_line = re.search(r'<p className="ribbon-help">(.*?)</p>', ribbon, re.S)
@@ -313,6 +318,7 @@ def test_h09_the_index_and_recovery_help_is_reachable_on_a_phone_and_from_the_in
     assert '<LearnMore anchor="esdi"' in _code("components/Inspector.tsx")
 
 
+@pytest.mark.repo_hygiene
 def test_an09_the_ribbon_peak_is_labelled_as_the_weekly_reconstructions():
     ribbon = _code("components/Ribbon.tsx")
     # Iteration 24 (UX-07): the explanation is visible text a tap away, no longer a tooltip.
@@ -321,6 +327,7 @@ def test_an09_the_ribbon_peak_is_labelled_as_the_weekly_reconstructions():
     assert ">weekly peak<" in ribbon and "highest value of the index to date" not in ribbon
 
 
+@pytest.mark.repo_hygiene
 def test_v01_the_crimea_sentence_is_never_folded_away():
     panel = _code("components/MapPanel.tsx")
     assert panel.index('className="scope-crimea"') < panel.index('className="scope-more"')
@@ -332,6 +339,7 @@ def test_v01_the_crimea_sentence_is_never_folded_away():
 
 # ---------------- country and group pages (AN-02, AN-03, AN-04, AN-07, AN-10, AN-11) ----------------
 
+@pytest.mark.repo_hygiene
 def test_an02_a_capped_list_never_points_at_a_page_that_does_not_list_the_rest():
     wn = _code("global/WhatsNew.tsx")
     assert "on the country page" not in wn and "and more, not listed here" in wn
@@ -426,24 +434,28 @@ def test_an11_the_atlas_span_keeps_the_records_own_precision(tmp_path_factory):
 
 # ---------------- smaller fixes (Compare Learn more, V-02, V-03, V-05, V-06, V-10) ----------------
 
+@pytest.mark.repo_hygiene
 def test_compare_has_a_learn_more_and_a_styled_add_a_system_select():
     assert '<LearnMore anchor="what-to-click" label="How to read Compare" />' in _code("global/CompareView.tsx")
     css = (SRC / "styles" / "compare.css").read_text(encoding="utf-8")
     assert re.search(r"\.compare-picker select \{[^}]*background: var\(--bg-inset\)", css), "V-02: the browser's default select again"
 
 
+@pytest.mark.repo_hygiene
 def test_v03_the_home_search_placeholder_fits():
     nav = _code("global/GlobalNav.tsx")
     ph = re.search(r'placeholder=\{compact \? "Search" : "([^"]+)"\}', nav).group(1)
     assert len(ph) <= 52, f"the placeholder is cut off at the home's width: {ph!r}"
 
 
+@pytest.mark.repo_hygiene
 def test_v05_the_source_health_heading_has_room_above_it_on_a_wide_screen():
     assert 'className="eyebrow rs-health-head"' in _code("global/CountryView.tsx")
     css = (SRC / "styles" / "country.css").read_text(encoding="utf-8")
     assert "@media (min-width: 601px) { .research-status .rs-health-head { margin-top: 8px; } }" in css
 
 
+@pytest.mark.repo_hygiene
 @pytest.mark.parametrize("rel, selector", [
     ("styles/gulf.css", ".member-list ul"), ("styles/gulf.css", ".group-sections ul"),
     ("styles/theatre.css", 'html[data-chrome="compact"] .camera-controls'), ("styles/help.css", ".help-main .table-scroll"),

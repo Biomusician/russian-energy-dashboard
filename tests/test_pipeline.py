@@ -476,22 +476,97 @@ def test_barrel_conversion_matches_published_figures():
 # Encoding — this machine defaults to cp1252 and the data is full of Cyrillic
 # --------------------------------------------------------------------------
 
-def test_every_file_open_declares_utf8():
-    """An implicit encoding corrupts Cyrillic silently, with no exception raised."""
+def _implicit_encodings(paths):
+    """Text I/O calls that take this machine's cp1252 default, found by walking the AST.
+
+    A regex over `open(` was the check until iteration 24; it never saw Path.read_text or
+    write_text, which is how most of this code reads and writes (ML-11). The rule per call:
+    - open / io.open / TextIOWrapper / (Named)TemporaryFile: a binary mode, or encoding=.
+    - read_text(encoding) / write_text(data, encoding): the encoding, by keyword or position.
+    - subprocess with text=True or universal_newlines=True: encoding= as well.
+    """
+    import ast
     offenders = []
-    for path in (ROOT / "pipeline").glob("*.py"):
-        src = path.read_text(encoding="utf-8")
-        for match in re.finditer(r"\bopen\s*\(", src):
-            line_start = src.rfind("\n", 0, match.start()) + 1
-            line_end = src.find("\n", match.end())
-            # Allow the call to span a couple of lines.
-            chunk = src[line_start : line_end + 200 if line_end > 0 else len(src)]
-            call = chunk[: chunk.find(")") + 1] if ")" in chunk else chunk
-            if '"rb"' in call or '"wb"' in call:
+    for path in paths:
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.Call):
                 continue
-            if "encoding=" not in call:
-                offenders.append(f"{path.name}: {call.strip()[:80]}")
-    assert not offenders, "open() without explicit encoding:\n" + "\n".join(offenders)
+            f = node.func
+            name = f.id if isinstance(f, ast.Name) else f.attr if isinstance(f, ast.Attribute) else ""
+            kw = {k.arg: k.value for k in node.keywords}
+            if None in kw:                      # **kwargs: cannot tell, and none exists today
+                continue
+            has_encoding = "encoding" in kw
+            mode = kw.get("mode")
+            temp = name in ("TemporaryFile", "NamedTemporaryFile", "SpooledTemporaryFile")
+            # open(path, mode) and io.open(path, mode) take the path first; path.open(mode) does not.
+            method = (name == "open" and isinstance(f, ast.Attribute)
+                      and not (isinstance(f.value, ast.Name) and f.value.id in ("io", "os", "codecs", "gzip", "bz2")))
+            if mode is None and node.args:
+                if temp or method:
+                    mode = node.args[0]
+                elif name == "open" and len(node.args) > 1:
+                    mode = node.args[1]
+            binary = isinstance(mode, ast.Constant) and isinstance(mode.value, str) and "b" in mode.value
+            if temp:
+                binary = mode is None or binary      # these default to "w+b"
+            # An archive member opens as bytes: zipfile.ZipFile(p).open(name) takes no encoding.
+            receiver = f.value if isinstance(f, ast.Attribute) else None
+            if isinstance(receiver, ast.Call) and getattr(receiver.func, "attr", getattr(receiver.func, "id", "")) \
+                    in ("ZipFile", "TarFile"):
+                continue
+            bad = False
+            if name in ("open", "TextIOWrapper", "TemporaryFile", "NamedTemporaryFile", "SpooledTemporaryFile"):
+                bad = not binary and not has_encoding
+            elif name == "read_text":
+                bad = not has_encoding and not node.args
+            elif name == "write_text":
+                bad = not has_encoding and len(node.args) < 2
+            elif name in ("run", "check_output", "Popen", "call", "check_call"):
+                text = [kw.get(k) for k in ("text", "universal_newlines")]
+                bad = any(isinstance(v, ast.Constant) and v.value is True for v in text) and not has_encoding
+            if bad:
+                offenders.append(f"{path.relative_to(ROOT).as_posix()}:{node.lineno}: {ast.unparse(node)[:80]}")
+    return offenders
+
+
+def test_every_file_open_declares_utf8():
+    """An implicit encoding corrupts Cyrillic silently, with no exception raised. The pipeline
+    writes the payload, so this one gates publication."""
+    offenders = _implicit_encodings(sorted((ROOT / "pipeline").glob("*.py")))
+    assert not offenders, "text I/O without an explicit encoding:\n" + "\n".join(offenders)
+
+
+@pytest.mark.repo_hygiene
+def test_every_script_declares_utf8_for_its_text_io():
+    """scripts/ writes curated data too (import_candidates, check_source_links), and nothing
+    checked it (ML-11). Marked repo_hygiene: a script the refresh never runs must not be able to
+    freeze publication; ci.yml still runs it."""
+    paths = sorted((ROOT / "scripts").rglob("*.py"))
+    assert len(paths) > 10, "the scan read almost nothing"
+    offenders = _implicit_encodings(paths)
+    assert not offenders, "text I/O without an explicit encoding:\n" + "\n".join(offenders)
+
+
+def test_the_encoding_scan_sees_every_call_shape_it_claims_to():
+    """The scan above is only as good as its call shapes; each of these must be caught or passed."""
+    import tempfile
+    cases = {
+        'open(p)': True, 'open(p, "w")': True, 'open(p, "rb")': False, 'open(p, mode="wb")': False,
+        'open(p, encoding="utf-8")': False, 'p.read_text()': True, 'p.read_text(encoding="utf-8")': False,
+        'p.read_text("utf-8")': False, 'p.write_text(s)': True, 'p.write_text(s, encoding="utf-8")': False,
+        'p.write_text(s, "utf-8")': False, 'io.TextIOWrapper(b)': True, 'tempfile.TemporaryFile()': False,
+        'tempfile.NamedTemporaryFile("w")': True, 'subprocess.run(c, text=True)': True,
+        'subprocess.run(c, text=True, encoding="utf-8")': False, 'subprocess.run(c)': False,
+        'p.open()': True, 'p.open("rb")': False, 'p.open("w", encoding="utf-8")': False,
+        'io.open(p, "rb")': False, 'zipfile.ZipFile(z).open("a.txt")': False,
+    }
+    with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
+        for code, expected in cases.items():
+            probe = Path(tmp) / "probe.py"
+            probe.write_text(code + "\n", encoding="utf-8")
+            assert bool(_implicit_encodings([probe])) is expected, code
 
 
 # --------------------------------------------------------------------------
@@ -6484,6 +6559,7 @@ def _test_functions_and_their_marks():
     return out
 
 
+@pytest.mark.repo_hygiene
 def test_no_prose_lint_can_freeze_the_daily_publication():
     """A test that lints this repository's prose must not be able to stop the data updating.
 
@@ -6499,6 +6575,7 @@ def test_no_prose_lint_can_freeze_the_daily_publication():
         f"@pytest.mark.repo_hygiene, which refresh.yml deselects and ci.yml still runs.")
 
 
+@pytest.mark.repo_hygiene
 def test_the_partition_is_actually_applied_by_the_refresh_workflow():
     """Marking the tests achieves nothing if the workflow does not deselect them."""
     wf = (ROOT / ".github" / "workflows" / "refresh.yml").read_text(encoding="utf-8")
@@ -6512,6 +6589,7 @@ def test_the_partition_is_actually_applied_by_the_refresh_workflow():
         "ci.yml must run the WHOLE suite — it is where a prose failure is supposed to be loud")
 
 
+@pytest.mark.repo_hygiene
 def test_the_marker_is_registered_so_a_typo_is_not_silently_ignored():
     """An unregistered mark is a no-op pytest merely warns about.
 
@@ -6532,24 +6610,14 @@ def test_every_marked_test_really_does_read_the_repository():
     The marker's meaning is "this asserts about the repository, not about the payload". A test
     carrying it that touches no repository prose is either mismarked or is a data test someone
     moved out of the gate, and both are worth noticing.
+
+    Since iteration 24 (TA-02) this reads the classifier every test file is judged by, which
+    follows helpers and constants to the files a test reads; a token list over the test's own body
+    could not see a script loaded through a helper, so the two directions disagreed.
     """
-    import ast
-    source = Path(__file__).read_text(encoding="utf-8")
-    lines = source.splitlines(keepends=True)
-    suspicious = []
-    for node in ast.parse(source).body:
-        if not (isinstance(node, ast.FunctionDef) and node.name.startswith("test_")):
-            continue
-        decorators = "".join("".join(lines[d.lineno - 1:d.end_lineno])
-                             for d in node.decorator_list)
-        if "repo_hygiene" not in decorators:
-            continue
-        body = "".join(lines[node.lineno - 1:node.end_lineno])
-        names = {n.id for n in ast.walk(node) if isinstance(n, ast.Name)}
-        reads_repo = bool(names & PROSE_LINT_HELPERS) or any(
-            tok in body for tok in (".md", ".ts", ".tsx", "web/src", 'web" / "src', "docs"))
-        if not reads_repo:
-            suspicious.append(node.name)
+    from tests.test_iteration24_testarch import classify_tests
+    suspicious = [r["name"] for r in classify_tests()
+                  if r["file"] == "test_pipeline.py" and r["marked"] and not r["repo"]]
     assert not suspicious, (
         f"these tests are marked repo_hygiene but do not appear to read the repository, so they "
         f"have been removed from the publication gate without reason: {suspicious}")
@@ -6814,14 +6882,52 @@ def test_country_events_are_region_scoped_whitelisted_and_sourced():
 
 @needs_systems
 def test_country_event_text_passes_the_scope_scan():
-    """The import gate scans candidates; this re-scans what actually shipped."""
+    """The import gate scans candidates; this re-scans what actually shipped, the served citations'
+    titles and publisher included: a headline is shipped text too, and neither this test nor the
+    import gate read one until the second iteration-24 red team (TA-09)."""
     imp = _import_gate()
     from pipeline import systems
+    checked_titles = 0
     for sid in systems.COUNTRY_SYSTEMS:
         for e in _sys_payload(sid, "events.json")["events"]:
             text = " ".join(str(e.get(k) or "") for k in imp.TEXT_FIELDS)
             text += json.dumps(e["recovery"], ensure_ascii=False)
             assert not imp.SCOPE_SCAN.search(text), (sid, e["event_id"])
+            for s in e["sources"]:
+                cited = " ".join(str(s.get(k) or "") for k in ("title_en", "title_original", "publisher"))
+                hit = imp.SCOPE_SCAN.search(cited)
+                assert not hit, (sid, e["event_id"], s.get("url"), hit.group(0))
+                checked_titles += bool(s.get("title_en") or s.get("title_original"))
+    assert checked_titles, "no served citation carries a title, so the title scan read nothing"
+
+
+@needs_systems
+def test_no_served_incident_string_carries_coordinate_or_map_link_text():
+    """The impact layer applies COORD_TEXT (map links, /@lat,lon, geo:) to every string, addresses
+    included. The country events and the theatre's incidents had only key-based coordinate checks
+    and a scan of selected text fields, so a Google Maps address as a citation passed (TA-09)."""
+    from pipeline import global_impacts, systems
+    docs = {f"systems/{sid}/events.json": _sys_payload(sid, "events.json") for sid in systems.COUNTRY_SYSTEMS}
+    docs["incidents.json"] = json.loads((PROCESSED / "incidents.json").read_text(encoding="utf-8"))
+    hits, strings = [], 0
+
+    def walk(x, where):
+        nonlocal strings
+        if isinstance(x, dict):
+            for k, v in x.items():
+                walk(v, f"{where}.{k}")
+        elif isinstance(x, list):
+            for i, v in enumerate(x):
+                walk(v, f"{where}[{i}]")
+        elif isinstance(x, str):
+            strings += 1
+            if global_impacts.COORD_TEXT.search(x):
+                hits.append(f"{where}: {x[:80]}")
+
+    for name, doc in docs.items():
+        walk(doc, name)
+    assert strings > 1000, "the scan read almost nothing"
+    assert hits == [], hits[:10]
 
 
 @needs_systems
@@ -6943,6 +7049,7 @@ def test_the_build_refuses_a_country_claiming_a_score_it_does_not_have():
         B.validate("xx", doc, [], set())
 
 
+@pytest.mark.repo_hygiene
 def test_the_import_gate_holds_what_it_should():
     imp = _import_gate()
     ok = {"US-TX"}
@@ -7087,6 +7194,7 @@ def test_shipped_country_text_has_no_dependency_or_sub_region_placement():
             assert not hit, (e["event_id"], hit)
 
 
+@pytest.mark.repo_hygiene
 def test_the_scope_scan_catches_the_red_team_strings_and_not_ordinary_ones():
     imp = _import_gate()
     caught = ["45.1234, 34.5678", "lat 45.12 lon 34.56", "https://maps.google.com/?q=45.1,34.2",
@@ -7103,6 +7211,7 @@ def test_the_scope_scan_catches_the_red_team_strings_and_not_ordinary_ones():
     assert [s for s in passed if imp.SCOPE_SCAN.search(s)] == []
 
 
+@pytest.mark.repo_hygiene
 def test_review_edits_fail_loudly_when_they_stop_matching():
     imp = _import_gate()
     edits = [{"event_id": "x-1", "field": "summary", "replace": ["gone text", "y"], "reason": "r"}]
@@ -7383,6 +7492,7 @@ def test_the_published_research_log_is_counts_only_and_says_where_it_stopped():
             assert s["last_checked"], (sid, s)
 
 
+@pytest.mark.repo_hygiene
 def test_the_review_block_says_how_a_record_was_reviewed():
     """A grandfathered record keeps its own single-review date and process; a dual-reviewed one
     says so, with its reviewer's date and disposition. Neither borrows the other's wording."""
@@ -7528,6 +7638,7 @@ def test_an_active_campaign_withholds_facility_status():
     assert storm["publication"] is None
 
 
+@pytest.mark.repo_hygiene
 def test_the_import_gate_writes_the_withheld_marker_for_campaign_records():
     imp = _import_gate()
     r = {"candidate_id": "x-2026-04-01-a", "geography_precision": "country", "admin1_code": None,
@@ -7990,6 +8101,7 @@ def test_the_committed_payload_is_a_current_mode_build():
         "current_evidence_reconstruction"
 
 
+@pytest.mark.repo_hygiene
 def test_a_blind_review_packet_carries_no_earlier_conclusion():
     """Iteration 17: a reviewer who reads the researcher's disposition first tends to confirm it.
     blind() is the one place that decides what a reviewer sees; it must drop every field that
@@ -8169,6 +8281,7 @@ def test_the_study_override_is_refused_in_a_current_build():
     assert r.returncode != 0 and "study override" in r.stderr
 
 
+@pytest.mark.repo_hygiene
 def test_a_blind_reviewed_record_needs_every_role_to_accept():
     """Iteration 17 (REVIEW_GOVERNANCE §7): no majority vote. Two accepts and one hold is a hold,
     and the published block carries each role's verdict but never its reasoning."""
@@ -8395,6 +8508,7 @@ def test_a_reconstruction_knows_only_what_was_served_by_its_date():
     assert len(h["entries"]) == 2          # the input is not mutated
 
 
+@pytest.mark.repo_hygiene
 def test_archive_extraction_refuses_bad_days_and_non_empty_targets(tmp_path):
     import importlib.util
     spec = importlib.util.spec_from_file_location("xp", ROOT / "scripts" / "extract_published.py")
@@ -8471,6 +8585,7 @@ def test_an_episode_cannot_merge_two_named_hazards_or_rest_on_one_members_source
     assert "different hazards" in str(e.value) and "only one member" in str(e.value)
 
 
+@pytest.mark.repo_hygiene
 def test_the_review_outcome_rule_has_no_majority_and_never_guesses_acceptance():
     """Lane G: merge_reviews.outcome had no test, and relied on an assert that python -O strips."""
     import importlib.util

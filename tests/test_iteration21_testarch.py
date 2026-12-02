@@ -634,6 +634,7 @@ def test_gulf_a_lone_covered_record_says_it_is_not_summarised_whatever_the_paylo
     assert "back in service" not in out and "60%" not in out and "no effect text" not in out
 
 
+@pytest.mark.repo_hygiene
 def test_gulf_view_never_turns_a_missing_figure_into_zero():
     """Structural, for the campaign: the behaviour is proven in Playwright (gulf.e2e.ts, "a missing
     national value is words"), which removes one value in the browser and reads the table and the
@@ -648,6 +649,7 @@ def test_gulf_view_never_turns_a_missing_figure_into_zero():
     assert checked == 3
 
 
+@pytest.mark.repo_hygiene
 def test_gulf_brief_refuses_an_uncoloured_map():
     """Structural, for the campaign; proven in Playwright (gulf.e2e.ts, "a brief needs a chosen figure")."""
     import re

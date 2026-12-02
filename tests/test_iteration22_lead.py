@@ -103,6 +103,7 @@ def test_no_gulf_or_iran_impact_record_carries_a_region():
             assert r.get("admin1") is None, r["impact_id"]
 
 
+@pytest.mark.repo_hygiene
 def test_the_import_has_no_override_for_a_held_country_record():
     """Owner brief §216: an event held from a country system cannot appear in the impact layer
     because the layer has a different schema. The import may only be told a match is a different

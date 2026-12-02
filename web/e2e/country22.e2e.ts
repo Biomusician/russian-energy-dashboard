@@ -445,7 +445,8 @@ test.describe("the image export", () => {
 const WIDE_FONT = ":root { --sans: Verdana, 'DejaVu Sans', sans-serif !important; }";
 
 test.describe("phones in a wide fallback font", () => {
-  for (const sys of ["ae", "bh", "kw", "om", "ir"]) {
+  // Every Gulf country page (iq, qa and sa joined in iteration 24, TA-06).
+  for (const sys of ["ae", "bh", "iq", "ir", "kw", "om", "qa", "sa"]) {
     test(`?sys=${sys} at 390x844 still starts its map on the first screen, overview headings visible`, async ({ app, page }) => {
       const h = 844;
       await page.setViewportSize({ width: 390, height: h });

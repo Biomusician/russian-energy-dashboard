@@ -177,6 +177,7 @@ def test_f14_f5_the_country_summary_says_its_status_and_that_high_is_unreachable
     assert out["high"] not in out["reviewed"], "said only when it is true of every assessed record"
 
 
+@pytest.mark.repo_hygiene
 def test_f14_no_comparison_view_reads_a_countrys_confidence_distribution():
     """Two countries' confidence distributions are never set side by side (C3, §103): Compare reads
     no evidence-confidence field at all."""
@@ -351,6 +352,7 @@ def test_f10_no_record_of_a_campaign_restricted_country_system_carries_a_region(
             assert r.get("admin1") is None, r["impact_id"]
 
 
+@pytest.mark.repo_hygiene
 def test_f10_f9_the_documents_say_what_the_code_enforces():
     impact = (ROOT / "docs" / "GLOBAL_IMPACT_METHODOLOGY.md").read_text(encoding="utf-8")
     assert "never** for any record in a system under the campaign policy" not in impact

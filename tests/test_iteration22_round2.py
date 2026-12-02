@@ -124,6 +124,7 @@ def test_ai_check_is_passed_where_ai_is_reported_and_absent_elsewhere():
     refused(r, "review.ai_check")
 
 
+@pytest.mark.repo_hygiene
 def test_the_import_writes_no_ai_check_where_none_is_recorded():
     I = _script("import_impacts")
     r = rec(FRA)
@@ -272,6 +273,7 @@ def test_the_build_serves_the_canonical_form_whatever_the_curated_spelling():
                                                                 "source_says": "no figure"}
 
 
+@pytest.mark.repo_hygiene
 def test_the_import_writes_the_canonical_form():
     I = _script("import_impacts")
     r = rec(POL)

@@ -128,6 +128,7 @@ CASES = [
 ]
 
 
+@pytest.mark.repo_hygiene
 def test_the_card_counts_origins_as_the_pipeline_does_on_constructed_cases(tmp_path):
     got = _run_ts(tmp_path, "return input.map((sources) => ({origins: [...ev.eventOrigins({sources})].sort(),"
                             " summary: ev.originSummary({sources})}));", CASES)
@@ -169,6 +170,7 @@ def test_no_headline_is_allowed_on_a_campaign_or_country_level_attack_record(tmp
     assert "title_original" not in inspector and "title_en" not in inspector, "the inspector never repeats a headline"
 
 
+@pytest.mark.repo_hygiene
 def test_an_empty_country_page_says_what_the_absence_means_and_never_prints_a_zero(tmp_path):
     copy = _run_ts(tmp_path, "return { lead: copy.EMPTY_CORPUS_LEAD, preview: copy.RESEARCH_PREVIEW_DEFINITION };", {})
     assert copy["lead"].startswith("No qualifying records in the current reviewed corpus")
@@ -185,6 +187,7 @@ def test_an_empty_country_page_says_what_the_absence_means_and_never_prints_a_ze
     assert "{EMPTY_CORPUS_LEAD}" in empty and "held" not in empty.lower().replace("held back", "")
 
 
+@pytest.mark.repo_hygiene
 def test_the_research_preview_definition_lives_in_one_module():
     copy = (SRC / "countryCopy.ts").read_text(encoding="utf-8")
     assert "RESEARCH_PREVIEW_DEFINITION" in copy
@@ -197,6 +200,7 @@ def test_the_research_preview_definition_lives_in_one_module():
             assert re.search(r"ResearchPreview(Badge|Tag)|RESEARCH_PREVIEW_DEFINITION", text), path.name
 
 
+@pytest.mark.repo_hygiene
 def test_country_page_copy_carries_no_internal_process_language():
     for name in ("CountryView.tsx", "EventCard.tsx", "EmptyCorpus.tsx", "countryCopy.ts", "evidence.ts"):
         text = (SRC / name).read_text(encoding="utf-8")

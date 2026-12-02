@@ -775,16 +775,26 @@ def _served(sid, name):
 
 
 def _built():
-    """Whether the served payload was built by this version of the model. Looked for on every
-    country's events, not the first country's: the first has no events, and a guard that asked
-    only there called a stale payload built (`all([])` is true) and then failed on it."""
-    events = [e for sid in systems.COUNTRY_SYSTEMS for e in (_served(sid, "events.json") or {}).get("events", [])]
-    return bool(events) and all(
-        "basis" in ((e.get("evidence_confidence") or {}).get("components") or {}).get("origins", {})
-        and "dated" in e["evidence_confidence"]["components"]["contemporaneous"] for e in events)
+    """Whether a served payload exists at all. It used to also ask whether every served record had
+    this version's confidence shape, and skip when one did not; that turned the regression these
+    tests exist to catch, a record served without its confidence, into seven green skips (TA-04).
+    The shape is now a hard assertion of its own, below."""
+    return (WEB / "global" / "manifest.json").is_file()
 
 
-needs_build = pytest.mark.skipif(not _built(), reason="the served country payloads predate this version of evidence confidence; run pipeline.run")
+needs_build = pytest.mark.skipif(not _built(), reason="no built payload; run pipeline.run")
+
+
+@needs_build
+def test_every_served_country_record_carries_this_versions_confidence_shape():
+    """A record served without its confidence, or with an older shape, is a failure, never a skip."""
+    events = [(sid, e) for sid in systems.COUNTRY_SYSTEMS
+              for e in (_served(sid, "events.json") or {}).get("events", [])]
+    assert events, "the payload serves no country event, so nothing here was checked"
+    missing = [e["event_id"] for _sid, e in events
+               if "basis" not in (((e.get("evidence_confidence") or {}).get("components") or {}).get("origins") or {})
+               or "dated" not in ((e.get("evidence_confidence") or {}).get("components") or {}).get("contemporaneous", {})]
+    assert missing == [], f"served without this version's evidence confidence: {missing[:5]}"
 
 
 @needs_build
@@ -835,7 +845,8 @@ def _walk_keys(x):
 
 @needs_build
 def test_no_confidence_figure_reaches_the_manifest_or_any_cross_country_file():
-    """A count of High-confidence records beside each country is a league table of reporting."""
+    """A count of High-confidence records beside each country is a league table of reporting.
+    Depends on nothing about the shape of a country record, so it skips only with no payload."""
     for name in ("manifest.json", "gulf.json", "data_quality.json", "recent_evidence.json"):
         p = WEB / "global" / name
         if p.is_file():
@@ -919,6 +930,7 @@ def _record(i, sources):
             "evidence_confidence": {"category": "HIGH", "score": 99}, "review": {"disposition": "confirmed"}}
 
 
+@pytest.mark.repo_hygiene
 def test_a_blind_packet_never_carries_the_result_the_record_id_or_a_source_address():
     cal = _script("eci_calibration")
     rows = []
@@ -946,6 +958,7 @@ def test_a_blind_packet_never_carries_the_result_the_record_id_or_a_source_addre
     assert cal.packet_id(22, "country_event", "a") != cal.packet_id(23, "country_event", "a")
 
 
+@pytest.mark.repo_hygiene
 def test_cohens_kappa_and_within_one_agreement_are_computed_as_defined():
     cal = _script("eci_calibration")
     a = {f"p{i}": lab for i, lab in enumerate(["HIGH"] * 5 + ["LIMITED"] * 5)}
@@ -962,6 +975,7 @@ def test_cohens_kappa_and_within_one_agreement_are_computed_as_defined():
     assert got["confusion"]["HIGH"]["LIMITED"] == 1 and got["confusion"]["LIMITED"]["HIGH"] == 1
 
 
+@pytest.mark.repo_hygiene
 def test_compare_lists_the_packets_where_two_reviewers_agree_and_the_model_differs():
     cal = _script("eci_calibration")
     model = lambda cat: {"category": cat, "score": 50, "components": {}}  # noqa: E731
@@ -981,6 +995,7 @@ def test_compare_lists_the_packets_where_two_reviewers_agree_and_the_model_diffe
     assert "p2" in cal.markdown(out)
 
 
+@pytest.mark.repo_hygiene
 def test_a_label_outside_the_vocabulary_or_for_an_unknown_packet_is_refused(tmp_path):
     cal = _script("eci_calibration")
     (tmp_path / "labels_ana.json").write_text(json.dumps(
@@ -1009,6 +1024,7 @@ def _labels(folder, name, labels):
         json.dumps({p: {"label": lab, "reason": "r"} for p, lab in labels.items()}), encoding="utf-8")
 
 
+@pytest.mark.repo_hygiene
 def test_packets_go_to_the_run_folder_given_and_nowhere_else(tmp_path, monkeypatch):
     cal, default = _calibration_with_folders(tmp_path, monkeypatch)
     run2 = tmp_path / "run2"
@@ -1018,6 +1034,7 @@ def test_packets_go_to_the_run_folder_given_and_nowhere_else(tmp_path, monkeypat
     assert not default.exists(), "the default run folder was written"
 
 
+@pytest.mark.repo_hygiene
 def test_packets_refuse_a_run_folder_that_holds_a_key_or_labels(tmp_path, monkeypatch):
     """Run 1 sits in the default folder: new packets there replaced its key, and `compare` then
     scored run 1's agent labels against a key they were never written for."""
@@ -1041,6 +1058,7 @@ def test_packets_refuse_a_run_folder_that_holds_a_key_or_labels(tmp_path, monkey
     assert cal.main(["packets", "--target", "2", "--run-dir", str(stale)]) == 0
 
 
+@pytest.mark.repo_hygiene
 def test_compare_reads_and_writes_only_the_run_folder_it_is_given(tmp_path, monkeypatch):
     cal, default = _calibration_with_folders(tmp_path, monkeypatch)
     run2 = tmp_path / "run2"
@@ -1066,6 +1084,7 @@ def test_compare_reads_and_writes_only_the_run_folder_it_is_given(tmp_path, monk
 
 # --- the theatre shadow study (scripts/confidence_shadow_study.py) --------------------------------------------
 
+@pytest.mark.repo_hygiene
 def test_the_shadow_study_reads_theatre_citations_conservatively():
     study = _script("confidence_shadow_study")
     assert study.CANDIDATE_WEIGHTS == {"HIGH": 1.0, "MODERATE": 0.75, "LIMITED": 0.45, "PRELIMINARY": 0.2}
@@ -1087,6 +1106,7 @@ def test_the_shadow_study_reads_theatre_citations_conservatively():
     assert study.shadow(dict(strike, conflicting_reports=True))["category"] == "DISPUTED"
 
 
+@pytest.mark.repo_hygiene
 def test_the_shadow_study_substitutes_weights_only_for_one_call_and_restores_them(monkeypatch):
     study = _script("confidence_shadow_study")
     before = copy.deepcopy(build_index.SCORING["confidence_weights"])
@@ -1113,6 +1133,7 @@ def test_the_shadow_study_substitutes_weights_only_for_one_call_and_restores_the
     assert seen["weights"] == before and seen["labels"] == ["confirmed"]
 
 
+@pytest.mark.repo_hygiene
 def test_the_shadow_study_and_the_calibration_tool_write_no_payload():
     for name in ("confidence_shadow_study", "eci_calibration"):
         text = (ROOT / "scripts" / f"{name}.py").read_text(encoding="utf-8")

@@ -55,14 +55,13 @@ def test_ux10_the_horizon_block_serves_the_half_life_the_decay_applies():
 
 @needs_web
 def test_ux10_a_served_half_life_matches_the_horizon_it_comes_from():
-    """Holds on any payload: an older one serves no half-life and the page then names none."""
+    """The served snapshot carries the half-life; a payload without it is stale and fails."""
     from pipeline import recovery
     h = _read(WEB / "snapshot.json").get("recovery_horizon_sensitivity") or {}
-    if "declared_refinery_half_life_days" not in h:
-        pytest.skip("this payload predates the served half-life; the next build serves it")
     assert h["declared_refinery_half_life_days"] == round(h["declared_refinery_horizon_days"] / recovery.FACTOR, 1)
 
 
+@pytest.mark.repo_hygiene
 def test_ux10_the_assumption_is_found_by_search_and_named_in_the_glossary():
     gl = (SRC / "global" / "help" / "glossary.ts").read_text(encoding="utf-8")
     entry = re.search(r'id: "recovery-horizon",(.*?)\n  \},', gl, re.S)
@@ -90,6 +89,7 @@ def _code(rel):
     return re.sub(r"\{/\*.*?\*/\}", "", text, flags=re.S)
 
 
+@pytest.mark.repo_hygiene
 def test_ux10_no_reader_text_calls_the_horizon_a_repair_time():
     for rel in ("indexText.ts", "components/Ribbon.tsx", "components/Inspector.tsx", "components/Methodology.tsx"):
         text = _code(rel)
@@ -142,6 +142,7 @@ def test_ux07_the_peak_and_the_assumption_open_as_text_not_tooltips(tmp_path_fac
 
 # ---------------- UX-06: the theatre's copy-link control and the inspector in the address ----------------
 
+@pytest.mark.repo_hygiene
 def test_ux06_the_theatre_has_copy_view_link_and_keeps_the_inspector_in_the_address():
     bar = (SRC / "components" / "TheatreBar.tsx").read_text(encoding="utf-8")
     # Floating: an inline confirmation wrapped the bar at 1536-1900 px and resized the map.

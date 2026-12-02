@@ -4,6 +4,8 @@ import importlib.util
 import json
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -27,6 +29,7 @@ def test_the_theatre_check_covers_every_published_theatre_citation():
     assert set(LC.theatre_urls()) == cited and cited
 
 
+@pytest.mark.repo_hygiene
 def test_the_theatre_public_file_carries_states_only_in_the_impact_vocabulary():
     urls = ["https://a.example/1", "https://b.example/2", "https://c.example/3", "https://d.example/4"]
     results = {
@@ -139,6 +142,7 @@ def test_a_held_country_record_four_days_away_does_not_match_outside_cyber(tmp_p
     assert "reconcile with us" not in T22.reasons(report, T22.USA)
 
 
+@pytest.mark.repo_hygiene
 def test_a_cyber_pair_is_matched_across_a_disclosure_lag_of_weeks():
     I = T22.I
     record = {"date": "2025-04-01", "cause_family": "cyber", "domain": "energy", "sector": "electricity"}
@@ -222,6 +226,7 @@ def test_a_theatre_source_type_is_attached_to_an_address_only_when_the_counts_ma
     assert mismatched
 
 
+@pytest.mark.repo_hygiene
 def test_a_correction_to_a_field_a_source_does_not_have_is_refused_not_dropped():
     I = T22.I
     record = {"sources": [{"ref": "s1", "url": "https://example.org/a"}]}
@@ -232,6 +237,7 @@ def test_a_correction_to_a_field_a_source_does_not_have_is_refused_not_dropped()
         I.set_path(record, "sources[s1].relays", "s2")
 
 
+@pytest.mark.repo_hygiene
 def test_a_reviewers_note_on_a_source_is_an_annotation_not_a_refusal():
     I = T22.I
     record = {"sources": [{"ref": "s1", "url": "https://example.org/a"}]}
@@ -246,6 +252,7 @@ def test_an_encyclopedia_is_reported_as_a_discovery_aid_not_specialist_media():
     assert "not one" in B.SOURCE_FAMILY_LABEL["discovery_aid"]
 
 
+@pytest.mark.repo_hygiene
 def test_pruning_the_country_link_file_drops_uncited_addresses_and_recounts(tmp_path):
     path = tmp_path / "source_link_health.json"
     path.write_text(json.dumps({
@@ -264,8 +271,6 @@ def test_pruning_the_country_link_file_drops_uncited_addresses_and_recounts(tmp_
 
 # Absence semantics (AB-01..AB-12): what the index cannot measure is null with a reason, never 0.0
 # --------------------------------------------------------------------------
-
-import pytest  # noqa: E402
 
 PROCESSED = ROOT / "data" / "processed"
 needs_build = pytest.mark.skipif(not (PROCESSED / "snapshot.json").exists(), reason="pipeline not run")
@@ -717,6 +722,7 @@ def test_a_list_under_one_citation_a_series_and_a_normal_cell_are_not_flagged():
         assert unseparated == [], cell
 
 
+@pytest.mark.repo_hygiene
 def test_the_generation_audit_states_its_open_owner_decisions_itself():
     """The audit points at owner packet OQ-24-23, which is filed separately from this document; a
     reader must still learn from the audit alone which decisions are open and that none is applied."""

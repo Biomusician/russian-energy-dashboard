@@ -1,8 +1,8 @@
 """Iteration 24 red team: theatre recovery and number honesty.
 
 Each test here failed on the code before its fix. The payload tests read the committed
-data/processed files, which the lead rebuilds after merging; where a payload predates a fix they
-skip with the reason, rather than fail or be weakened.
+data/processed files. They do not skip when a field is missing: the rebuild that carries every
+fix has landed, so a missing field is a regression or a stale payload, and both must fail (TA-05).
 
   M-01  full_reconstitution_episodes also counted substantially_restored (10 served, 2 real).
   M-02  a partial-restart record was emitted twice in recovery_events, once as a restoration.
@@ -27,16 +27,6 @@ PROCESSED = ROOT / "data" / "processed"
 
 def _json(name):
     return json.loads((PROCESSED / name).read_text(encoding="utf-8"))
-
-
-def _payload_predates_the_fixes():
-    """True for a payload built before this branch. Keyed on a field the fixes added
-    (recovery_stats.substantially_restored_episodes, M-01), never on the defect's own text: a skip
-    keyed on "handful of facilities" skipped exactly when a regression brought that text back."""
-    return "substantially_restored_episodes" not in _json("snapshot.json")["recovery_stats"]
-
-
-PREDATES = "payload predates the iteration-24 red-team fixes; the lead rebuilds after merging"
 
 
 def _inc(iid, episode=None, cls="refinery", date="2026-01-10"):
@@ -75,8 +65,6 @@ def test_full_reconstitution_counts_only_fully_reconstituted_episodes():
 def test_served_full_reconstitutions_equal_the_curated_fully_reconstituted_episodes():
     snap = _json("snapshot.json")
     rs = snap["recovery_stats"]
-    if "substantially_restored_episodes" not in rs:
-        pytest.skip("payload predates the M-01 fix; the lead rebuilds after merging")
     incidents = _json("incidents.json")
     kept, _policy = recovery.apply_campaign_embargo(recovery.load_recovery_records(), incidents, snap["as_of"])
     by_id = {i["incident_id"]: i for i in incidents}
@@ -157,8 +145,6 @@ def test_no_served_restoration_row_belongs_to_a_partial_restart():
     events = _json("snapshot.json").get("recovery_events") or []
     stale = [e["episode_id"] for e in events
              if e["evidence_date_kind"] == "observed_restoration" and e["recovery_status"] not in B.RESTORED_STATUSES]
-    if stale and _payload_predates_the_fixes():
-        pytest.skip(PREDATES)
     assert stale == []
     # And no (episode, date-kind) pair twice.
     keys = [(e["episode_id"], e["evidence_date_kind"]) for e in events]
@@ -202,8 +188,6 @@ def test_the_built_horizon_note_states_the_reach_its_counts_give(kinds):
 
 def test_the_served_horizon_note_matches_its_own_counts():
     sens = _json("snapshot.json")["recovery_horizon_sensitivity"]
-    if _payload_predates_the_fixes():
-        pytest.skip(PREDATES)
     kinds = sens["evidence_kind_counts"]
     assert "handful of facilities" not in sens["note"]
     assert horizon_sensitivity._reach(kinds) in sens["note"]
@@ -241,9 +225,6 @@ def test_no_served_lifecycle_episode_contradicts_its_own_half_life_kind():
     lc = _json("recovery_lifecycle.json")
     bad = [e["incident_id"] for e in lc["episodes"]
            if e.get("half_life_kind") and e["scoring_evidence_kind"] != e["half_life_kind"]]
-    # Keyed on the added field, not on recovery_status being null: that null is half the defect.
-    if bad and _payload_predates_the_fixes():
-        pytest.skip(PREDATES)
     assert bad == []
 
 

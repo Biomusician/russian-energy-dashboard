@@ -42,11 +42,16 @@ async function mapGrid(page: Page) {
   return colourGrid(page, await page.locator("[data-map-state]").screenshot(), 10, 6);
 }
 
+// CI's Linux runner draws the page in DejaVu Sans, wider than this machine's fonts; Verdana is as
+// wide, so the phone's first screen is also checked in it (CLAUDE.md, iteration 23; TA-06, iteration 24).
+const WIDE_FONT = ":root { --sans: Verdana, 'DejaVu Sans', sans-serif !important; }";
+
 test.describe("Gulf overview: first screen", () => {
-  for (const [w, h] of [[1600, 900], [390, 844]] as const) {
-    test(`at ${w}x${h} the first screen holds the purpose, the members, the map and the metric control`, async ({ app, page }) => {
+  for (const [w, h, wide] of [[1600, 900, false], [390, 844, false], [390, 844, true]] as const) {
+    test(`at ${w}x${h}${wide ? " in a wide font" : ""} the first screen holds the purpose, the members, the map and the metric control`, async ({ app, page }) => {
       await page.setViewportSize({ width: w, height: h });
       await app.open("?group=gulf");
+      if (wide) await page.addStyleTag({ content: WIDE_FONT });
       const g = await gulf(page);
       const inView = async (sel: ReturnType<Page["locator"]>, what: string) => {
         const b = await sel.boundingBox();
