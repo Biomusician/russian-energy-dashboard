@@ -249,6 +249,31 @@ def test_the_classifier_tells_a_source_lint_from_a_payload_test(tmp_path, monkey
     }
 
 
+# ---------------------------------------------------------------------- TA-08
+
+def _campaign():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("mutation_campaign", ROOT / "scripts" / "mutation_campaign.py")
+    mc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mc)
+    return mc
+
+
+@pytest.mark.repo_hygiene
+def test_the_mutation_campaign_keeps_the_projects_addopts_and_names_what_failed():
+    """`-o addopts=` dropped --strict-markers inside every mutant run, the defect the gate's own
+    mutant forbids; and a kill was counted with no record of which test made it (TA-08)."""
+    mc = _campaign()
+    argv = mc._argv("some_key")
+    assert not any("addopts" in a for a in argv) and "-o" not in argv
+    assert "-rf" in argv and argv[-2:] == ["-k", "some_key"]
+    stdout = ("..F.\n=========================== short test summary info ============================\n"
+              "FAILED tests/test_x.py::test_a - AssertionError: no\n"
+              "FAILED tests/test_y.py::test_b[ir] - assert 1 == 2\n1 failed, 3 passed in 1.2s\n")
+    assert mc.failed_ids(stdout) == ["tests/test_x.py::test_a", "tests/test_y.py::test_b[ir]"]
+    assert mc.classify(1, stdout.splitlines()[-1]) == "caught"
+
+
 # ---------------------------------------------------------------------- TA-05
 
 @pytest.mark.repo_hygiene

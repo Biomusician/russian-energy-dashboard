@@ -3917,13 +3917,24 @@ TEST_FILES += ("tests/test_iteration23_impact.py",)
 TEST_FILES += ("tests/test_iteration23_home.py",)
 
 
+def _argv(k):
+    """The project's addopts are kept (they give -q and --strict-markers): `-o addopts=` dropped
+    --strict-markers, the defect the gate's own mutant forbids (TA-08). -rf lists every failed test
+    by node id, so a caught mutant says which test caught it."""
+    return [PY, "-m", "pytest", "-rf", "-p", "no:cacheprovider", *TEST_FILES, "-k", k]
+
+
+def failed_ids(stdout):
+    """The node ids pytest's -rf summary lists as FAILED."""
+    return [line.split(" ", 1)[1].split(" - ", 1)[0].strip()
+            for line in stdout.splitlines() if line.startswith("FAILED ")]
+
+
 def _run(box, k):
     env = {**os.environ, "EDM_GIT_ROOT": str(ROOT), "PYTHONIOENCODING": "utf-8"}
-    r = subprocess.run([PY, "-m", "pytest", "-q", "-o", "addopts=", "-p", "no:cacheprovider",
-                        *TEST_FILES, "-k", k], cwd=box, capture_output=True, text=True,
-                       encoding="utf-8", env=env)
+    r = subprocess.run(_argv(k), cwd=box, capture_output=True, text=True, encoding="utf-8", env=env)
     tail = (r.stdout.strip().splitlines() or [""])[-1]
-    return r.returncode, tail
+    return r.returncode, tail, failed_ids(r.stdout)
 
 
 def invalid_anchors(root=ROOT):
@@ -3972,7 +3983,7 @@ def main():
                 continue
             if name in bad_names:
                 continue
-            code, tail = _run(box, k)
+            code, tail, _failed = _run(box, k)
             if code != 0 or "skipped" in tail and "passed" not in tail:
                 counts["baseline_not_green"] += 1
                 failures.append(f"BASELINE not green for {k!r}: {tail}")
@@ -3984,12 +3995,15 @@ def main():
                 p = box / rel
                 originals.setdefault(rel, p.read_text(encoding="utf-8"))
                 p.write_text(mutate(p.read_text(encoding="utf-8")), encoding="utf-8")
-            code, tail = _run(box, k)
+            code, tail, failed = _run(box, k)
             for rel, text in originals.items():
                 (box / rel).write_text(text, encoding="utf-8")
             outcome = classify(code, tail)
             counts[outcome] += 1
             print(f"  {outcome.upper():9} {name}  ({tail})")
+            # Which tests caught it: a kill by a sibling test the -k key also selected is visible here.
+            for node in failed[:5]:
+                print(f"            by {node}")
             if outcome != "caught":
                 failures.append(f"{outcome}: {name}")
         print(f"{len(MUTATIONS)} mutations, {counts['caught']} caught")
