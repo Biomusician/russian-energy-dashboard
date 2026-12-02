@@ -156,13 +156,15 @@ UX baseline: pending (wave 1b).
 
 ## Pending (in priority order)
 
-1. Wave-1 results → blind three-role review of re-sourced records → import.
-2. Wave 1b audits and UX baseline.
-3. Link-health refresh of every published citation, theatre included.
-4. Research lanes from the coverage matrix (top of its ranked queue).
-5. Effects and recovery evidence passes; denominator and horizon studies to owner memos.
-6. UI wave from UX findings; Help; mobile/a11y; performance.
-7. Red teams; release.
+1. Merge the AB-14 branch (null regional values never draw or rank as 0); rebuild; full gate.
+2. Studies wave (running): transmission feasibility, generation audit, confidence v1, ECI run-2
+   readiness, ECI source-typing error rate, attribution actors, cause provenance, recovery
+   completion pilot → owner packets; correction candidates → review.
+3. Effect evidence pass (historical, policy-compliant, existing citations first) and a recovery
+   completion pass if the pilot shows it pays.
+4. Remaining targeted red teams: provenance, recovery, effect, multilingual, analyst, test
+   architecture.
+5. Release freeze, then release (Next exact action).
 
 ## Blockers
 
@@ -227,31 +229,59 @@ A record held at the confirmation round leaves its episode (`apply_reviews --con
 
 ## Tests run
 
-- 2026-12-01: FULL GATE PASS on `5438d5f` (after 24-16/24-17): pytest 2,213 passed / 2 skipped; typecheck; vitest 754; build-tsc; build; Playwright 564/564 (27m47s).
-
-- 2026-12-01: tests/test_iteration24.py 17 passed; impact, What's New and iteration-22/23 impact suites passed; vitest atlas 24 passed; typecheck passed (each fix, before its commit).
-
+- 2026-12-01: FULL GATE PASS on the merged UX wave (`24-19d`, `ee453a8`): pytest 2,232 passed / 2
+  skipped; typecheck; vitest 789; build-tsc; build; Playwright 591/591 (31m40s).
+- 2026-12-01: quick gate PASS on `24-20` and on `24-22` (after two test fixes: a held-wording
+  research-log phrase, and the compare count guard matching a date and a decimal).
+- 2026-12-01: FULL GATE PASS on `5438d5f` (after 24-16/24-17): pytest 2,213 passed / 2 skipped;
+  typecheck; vitest 754; build-tsc; build; Playwright 564/564 (27m47s).
 - 2026-11-30: full gate PASS on `dd970cf` (see Completed).
-- 2026-11-30: `tests/test_data_quality_audit.py` 7 passed.
+
+## Daily checkpoint: 2026-12-01 (directive §113)
+
+- **DONE TODAY:**
+  - 24-07 to 24-23: XL-01; What's New context and attempts; wave-A impact records; SR-02, SR-04 and
+    SR-08/09; absence semantics; coverage docs;
+  - 23 I24 mutants;
+  - the UX wave (UX-01..16, Gulf layout shift);
+  - re-sourcing off discovery aids;
+  - the resumed lanes (CR1, R1, IN4, IN6);
+  - the red-team fix wave (22 findings);
+  - the gate's two-letter native-name check;
+  - the build-clock fix for production's failed 1 December refresh.
+- **DATA CHANGED:**
+  - country records re-sourced or corrected: US 11, CA 5, IN 0;
+  - impact records added: 12; impact records corrected: 11;
+  - a theatre citation replaced (Urengoy); source roles retyped.
+- **RECORDS HELD:** Milton FL and Keystone Kansas (OQ-24-17); five India IN6 events (OQ-24-21).
+- **RECORDS RESTORED:** 11 US, 1 CA (re-sourced holds) and the north Delhi outage; new: the Assam
+  storm.
+- **SOURCES ADDED:** first-party releases from DOE, BSEE/MMA, state agencies, Hydro-Québec, ECCC,
+  NRCan and others (per record in `review_edits.json`).
+- **RESEARCH LANES ADVANCED:**
+  - CA CR1, US R1 and IN IN6: partial (stopped by the search limit) → planned searches run;
+  - IN IN4: 0/5 → 5/5 queries, still partial.
+- **UI CHANGED:** the UX wave (24-19) and the red-team fixes (24-21); see Completed.
+- **TESTS:** see Tests run.
+- **MUTANTS:** 1,068 in the campaign (I24 23 and I24RT-WN 15, all caught when run); the full
+  campaign is not yet rerun.
+- **RED-TEAM FINDINGS:** 22 verified pre-release findings, all fixed; production red team UX-01..16
+  fixed.
+- **OWNER QUESTIONS:** OQ-24-1 to OQ-24-22 (`docs/ITERATION_24_OWNER_PACKETS.md`).
+- **NEXT FIRST ACTION:** see below.
 
 ## Next exact action
 
-1. Full gate on the merged UX wave (`24-19`), then check it in the browser.
-2. Perf after-measurement (`data/candidates/i24/ux_baseline/measure.mjs`): run against production
-   after the release deploys. The baseline was measured on production, and a local preview's
-   timings are not comparable with it.
-3. Retype the country source roles through review (the four items under "Data changes awaiting
-   review").
-4. Red teams: data, UX, safety, methodology.
-5. Release:
-   1. merge `origin/main`;
-   2. rebuild;
-   3. next-day simulation;
-   4. full gate plus the full mutation campaign;
-   5. push;
-   6. `verify_production --live` and `safety_scan`;
-   7. production red team.
-6. `docs/ITERATION_24_REVIEW.md` and HANDOFF.
-7. Owner request, 2026-12-01: when the work is done, update the ChatGPT handover (successor to
-   `docs/CHATGPT_HANDOFF_22.md`, and `docs/CHATGPT_ITERATION_PROMPT.md`) for three kinds of next
-   run: another improvement run, feature development, and UI improvement.
+1. Read the gate result on the merged fix wave (`5e282be` + `b3c9d89`). Merge AB-14 after its review,
+   rebuild, commit the payload, full gate.
+2. Read the studies wave; write its owner packets (OQ-24-23 onward); send correction candidates
+   through the review queue (country: review24 packets; impact: correction round + lead file +
+   dry-run import).
+3. Effect pass and remaining red teams, then freeze.
+4. Release: fetch and merge `origin/main` (unmoved since `1136acb`: production's 1 December refresh
+   failed, see `24-23`), commit the merge, rebuild, next-day simulation, full gate plus the full
+   mutation campaign, push, CI, `verify_production --live`, `safety_scan`, production red team,
+   perf after-measurement on production.
+5. `docs/ITERATION_24_REVIEW.md` (§0–37), HANDOFF, final reports (§143–148).
+6. The ChatGPT handoff for the next sprint is written (`docs/CHATGPT_HANDOFF_24.md`); refresh its
+   §3–§4 after the release.
