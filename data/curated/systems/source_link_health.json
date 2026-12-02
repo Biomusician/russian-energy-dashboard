@@ -45,7 +45,7 @@
    "error": 0
   },
   "us": {
-   "reachable": 154,
+   "reachable": 153,
    "redirected": 0,
    "blocked": 3,
    "dead": 0,
@@ -240,7 +240,6 @@
   "https://en.wikipedia.org/wiki/Freeport_LNG": "reachable",
   "https://en.wikipedia.org/wiki/Hurricane_Beryl": "reachable",
   "https://en.wikipedia.org/wiki/January_13%E2%80%9316,_2024_North_American_winter_storm": "reachable",
-  "https://en.wikipedia.org/wiki/Keystone_Pipeline": "reachable",
   "https://energy.gov/sites/default/files/2024-10/TLP%20CLEAR_Milton_ESF%2012-Sit%20Rep_101024.pdf": "error",
   "https://english.aawsat.com/world/4457506-typhoon-doksuri-hits-china-destroys-power-lines": "reachable",
   "https://foxbusiness.com/lifestyle/nicole-leaves-florida-customers-without-power": "reachable",

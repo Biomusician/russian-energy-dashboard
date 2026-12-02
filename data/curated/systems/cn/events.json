@@ -106,7 +106,7 @@
         "qualifier": "exact",
         "measure": "other",
         "unit": "prefecture-level units under an ordered full industrial production halt",
-        "source_says": "实施生产全停（保安负荷除外）"
+        "source_says": "在全省（除[...]）的19个市（州）扩大工业企业让电于民实施范围……对四川电网有序用电方案中所有工业电力用户（含白名单重点保障企业）实施生产全停（保安负荷除外）"
       },
       "sources": [
         {
@@ -158,7 +158,7 @@
         "url": null
       },
       "review": {
-        "reviewed_at": "2026-11-10",
+        "reviewed_at": "2026-12-01",
         "threshold_version": "2026-10-30.1",
         "review_status": "blind_reviewed",
         "primary_review_complete": true,
@@ -171,8 +171,8 @@
         "source_access": "not recorded by the research lane",
         "roles": {
           "evidence": "accept_with_correction",
-          "safety": "accept_with_correction",
-          "taxonomy": "accept_with_correction"
+          "safety": "accept",
+          "taxonomy": "accept"
         }
       },
       "hazard_name": null

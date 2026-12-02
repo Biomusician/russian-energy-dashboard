@@ -1601,7 +1601,7 @@
       "operator": "South Bow",
       "asset_class": "pipeline_oil",
       "cause": "technical",
-      "summary": "The Keystone crude pipeline ruptured in North Dakota; about 3,500 barrels were later estimated released.",
+      "summary": "The Keystone crude pipeline ruptured in North Dakota; the operator estimated the release at about 3,500 barrels.",
       "effect": "Pipeline shut down after the rupture (CBS News; South Bow said shutdown and response began at about 7:42 a.m.).",
       "inclusion_basis": "reported_effect",
       "criterion_met": 3,
@@ -1613,23 +1613,23 @@
         "qualifier": "about",
         "measure": "other",
         "unit": "bbl released",
-        "source_says": "It was later estimated that about 3,500 barrels, or 147,000 gallons, of oil spilled"
+        "source_says": "Our estimated release volume is 3,500 barrels."
       },
       "sources": [
-        {
-          "url": "https://en.wikipedia.org/wiki/Keystone_Pipeline",
-          "publisher": "Wikipedia",
-          "date": null,
-          "language": "en",
-          "source_role": "aggregator",
-          "opened": true
-        },
         {
           "url": "https://www.cbsnews.com/news/keystone-oil-pipeline-shut-down-north-dakota/",
           "publisher": "CBS News",
           "date": "2025-04-08",
           "language": "en",
           "source_role": "media",
+          "opened": true
+        },
+        {
+          "url": "https://www.southbow.com/incident-response/",
+          "publisher": "South Bow",
+          "date": "2026-02-13",
+          "language": "en",
+          "source_role": "operator",
           "opened": true
         }
       ],
@@ -1649,11 +1649,11 @@
         "reviewer_count": 4,
         "disposition": "corrected",
         "source_count": 2,
-        "sources_opened_by_reviewer": 3,
+        "sources_opened_by_reviewer": 2,
         "process": "Found by a research lane; then reviewed blind by three independent reviewers, none of whom saw the researcher's rationale or each other: one opened the sources and checked identity, date, region, threshold and every figure; one checked the text for placement finer than first-level region, inventories, dependency and status wording; one checked class, cause, hazard name, episode and duplicates. Published only because all three accepted it; their corrections were reconciled into this text.",
         "source_access": "at least one source read",
         "roles": {
-          "evidence": "accept",
+          "evidence": "accept_with_correction",
           "safety": "accept",
           "taxonomy": "accept"
         }
@@ -7629,7 +7629,7 @@
         "qualifier": "exact",
         "measure": "facility_size",
         "unit": "b/d",
-        "source_says": "remains shut for repairs"
+        "source_says": "Par Pacific Holdings' 18 kb/d Wyoming refinery remains shut for repairs since a Feb 12 operations incident"
       },
       "sources": [
         {
@@ -7649,7 +7649,7 @@
         "url": "https://mnimarkets.com/articles/par-pacific-wyoming-shut-for-repair-montana-set-for-april-work-1740591039136"
       },
       "review": {
-        "reviewed_at": "2026-11-03",
+        "reviewed_at": "2026-12-01",
         "threshold_version": "2026-10-30.1",
         "review_status": "blind_reviewed",
         "primary_review_complete": true,
@@ -7657,12 +7657,12 @@
         "reviewer_count": 4,
         "disposition": "corrected",
         "source_count": 1,
-        "sources_opened_by_reviewer": 2,
+        "sources_opened_by_reviewer": 1,
         "process": "Found by a research lane; then reviewed blind by three independent reviewers, none of whom saw the researcher's rationale or each other: one opened the sources and checked identity, date, region, threshold and every figure; one checked the text for placement finer than first-level region, inventories, dependency and status wording; one checked class, cause, hazard name, episode and duplicates. Published only because all three accepted it; their corrections were reconciled into this text.",
         "source_access": "at least one source read",
         "roles": {
           "evidence": "accept_with_correction",
-          "safety": "accept_with_correction",
+          "safety": "accept",
           "taxonomy": "accept"
         }
       },

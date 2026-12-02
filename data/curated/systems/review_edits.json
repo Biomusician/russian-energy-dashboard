@@ -6100,6 +6100,88 @@
         "url": "https://globalnews.ca/news/8879756/thousands-still-without-power-eastern-ontario-may-30"
       },
       "reason": "Blind review, role(s) A, B, C: recovery.date set to 2022-05-30, the date of the Global News partial service-restoration status (all three roles); kind stays partial_restoration, evidence and url unchanged: a status date, not a completion or repair date."
+    },
+    {
+      "event_id": "us-2025-04-08-keystone-north-dakota-rupture",
+      "field": "capacity_affected.source_says",
+      "set": "Our estimated release volume is 3,500 barrels.",
+      "reason": "Blind review, role(s) A: The current quote is Wikipedia's wording, which is not evidence. The operator's incident-response page (Update #2, 8 Apr 2025, 5:18 p.m. CT) states the 3,500-barrel estimate; no later update revises it. value 3500, qualifier 'about' (the source says 'estimated'), measure 'other' and unit 'bbl released' stay as they are."
+    },
+    {
+      "event_id": "us-2025-04-08-keystone-north-dakota-rupture",
+      "field": "summary",
+      "set": "The Keystone crude pipeline ruptured in North Dakota; the operator estimated the release at about 3,500 barrels.",
+      "reason": "Blind review, role(s) A: 'later estimated' came from the Wikipedia wording; the operator gave the estimate on the day of the rupture (Update #2, 8 Apr 2025). The figure now rests on the operator's statement."
+    },
+    {
+      "event_id": "us-2025-04-08-keystone-north-dakota-rupture",
+      "field": "sources",
+      "set": [
+        {
+          "url": "https://www.cbsnews.com/news/keystone-oil-pipeline-shut-down-north-dakota/",
+          "publisher": "CBS News",
+          "date": "2025-04-08",
+          "language": "en",
+          "source_role": "media",
+          "title_original": null,
+          "title_en": null
+        },
+        {
+          "url": "https://www.southbow.com/incident-response/",
+          "publisher": "South Bow",
+          "date": "2026-02-13",
+          "language": "en",
+          "source_role": "operator",
+          "title_original": null,
+          "title_en": null
+        }
+      ],
+      "reason": "Blind review, role(s) A: Adds the operator's incident-response page, which carries the release estimate (Update #2, 8 Apr 2025), the shutdown time (Update #1) and the restart (Update #7, 16 Apr 2025). It is the recovery.url but was missing from sources. Its date is the latest update on the page as opened (Update #8, 13 Feb 2026), because the page is cumulative and is overwritten over time. The Wikipedia entry is removed: nothing in the record rests on it any more, and Wikipedia is a discovery aid, not evidence."
+    },
+    {
+      "event_id": "us-2025-02-12-par-pacific-wyoming-refinery-shutdown",
+      "field": "capacity_affected.source_says",
+      "set": "Par Pacific Holdings' 18 kb/d Wyoming refinery remains shut for repairs since a Feb 12 operations incident",
+      "reason": "Blind review, role(s) A: The cited MNI article states the 18 kb/d figure in this sentence. This is the source's own wording with the number, and it stops before the clause that names the affected equipment. value 18000, qualifier 'exact' (a bare nameplate figure), measure 'facility_size' and unit 'b/d' stay as they are."
+    },
+    {
+      "event_id": "in-2023-05-29-numaligarh-refinery-fire",
+      "field": "capacity_affected.source_says",
+      "set": "Table 3: Crude Oil Processed (Crude Throughput) (in TMT); NRL, June (Month) 2023: Target 267.00, Prod. 8.30; June 2022 Prod. 240.56. NRL-Numaligarh Refinery Crude processed lower due to [...] Fire",
+      "reason": "Blind review, role(s) A: The ministry's June 2023 Monthly Production Report (dated 27 Jul 2023) states 8.30 TMT as a table cell, not in a sentence. The quote now gives the table caption with its unit, the NRL row's June 2023 target and production and the June 2022 figure, and then the report's reason line. It keeps the existing elision of the unit name. value 8.3, qualifier 'exact', measure 'other' and the unit text stay as they are."
+    },
+    {
+      "event_id": "cn-2022-08-15-sichuan-industrial-power-halt",
+      "field": "capacity_affected.source_says",
+      "set": "在全省（除[...]）的19个市（州）扩大工业企业让电于民实施范围……对四川电网有序用电方案中所有工业电力用户（含白名单重点保障企业）实施生产全停（保安负荷除外）",
+      "reason": "Blind review, role(s) A: Jiemian and The Paper both quote the notice as covering '全省（除攀枝花、凉山）的19个市（州）', so the figure 19 is in two opened sources. The new quote carries the number and what it counts, which is prefecture-level cities and prefectures under the full halt. The two excluded prefectures are elided, so nothing finer than the province is named. value 19, qualifier 'exact', measure 'other' and unit stay as they are."
+    },
+    {
+      "event_id": "us-2025-04-08-keystone-north-dakota-rupture",
+      "field": "sources",
+      "set": [
+        {
+          "url": "https://www.cbsnews.com/news/keystone-oil-pipeline-shut-down-north-dakota/",
+          "publisher": "CBS News",
+          "date": "2025-04-08",
+          "language": "en",
+          "source_role": "media",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        },
+        {
+          "url": "https://www.southbow.com/incident-response/",
+          "publisher": "South Bow",
+          "date": "2026-02-13",
+          "language": "en",
+          "source_role": "operator",
+          "title_original": null,
+          "title_en": null,
+          "opened": true
+        }
+      ],
+      "reason": "Blind review, role(s) A: the role's sources correction omitted the opened flags; role A opened both pages (CBS News and the operator's incident page) in its review and again in the confirmation round of 2026-12-01, so both are opened. No other change."
     }
   ]
 }

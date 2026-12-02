@@ -471,7 +471,7 @@
         "qualifier": "exact",
         "measure": "other",
         "unit": "TMT crude processed in June 2023 (target 267.00)",
-        "source_says": "Crude processed lower due to ... Fire"
+        "source_says": "Table 3: Crude Oil Processed (Crude Throughput) (in TMT); NRL, June (Month) 2023: Target 267.00, Prod. 8.30; June 2022 Prod. 240.56. NRL-Numaligarh Refinery Crude processed lower due to [...] Fire"
       },
       "sources": [
         {
@@ -515,7 +515,7 @@
         "url": "https://mopng.gov.in/files/petroleumStatistics/monthlyProduction/july2023.pdf"
       },
       "review": {
-        "reviewed_at": "2026-11-10",
+        "reviewed_at": "2026-12-01",
         "threshold_version": "2026-10-30.1",
         "review_status": "blind_reviewed",
         "primary_review_complete": true,
@@ -528,8 +528,8 @@
         "source_access": "not recorded by the research lane",
         "roles": {
           "evidence": "accept_with_correction",
-          "safety": "accept_with_correction",
-          "taxonomy": "accept_with_correction"
+          "safety": "accept",
+          "taxonomy": "accept"
         }
       },
       "hazard_name": null
