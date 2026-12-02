@@ -19,7 +19,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import type {
-  Bundle, BuildChange, BuildChanges, ChangeNature, ContributingFacility, DataQuality,
+  Bundle, BuildChange, BuildChanges, ContributingFacility, DataQuality,
   HistorySeries, Incident, RegionExplanation, SectorContribution, SectorExplanation, SourceRecord,
   ZeroBasis,
 } from "../types";
@@ -36,6 +36,7 @@ import { EvidenceChip, RecoveryLine, hostOf, theatreAttribution } from "./ui";
 import { LearnMore } from "../global/help/LearnMore";
 import { CopyLinkButton } from "../global/CopyLink";
 import { inspectorLink } from "../inspectorLink";
+import { ledgerGroups } from "../ledgerGroups";
 
 export type InspectTarget =
   | { kind: "headline" }
@@ -839,25 +840,6 @@ function Block({
 }
 
 
-const NATURE_COPY: Record<ChangeNature, { label: string; blurb: string }> = {
-  world: {
-    label: "The world changed",
-    blurb: "Something happened and was reported: a new event, or an observed restoration.",
-  },
-  data: {
-    label: "The record changed",
-    blurb: "What we assert changed; the world did not. A correction, a new source, a withdrawal.",
-  },
-  methodology: {
-    label: "The measurement changed",
-    blurb: "We changed how the index is computed. Movement here is ours, not the world's.",
-  },
-  time_progression: {
-    label: "Time passed",
-    blurb: "The model's weight for a disruption fades as the days pass. Never evidence of repair.",
-  },
-};
-
 const RECORD_CLASS_LABEL: Record<string, string> = {
   current_event: "happened since the last build",
   historical_record_added: "older event, added now",
@@ -944,8 +926,6 @@ function BuildLedgerView({
     );
   }
 
-  const byNature = (n: ChangeNature) => bc.changes.filter((c) => c.nature === n);
-  const orderedNatures: ChangeNature[] = ["world", "data", "methodology"];
 
   return (
     <>
@@ -989,22 +969,20 @@ function BuildLedgerView({
             Grouped by what kind of fact each one is. A change to the record is not a change in
             the world, and the ledger never merges the two.
           </p>
-          {orderedNatures.map((n) => {
-            const rows = byNature(n);
-            if (!rows.length) return null;
-            return (
-              <div key={n} className={`nature-group ${n}`}>
-                <h4>
-                  {NATURE_COPY[n].label}
-                  <span className="count">{rows.length}</span>
-                </h4>
-                <p className="small">{NATURE_COPY[n].blurb}</p>
-                <div className="contrib-list">
-                  {rows.map((c) => <ChangeRow key={`${c.category}:${c.id}`} c={c} onDrill={onDrill} />)}
-                </div>
+          {ledgerGroups(bc.changes).map((g) => (
+            // The code group is drawn like the measurement group: it sits on the same side of the
+            // world/record line, and only its heading says less.
+            <div key={g.key} className={`nature-group ${g.key === "code" ? "methodology" : g.key}`}>
+              <h4>
+                {g.label}
+                <span className="count">{g.rows.length}</span>
+              </h4>
+              <p className="small">{g.blurb}</p>
+              <div className="contrib-list">
+                {g.rows.map((c) => <ChangeRow key={`${c.category}:${c.id}`} c={c} onDrill={onDrill} />)}
               </div>
-            );
-          })}
+            </div>
+          ))}
         </Block>
       )}
 
@@ -1090,7 +1068,8 @@ function ChangeRow({
 }: { c: BuildChange; onDrill: (t: InspectTarget) => void }) {
   // A source row is about one event record ("source_refresh" is about the source register).
   const drillable = c.category.startsWith("incident")
-    || c.category === "source_added" || c.category === "source_replaced" || c.category === "source_removed";
+    || c.category === "source_added" || c.category === "source_replaced" || c.category === "source_removed"
+    || c.category === "source_revised";
   const go = () => {
     if (drillable) onDrill({ kind: "incident", incidentId: c.id });
     else if (c.asset_id) onDrill({ kind: "facility", assetId: c.asset_id });

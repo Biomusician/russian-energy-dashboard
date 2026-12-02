@@ -738,7 +738,16 @@ state may be null until it is fetched.
   or docstrings, with `basis.scoring_code` = `ast-v1-py<major>.<minor>`. Two fingerprints whose
   `basis` differ, or whose group names differ, are not comparable (`build_manifest.compare`), so the
   first build carrying the group, or built on another Python, claims neither a methodology change
-  nor time decay only.
+  nor time decay only. Fix round: a country citation is compared on every field except
+  `link_check` and `opened` (so a corrected publisher, language or title is a `sources`
+  correction). The theatre ledger adds `source_revised` (an address kept, its date, publisher,
+  title or type corrected; `urls`, `fields` = the names of the details that moved, never their
+  values); reordering and link checks are not corrections. Because the code group also hashes the
+  explanation text (`explain.py`) and helpers, `scoring_code_changed` carries
+  `rescales_sector: false`, its detail and the non-separable reason say whether the measurement
+  changed is not established, the Inspector lists it under its own heading ("The code behind the
+  index changed"), and the `methodology` category's meaning says a code change alone does not
+  establish a measurement change.
 - **Three "historical" rules, side by side (iteration 23, XL-03).** Each layer tells a backfill from
   a new event by its own rule, and they are not the same rule. Unifying them would change what each
   panel calls historical, which is a methodology decision, so they are documented, not merged:

@@ -11,6 +11,11 @@ Each test fails on the code before its fix:
    by a correction alone was filed as "evidence strengthened" (more or better evidence found).
 4. M-09: no scoring code was fingerprinted, so a code-only change to the index was served as "No
    input to this build changed ... the same methodology".
+
+Fix round (an independent review of the first fix): a theatre citation corrected on an unchanged
+address, and a country citation's publisher, language or title corrected, were still unreported; a
+moved code fingerprint was shown as "The measurement changed" although the group hashes the
+explanation text too; and the served-panel test accepted a panel without the new category forever.
 """
 import copy
 import json
@@ -80,6 +85,32 @@ def test_a_source_role_or_date_corrected_on_the_same_address_is_a_sources_correc
         assert item["fields"] == ["sources"], field
 
 
+def test_a_publisher_or_title_corrected_on_the_same_address_is_a_sources_correction():
+    """Fix round: (url, date, source_role) still missed a corrected publisher, language or title,
+    which the served country citations carry too."""
+    for field, value in (("publisher", "Corrected Publisher Ltd"), ("language", "zz-corrected"),
+                         ("title_en", "A corrected title")):
+        prev = T._state(ca=(T._system("ca"), [T._event("ca-a", "2022-05-21", sources=[_src("https://x.org/a")])]))
+        curr = T._bump(prev)
+        curr["systems"]["ca"]["events"]["events"][0]["sources"][0][field] = value
+        (item,) = T._cat(T._changes(_derive(prev, curr), "ca"), "data_correction")["items"]
+        assert item["fields"] == ["sources"], field
+        # Labels only: the corrected value is never repeated.
+        assert value not in json.dumps(_derive(prev, curr)), field
+
+
+def test_a_source_opened_by_a_reviewer_is_not_a_sources_correction():
+    """Whether a reviewer opened a citation is a fact about the review, not about what the record
+    cites; the order of the citations is not a correction either."""
+    two = [_src("https://x.org/a"), _src("https://x.org/b")]
+    prev = T._state(ca=(T._system("ca"), [T._event("ca-a", "2022-05-21", sources=copy.deepcopy(two))]))
+    curr = T._bump(prev)
+    srcs = curr["systems"]["ca"]["events"]["events"][0]["sources"]
+    srcs.reverse()
+    srcs[0]["opened"] = True
+    assert T._cat(T._changes(_derive(prev, curr), "ca"), "data_correction") is None
+
+
 def test_a_link_check_alone_is_not_a_sources_correction():
     prev = T._state(ca=(T._system("ca"), [T._event("ca-a", "2022-05-21", sources=[_src("https://x.org/a")])]))
     curr = T._bump(prev)
@@ -116,6 +147,43 @@ def test_an_added_and_a_removed_theatre_citation_keep_their_own_names():
     assert [c["category"] for c in removed["changes"]] == ["source_removed"]
     assert W.theatre_changes(removed)[0]["notes"] == [W.THEATRE_NOTE["source_removed"]]
     assert _ledger(["https://a.example/1"], ["https://a.example/1"])["changes"] == []
+
+
+def _cited(url, date, publisher, title="Pipeline explosion"):
+    return {"url": url, "date": date, "publisher": publisher, "title": title, "source_type": "news_agency"}
+
+
+def test_a_theatre_citation_corrected_on_the_same_address_is_a_record_row():
+    """Fix round: the theatre compared addresses only, so a citation's date and publisher corrected
+    on an unchanged address left only the incident-file row, and What's New then said "No published
+    event record changed", which was false: incidents.json serves both."""
+    before, after = _incident([]), _incident([])
+    before["sources"] = [_cited("https://x/a", "2022-12-21", "AP")]
+    after["sources"] = [_cited("https://x/a", "2022-12-20", "Reuters")]
+    prev, curr = T._snap("2026-11-11", 7.0), T._snap("2026-11-12", 7.0)
+    curr["build_inputs"]["groups"]["incident_corpus"] = "moved"
+    led = diff_builds.diff(prev, curr, [before], [after], [], [])
+    assert sorted(c["category"] for c in led["changes"]) == ["incident_corpus_changed", "source_revised"]
+    (row,) = [c for c in led["changes"] if c["category"] == "source_revised"]
+    assert row["nature"] == "data" and row["record_class"] == "correction" and row["id"] == "i-urengoy"
+    assert row["fields"] == ["date", "publisher"] and row["urls"] == ["https://x/a"]
+    rows = W.theatre_changes(led)
+    assert rows == [{"category": "data_correction", "notes": [W.THEATRE_NOTE["source_revised"]]}]
+    assert "No published event record changed." not in json.dumps(rows)
+
+
+def test_reordered_or_link_checked_theatre_citations_are_no_row_and_a_kept_address_still_reports_beside_a_swap():
+    a, b = _cited("https://x/a", "2022-12-21", "AP"), _cited("https://x/b", "2022-12-21", "TASS")
+    before, after = _incident([]), _incident([])
+    before["sources"] = [a, b]
+    after["sources"] = [dict(b, link_check="reachable"), a]
+    assert diff_builds.diff(T._snap("2026-11-11", 7.0), T._snap("2026-11-12", 7.0),
+                            [before], [after], [], [])["changes"] == []
+    # One address swapped and the kept one's title corrected: both are said.
+    after["sources"] = [dict(a, title="Corrected"), _cited("https://x/c", "2022-12-22", "AFP")]
+    led = diff_builds.diff(T._snap("2026-11-11", 7.0), T._snap("2026-11-12", 7.0), [before], [after], [], [])
+    assert [c["category"] for c in led["changes"]] == ["source_replaced", "source_revised"]
+    assert led["changes"][1]["fields"] == ["title"]
 
 
 # --- 3. impact-layer corrections ---------------------------------------------------------------------------
@@ -271,6 +339,34 @@ def test_a_code_only_change_is_a_methodology_change_never_time_decay():
     quiet = diff_builds.diff(_snap("2026-11-11", 7.0, "a"), _snap("2026-11-12", 6.9, "a"), [], [], [], [])
     assert quiet["time_progression_only"] is True
     assert [c["category"] for c in W.theatre_changes(quiet)] == ["decay_only"]
+
+
+def test_a_moved_code_fingerprint_never_claims_the_measurement_changed():
+    """Fix round: the group hashes explain.py's wording, util.py and config.py too, so its move
+    says the code changed. The ledger row, the non-separable reason and the panel's category
+    meaning must not say the measurement did, and no sector is claimed re-scaled."""
+    assert "pipeline/explain.py" in build_manifest.scoring_modules(ROOT)
+    led = diff_builds.diff(_snap("2026-11-11", 7.0, "a"), _snap("2026-11-12", 7.0, "b"), [], [], [], [])
+    (row,) = led["changes"]
+    assert "not established" in row["detail"] and row["rescales_sector"] is False
+    assert "not established" in led["non_separable_reason"]
+    meaning = {c[0]: c[2] for c in W.CATEGORIES}["methodology"]
+    assert "code that computes" in meaning and "does not establish that the measurement changed" in meaning
+    # A real methodology move still says the methodology changed, and still re-scales.
+    m = diff_builds.diff(T._snap("2026-11-11", 7.0), dict(T._snap("2026-11-12", 7.0), build_inputs={
+        "groups": {**T._snap("x", 0)["build_inputs"]["groups"], "methodology": "moved"}}), [], [], [], [])
+    assert m["non_separable_reason"].startswith("The methodology changed")
+    assert [c["rescales_sector"] for c in m["changes"]] == [True]
+
+
+def test_a_served_panel_built_by_this_code_must_carry_every_category():
+    """Fix round: the served-panel test accepted a panel without impact_record_corrected forever.
+    The allowance now holds only for a payload built before the change (no scoring_code group)."""
+    old = {"build_inputs": {"groups": {"incident_corpus": "x"}}}
+    new = {"build_inputs": {"groups": {"incident_corpus": "x", "scoring_code": "y"}}}
+    assert T.expected_category_ids(new) == list(W.CATEGORY_IDS)
+    assert "impact_record_corrected" not in T.expected_category_ids(old)
+    assert T.expected_category_ids(old) == [i for i in W.CATEGORY_IDS if i != "impact_record_corrected"]
 
 
 def test_the_first_build_with_a_code_fingerprint_reports_no_methodology_change():

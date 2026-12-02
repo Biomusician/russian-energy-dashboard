@@ -52,8 +52,9 @@ export function indexMoveText(label: string, before: number, after: number, sepa
     ? `${label} ${fmtNum(after, 1)}, ${d > 0 ? "up" : "down"} by less than 0.1 (below the one decimal the index is published to).`
     : `${label} ${fmtNum(before, 1)} to ${fmtNum(after, 1)} (${shown > 0 ? "+" : "−"}${Math.abs(shown).toFixed(1)}).`;
   // Not separable since iteration 24 also when only the code that computes the index changed (M-09),
-  // so the sentence names both rather than asserting the method itself changed.
-  return separable ? base : `${base} The method, or the code that computes it, changed too, so the movement cannot be split between data and method.`;
+  // so the sentence names both rather than asserting the method itself changed. "The method
+  // changed" stays the sentence's own words: tests on both sides read it.
+  return separable ? base : `${base} The method changed too, or the code that computes it did, so the movement cannot be split between data and method.`;
 }
 
 /** The served recovery-horizon sweep, in one sentence for the places the headline is explained

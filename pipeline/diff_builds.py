@@ -61,6 +61,8 @@ CATEGORIES = {
     # An address swapped for another on the same record, and an address dropped (iteration 24).
     "source_replaced": "data",
     "source_removed": "data",
+    # A cited address kept, with its date, publisher or title corrected (iteration 24 fix round).
+    "source_revised": "data",
     "recovery_evidence_added": "world",
     # Evidence an active-campaign policy no longer shows (iteration 17). One aggregate row, never
     # per facility: naming the facility would say whose status is current enough to withhold.
@@ -70,8 +72,10 @@ CATEGORIES = {
     "asset_capacity_revised": "data",
     "denominator_changed": "methodology",
     "methodology_changed": "methodology",
-    # The code the index is computed by moved (iteration 24, M-09): a methodology change that no
-    # scoring.json edit shows.
+    # The code the index is computed by moved (iteration 24, M-09): possibly a methodology change
+    # that no scoring.json edit shows, possibly only the explanation text. It is natured
+    # `methodology` because only that keeps the movement from being called time decay or data, and
+    # readers are shown it under its own heading, which says the measurement change is unknown.
     "scoring_code_changed": "methodology",
     "coverage_changed": "data",
     # Fingerprint-derived: these catch changes the emitted payloads cannot reveal on their own.
@@ -118,8 +122,11 @@ GROUP_DETAIL = {
     "incident_corpus": ("the curated incident file, or what the build parsed from its source tables, "
                         "changed between these builds"),
     "recovery_corpus": "the curated recovery or effect files changed between these builds",
-    "scoring_code": ("the code the index is computed by changed between these builds (comments and "
-                     "docstrings aside)"),
+    # The group hashes every module build_index imports, explain.py's wording included, so a move
+    # says the code changed, never that the measurement did (iteration 24 fix round).
+    "scoring_code": ("the code that computes the index, or the code beside it that explains it, changed "
+                     "between these builds (comments and docstrings aside); whether any published number "
+                     "moved because of it is not established"),
 }
 
 
@@ -243,8 +250,7 @@ def _incident_changes(prev, curr, previous_as_of):
                 "detail": "; ".join(f"{f}: {a.get(f)!r} -> {b.get(f)!r}" for f in fields),
                 "fields": fields,
             })
-        row = _source_change(a, b)
-        if row:
+        for row in _source_changes(a, b):
             out.append({
                 **row,
                 "nature": "data",
@@ -258,30 +264,59 @@ def _incident_changes(prev, curr, previous_as_of):
     return out
 
 
-def _source_change(a, b):
-    """How one record's cited addresses moved: added, removed, or replaced.
+def _source_details(record):
+    """Each cited address with what the record says about it (date, publisher, title, type), in a
+    form that ignores the order of the list. A link check is about the address, not the record."""
+    out = {}
+    for s in record.get("sources") or []:
+        if isinstance(s, dict) and s.get("url"):
+            body = {k: v for k, v in s.items() if k not in ("url", "link_check")}
+            out.setdefault(s["url"], []).append(json.dumps(body, sort_keys=True, ensure_ascii=False, default=str))
+    return {u: sorted(v) for u, v in out.items()}
+
+
+def _source_changes(a, b):
+    """How one record's citations moved: addresses added, removed or replaced, and the details of
+    an address that stayed (its date, publisher or title) corrected.
 
     An address removed and another added on the same record is a replacement, not new evidence
     (iteration 24, DF-03): Urengoy's home-page citation swapped for the article it meant was served
-    as "1 new source(s)". A removal alone used to be silent."""
-    old = [s.get("url") for s in (a.get("sources") or []) if s.get("url")]
-    new = [s.get("url") for s in (b.get("sources") or []) if s.get("url")]
-    added = [u for u in new if u not in set(old)]
-    removed = [u for u in old if u not in set(new)]
+    as "1 new source(s)". A removal alone used to be silent, and so did a citation whose date,
+    publisher or title was corrected on the same address: the incident fingerprint then moved with
+    no record row beside it, and What's New said "No published event record changed"."""
+    old, new = _source_details(a), _source_details(b)
+    added = [u for u in new if u not in old]
+    removed = [u for u in old if u not in new]
+    out = []
     if added and removed:
-        return {"category": "source_replaced",
-                "detail": (f"{len(removed)} source address(es) replaced by {len(added)}: "
-                           + ", ".join(added[:3])),
-                "urls": added, "removed_urls": removed}
-    if added:
-        return {"category": "source_added",
-                "detail": f"{len(added)} new source(s): " + ", ".join(added[:3]),
-                "urls": added}
-    if removed:
-        return {"category": "source_removed",
-                "detail": f"{len(removed)} source(s) no longer cited: " + ", ".join(removed[:3]),
-                "removed_urls": removed}
-    return None
+        out.append({"category": "source_replaced",
+                    "detail": (f"{len(removed)} source address(es) replaced by {len(added)}: "
+                               + ", ".join(added[:3])),
+                    "urls": added, "removed_urls": removed})
+    elif added:
+        out.append({"category": "source_added",
+                    "detail": f"{len(added)} new source(s): " + ", ".join(added[:3]),
+                    "urls": added})
+    elif removed:
+        out.append({"category": "source_removed",
+                    "detail": f"{len(removed)} source(s) no longer cited: " + ", ".join(removed[:3]),
+                    "removed_urls": removed})
+    revised = [u for u in new if u in old and new[u] != old[u]]
+    if revised:
+        # Which details moved, by name only (never the values): "date", "publisher", "title".
+        fields = set()
+        for u in revised:
+            before = [json.loads(x) for x in old[u]]
+            after = [json.loads(x) for x in new[u]]
+            for key in {k for s in before + after for k in s}:
+                if sorted(str(s.get(key)) for s in before) != sorted(str(s.get(key)) for s in after):
+                    fields.add(key)
+        fields = sorted(fields)
+        out.append({"category": "source_revised",
+                    "detail": (f"details of {len(revised)} cited source(s) corrected"
+                               + (f" ({', '.join(fields)})" if fields else "") + ": " + ", ".join(revised[:3])),
+                    "urls": revised, "fields": fields})
+    return out
 
 
 def _recovery_changes(prev_snap, curr_snap, previous_as_of):
@@ -466,7 +501,9 @@ def _fingerprint_changes(prev_snap, curr_snap):
             "date": None,
             "effective_date": None,
             "detail": GROUP_DETAIL.get(group, f"the {group.replace('_', ' ')} inputs changed between these builds"),
-            "rescales_sector": group in MEASUREMENT_GROUPS + ("denominator_inputs",),
+            # Not for scoring_code: a moved code fingerprint does not establish that any sector was
+            # re-scaled (it moves on an edit to the explanation text as well).
+            "rescales_sector": group in ("methodology", "denominator_inputs"),
         })
     return out, True, changed
 
@@ -708,7 +745,8 @@ def diff(prev_snap, curr_snap, prev_incidents, curr_incidents, prev_assets, curr
         "non_separable_reason": (
             None if separable else
             ("The methodology changed between these builds. " if bool(methodology) or "methodology" in changed_groups
-             else "The code that computes the index changed between these builds. ") +
+             else "The code that computes the index changed between these builds, or only the code that "
+                  "explains it: which, and whether the measurement itself changed, is not established. ") +
             "Separating what moved because the "
             "world changed from what moved because the measurement changed would require "
             "replaying the previous build's scoring code against both datasets, which this "

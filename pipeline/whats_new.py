@@ -67,8 +67,9 @@ CATEGORIES = (
      "Cited pages or registry sources were visited again. A re-check says something about the sources, "
      "not about any event."),
     ("methodology", "Methodology or rule change",
-     "How records are admitted, placed, published or scored changed. A rule change can move what is "
-     "shown with nothing changing in the world; it never means a country improved or worsened."),
+     "How records are admitted, placed, published or scored changed, or the code that computes the theatre's "
+     "index did (which by itself does not establish that the measurement changed). A rule change can move "
+     "what is shown with nothing changing in the world; it never means a country improved or worsened."),
     ("data_correction", "Data correction",
      "A published record's date, place, class, figure, wording or sources were corrected, or a reference "
      "input was edited."),
@@ -120,6 +121,7 @@ THEATRE_CATEGORY = {
     "source_added": "data_correction",
     "source_replaced": "data_correction",
     "source_removed": "data_correction",
+    "source_revised": "data_correction",
     "asset_added": "data_correction",
     "asset_capacity_revised": "data_correction",
     "asset_inventory_changed": "data_correction",
@@ -147,7 +149,7 @@ THEATRE_CATEGORY = {
 # record is the change, and the edited file is how it arrived.
 EXPLAINED_BY = {
     "incident_corpus_changed": {"incident_added", "incident_removed", "incident_revised", "source_added",
-                                "source_replaced", "source_removed"},
+                                "source_replaced", "source_removed", "source_revised"},
     "recovery_corpus_changed": {"recovery_evidence_added", "recovery_status_changed",
                                 "recovery_withheld_campaign_policy"},
 }
@@ -156,6 +158,8 @@ THEATRE_NOTE = {
     "source_added": "Sources were added to published event records.",
     "source_replaced": "A cited source address on published event records was replaced by another.",
     "source_removed": "A cited source was removed from published event records.",
+    "source_revised": ("The details of a cited source (such as its date, publisher or title) on published event "
+                       "records were corrected."),
     "asset_added": "Facilities were added to the infrastructure inventory.",
     "asset_capacity_revised": "Facility capacities in the inventory were revised.",
     "asset_inventory_changed": "The infrastructure inventory was edited.",
@@ -271,12 +275,21 @@ def _capped(rows):
     return [r[0] for r in rows[:ITEM_CAP]], len(rows) > ITEM_CAP
 
 
+# Source fields that say nothing about what the record cites: a link check is a re-visit of the
+# address (reported as link health), and whether a reviewer opened a source is a fact about the
+# review (reported as research coverage), not a correction to the citation.
+_SOURCE_NOT_CITED = ("link_check", "opened")
+
+
 def _source_keys(e):
-    """What a record's citations say, per address: the address, the source's date and its role.
-    Comparing addresses alone missed a role or date corrected on an unchanged address (iteration
-    24, DF-03), although "sources were corrected" is what a data correction says."""
-    return sorted({(str(s.get("url")), str(s.get("date")), str(s.get("source_role")))
-                   for s in e.get("sources") or [] if isinstance(s, dict) and s.get("url")})
+    """What a record's citations say: every field of each citation (address, date, role,
+    publisher, language, titles) except _SOURCE_NOT_CITED, in an order-free form. Comparing
+    addresses alone missed a role or date corrected on an unchanged address (iteration 24, DF-03),
+    and comparing (address, date, role) still missed a corrected publisher or title, although
+    "sources were corrected" is what a data correction says."""
+    return sorted(json.dumps({k: v for k, v in s.items() if k not in _SOURCE_NOT_CITED},
+                             sort_keys=True, ensure_ascii=False, default=str)
+                  for s in e.get("sources") or [] if isinstance(s, dict) and s.get("url"))
 
 
 def _record_changes(prev_events, curr_events, previous_as_of, is_restricted, labels):
