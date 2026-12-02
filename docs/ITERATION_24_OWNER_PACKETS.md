@@ -150,6 +150,11 @@ blocking items come first.
 - **Grid operators:** Hydro-Québec and AESO releases are typed `official` on records where they
   are the affected operator. The lead would retype them `operator` through review.
 - **IESO:** a system operator, not the affected party. Owner call.
+- **Status (added 2 December 2026):** the lead applied option 1 and the operator retype in `24-14`
+  (`1a13c7b`), through three blind roles, and both are served. They are lead calls, reversible: if
+  the owner chooses option 2, the encyclopedia citations are retyped through review (either role
+  is a discovery aid and never an origin). IESO and system operators generally (OQ-24-19 item 2)
+  remain open.
 
 ### OQ-24-12 — OE-417 rows as inclusion basis 1
 
@@ -664,7 +669,15 @@ index.
    - **The alternative:** drop something else from the phone header (the peak row, the scale line or
      the sector toggle).
 2. **Briefing mode on a phone** hides the ribbon's "Sector scores & recovery" toggle, so the footer's
-   caveats clear the legend.
+   caveats clear the legend (`5e5fc93`). **Added 2 December 2026:** after this packet was written,
+   `656bd77` also hides, in Briefing on a phone only, the header's one-line gloss (the frame's
+   caveat restates it), the weekly peak row and the map's zoom buttons (pinch zoom remains). The
+   ratios, the change chip and its qualifier stay.
+   - **What this partly reverses:** UX-07 kept the peak's "(reconstructed)" qualifier and date on
+     phones. In Briefing on a phone the whole peak row, qualifier and date included, is now hidden;
+     outside Briefing it is shown as UX-07 left it.
+   - **The alternative:** keep the peak row in Briefing and give the space back elsewhere (as in
+     item 1's alternative).
 3. **The briefing's live frame hides its coverage line at 640 px and below**, where the ribbon above
    shows the same ratios. The exported image and print always carry it.
 4. **The live map's attribution strip still reads "Events: Wikipedia (CC BY-SA 4.0)".** The briefing

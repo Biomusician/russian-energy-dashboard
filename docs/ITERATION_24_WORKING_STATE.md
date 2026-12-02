@@ -139,7 +139,8 @@ UX baseline: pending (wave 1b).
   - **Bermuda (DF-01):** the House-sitting clause stated one of two accounts in its source as
     settled. The impact import was dry-run before the real run: 235 imported, none withdrawn.
 - `24-22` (`25b7cdb`): the four country lanes stopped by the search limit were resumed as declared,
-  29 searches in all: CA CR1, US R1, IN IN4 and IN IN6.
+  25 searches in all: CA CR1 1, US R1 1, IN IN4 5 and IN IN6 18 (each lane's `lane_log.json`).
+  Corrected 2 December 2026: this line and the commit message first said 29, an addition error.
   - Logged as a systematic resumption pass per country, inside the iteration-18 window, with every
     other lane carried forward.
   - CR1, R1 and IN6 now read "Planned searches run"; IN4 reads "Partly searched".

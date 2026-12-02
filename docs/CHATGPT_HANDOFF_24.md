@@ -123,7 +123,9 @@ roles, a reconciler, a confirmation round on the final text, and the import gate
 - Country records: four recovery corrections from a completion pilot; four figures that now quote
   their source's own words.
 - Source roles were made honest:
-  - an encyclopedia or content aggregator is now its own "discovery aid" family;
+  - an encyclopedia or content aggregator is now its own "discovery aid" family (encyclopedia
+    citations typed `aggregator`: the lead applied OQ-24-11's option 1, and the owner may still
+    choose an `encyclopedia` role instead);
   - an operator's own release is "operator";
   - four more records were moved off discovery aids onto Hydro-Québec, Environment and Climate
     Change Canada and the federal offshore regulator;
@@ -138,7 +140,8 @@ cited addresses were link-checked for the first time.
 
 - **No-widening breach.** A Canadian ransomware record that the country queue had rejected
   reappeared through the impact layer because the dates differed by three days. The reconcile window
-  is now 3 days, and 30 for a cyber pair, and the record was withdrawn.
+  is now 3 days, and 30 for a cyber pair, and the record was withdrawn on the branch. Production
+  (`1136acb`) still serves it until the release deploys.
 - **What's New.** It had reported "regional context revised" on every refresh. It now separates time
   decay, corrections, wording and code changes, and reports corrections to citations and impact
   records.
@@ -157,9 +160,10 @@ declared: Canada CR1, US R1, India IN4 and IN6.
 - Two India records were published: an Assam storm and a north Delhi outage.
 - Coverage pages and lane documents were updated, and a test compares them with the logs.
 
-**Studies (eight; nothing applied without the owner).** Refinery basis, recovery horizon,
-transmission alternatives, generation audit, confidence v1, Evidence Confidence typing and run-2
-readiness, attribution actors, cause provenance, and a recovery completion pilot. Each conclusion
+**Studies (ten: two in wave 1, eight in `24-25`; nothing applied without the owner).** Refinery
+basis, recovery horizon, transmission alternatives, generation audit, confidence v1, Evidence
+Confidence typing, Evidence Confidence run-2 readiness, attribution actors, cause provenance, and a
+recovery completion pilot. Each conclusion
 and recommendation is in the review's studies table; each decision is an owner packet.
 
 **UX wave from a production red team (UX-01..16).**
@@ -196,14 +200,14 @@ for byte.
 |---|---|
 | Theatre events | 184 |
 | Theatre headline ESDI | See `docs/CURRENT_STATE.md` (4.83 in the 2 December build; no iteration-24 change moved it, the movement is time decay) |
-| Country-system published records | US 120, Canada 28, India 10, China 8, Saudi Arabia 6, Kuwait 3, Iraq 2, others 0 |
+| Country-system published records | 177 across the twelve country systems (165 on 30 November). Per-system counts are deliberately not listed side by side here: each appears only on its own country page, beside its reporting environment |
 | Impact-layer disruption records | 224 |
 | Impact-layer incident records (no reported disruption of the service itself) | 11 |
 | Countries in the impact layer | 71 with a disruption record; 73 counting incident records |
 | Impact citations | 597 |
 
-Counts are published records, never rates. They are never compared across systems: the list above
-is for orientation only.
+Counts are published records, never rates. They are never compared or ranked across systems, and a
+directive must not plan by one country's count against another's.
 
 ### Owner packets added since this brief was first written (OQ-24-23..36)
 
@@ -218,7 +222,9 @@ is for orientation only.
   provenance fields), OQ-24-29 (a `completion_search` field), OQ-24-30 (transmission disclosures,
   recorded as not pursued on scope grounds).
 - **Display and gates, implemented and reversible:** OQ-24-31 (a nameplate figure as an effect's
-  number), OQ-24-35 (the taller phone header and phone Briefing), OQ-24-36 (what the stricter place
+  number), OQ-24-35 (the taller phone header; phone Briefing hiding the sector toggle, the header
+  gloss, the weekly peak row and the zoom buttons, which partly reverses UX-07 in that mode),
+  OQ-24-36 (what the stricter place
   gates over- and under-read).
 
 ## 4. What is left to release iteration 24 (Claude Code's work, in order)

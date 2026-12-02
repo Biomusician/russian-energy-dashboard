@@ -46,11 +46,12 @@ behalf. Every reviewer was a Claude agent.
 - **What materially changed.** No score, weight, inclusion rule or country changed, and every
   iteration-24 change left the index arrays byte-identical (review §22). The corpus was re-read:
   records re-sourced, corrected or held through the review queue; the theatre's citations
-  link-checked for the first time; source-stated theatre effects recorded; eight studies and eleven
-  red teams, their fixes merged and their method questions sent to the owner (review §1, §27).
+  link-checked for the first time; source-stated theatre effects recorded; ten studies (two in
+  wave 1, eight in `24-25`) and eleven red teams, their fixes merged and their method questions sent to the owner (review §1, §27).
 - **What data got better.** Review §2 has the before/after table with every decrease explained:
   14 held records reduced to 3, figures re-based on first-party sources, discovery-aid dependence
-  halved, translations and origin groupings corrected, a no-widening breach withdrawn (XL-01), the
+  halved, translations and origin groupings corrected, a no-widening breach withdrawn on the branch
+  (XL-01; production at `1136acb` still serves the record until the release deploys), the
   theatre's served recovery counts corrected (M-01, M-02), source-stated theatre effects recorded
   (§9).
 - **What remains held.** Wipha (D-36); Milton and Keystone Kansas (OQ-24-17); five India IN6 events
@@ -68,7 +69,9 @@ behalf. Every reviewer was a Claude agent.
   phone header.
 - **What not to undo.** The reconcile window (3 days, 30 for a cyber pair; never narrower without
   the owner). A build reads its date once (`24-23`). The audit and source-claim audit report and
-  never decide. `aggregator` is its own family and never corroborates. `value_numeric` on a theatre
+  never decide. A discovery aid (encyclopedia or aggregator) is never an origin; which role an
+  encyclopedia citation carries is still the owner's (OQ-24-11: the lead applied `aggregator` in
+  `24-14`, and an owner choice of an `encyclopedia` role replaces it). `value_numeric` on a theatre
   effect holds only the effect's own figure. Partial restarts are their own evidence family. The
   stricter place gates (native scripts, Crimea on Ukrainian records, method and status words).
   Repository-only tests carry `repo_hygiene`; every test file is in the mutation campaign; the
@@ -77,7 +80,9 @@ behalf. Every reviewer was a Claude agent.
   after touching pipeline code.
 - **What owner decisions remain.** Review §35. First the scored-input packets with replays:
   OQ-24-32 (blocker-level, PV-01), OQ-24-33, OQ-24-34; then D-36, D-35, M8, OQ-24-14, OQ-24-17;
-  then the method packets OQ-24-23..30 and the reversible display choices OQ-24-18, 22, 35, 36.
+  then the method packets OQ-24-23..30 and the reversible display choices OQ-24-18, 22, 35, 36
+  (OQ-24-35 item 2 includes phone Briefing hiding the weekly peak row, a partial reversal of
+  UX-07); the lead calls listed at the end of review §35, OQ-24-11's applied option among them.
 - **What the next session should do.** Finish the release in this order (ledger, "Next exact
   action", step 4): fetch and merge `origin/main`, commit the merge, rebuild; next-day simulation
   on `main`; full gate and the complete mutation campaign (1,186 mutants, never commit while it

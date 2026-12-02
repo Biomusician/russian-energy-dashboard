@@ -5,8 +5,8 @@
 Iteration 24 adds no country, no system and no score. It goes back over what is already published:
 it re-sources held and weakly sourced records, checks every citation's link for the first time in
 the theatre, corrects translations, origin groupings and source roles through the review queue,
-records the effects the theatre's own citations state, and turns eight studies and eleven red
-teams on the methodology and its implementation. Every change that would move a scored input is an
+records the effects the theatre's own citations state, and turns ten studies (two in wave 1, eight
+in `24-25`; the table under §16) and eleven red teams on the methodology and its implementation. Every change that would move a scored input is an
 owner packet, not code. Every iteration-24 change left the index arrays byte-identical; the
 headline's movement across the iteration is time decay (§22).
 
@@ -111,7 +111,7 @@ twelve systems for this table only; they are not compared between countries.
 | Lanes whose latest state is "stopped by the search limit" | 9 | 5 | The same four lanes resumed. The ledger's baseline figure of 51 counts lane entries across every pass; on that measure the count rises to 55 because the four resumption passes carry every other lane's entry forward. No lane got worse |
 | Impact research log source families | 159 | 181 | Wave A and the correction rounds |
 | Attribution corrections | — | 0 status changes on surviving records; 1 ASSESSED record withdrawn (records with an attribution 38 → 37) | The actor field's shape is OQ-24-27; nothing applied |
-| Source-role corrections | — | Theatre: types no longer paired with addresses by position (46 of 59 curated rows affected, SR-02); Urengoy (SR-04). Country: 9 encyclopedia citations to `aggregator`; Hydro-Québec and AESO releases to `operator`; Alberta MSA to `regulator`; IndexBox to `aggregator` (`24-14`, `24-20`). Impact: origin groupings corrected on 7 records, 4 in `24-12` (one toward a second origin) and 3 in `24-26`, and one origin label (Romania) | Country role totals moved: official 14 → 8, operator 18 → 32, regulator 44 → 55, government 63 → 85, aggregator 0 → 5, dataset 3 → 0 |
+| Source-role corrections | — | Theatre: types no longer paired with addresses by position (46 of 59 curated rows affected, SR-02); Urengoy (SR-04). Country: 9 encyclopedia citations to `aggregator`; Hydro-Québec and AESO releases to `operator`; Alberta MSA to `regulator`; IndexBox to `aggregator` (`24-14`, `24-20`). Impact: origin groupings corrected on 7 records, 4 in `24-12` (one toward a second origin) and 3 in `24-26`, and one origin label (Romania) | Country role totals moved: official 14 → 8, operator 18 → 32, regulator 44 → 55, government 63 → 85, aggregator 0 → 5, dataset 3 → 0. Industry 28 → 26, both US: IndexBox on the Isaias record retyped `aggregator` (`24-20`), and Engineering News-Record left with Keystone Kansas, held again (`24-14`). Media 153 → 155: US unchanged net (+7 on the re-published records; −3 with the two records held again; −4 retyped, three encyclopedia citations to `aggregator` and the Keystone North Dakota operator estimate to `operator`), India +2 on its two new records. Wire 0 → 1: the north Delhi record's wire citation (`24-22`) |
 
 Decreases, read carefully: the fall in held records is records re-sourced and reviewed, not holds
 lifted; the two new holds remove figures their own quotes did not support; the fall in
@@ -169,7 +169,12 @@ round that accepts it does not put it back. Florida Helene's membership was re-a
   ("Encyclopedia or aggregator (a way to find sources, not one)"); operator releases became
   `operator`. The confirmation round found six quoted figures that were not verbatim; four were
   quoted exactly, and two records were held (OQ-24-17).
-- Open: encyclopedia role and grid operators (OQ-24-11); system operators (OQ-24-19 item 2).
+- OQ-24-11 was acted on by the lead, not left open: `24-14` applied its option 1 (encyclopedia
+  citations retyped `aggregator`) and the lead's proposed `operator` retype of Hydro-Québec and
+  AESO, and both are served (the role totals in §2). Both are lead calls the owner may reverse
+  (§35). Still the owner's: option 2 instead (an `encyclopedia` role, which would replace the
+  `aggregator` typing of the encyclopedia citations; either way a discovery aid, never an origin), IESO
+  as a system operator, and system operators generally (OQ-24-19 item 2).
 
 ## 6. Link health
 
@@ -211,7 +216,9 @@ The coverage matrix (wave 1) listed 87 lanes, a 78-item queue ranked by what blo
 14 inconsistencies between documents and logs. The documentation and log errors were corrected as
 dated notes and the coverage pages are now tested against the logs (`24-17`); two matrix findings
 (items 12 and 14) are owner items in `docs/GLOBAL_RESEARCH_COVERAGE.md`. Searches the ledger
-records: 14 in research wave A and 29 in the resumption; the re-sourcing waves' own search counts
+records: 14 in research wave A and 25 in the resumption (1 + 1 + 5 + 18, the four lanes in the
+table below and their `lane_log.json` files; the `24-22` commit message and the ledger first said
+29, an addition error now corrected in the ledger); the re-sourcing waves' own search counts
 are not in the ledger; the effect pass and the completion pilot used no web search. The shared
 allowance of 200 searches per turn was never routed around.
 
@@ -333,9 +340,13 @@ scored input or a method is an owner decision. No silent methodology change.
 - XL-01 (`24-07`, `6ec3524`), a no-widening breach: the Canada queue rejected Nova Scotia Power's
   2025 ransomware under the cyber threshold, and the impact layer published it, because the two
   records dated it three days apart (detection against disclosure) and the reconcile looked one day
-  either side. Production served it for twelve days. The window is now 3 days, 30 when both
-  records are cyber; the record is withdrawn; two false matches the wider window produced were
-  ruled distinct with reasons. The lead's window is reversible (§35); M8's questions stand.
+  either side. The record entered `main` with the impact import of 19 November (`4bd0902`).
+  **Production still serves it:** it is in `data/processed/global/impacts.json` at `1136acb`,
+  production's commit when this review was written (2 December). The window is now 3 days, 30
+  when both records are cyber, and the record is withdrawn **on this branch only**; the breach
+  ends when the release deploys, which waits on the owner's go (§34). Two false matches the wider
+  window produced were ruled distinct with reasons. The lead's window is reversible (§35); M8's
+  questions stand.
 - What's New (`24-08`): it said "regional context revised" on every refresh since 23 November (it
   compared a growing `age_days`) and never saw incident records, so the withdrawal above was
   silent until fixed. Month- and year-shaped end dates now run to the end of their period in every
@@ -376,7 +387,7 @@ release with the production checks (§34).
 | A null index value is never drawn, ranked or printed as 0 (AB-14, `24-24`) | Missing values took the lowest colour and were ranked last | `?? 0` coercions | No-data grey with a legend key; unvalued regions named under the ranking, unranked | `web/src/nullIndex.test.tsx`, `tests/test_iteration24_absence_ts.py` | None measured |
 | Attempt relabel and evidence wording (UX-02..05, UX-13) | "Attempt" suggested the attack failed; disclosures did not name kinetic attack or sabotage; "originating statements" claimed reviewed independence | Old labels | "Incident — no reported disruption of the service itself"; "publishers (independence not reviewed)"; caps stated | `web/src/global/impacts/evidenceWording24.test.ts` | None |
 | Copy view link (UX-06) | A shared theatre link lost the open "Why this number?" panel; impact records had no link | No control | Copy view link in the bar and inside the panel; `why=` in the address; record links | `web/src/inspectorLink.test.ts`, `urlState.test.ts`, `theatre-ux.e2e.ts` | None measured |
-| Phone peak and caveats (UX-07) | On phones the weekly peak lost "(reconstructed)" and its date; caveats lived in title attributes touch cannot reach | Hidden qualifier; title-only | Full peak row; caveats open as text | `tests/test_iteration24_theatre.py`, `theatre-ux.e2e.ts` | Header unchanged at that step (257 px at 390x844) |
+| Phone peak and caveats (UX-07) | On phones the weekly peak lost "(reconstructed)" and its date; caveats lived in title attributes touch cannot reach | Hidden qualifier; title-only | Full peak row; caveats open as text (Briefing on a phone later hides the peak row, `656bd77`, OQ-24-35 item 2) | `tests/test_iteration24_theatre.py`, `theatre-ux.e2e.ts` | Header unchanged at that step (257 px at 390x844) |
 | Neutral index movements (UX-09, UX-RT-06) | A falling index was green (read as repair; mostly modelled decay) | Green/red; two decimals in exports | Text colour, sign carries direction; one decimal everywhere | `theatre-ux.e2e.ts` | None |
 | Recovery assumption as a half-life (UX-10) | "150 days for a refinery" read as a repair time | Horizon only | Served half-life; glossary entry; searchable | `web/src/indexText.test.ts`, `tests/test_iteration24_theatre.py` | None |
 | Country pages (UX-08, 11, 12, 15; UX-14; UX-16) | No covered-through summary; Compare showed sourcing figures across systems; abbreviated country names | — | Summary and latest-pass sentence; Compare keeps sourcing figures on each system's page; full names | `tests/test_iteration24_ux_area_c.py`, `web/src/global/uxAreaC24.test.tsx`, `uxareac24.e2e.ts` | None measured |
@@ -384,7 +395,7 @@ release with the production checks (§34).
 | Recovery counts (M-01, M-02, RE-06, RE-12) | "Full reconstitutions" counted substantially restored episodes; a released facility was missing from the Recovery list | One merged figure | Full and substantial served apart; list follows the released status | `web/src/recoveryCounts.test.tsx`, `redteam24web.test.tsx` | None |
 | Briefing export (AN-04, AN-10; comparison surface) | An exported image carried neither honesty ratio; in a comparison it described the wrong surface; it credited only Wikipedia | Ratios only in the live ribbon | Coverage and capacity line on the frame; the surface the map draws; event circles dated; both sources named | `web/src/briefing.test.ts`, `briefingFrame.test.ts`, `russia.e2e.ts` | None measured |
 | Phone header honesty (AN-01, AN-03) | A phone showed the change chip without its qualifier and the coverage ratio without the share of the headline resting on events after the benchmark | Both hidden to keep the 262 px cap | Both shown | `theatre-ux.e2e.ts` (normal and wide font) | Header 312 px at 390x844 against the old 262 px cap (OQ-24-35 item 1) |
-| Phone Briefing (`656bd77`) | Footer caveats sat on the legend in a wide font | Gloss, peak row, zoom buttons shown | Those three hidden in Briefing on a phone; ratios and chip kept | `theatre-ux.e2e.ts`, `a11y-mobile.e2e.ts` | None |
+| Phone Briefing (`5e5fc93`, `656bd77`) | Footer caveats sat on the legend in a wide font | Sector toggle, gloss, peak row, zoom buttons shown | All four hidden in Briefing on a phone; ratios, chip and its qualifier kept; pinch zoom kept. Hiding the peak row partly reverses UX-07 in that mode: a phone in Briefing no longer shows the peak's "(reconstructed)" qualifier and date (outside Briefing it does). `656bd77` came after the OQ-24-35 packet was written; the packet's item 2 now lists all four (OQ-24-35) | `theatre-ux.e2e.ts`, `a11y-mobile.e2e.ts` | None |
 | Sources tiles and Help (AN-05, AN-06, AN-09) | Tiles beside a total of 184 read as if they covered every event; Help quoted a retired label | — | Tiles say what they count; Help quotes the served label; ribbon names unmeasured facilities | `web/src/redteam24web.test.tsx`, `web/src/global/help/redteam24.test.tsx` | None |
 | Multilingual display (ML-08, ML-09) | A Ukrainian quote voiced in English; Cyrillic spellings not found | Bare text; lower-case substring search | `<bdi dir="auto">` with language only on the source's own words; folded search | `web/src/theatreSearch.test.ts`, `redteamRound2.test.ts` | None |
 
@@ -436,7 +447,8 @@ The phone peak and caveats (UX-07); the phone home map framed below the zoom row
 islands above about 77°N still reach under it, OQ-24-18 item 7); the phone header now shows both
 honesty lines (312 px at 390x844, OQ-24-35 item 1); Briefing on a phone hides the sector toggle,
 the gloss, the peak row and the zoom buttons so the caveats clear the legend (`5e5fc93`,
-`656bd77`). The wide font (`WIDE_FONT`) now also runs in the home's first-screen check, the Gulf
+`656bd77`; in that mode the peak's "(reconstructed)" qualifier and date from UX-07 are hidden with
+the row, an owner choice under OQ-24-35 item 2). The wide font (`WIDE_FONT`) now also runs in the home's first-screen check, the Gulf
 overview's, every Gulf country page at 390x844 and the phone navigation check for `?sys=us`, `bh`,
 `ca`, `cn` and `in` (TA-06, `c83279d`). The iteration-23 review's §10 carries a dated correction:
 its "every first-screen phone check" was not true when written. Still not run in the wide font: the
@@ -534,8 +546,12 @@ survived, invalid anchors, errors, baseline), and any survivor's fix.
 
 ## 31. Moving-main integration
 
-**To be completed at release.** What goes here: whether `origin/main` moved since `1136acb` (the 1
-December refresh failed, so it had not moved at the time of writing); the merge commit, committed
+**To be completed at release.** What goes here: whether `origin/main` moved since `1136acb`. What
+is known at the time of writing: the 1 December refresh failed (`b3c9d89`), and the last fetch, at
+07:15 UTC on 2 December, found `main` still at `1136acb`. The 2 December scheduled refresh had not
+been checked; recent refreshes landed between about 14:00 and 24:00 UTC, so `main` may have moved
+since. The release fetches before anything else and does not trust this paragraph. Then: the merge
+commit, committed
 before any rebuild (the iteration-23 lesson); the rebuild on the merged history; What's New's
 baseline after the merge; the full gate rerun on the merged tree.
 
@@ -595,8 +611,9 @@ between layers, the window, attempts).
 **Records and sources:** OQ-24-1 (one shared quote, two chains), OQ-24-2 and OQ-24-3 (ids and
 names the sources no longer support), OQ-24-4 (naming utilities), OQ-24-5 (D-37 with evidence; the
 IESO notices age out around February 2027), OQ-24-6 (app-platform outage), OQ-24-7 (theatre source
-types per address), OQ-24-10 (coarse-precision windows), OQ-24-11 and OQ-24-19 (source roles; areas
-finer than a province), OQ-24-12 (OE-417 rows as basis 1), OQ-24-15 (link-health deploys),
+types per address), OQ-24-10 (coarse-precision windows), OQ-24-11 (what remains: an `encyclopedia`
+role instead of the applied `aggregator` typing, and IESO; see the lead calls below), OQ-24-19
+(system operators; areas finer than a province), OQ-24-12 (OE-417 rows as basis 1), OQ-24-15 (link-health deploys),
 OQ-24-16 (sources refusing automated access), OQ-24-17 (two US holds), OQ-24-20 (AB-08 territory
 zeros; AB-09 map style), OQ-24-21 (Delhi id; accepting two query sets; IN6 holds), OQ-24-31
 (nameplate as an effect's number).
@@ -609,14 +626,18 @@ OQ-24-29 (completion search), OQ-24-30 (transmission disclosures, recorded as no
 Iran wording, impact recovery line, partial-restoration wording, theatre bar, change-mode colours,
 phone zoom row, long names, filters), OQ-24-22 (evidence counts, one decimal, fingerprint breadth,
 the long first ledger, the incident card, partial spans, method-only evidence moves, AB-14's
-ranking, comparison event circles), OQ-24-35 (phone header height, phone Briefing, the briefing's
-coverage line at 640 px, the map's attribution strip, comparison labels), OQ-24-36 (place-gate
+ranking, comparison event circles), OQ-24-35 (phone header height; phone Briefing hiding the
+sector toggle, the header gloss, the weekly peak row with its UX-07 qualifier and date, and the
+zoom buttons; the briefing's coverage line at 640 px; the map's attribution strip; comparison
+labels), OQ-24-36 (place-gate
 over- and under-reading).
 
 **Lead calls the owner may reverse:** D-35 and the Helene re-imports (three records return to held
 with one queue edit each); the full-reconstitution count served apart from substantial
 restoration (M-01; a merged, labelled figure is the alternative); the XL-01 window of 3 and 30
-days; AB-14's reversal of AB-02's ranking display.
+days; AB-14's reversal of AB-02's ranking display; OQ-24-11's option 1 applied in `24-14` (encyclopedia
+citations typed `aggregator`: nine then, fewer now that later re-sourcing removed some; reversed by retyping them through review if the owner
+chooses an `encyclopedia` role) and the `operator` typing of Hydro-Québec's and AESO's releases.
 
 **Standing, unchanged:** PR-S (Saudi attack-record placement under an active campaign, Option B
 stays), M13 and D-I22-4 (an outside human labeller), M15, P1–P6, I22-USTERR, D-17/18/27, I21-1,
@@ -626,6 +647,9 @@ ADJ-1..4 and the rest of the register's owner-only and researchable items (packe
 
 - Every reviewer is a Claude agent; no outside human reviewed the corpus, the corrections or the
   methodology. Evidence Confidence stays `2.0-draft` and the theatre multiplier stays v1.
+- Until the release deploys, production keeps serving everything this iteration corrected on the
+  branch, including the XL-01 no-widening breach: the Canadian ransomware record the country queue
+  rejected is still in production's impact data at `1136acb` (§17).
 - OQ-24-32 (a theatre strike and recovery its citation does not support) and OQ-24-33 (two
   restarts filed against the documented rule) ship as served before this iteration, pending the
   owner; their replays are in the packets.
