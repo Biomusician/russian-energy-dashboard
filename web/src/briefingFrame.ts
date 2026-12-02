@@ -90,7 +90,7 @@ export function drawBriefingFrame(
 
   // ---- header -------------------------------------------------------------------------
   // The two honesty ratios sit in the header, under the value, whatever the Include switches say:
-  // the ribbon that carries them on the page is hidden in Briefing Mode (AN-04).
+  // the ribbon that carries them on the page is not in the image (AN-04).
   const knownFont = `${Math.round(14 * s)}px ${SANS}`;
   c.font = knownFont;
   const knownLines = wrap(c, ctx0.knownNote, maxText);
