@@ -6094,7 +6094,7 @@
       "contributing_factors": [],
       "cyber_mechanism": "unknown_cyber_mechanism",
       "summary": "Qulliq Energy Corporation, the electricity utility of the territory of Nunavut, reported a cyberattack on 15 January 2023 that, the utility says, halted its operations; billing was estimated and delayed. No loss of power supply is reported.",
-      "effect": "No loss of power supply is reported. The utility said the cyberattack of 15 January 2023 halted its operations, without saying that supply was affected: meters could not be read for January, January bills were estimated and had been issued by 17 March 2023, and late-payment charges for January and February were waived. A specialist-media report of 20 January 2023 states that customer-care and administrative systems were unavailable, card payments were not accepted and power plants were operating normally.",
+      "effect": "No loss of power supply is reported. The utility said the cyberattack of 15 January 2023 halted its operations, without saying that supply was affected: meters could not be read for January, January bills were estimated and had been issued by 17 March 2023, and late-payment charges for January and February were waived. A specialist-media report of 20 January 2023, citing company officials, says customer-care and administrative systems were unavailable and power plants were operating normally; it also says card payments were not accepted.",
       "effect_specificity": "described",
       "inclusion_basis": null,
       "civilian_service_impact": [],
@@ -6134,7 +6134,8 @@
           "opened": true,
           "title_original": "Billing Delays and Charges Explained",
           "title_en": "Billing Delays and Charges Explained",
-          "derived_claim": "Operator states its operations were halted by the 15 January 2023 cyberattack, January meters could not be read and bills were estimated and delayed."
+          "derived_claim": "Operator states its operations were halted by the 15 January 2023 cyberattack, January meters could not be read and bills were estimated and delayed.",
+          "origin": "Qulliq Energy Corporation"
         },
         {
           "ref": "s2",
@@ -6152,7 +6153,8 @@
           "opened": false,
           "title_original": "Cyberattack on Nunavut energy supplier limits company operations",
           "title_en": "Cyberattack on Nunavut energy supplier limits company operations",
-          "derived_claim": "Reports attack began 15 January; customer-care and administrative systems unavailable, card payments not accepted, power plants operating normally; premier called it criminal, RCMP assisting."
+          "derived_claim": "Relays company officials: the attack began 15 January, customer-care and administrative systems were unavailable and power plants were operating normally; also states card payments were not accepted and quotes the premier.",
+          "origin": "Qulliq Energy Corporation"
         }
       ],
       "episode_id": null,
@@ -6160,6 +6162,7 @@
       "publication_policy": "standard",
       "research_pass": "i22-na",
       "first_published": "2026-11-20",
+      "last_revised": "2026-12-01",
       "review": {
         "reviewed_at": "2026-11-19",
         "review_status": "blind_reviewed",
@@ -6171,7 +6174,7 @@
         "social_check": "not_applicable",
         "disposition": "corrected",
         "lead_normalisation": true,
-        "lead_normalisation_at": "2026-11-19"
+        "lead_normalisation_at": "2026-12-01"
       }
     },
     {
@@ -11181,7 +11184,7 @@
           "title_original": "Ransomware attack forces 100 Romanian hospitals to go offline",
           "title_en": "Ransomware attack forces 100 Romanian hospitals to go offline",
           "derived_claim": "Reports the health ministry and the cyber security directorate: system down with files encrypted; 25 hospitals encrypted, 75 others offline as a precaution; staff working on paper; no actor named.",
-          "origin": "health ministry and cyber directorate statements (known only through s1)"
+          "origin": "health ministry and cyber directorate statements"
         },
         {
           "ref": "s2",
@@ -11198,7 +11201,7 @@
           ],
           "opened": false,
           "derived_claim": "The directorate's own statement with the hospital counts (not opened: HTTP 403; content known through s1).",
-          "origin": "health ministry and cyber directorate statements (known only through s1)"
+          "origin": "health ministry and cyber directorate statements"
         },
         {
           "ref": "s3",
@@ -11214,8 +11217,8 @@
             "effect"
           ],
           "opened": true,
-          "derived_claim": "The health ministry's announcement of the attack (not opened: the connection was closed twice; content known through s1).",
-          "origin": "health ministry and cyber directorate statements (known only through s1)"
+          "derived_claim": "The health ministry's announcement of 12 February 2024: a ransomware-type cyberattack on the night of 11 to 12 February encrypted the hospital information system's production servers and left it non-functional; it lists 18 affected hospitals and units and gives no encrypted or offline counts.",
+          "origin": "health ministry and cyber directorate statements"
         }
       ],
       "episode_id": null,
@@ -11223,7 +11226,7 @@
       "publication_policy": "standard",
       "research_pass": "i22-water_health",
       "first_published": "2026-11-20",
-      "last_revised": "2026-11-21",
+      "last_revised": "2026-12-01",
       "review": {
         "reviewed_at": "2026-11-19",
         "review_status": "blind_reviewed",
@@ -11235,7 +11238,7 @@
         "social_check": "not_applicable",
         "disposition": "corrected",
         "lead_normalisation": true,
-        "lead_normalisation_at": "2026-11-21"
+        "lead_normalisation_at": "2026-12-01"
       }
     },
     {
@@ -17697,7 +17700,8 @@
           ],
           "opened": true,
           "title_en": "Sri Lanka hit by nation-wide cascading power failure",
-          "derived_claim": "Reports the island-wide cascading failure, the utility's statement, and that 80 percent of the grid was restored by about 16:30."
+          "derived_claim": "Reports the island-wide cascading failure, the utility's statement, and that 80 percent of the grid was restored by about 16:30.",
+          "origin": "Ceylon Electricity Board and energy ministry statements"
         },
         {
           "ref": "s2",
@@ -17714,7 +17718,8 @@
           ],
           "opened": true,
           "title_en": "Sri Lanka's CEB explains measures to counter 'Sunny Sunday' blackouts",
-          "derived_claim": "Relays the utility's explanation: substation disturbance, 800 MW of solar above 50 percent of demand, low inertia, cascading disconnections."
+          "derived_claim": "Relays the utility's explanation: substation disturbance, 800 MW of solar above 50 percent of demand, low inertia, cascading disconnections.",
+          "origin": "Ceylon Electricity Board and energy ministry statements"
         },
         {
           "ref": "s3",
@@ -17730,7 +17735,8 @@
           ],
           "opened": true,
           "title_en": "Island-Wide Power Outage: CEB To Take Prompt Action",
-          "derived_claim": "Reports the utility's announcement of a sudden island-wide outage and the energy ministry secretary's attribution to a grid imbalance."
+          "derived_claim": "Reports the utility's announcement of a sudden island-wide outage and the energy ministry secretary's attribution to a grid imbalance.",
+          "origin": "Ceylon Electricity Board and energy ministry statements"
         },
         {
           "ref": "s4",
@@ -17746,7 +17752,8 @@
           ],
           "opened": true,
           "title_en": "Power Cuts Scheduled For Today & Tomorrow",
-          "derived_claim": "Reports regulator-approved rotating cuts of 1 hour 30 minutes in four zones on 10 and 11 Feb after the coal plant's three generators became inoperative."
+          "derived_claim": "Reports regulator-approved rotating cuts of 1 hour 30 minutes in four zones on 10 and 11 Feb after the coal plant's three generators became inoperative.",
+          "origin": "Ceylon Electricity Board and energy ministry statements"
         },
         {
           "ref": "soc1",
@@ -17777,6 +17784,7 @@
       "publication_policy": "standard",
       "research_pass": "i22-asia",
       "first_published": "2026-11-20",
+      "last_revised": "2026-12-01",
       "review": {
         "reviewed_at": "2026-11-19",
         "review_status": "blind_reviewed",
@@ -17788,7 +17796,7 @@
         "social_check": "passed",
         "disposition": "corrected",
         "lead_normalisation": true,
-        "lead_normalisation_at": "2026-11-19"
+        "lead_normalisation_at": "2026-12-01"
       }
     },
     {
@@ -28170,7 +28178,8 @@
             "effect"
           ],
           "opened": true,
-          "derived_claim": "Independent report of the emergency declaration, the transfer of dispatch to the county centre and the closure of city services; reports a demand received from whoever was responsible."
+          "derived_claim": "Reports, from the city's incident page and council agenda, the emergency declaration, the transfer of dispatch to the county centre and the closure of city services, and that the council met about a demand from whoever was responsible.",
+          "origin": "City of Suisun City"
         },
         {
           "ref": "s3",
@@ -28196,6 +28205,7 @@
       "publication_policy": "standard",
       "research_pass": "i22-telecom_transport",
       "first_published": "2026-11-20",
+      "last_revised": "2026-12-01",
       "review": {
         "reviewed_at": "2026-11-19",
         "review_status": "blind_reviewed",
@@ -28205,7 +28215,9 @@
           "safety": "accept_with_correction"
         },
         "social_check": "not_applicable",
-        "disposition": "corrected"
+        "disposition": "corrected",
+        "lead_normalisation": true,
+        "lead_normalisation_at": "2026-12-01"
       }
     },
     {
