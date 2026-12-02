@@ -109,8 +109,17 @@ describe("3. evidence-confidence points", () => {
 
   it("a 0 the method gives because nothing is recorded says so", () => {
     const out = render(<ConfidenceBreakdown value={assessed} method={null} />);
-    expect(rowOf(out, "opened")).toContain("not recorded as opened: scores 0 because it is not recorded, not because it was not opened 0");
+    expect(rowOf(out, "opened")).toContain("no cited source is recorded as opened, so it scores 0 0");
     expect(rowOf(out, "contemporaneous")).toContain("not recorded: no cited source carries a date, so it scores 0 0");
+  });
+
+  it("an opened 0 never says why: it may be nothing recorded or sources recorded as not opened", () => {
+    // `assess` gives opened 0 both when every strong source has `opened: null` and when every one
+    // has `opened: false`; the served component is only `{points: 0}`, so the text must hold for
+    // both. It used to say "not because it was not opened", false for an all-`false` record.
+    const opened = rowOf(render(<ConfidenceBreakdown value={assessed} method={null} />), "opened");
+    expect(opened).not.toMatch(/not because it was not opened/);
+    expect(opened).not.toMatch(/because it is not recorded/);
   });
 });
 

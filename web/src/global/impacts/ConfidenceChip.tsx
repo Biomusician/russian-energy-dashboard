@@ -52,11 +52,12 @@ function componentDetail(id: (typeof COMPONENT_ORDER)[number], value: EvidenceCo
   // Not earned is not "no" (F13): a source not recorded as opened may have been opened, an undated
   // source is not a late one, and with no first-party source or press report nothing was counted.
   if (c.directness?.tier !== "direct" && c.directness?.tier !== "independent") return "not counted: no first-party source or press report";
-  // The method scores these 0 because nothing is recorded (`assess` in
-  // pipeline/evidence_confidence.py: "not recorded" earns nothing; docs/EVIDENCE_CONFIDENCE_V2.md
-  // §2), so the 0 beside them is the method's own score, not a measured "no". The words say so
-  // (iteration 24, next to AB-14).
-  if (id === "opened") return c.opened.points > 0 ? "yes" : "not recorded as opened: scores 0 because it is not recorded, not because it was not opened";
+  // The method scores "opened" 0 unless a strong source carries `opened: true` or the review block
+  // says a reviewer opened the sources (`assess` in pipeline/evidence_confidence.py;
+  // docs/EVIDENCE_CONFIDENCE_V2.md §2). The served component carries only its points, so a 0 here
+  // may be "nothing recorded" (`opened: null`) or "recorded as not opened" (`opened: false`). The
+  // words must be true of both: they say what is absent, never why (iteration 24, next to AB-14).
+  if (id === "opened") return c.opened.points > 0 ? "yes" : "no cited source is recorded as opened, so it scores 0";
   const dated = c.contemporaneous.dated;
   if (dated === "at_the_time") return "yes, reported at the time";
   if (dated === "later_formal_account") return "yes, a dated formal account published later";
