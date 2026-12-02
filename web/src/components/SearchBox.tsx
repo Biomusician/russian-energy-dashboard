@@ -2,10 +2,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Asset, Bundle, PipelineEntity } from "../types";
 import { displayName, loadPipelineRegistry, titleCase } from "../data";
 import { iconSVG } from "../icons";
+import { searchTheatre, theatreIndex } from "../theatreSearch";
 
 /** Region / asset search (§21). Type a name to jump to a region or a piece of infrastructure.
- *  Matching is a plain case-insensitive substring over PUBLIC names only (region names, asset
- *  names) — it never searches, indexes, or reveals coordinates. Picking a result selects it and
+ *  Matching is a substring over PUBLIC names only (region names, asset names), folded the way the
+ *  site search folds them (theatreSearch.ts: case, ё/е, і/и, ў/у) — it never searches, indexes, or
+ *  reveals coordinates. Picking a result selects it and
  *  asks the map to frame it; the map move is over public administrative geography and public
  *  facility points, nothing operational. */
 export default function SearchBox({
@@ -30,31 +32,9 @@ export default function SearchBox({
     void loadPipelineRegistry().then((r) => setEntities(Object.values(r.entities)));
   }, [open, entities.length]);
 
-  const results = useMemo(() => {
-    const needle = q.trim().toLowerCase();
-    if (needle.length < 2) return { regions: [], assets: [], pipelines: [] };
-    const regions = bundle.regions
-      .filter((r) => r.name.toLowerCase().includes(needle))
-      .slice(0, 6);
-    // Keep the original array index — it is the asset feature id the map selects on.
-    const assets = bundle.assets
-      .map((a, i) => ({ a, i }))
-      .filter(({ a }) => (a.name ?? "").toLowerCase().includes(needle))
-      .slice(0, 8);
-    // Only CURATED entities are offered. The auto-derived ones carry a source's raw name and an
-    // `auto-osm-rel-…` id, which is not an identity a reader should be searching against.
-    const pipelines = entities
-      .filter((e) => e.curated)
-      .map((e) => {
-        const name = e.canonical_name.toLowerCase();
-        const alias = (e.aliases ?? []).find((a) => a.toLowerCase().includes(needle));
-        if (name.includes(needle)) return { e, via: null as string | null };
-        return alias ? { e, via: alias } : null;
-      })
-      .filter((x): x is { e: PipelineEntity; via: string | null } => x !== null)
-      .slice(0, 6);
-    return { regions, assets, pipelines };
-  }, [q, bundle.regions, bundle.assets, entities]);
+  // Folded once per bundle, not per keystroke: about two thousand facility names.
+  const index = useMemo(() => theatreIndex(bundle.regions, bundle.assets), [bundle.regions, bundle.assets]);
+  const results = useMemo(() => searchTheatre(index, entities, q), [q, index, entities]);
 
   const has =
     results.regions.length > 0 || results.assets.length > 0 || results.pipelines.length > 0;
