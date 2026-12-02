@@ -256,8 +256,12 @@ html[data-briefing="on"] .brief-controls { grid-area: map; bottom: 10px; right: 
 html[data-briefing="on"] .briefing-frame { padding-bottom: 54px; }
 html[data-briefing="on"] .brief-panel { grid-area: map; }
 /* The legend moves to the top right, under the frame's header, so the footer caveats never sit
-   on top of it. */
-html[data-briefing="on"] .map-legend { top: 72px; right: 12px; left: auto; bottom: auto; }
+   on top of it. "Under the header" is the coverage line's measured bottom, as for the zoom buttons:
+   the line (AN-04) runs to 72ch from the left, and from about 640 to 820 px wide (font-dependent)
+   a legend at a fixed 72 px covered its end, the after-window count and capacity quantified. A
+   width breakpoint would move with the font; the measurement does not. On a phone the line is
+   hidden, the variable is unset, and the legend keeps 72 px. */
+html[data-briefing="on"] .map-legend { top: max(72px, var(--brief-known-bottom, 72px)); right: 12px; left: auto; bottom: auto; }
 
 /* Iteration 24 (UX-06): "Copy view link" joined the tools, and at 1600 px the bar wrapped to a second
    row (31 px less map). Below 1700 px the picker's visible "Monitored system" label gives way, as it

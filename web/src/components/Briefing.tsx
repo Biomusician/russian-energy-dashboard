@@ -31,7 +31,8 @@ export default function Briefing({
   const [panelOpen, setPanelOpen] = useState(false);
   // The map's zoom buttons sit under the frame's top-left text. That text used to be two short
   // lines and a fixed offset cleared it; the coverage line (AN-04) wraps differently at every width
-  // and font, so its measured bottom moves the buttons instead (theatre.css reads the variable).
+  // and font, so its measured bottom moves the buttons, and the legend at the top right, instead
+  // (theatre.css reads the variable).
   const knownRef = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
     const el = knownRef.current;

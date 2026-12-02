@@ -288,6 +288,34 @@ test.describe("the view switch: Analyze · Map focus · Briefing", () => {
       await expect(page.locator(".brief-known-solo")).toContainText(quantified);
     });
   }
+
+  // The legend sat at a fixed 72 px at the top right; the coverage line runs to 72ch from the left,
+  // and between about 640 and 820 px (font-dependent) the legend covered its end: the after-window
+  // count and capacity quantified, the clause no Include switch may drop. 1600 is the control.
+  for (const [w, h, wide] of [[700, 900, false], [768, 1024, true], [1024, 768, true], [1600, 900, false]] as const) {
+    test(`${w}x${h}${wide ? ", wide font" : ""}: the briefing legend sits clear of the coverage line and the footer, title on and off`, async ({ app, page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await app.open();
+      if (wide) await page.addStyleTag({ content: WIDE_FONT });
+      await openTools(app, page);
+      await page.getByRole("group", { name: "View" }).getByRole("button", { name: "Briefing & export" }).click();
+      const legend = page.locator(".map-legend");
+      for (const sel of [".brief-head .brief-known", ".brief-known-solo"]) {
+        if (sel === ".brief-known-solo") {
+          await app.button("Export options").click();
+          await page.getByRole("checkbox", { name: "Title and headline" }).uncheck();
+          await app.button("Export options").click();
+        }
+        const known = page.locator(sel);
+        await expect(known).toBeVisible();
+        // The variable is set from a ResizeObserver, a frame after the line lays out.
+        await expect.poll(async () => overlap((await legend.boundingBox())!, (await known.boundingBox())!),
+          { message: `the legend sits on ${sel}` }).toBe(false);
+        const foot = (await page.locator(".brief-foot").boundingBox())!;
+        expect(overlap((await legend.boundingBox())!, foot), "the footer caveats sit on the legend").toBe(false);
+      }
+    });
+  }
 });
 
 // The release of iteration 21 passed every layout cap here and failed three of them on CI, whose
