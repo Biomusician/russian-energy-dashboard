@@ -496,6 +496,14 @@ html[data-briefing="on"] .map-legend { top: max(72px, var(--brief-known-bottom, 
      open); the two honesty lines stay. */
   html[data-briefing="on"] .ribbon-more-toggle,
   html[data-briefing="on"] .theatre-ribbon.show-sectors .ribbon-scroll { display: none; }
+  /* With both honesty lines and the chip's qualifier in the header (24-31), the caveats reached the
+     legend again in the wide font. Briefing drops the header's one-line gloss, which the frame's
+     caveat restates ("not measured capacity loss"), and the weekly peak row. It also drops the zoom
+     buttons, which sat on the frame's title here; pinch zoom still works. The two honesty ratios,
+     the chip and its qualifier stay. */
+  html[data-briefing="on"] .theatre-ribbon .hl-scale,
+  html[data-briefing="on"] .theatre-ribbon .peak-btn,
+  html[data-briefing="on"] .maplibregl-ctrl-top-left { display: none; }
 }
 
 /* Iteration 21 (a11y): the region search had no focus ring, only a faint border change. */
