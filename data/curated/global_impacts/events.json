@@ -4352,7 +4352,7 @@
             "value": "unknown",
             "unit": "electricity consumers",
             "qualifier": null,
-            "source_says": "переважну більшість споживачів електроенергії в усій країні"
+            "source_says": "переважну більшість споживачів електроенергії в усій країні (the great majority of electricity consumers in the whole country)"
           },
           "duration_text": "withheld",
           "source_refs": [
@@ -4426,6 +4426,7 @@
       "publication_policy": "country_abstracted",
       "research_pass": "i22-eurasia",
       "first_published": "2026-11-20",
+      "last_revised": "2026-12-01",
       "review": {
         "reviewed_at": "2026-11-19",
         "review_status": "blind_reviewed",
@@ -4437,7 +4438,7 @@
         "social_check": "not_applicable",
         "disposition": "corrected",
         "lead_normalisation": true,
-        "lead_normalisation_at": "2026-11-19"
+        "lead_normalisation_at": "2026-12-01"
       }
     },
     {
@@ -7501,7 +7502,7 @@
             "value": 11,
             "unit": "telecommunications providers",
             "qualifier": "at_least",
-            "source_says": "не менше ніж 11 провайдерів телекомунікацій"
+            "source_says": "не менше ніж 11 провайдерів телекомунікацій (at least 11 telecommunications providers)"
           },
           "duration_text": "repeated incidents between 11 May and 27 September 2023; individual durations not stated",
           "source_refs": [
@@ -7576,6 +7577,7 @@
       "publication_policy": "standard",
       "research_pass": "i22-eurasia",
       "first_published": "2026-11-20",
+      "last_revised": "2026-12-01",
       "review": {
         "reviewed_at": "2026-11-19",
         "review_status": "blind_reviewed",
@@ -7585,7 +7587,9 @@
           "safety": "accept_with_correction"
         },
         "social_check": "not_applicable",
-        "disposition": "corrected"
+        "disposition": "corrected",
+        "lead_normalisation": true,
+        "lead_normalisation_at": "2026-12-01"
       }
     },
     {
@@ -13263,7 +13267,7 @@
       "contributing_factors": [],
       "cyber_mechanism": null,
       "summary": "On 5 June 2024 a feeder main in Calgary, Alberta, ruptured, reducing the city's ability to move treated water; a state of local emergency was declared and city-wide water restrictions lasted for weeks.",
-      "effect": "CBC reported hundreds of homes without water, a boil-water advisory in one community and a provincial emergency alert; outdoor water bans also applied to neighbouring municipalities on the city's system. The city's state of local emergency expired on 4 July 2024 with the highest stage of outdoor restrictions still in force.",
+      "effect": "The City's state of local emergency expired on 4 July 2024 with Stage 4 outdoor water restrictions still in force; the City said the feeder main was not yet operating at full capacity.",
       "effect_specificity": "described",
       "inclusion_basis": 5,
       "civilian_service_impact": [
@@ -13278,8 +13282,7 @@
           },
           "duration_text": "state of local emergency until 4 July 2024; water restrictions continued after that date",
           "source_refs": [
-            "s2",
-            "s3"
+            "s2"
           ]
         }
       ],
@@ -13347,13 +13350,12 @@
           "medium": "web",
           "social": null,
           "supports": [
-            "occurrence",
-            "effect"
+            "occurrence"
           ],
           "opened": false,
           "title_original": "Calgary water main break forces residents to conserve water",
           "title_en": "Calgary water main break forces residents to conserve water",
-          "derived_claim": "CBC: the break left hundreds of homes without water and triggered a provincial emergency alert; boil-water advisory in one community; neighbouring municipalities under an outdoor water ban."
+          "derived_claim": "CBC report of the water main break, headlined as forcing residents to conserve water."
         }
       ],
       "episode_id": null,
@@ -13361,6 +13363,7 @@
       "publication_policy": "standard",
       "research_pass": "i22-water_health",
       "first_published": "2026-11-20",
+      "last_revised": "2026-12-01",
       "review": {
         "reviewed_at": "2026-11-19",
         "review_status": "blind_reviewed",
@@ -13372,7 +13375,7 @@
         "social_check": "not_applicable",
         "disposition": "corrected",
         "lead_normalisation": true,
-        "lead_normalisation_at": "2026-11-19"
+        "lead_normalisation_at": "2026-12-01"
       }
     },
     {
@@ -16018,7 +16021,7 @@
       "cyber_mechanism": null,
       "summary": "The earthquake of 17 December 2024 in Vanuatu knocked out mobile networks, electricity and water supply in the capital area; a one-week state of emergency was declared.",
       "effect": "Residents reported mobile networks and internet down on the day. Two days later a mobile operator said messaging had been restored but voice and video calling and full internet had not. Two reservoirs supplying the capital were destroyed and a boil-water notice covered the capital; the international airport was closed to commercial flights for 72 hours; the power utility was still restoring supply.",
-      "effect_specificity": "described",
+      "effect_specificity": "quantified",
       "inclusion_basis": 1,
       "civilian_service_impact": [
         {
@@ -16140,6 +16143,7 @@
       "publication_policy": "standard",
       "research_pass": "i22-oceania2",
       "first_published": "2026-11-20",
+      "last_revised": "2026-12-01",
       "review": {
         "reviewed_at": "2026-11-19",
         "review_status": "blind_reviewed",
@@ -16151,7 +16155,7 @@
         "social_check": "not_applicable",
         "disposition": "corrected",
         "lead_normalisation": true,
-        "lead_normalisation_at": "2026-11-19"
+        "lead_normalisation_at": "2026-12-01"
       }
     },
     {

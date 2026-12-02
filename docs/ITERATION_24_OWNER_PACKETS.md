@@ -357,6 +357,13 @@ Each item below is implemented as described. The owner can reverse any of them; 
    - **On the map.** A region with no value at a date is drawn in the world map's no-data grey,
      with a legend key. Before, it would have coalesced to the lowest colour.
    - **To reverse.** Restore AB-02's rows; the null-safe helpers stay.
+9. **The event circles in a two-date comparison (`1737379`).**
+   - **What the map does:** in Date A, Date B or B − A, the shading follows the comparison, but the event
+     circles still count events up to the timeline's date.
+   - **The briefing export now:** it says so in a footer line no toggle removes, and dates the circles'
+     legend key.
+   - **The question:** should the live map's circles follow the comparison date instead (and, for B − A,
+     show the events between the two dates)? That changes map behaviour.
 
 ### OQ-24-23 — generation denominator: four vendor-row errors (study §46)
 
@@ -403,6 +410,11 @@ both change scores:
   - a citation dated more than 30 days after the event.
 
   Applied to the 12 strike-table cases, the headline moves 4.91 → 4.86.
+
+(c), added by the pre-release provenance red team (PV-04): should a bare home page (for example
+`https://euromaidanpress.com/`) count as a host? Four strike-table events cite one. For Gazprom Neftekhim
+Salavat 2025-09-18, the home page is the only reason the event is "confirmed" (multiplier 1.0 instead of
+0.75). The 24-30 fix wave flags such citations into `parser_warnings`; it changes no label.
 
 **Lead recommendation:** take (b) before (a). Under (b) the method says which citations do not
 corroborate. (a) is a curated relabel, and it should follow from a written host rule rather than
@@ -542,6 +554,101 @@ verified to still be published for 2022–present.
 **Lead recommendation:** do not pursue. Month-by-zone outage tables with causes can act as a
 damage and restoration assessment of attacked networks, which the scope boundary forbids. This is
 recorded so the question is not reopened without a new safety argument.
+
+### OQ-24-31 — theatre effects: may a nameplate figure be an effect's number? (`24-29`)
+
+The effect card prints `value_numeric` beside the effect's label, as the effect's own figure.
+
+**Current data.** Two older rows put a facility's capacity there:
+- Syzran on 18 April: 170,000 bbl/d;
+- Orsk: 115,200 bbl/d.
+Both carry "production halt", so the card reads "Production halt · 170,000 bbl_d". That is true
+for a full halt, but it is a nameplate figure, not a measured loss.
+
+**What the 24-29 pass did.** It keeps capacity and prior-year throughput figures in the text only;
+`value_numeric` holds figures that state the effect itself.
+
+**Options:**
+1. Apply the same rule to the two older rows (a curated display change; no score moves).
+2. Keep both conventions, and have the card label a nameplate figure as such (needs a field
+   saying which kind of number it is).
+
+**Lead recommendation:** 1.
+
+**Two more mislabels** (from the recovery red team, RE-02):
+- Salavat's "Throughput reduction 2.7 pct" is the plant's share of national throughput.
+- Ryazan's 13.1 Mt is prior-year throughput.
+Both rows would follow the same rule.
+
+### OQ-24-32 — a theatre strike and its recovery that their only citation does not support (PV-01, blocker)
+
+**The record.** The curated incident `tuapse-refinery-tuapse-oil-terminal:2025-01-28` ("confirmed") and its
+`fully_reconstituted` recovery (observed 2025-05-06, 98 days) cite one article.
+- **The article:** a Kyiv Independent piece dated 7 May 2024, about the 25 January 2024 strike and its
+  repair. It gives no 2025 date.
+- **The curated notes:** they repeat its facts with 2025 put in.
+- **The strike table:** it already carries the 2024 strike as `tuapse-...:2024-01-24`, with no recovery.
+
+Two independent checks confirmed this. Production has served it since `417851f`, so the release does
+not make it worse.
+
+**What correcting it moves** (a replay; nothing applied):
+- **Index:** today's figure is unchanged (4.91). The history falls by up to 1.58 points at 2025-02-01
+  (3.96 → 2.38), across 6 steps.
+- **Recovery figures:**
+  - the refining class median goes from 47 to 22 days;
+  - full reconstitutions observed go from 2 to 1.
+
+**Options:**
+1. Withdraw both rows.
+2. Withdraw both rows, and attach the recovery evidence to the 2024-01-24 strike-table event. That is
+   historical and past the embargo, and it would move 2024's history; this was not replayed.
+3. Look for a public source for a January 2025 strike first.
+
+**Lead recommendation:** 2. The citation describes the 2024 event; nothing in the record supports a
+2025 one.
+
+**Lead-safe, in the 24-30 fix wave:** `scripts/source_claim_audit.py` now reads `recovery.csv` and reports
+a recovery row whose cited source does not state its date. It reports; it does not refuse the build.
+
+### OQ-24-33 — two refinery restarts their sources do not state, and the rule they break (PV-02, RE-04)
+
+**What the sources say:**
+- **Kuibyshev 2026-06-09:** recorded restarted 21 Aug 2026 (72 days). Both cited pages are dated 10 June
+  and report only the halt.
+- **Saratov 2026-05-30:** recorded restarted "second half of June" (22 days). Its page is dated 24 Aug
+  2026 and names no refinery.
+
+**The rule they break.** Both rows are filed `substantially_restored`, so they shorten the scoring
+horizon. Yet `pipeline/recovery.py`, `methodology/scoring.json`, METHODOLOGY and Help all say "operations
+resumed" is a partial restart, which never speeds the decay. Kuibyshev's own text says "not proven
+full-capacity reconstitution".
+
+**What correcting it moves** (a replay: both rows removed, which scores the same as reclassifying them to
+display-only partial restarts):
+- **Index:** today 4.91 → 4.95. The history moves by up to +0.5 at 2026-06-27, across 27 steps.
+- **Recovery figures:** the refining class median becomes null (below the n ≥ 3 floor), and the pooled
+  median goes from 22 to 7 days.
+
+**Options:**
+- (a) Reclassify both as `partial_restart`, keeping the dates display-only.
+- (b) Re-source both, then reclassify. A historical search is allowed: both are past the 60-day embargo.
+- (c) Keep them, and change the documented rule to define when "resumed after repairs" counts as
+  substantial.
+
+**Lead recommendation:** (b). The rule is written in four places and these two rows break it.
+
+### OQ-24-34 — the two "fully reconstituted" theatre episodes (RE-03)
+
+- **Ust-Luga 2025-08-24** is filed `fully_reconstituted` with kind `unit_rebuilt`. Its text establishes only
+  that throughput returned to the pre-strike level. That is the pattern Kursk was curated one level
+  lower for.
+- **Tuapse 2025-01-28** is the record in OQ-24-32.
+
+**What demoting both moves** (a replay, to `substantially_restored`): the index is unchanged; full
+reconstitutions go from 2 to 0, and substantially restored episodes from 8 to 10.
+
+**Lead recommendation:** demote Ust-Luga. Tuapse follows OQ-24-32.
 
 ## C. Standing owner-only items (unchanged this iteration; triage priority)
 
