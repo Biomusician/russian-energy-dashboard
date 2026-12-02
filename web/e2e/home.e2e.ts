@@ -233,13 +233,25 @@ test.describe("map-first navigation (desktop pointer)", () => {
     const name = world.features.find((f) => f.properties.a3 === a3)!.properties.name;
     const box = page.getByRole("combobox", { name: SEARCH });
     await box.fill(name);
-    await expect(results(page).first()).toContainText("No dedicated monitored system · No published impact record · selects it on the map");
+    // Iteration 24 red team (UX-RT-05): it said "No published impact record" above a line saying the
+    // Atlas lists incidents there.
+    const status = "No dedicated monitored system · Incident records only, the service itself not reported disrupted";
+    await expect(results(page).first()).toContainText(`${status} · selects it on the map`);
     await box.press("Enter");
+    await expect(card(page)).toContainText(status);
+    await expect(card(page)).not.toContainText("No published impact record");
     // UX-02 (iteration 24): "attempt" read as "the attack failed"; the card names what was not disrupted.
     await expect(card(page)).toContainText("such an incident is not a disruption");
     const hrefs = await card(page).locator("a").evaluateAll((as) => as.map((a) => a.getAttribute("href") ?? ""));
-    expect(hrefs).toContain("?view=impacts");
+    expect(hrefs).toContain("?view=impacts#atlas-incidents");
     for (const h of hrefs) expect(h).not.toContain("f.country");
+    // The action lands on the Atlas's incident section, open and in view, not on the top of the Atlas.
+    await card(page).getByRole("link", { name: "Open the incidents in the Impact Atlas" }).click();
+    await expect(page).toHaveURL(/\?view=impacts#atlas-incidents$/);
+    const section = page.locator("details#atlas-incidents");
+    await expect(section).toHaveJSProperty("open", true);
+    await expect(section).toBeInViewport();
+    await expect(section.locator("summary")).toBeFocused();
   });
 
   test("Show on map selects the Gulf littoral from the manifest, lists its members and zooms to them", async ({ app, page }) => {

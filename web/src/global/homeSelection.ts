@@ -16,7 +16,7 @@
  */
 
 import type { Manifest, ManifestSystem } from "./manifest";
-import { LOCATION_EVENT, hrefFor, impactsHref, navigateTo, routeFor } from "./router";
+import { LOCATION_EVENT, hrefFor, impactIncidentsHref, impactsHref, navigateTo, routeFor } from "./router";
 import { fmtDate, fmtNum } from "../data";
 
 export type Bbox = [number, number, number, number];
@@ -127,7 +127,9 @@ export const STATUS: Record<UnitState, string> = {
   country_system: "Monitored country system · no index",
   outside_area: "Outside the monitored area",
   impact_only: "Impact records available · Not a monitored country system",
-  attempt_only: "No dedicated monitored system · No published impact record",
+  // Iteration 24 red team (UX-RT-05): this said "No published impact record" while the card went on to
+  // say the Atlas lists incidents here. Such an incident is a published record; it is not a disruption.
+  attempt_only: "No dedicated monitored system · Incident records only, the service itself not reported disrupted",
   no_record: "No dedicated monitored system · No published impact record",
   unchecked: "No dedicated monitored system",
 };
@@ -317,8 +319,9 @@ export function cardFor(key: string, idx: WorldIndex | null, m: Manifest, featur
     return {
       ...base,
       lines: [notSearched, "The Impact Atlas lists, separately, incidents here in which the service itself was not reported disrupted (billing, customer or business systems may have been); such an incident is not a disruption.", ...occ.lines],
-      // Unfiltered: the atlas ignores a country filter that matches no disruption.
-      actions: [{ label: "Open the Impact Atlas", href: impactsHref(), ret: "card:impacts" }, ...occ.actions],
+      // The Atlas's incident section, opened: its country filter offers only countries with a
+      // disruption, and the manifest names no record, so a link to the record itself is not known here.
+      actions: [{ label: "Open the incidents in the Impact Atlas", href: impactIncidentsHref(), ret: "card:impacts" }, ...occ.actions],
       contextA3: key,
     };
   }

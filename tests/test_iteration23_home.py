@@ -171,8 +171,10 @@ def test_each_card_offers_only_what_is_true_for_its_state(tmp_path_factory, serv
             assert f"?view=impacts&f.country={c['unit']}" in hrefs, c["unit"]
             assert card["status"] == "Impact records available · Not a monitored country system"
         if c["state"] == "attempt_only":
-            assert "?view=impacts" in hrefs and not any("f.country" in h for h in hrefs), \
+            # Iteration 24 red team (UX-RT-05): unfiltered, and opened on its incident section.
+            assert "?view=impacts#atlas-incidents" in hrefs and not any("f.country" in h for h in hrefs), \
                 f"{c['unit']}: the atlas ignores a country filter with no disruption, so the link is unfiltered"
+            assert "No published impact record" not in card["status"], c["unit"]
         if c["state"] == "no_record":
             assert not [h for h in hrefs if "view=impacts" in h], c["unit"]
             assert "has not searched" in text and "nothing here says whether disruptions happened" in text, c["unit"]
