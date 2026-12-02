@@ -20,7 +20,7 @@
 import type { BriefingContext, BriefingOptions } from "./briefing";
 import { reconstructionLabel } from "./briefing";
 import { fmtDate } from "./data";
-import { SEVERITY_STOPS } from "./palette";
+import { ESDI_DELTA_STOPS, SEVERITY_STOPS } from "./palette";
 
 const SANS = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace';
@@ -352,18 +352,23 @@ function drawLegend(
   c.textAlign = "left";
   c.fillText(ctx0.metricLabel.toUpperCase(), x, y - Math.round(8 * s));
 
-  const n = SEVERITY_STOPS.length;
+  // The ramp the map is painting: a change surface is the diverging one, with the live legend's
+  // end words. It used to be the exposure ramp under every label, so a B − A or 30-day change
+  // image keyed its blues and reds against "low … high" colours the map was not using.
+  const isChange = ctx0.surfaceKind === "change";
+  const stops = isChange ? ESDI_DELTA_STOPS : SEVERITY_STOPS;
+  const n = stops.length;
   const cell = w / n;
   for (let i = 0; i < n; i++) {
-    c.fillStyle = SEVERITY_STOPS[i][1];
+    c.fillStyle = stops[i][1];
     c.fillRect(x + i * cell, y, Math.ceil(cell), h);
   }
 
   c.font = `${Math.round(10.5 * s)}px ${SANS}`;
   c.fillStyle = DIM;
-  c.fillText("low", x, y + h + Math.round(14 * s));
+  c.fillText(isChange ? "index fell" : "low", x, y + h + Math.round(14 * s));
   c.textAlign = "right";
-  c.fillText("high", x + w, y + h + Math.round(14 * s));
+  c.fillText(isChange ? "index rose" : "high", x + w, y + h + Math.round(14 * s));
   c.textAlign = "left";
 
   let ky = y + h + Math.round(14 * s) + keyH;

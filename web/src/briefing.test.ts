@@ -8,11 +8,12 @@
 
 import { describe, expect, it } from "vitest";
 import {
-  CRIMEA_NOTE, DEFAULT_OPTIONS, EPISODE_FAMILY_CAVEAT, HISTORICAL_CAVEAT, METRIC_CAVEAT,
-  PIPELINE_CAVEAT, TRANSMISSION_CAVEAT, briefingFilename, briefingSummaryLine,
-  buildBriefingContext, caveatsFor, episodeSummary, exportPixelSize,
+  COMPARISON_CHANGE_METRIC, CRIMEA_NOTE, DEFAULT_OPTIONS, EPISODE_FAMILY_CAVEAT, HISTORICAL_CAVEAT,
+  METRIC_CAVEAT, PIPELINE_CAVEAT, TRANSMISSION_CAVEAT, briefingFilename, briefingSummaryLine,
+  buildBriefingContext, caveatsFor, episodeSummary, exportPixelSize, mapComparisonFor,
+  regionSelectionLabel, type MapComparison,
 } from "./briefing";
-import type { Bundle, HistorySeries, LifecycleEpisode } from "./types";
+import type { Bundle, HistorySeries, LifecycleEpisode, RegionSnapshot } from "./types";
 
 function bundle(over: Record<string, unknown> = {}): Bundle {
   // `snapshot` is pulled out of the spread on purpose. A trailing `...over` used to re-add
@@ -219,6 +220,105 @@ describe("comparison export", () => {
     expect(c.comparison!.aValue).toBe("unavailable");
     expect(c.comparison!.delta).toBe("—");
     expect(c.comparison!.resolvedNote).toContain("unavailable, not reconstructed");
+  });
+});
+
+describe("a two-date comparison sets the frame's surface, as it sets the map's (iteration 24)", () => {
+  // 631c8ec made the map follow the comparison whatever the Choropleth choice (`mapSurface`). The
+  // frame did not: an export of Date A with "Change in ESDI · 30 days" chosen printed the 30-day
+  // change label and caveat with no value, dated to the scrubber, over a map of the level at Date A.
+  const pointA = { requested_date: "2025-08-30", resolved_series_date: "2025-08-30", step: 0, exact: true };
+  const pointB = { requested_date: "2026-09-03", resolved_series_date: "2026-09-03", step: 1, exact: true };
+  const cmp = (mode: "A" | "B" | "delta", metricId: string, over: Record<string, unknown> = {}) => ctx({
+    compare: { a: "2025-08-30", b: "2026-09-03", mode }, pointA, pointB, history, metricId, ...over,
+  });
+
+  for (const metricId of ["esdi", "esdi_delta_30d", "esdi_delta_90d", "incidents"]) {
+    it(`Date A with "${metricId}" chosen: the level at Date A, dated Date A, with the exposure caveat`, () => {
+      const c = cmp("A", metricId, { visibleIncidentCount: 41 });
+      expect(c.metricId).toBe("esdi");
+      expect(c.metricLabel).toBe("Disruption exposure · Date A");
+      expect(c.surfaceKind).toBe("level");
+      expect(c.metricValue).toBe("4.3");
+      expect(c.analyticalDate).toBe("2025-08-30");
+      expect(c.caveat.startsWith(METRIC_CAVEAT.esdi)).toBe(true);
+      expect(c.caveat).toContain(TRANSMISSION_CAVEAT);
+      expect(c.caveat).toContain(HISTORICAL_CAVEAT);
+      expect(c.provenance.metric).toBe("esdi");
+      expect(c.provenance.analytical_date).toBe("2025-08-30");
+    });
+
+    it(`B − A with "${metricId}" chosen: the change between the two dates, with the change caveat`, () => {
+      const c = cmp("delta", metricId, { visibleIncidentCount: 41 });
+      expect(c.metricId).toBe(COMPARISON_CHANGE_METRIC);
+      expect(c.metricLabel).toBe("Change in modelled exposure · B − A (30 Aug 2025 → 3 Sep 2026)");
+      expect(c.surfaceKind).toBe("change");
+      // The comparison block's own movement, from the two printed levels.
+      expect(c.metricValue).toBe("+12.7");
+      expect(c.metricValue).toBe(c.comparison!.delta);
+      expect(c.analyticalDate).toBeNull();
+      expect(c.caveat.startsWith(METRIC_CAVEAT.esdi_delta_30d)).toBe(true);
+      expect(c.caveat).not.toContain("capacity AT disrupted sites");
+      expect(c.caveat).toContain(HISTORICAL_CAVEAT);
+      expect(c.provenance.metric).toBe(COMPARISON_CHANGE_METRIC);
+      expect(c.provenance.analytical_date).toBe("2025-08-30/2026-09-03");
+    });
+  }
+
+  it("Date B at the live edge is the live level, stated as of the build", () => {
+    const c = cmp("B", "esdi_delta_90d", { step: 0, currentDate: "2026-08-27" });
+    expect(c.metricLabel).toBe("Disruption exposure · Date B");
+    expect(c.metricValue).toBe("17.0");
+    expect(c.analyticalDate).toBeNull();
+    // Still a comparison of reconstructions.
+    expect(c.caveat).toContain(HISTORICAL_CAVEAT);
+  });
+
+  it("the frame's value is the comparison cell's for the same date", () => {
+    const c = cmp("A", "esdi");
+    expect(c.metricValue).toBe(c.comparison!.aValue);
+    // The scrubber is on the live date; the old frame printed its 17.0 over a map of Date A.
+    expect(c.metricValue).not.toBe("17.0");
+  });
+
+  it("an as-published comparison leaves the map, and so the frame, on the Choropleth choice", () => {
+    const c = cmp("A", "esdi_delta_30d", { compare: { a: "2025-08-30", b: "2026-09-03", mode: "A", history: "published" } });
+    expect(c.metricId).toBe("esdi_delta_30d");
+    expect(c.surfaceKind).toBe("change");
+    expect(c.metricLabel).toBe("Change in modelled disruption exposure · 30 days");
+    expect(mapComparisonFor({ mode: "A", history: "published" }, 0, 1)).toBeNull();
+  });
+
+  it("without a comparison the frame follows the Choropleth choice, as before", () => {
+    expect(ctx({ metricId: "esdi_delta_30d" }).surfaceKind).toBe("change");
+    expect(ctx({ metricId: "esdi_delta_30d" }).metricLabel).toBe("Change in modelled disruption exposure · 30 days");
+    expect(ctx({ metricId: "incidents", visibleIncidentCount: 41 }).metricValue).toBe("41");
+    expect(ctx({ metricId: "incidents" }).surfaceKind).toBe("events");
+    expect(ctx().metricLabel).toBe("Energy System Disruption Exposure Index");
+    expect(ctx().metricValue).toBe("17.0");
+  });
+});
+
+describe("the selected region's label follows the map's surface (iteration 24)", () => {
+  const region = { code: "RU-KDA", name: "Krasnodar Krai" } as unknown as RegionSnapshot;
+  const series = [3.1, 2.9, 2.5];
+  const at = (comparison: MapComparison | null) =>
+    regionSelectionLabel(region, series, { step: 2, lastStep: 2, comparison });
+
+  it("is the level at the scrubber's date without a comparison", () => {
+    expect(at(null)).toBe("Krasnodar Krai · 2.50");
+  });
+
+  it("is the level at Date A or Date B, not at the scrubber's date", () => {
+    expect(at({ stepA: 0, stepB: 1, mode: "A" })).toBe("Krasnodar Krai · 3.10");
+    expect(at({ stepA: 0, stepB: 1, mode: "B" })).toBe("Krasnodar Krai · 2.90");
+  });
+
+  it("is the movement on B − A, printed as the map's hover prints it", () => {
+    expect(at({ stepA: 0, stepB: 1, mode: "delta" })).toBe("Krasnodar Krai · B − A −0.2");
+    const gap = regionSelectionLabel(region, [null, 2.9], { step: 1, lastStep: 1, comparison: { stepA: 0, stepB: 1, mode: "delta" } });
+    expect(gap).toContain("no movement");
+    expect(gap).not.toMatch(/0\.0/);
   });
 });
 
