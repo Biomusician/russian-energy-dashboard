@@ -989,6 +989,81 @@ def test_a_label_outside_the_vocabulary_or_for_an_unknown_packet_is_refused(tmp_
     assert labels == {"ana": {"p1": "HIGH"}} and len(problems) == 2
 
 
+def _calibration_with_folders(tmp_path, monkeypatch):
+    """The tool with its default folder moved into tmp_path and a two-packet draw stubbed in, so no
+    test reads or writes the real data/candidates folder."""
+    cal = _script("eci_calibration")
+    default = tmp_path / "default"
+    monkeypatch.setattr(cal, "OUT", default)
+    model = lambda cat: {"category": cat, "score": 50, "components": {}}  # noqa: E731
+    key = {"p1": {"record_id": "r1", "stratum": "xx", "model": model("HIGH")},
+           "p2": {"record_id": "r2", "stratum": "xx", "model": model("LIMITED")}}
+    packets = [{"packet_id": "p1"}, {"packet_id": "p2"}]
+    monkeypatch.setattr(cal, "build_packets", lambda target, seed: (packets, key, {"population": 2}))
+    return cal, default
+
+
+def _labels(folder, name, labels):
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f"labels_{name}.json").write_text(
+        json.dumps({p: {"label": lab, "reason": "r"} for p, lab in labels.items()}), encoding="utf-8")
+
+
+def test_packets_go_to_the_run_folder_given_and_nowhere_else(tmp_path, monkeypatch):
+    cal, default = _calibration_with_folders(tmp_path, monkeypatch)
+    run2 = tmp_path / "run2"
+    assert cal.main(["packets", "--target", "2", "--run-dir", str(run2)]) == 0
+    assert {p.name for p in run2.iterdir()} == {"packets.json", "key.json"}
+    assert set(json.loads((run2 / "key.json").read_text(encoding="utf-8"))["packets"]) == {"p1", "p2"}
+    assert not default.exists(), "the default run folder was written"
+
+
+def test_packets_refuse_a_run_folder_that_holds_a_key_or_labels(tmp_path, monkeypatch):
+    """Run 1 sits in the default folder: new packets there replaced its key, and `compare` then
+    scored run 1's agent labels against a key they were never written for."""
+    cal, default = _calibration_with_folders(tmp_path, monkeypatch)
+    default.mkdir()
+    (default / "key.json").write_text('{"run": 1}', encoding="utf-8")
+    (default / "packets.json").write_text('{"run": 1}', encoding="utf-8")
+    assert cal.main(["packets", "--target", "2"]) == 1                     # the default folder
+    assert cal.main(["packets", "--target", "2", "--run-dir", str(default)]) == 1
+    assert (default / "key.json").read_text(encoding="utf-8") == '{"run": 1}'
+    assert (default / "packets.json").read_text(encoding="utf-8") == '{"run": 1}'
+    # Labels alone are enough: a key lost beside labels must not be regenerated over them.
+    labelled = tmp_path / "labelled"
+    _labels(labelled, "ana", {"p1": "HIGH"})
+    assert cal.main(["packets", "--target", "2", "--run-dir", str(labelled)]) == 1
+    assert {p.name for p in labelled.iterdir()} == {"labels_ana.json"}
+    # An empty folder, or one with only a stale packets file, is a fresh run.
+    stale = tmp_path / "stale"
+    stale.mkdir()
+    (stale / "packets.json").write_text("{}", encoding="utf-8")
+    assert cal.main(["packets", "--target", "2", "--run-dir", str(stale)]) == 0
+
+
+def test_compare_reads_and_writes_only_the_run_folder_it_is_given(tmp_path, monkeypatch):
+    cal, default = _calibration_with_folders(tmp_path, monkeypatch)
+    run2 = tmp_path / "run2"
+    assert cal.main(["packets", "--target", "2", "--run-dir", str(run2)]) == 0
+    _labels(run2, "ana", {"p1": "HIGH", "p2": "LIMITED"})
+    # Run 1's folder: its own key and labels, which a run-2 comparison must not touch or read.
+    default.mkdir()
+    (default / "key.json").write_text(json.dumps({"packets": {"q1": {"record_id": "r9", "stratum": "yy",
+        "model": {"category": "HIGH", "score": 90, "components": {}}}}}), encoding="utf-8")
+    _labels(default, "old", {"q1": "LIMITED"})
+    before = {p.name: p.read_bytes() for p in default.iterdir()}
+    assert cal.main(["compare", "--run-dir", str(run2)]) == 0
+    result = json.loads((run2 / "comparison.json").read_text(encoding="utf-8"))
+    assert result["reviewers"] == ["ana"] and result["packets_in_key"] == 2
+    assert result["reviewer_vs_model"]["ana"]["exact"] == 1.0
+    assert {"comparison.json", "comparison.md", "calibration_result.json"} <= {p.name for p in run2.iterdir()}
+    assert {p.name: p.read_bytes() for p in default.iterdir()} == before, "run 1's folder changed"
+    # Without --run-dir, compare reads the default folder, and only it.
+    assert cal.main(["compare"]) == 0
+    assert json.loads((default / "comparison.json").read_text(encoding="utf-8"))["reviewers"] == ["old"]
+    assert cal.main(["compare", "--run-dir", str(tmp_path / "empty")]) == 1
+
+
 # --- the theatre shadow study (scripts/confidence_shadow_study.py) --------------------------------------------
 
 def test_the_shadow_study_reads_theatre_citations_conservatively():

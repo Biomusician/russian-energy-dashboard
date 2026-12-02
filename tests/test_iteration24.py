@@ -645,3 +645,101 @@ def test_a_build_keeps_the_date_it_started_on_across_midnight(monkeypatch):
     assert body.index("wikirev.BUILD_TODAY = ") < body.index("ap.add_argument(\"--as-of\"")
     # The clock is read exactly once before the build starts: the line that fixes BUILD_TODAY.
     assert body[:body.index("log(\"=\" * 62)")].count("dt.date.today()") == 1
+
+
+# --------------------------------------------------------------------------
+# Strike table: two dates in one fragment with no comma between them (moscow-refinery 2026-06-18
+# and 2026-09-20 each carried all four of the fragment's citations)
+# --------------------------------------------------------------------------
+
+UNSEPARATED_CELL = (
+    '{{dts|2026-05-17|format=dmy}},<ref name="p">{{cite web|url=https://p.example/0}}</ref> '
+    '{{dts|2026-06-18|format=dmy}}<ref name="a">{{cite web|url=https://a.example/1}}</ref>'
+    '<ref name="b">{{cite web|url=https://b.example/2}}</ref>'
+    '{{dts|2026-09-20|format=dmy}}<ref name="c">[https://c.example/3 C]</ref>'
+    '<ref name="d">[https://d.example/4 D]</ref>')
+
+
+def test_two_dates_with_no_comma_between_them_are_flagged_not_reassigned():
+    """The source wrote date<ref><ref>date<ref><ref> with no comma, so realignment cannot split the
+    fragment and each date gets all four citations. Guessing which refs belong to which date is what
+    the malformed-source rule forbids: the attribution stays as it was and the fragment is reported."""
+    from pipeline import fetch_wikipedia as FW
+    from pipeline import wikitext as W
+    protected, spans = W.protect(UNSEPARATED_CELL)
+    unseparated = []
+    incs = FW._incidents_for("x", "X", "refinery", "RU-MOW", protected, spans, {}, [], unseparated)
+    got = {i["date"]: sorted(c["url"] for c in i["sources"]) for i in incs}
+    four = ["https://a.example/1", "https://b.example/2", "https://c.example/3", "https://d.example/4"]
+    assert got == {"2026-05-17": ["https://p.example/0"], "2026-06-18": four, "2026-09-20": four}
+    assert unseparated == [("x", ["2026-06-18", "2026-09-20"], 4)]
+
+
+def test_the_flagged_citation_count_is_what_each_incident_carries():
+    """The warning says each date "was given all N" citations, so N is counted after a reused named
+    ref collapses to one source and after an unreadable ref is dropped -- not the raw ref count."""
+    from pipeline import fetch_wikipedia as FW
+    from pipeline import wikitext as W
+    cell = ('{{dts|2026-06-18|format=dmy}}<ref name="a">[https://a.example/1 A]</ref>'
+            '<ref>no link here</ref>'
+            '{{dts|2026-09-20|format=dmy}}<ref name="a"/>')
+    protected, spans = W.protect(cell)
+    named_refs = FW.build_named_refs(cell)
+    unreadable, unseparated = [], []
+    incs = FW._incidents_for("x", "X", "refinery", "RU-MOW", protected, spans, named_refs,
+                             unreadable, unseparated)
+    assert {i["date"]: len(i["sources"]) for i in incs} == {"2026-06-18": 1, "2026-09-20": 1}
+    assert len(unreadable) == 1
+    assert unseparated == [("x", ["2026-06-18", "2026-09-20"], 1)]
+
+
+def test_a_list_under_one_citation_a_series_and_a_normal_cell_are_not_flagged():
+    from pipeline import fetch_wikipedia as FW
+    from pipeline import wikitext as W
+    cells = (
+        # Port of Primorsk's shape: one list, one citation run after it.
+        '22–23 and 25 March 2026<ref name="a">{{cite web|url=https://a.example/1}}</ref>',
+        # The source's own convention, including a citation inside a footnote.
+        '5 April 2026,<ref name="a">{{cite web|url=https://a.example/1}}</ref> '
+        '20 May 2026,{{efn|Disputed.<ref name="m">{{cite web|url=https://m.example/9}}</ref>}} '
+        '24 June 2026<ref name="c">{{cite web|url=https://c.example/3}}</ref>',
+        # Ilsky's shape: an unenumerated series.
+        'At least 16 times between May 2023 and 2 June 2026<ref name="a">{{cite web|url=https://a.example/1}}</ref>',
+        # Sheskharis's shape: one date written twice, for two sub-facilities, with no comma. One
+        # incident either way, so nothing is misattributed.
+        '23 May 2026<ref name="a"/><br />Grushovaya: 23 May 2026,'
+        '<ref name="a">{{cite web|url=https://a.example/1}}</ref> 8 June 2026',
+    )
+    for cell in cells:
+        protected, spans = W.protect(cell)
+        unseparated = []
+        assert FW._incidents_for("x", "X", "refinery", "RU-SAM", protected, spans, {}, [], unseparated)
+        assert unseparated == [], cell
+
+
+def test_the_generation_audit_states_its_open_owner_decisions_itself():
+    """The audit points at owner packet OQ-24-23, which is filed separately from this document; a
+    reader must still learn from the audit alone which decisions are open and that none is applied."""
+    text = (ROOT / "docs" / "GENERATION_DENOMINATOR_AUDIT.md").read_text(encoding="utf-8")
+    section = text[text.index("## Vendor-row errors"):text.index("## Recommendation")]
+    assert "**not applied**" in section
+    assert "vendor-override layer" in section
+    assert "like-for-like factors" in section
+    assert "decision 2" not in text, "a bare packet decision number reads as nothing without the packet"
+
+
+def test_the_unseparated_fragment_reaches_parser_warnings_with_facility_and_dates(monkeypatch):
+    from pipeline import fetch_wikipedia as FW
+    row = ("| Synthetic Refinery || Moscow || Synthetic Operator || 5.0 || 987654 || "
+           + UNSEPARATED_CELL + "\n")
+    table = ('{| class="wikitable"\n! Facility !! Region !! Operator !! Capacity by Mtpa !! Distance (km) !! '
+             "Date of strike(s)\n|-\n" + row + "|}\n")
+    wikitext = "Intro.\n" + FW.SECTION_HEADING + " ==\n" + table + "\nText.\n" + table + "\n== Next ==\n"
+    monkeypatch.setattr(FW, "load_wikitext", lambda as_of=None, max_age_hours=12: (wikitext, 1))
+    monkeypatch.setattr(FW, "log", lambda *a, **k: None)
+    _facilities, incidents, warnings, _ = FW.build()
+    flagged = [w for w in warnings if "no comma" in w]
+    assert len(flagged) == 2, warnings          # one per table row
+    assert flagged[0].startswith("Synthetic Refinery: dates 2026-06-18, 2026-09-20 ")
+    assert "all 4 of the fragment's citations" in flagged[0]
+    assert "987654" not in json.dumps([incidents, warnings]), "the distance column was read"

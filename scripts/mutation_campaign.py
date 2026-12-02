@@ -4372,6 +4372,21 @@ ITER24_MUTATIONS = [
      [("web/src/absence.ts", _text("  if (!atLatest || value !== 0 || !basis) return null;",
                                    "  if (value !== 0 || !basis) return null;"))],
      "a_regions_zero_reason_is_given_only_at_the_publication_date"),
+    # Studies follow-up (fix/24-studies-followup).
+    ("I24-24: two strike dates with no comma between them go unflagged",
+     [("pipeline/fetch_wikipedia.py", _text("        if len(runs) > 1:\n", "        if False:\n"))],
+     "two_dates_with_no_comma_between_them or the_unseparated_fragment_reaches_parser_warnings"),
+    ("I24-25: calibration packets are written over a run folder that holds a key or labels",
+     [("scripts/eci_calibration.py", _text("    if taken:\n", "    if False:\n"))],
+     "packets_refuse_a_run_folder_that_holds"),
+    ("I24-26: calibration compare reads the default folder whatever run folder it is given",
+     [("scripts/eci_calibration.py", _text("def cmd_compare(args):\n    out = run_dir(args)\n",
+                                           "def cmd_compare(args):\n    out = OUT\n"))],
+     "compare_reads_and_writes_only_the_run_folder"),
+    ("I24-27: the unseparated-dates warning counts raw refs, not the citations each date carries",
+     [("pipeline/fetch_wikipedia.py", _text("            unseparated.append((asset_id, runs, len(citations)))\n",
+                                            "            unseparated.append((asset_id, runs, len(W.refs_in(fragment, spans))))\n"))],
+     "the_flagged_citation_count_is_what_each_incident_carries"),
 ]
 MUTATIONS += ITER24_MUTATIONS
 TEST_FILES += ("tests/test_iteration24.py",)

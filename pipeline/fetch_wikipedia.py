@@ -276,14 +276,21 @@ def build(as_of=None):
 
             unenumerated = unenumerated_count(W.clean_cell(date_src))
             unreadable = []
+            unseparated = []
             row_incidents = _incidents_for(
                 asset_id, name, asset_class, region_code,
-                date_src, spans, named_refs, unreadable,
+                date_src, spans, named_refs, unreadable, unseparated,
             )
             for _aid, snippet in unreadable:
                 warnings.append(
                     f"{name}: a citation in the date cell could not be read and was dropped "
                     f"(no |url= and no bracketed link): {snippet!r}")
+            for _aid, dates, n_cites in unseparated:
+                warnings.append(
+                    f"{name}: dates {', '.join(dates)} sit in one date-cell fragment with a "
+                    f"citation between them and no comma, so each was given all {n_cites} of "
+                    f"the fragment's citations; which citation documents which date is not "
+                    f"guessed")
             if unenumerated is not None:
                 for inc in row_incidents:
                     inc["part_of_unenumerated_series"] = True
@@ -308,7 +315,7 @@ def build(as_of=None):
 
 
 def _incidents_for(asset_id, name, asset_class, region, date_src, spans, named_refs,
-                   unreadable=None):
+                   unreadable=None, unseparated=None):
     """One incident per EPISODE, with citations attributed by proximity.
 
     An episode is one disruption event: a single date, or a contiguous day-range
@@ -342,11 +349,22 @@ def _incidents_for(asset_id, name, asset_class, region, date_src, spans, named_r
 
     `_realign_fragments` hands each fragment's leading refs back to the date they belong to.
     Episode grouping within a fragment then merges a hyphen-range into one incident.
+
+    MISSING SEPARATOR. Realignment relies on the comma. Where the source drops it --
+    `{{dts|2026-06-18}}<ref/><ref/>{{dts|2026-09-20}}<ref/><ref/>` on the Moscow refinery row --
+    both dates land in one fragment and each is given all four citations. The refs written
+    between the dates probably belong to the first, but that is a guess about column-free
+    markup, and the project's rule for malformed source material is to flag it, not guess. So
+    the attribution is left exactly as it was and the fragment is reported through
+    `unseparated` as (asset_id, [first date of each run], number of distinct readable citations
+    each date was given) for parser_warnings.
     """
     out = []
     unreadable = unreadable if unreadable is not None else []
+    unseparated = unseparated if unseparated is not None else []
     seen_episode_first = set()
     for fragment in _realign_fragments(_split_fragments(date_src), spans):
+        runs = _dated_runs_between_citations(fragment, spans)
         restored = W.restore(fragment, spans)
         citations = []
         seen_urls = set()
@@ -366,6 +384,10 @@ def _incidents_for(asset_id, name, asset_class, region, date_src, spans, named_r
                 continue
             seen_urls.add(cite["url"])
             citations.append(cite)
+        # Counted after de-duplication and after unreadable refs are dropped, so the warning's
+        # "each was given all N" is what each incident actually carries, not the raw ref count.
+        if len(runs) > 1:
+            unseparated.append((asset_id, runs, len(citations)))
         # group -> ordered list of (iso, precision)
         episodes = {}
         for iso, precision, grp in parse_dates_grouped(W.clean_cell(restored, keep_templates=("dts",))):
@@ -399,6 +421,23 @@ def _incidents_for(asset_id, name, asset_class, region, date_src, spans, named_r
                 }
             )
     return out
+
+
+def _dated_runs_between_citations(fragment, spans):
+    """First date of each citation-separated run in a fragment that contains a date.
+
+    One entry is the normal case. Two or more means a date follows another date's citation
+    with no comma between them, so realignment could not separate them. "22–23 and 25 March
+    2026<ref/>" stays one run: the source wrote that as one list under one citation. A run that
+    repeats an earlier run's date is not counted -- the Sheskharis row writes "23 May 2026<ref/>
+    <br />Grushovaya: 23 May 2026" for two sub-facilities, which is one incident either way.
+    """
+    runs = []
+    for piece in W.split_at_citations(fragment, spans):
+        dates = parse_dates_grouped(W.clean_cell(W.restore(piece, spans), keep_templates=("dts",)))
+        if dates and dates[0][0] not in runs:
+            runs.append(dates[0][0])
+    return runs
 
 
 def _realign_fragments(fragments, spans):
