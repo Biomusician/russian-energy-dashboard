@@ -178,17 +178,37 @@ def leading_refs(text, spans):
         m = _PLACEHOLDER_RE.match(text, i)
         if not m:
             break
-        span = spans[int(m.group(1))]
-        is_ref = span.lower().startswith("<ref")
-        # A template is a citation token only if it actually holds a protected ref; a
-        # {{dts}} date template must stay exactly where the source put it.
-        holds_ref = (not is_ref) and bool(_PLACEHOLDER_RE.search(span)) and any(
-            spans[int(x)].lower().startswith("<ref") for x in _PLACEHOLDER_RE.findall(span))
-        if not (is_ref or holds_ref):
+        if not _is_citation(spans[int(m.group(1))], spans):
             break
         refs.append(m.group(0))
         i = m.end()
     return refs, text[i:]
+
+
+def _is_citation(span, spans):
+    """A `<ref>`, or a template that actually holds a protected ref ({{efn|…<ref/>…}}).
+
+    A {{dts}} date template is not one: it must stay exactly where the source put it.
+    """
+    if span.lower().startswith("<ref"):
+        return True
+    return any(spans[int(x)].lower().startswith("<ref") for x in _PLACEHOLDER_RE.findall(span))
+
+
+def split_at_citations(text, spans):
+    """The pieces of `text` between its citation placeholders, citations removed.
+
+    Used to notice a date written straight after another date's citation with no comma
+    between them -- a shape the comma-based realignment cannot see.
+    """
+    pieces = []
+    last = 0
+    for m in _PLACEHOLDER_RE.finditer(text):
+        if _is_citation(spans[int(m.group(1))], spans):
+            pieces.append(text[last:m.start()])
+            last = m.end()
+    pieces.append(text[last:])
+    return pieces
 
 
 def find_tables(wikitext):
