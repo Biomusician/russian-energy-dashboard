@@ -480,11 +480,23 @@ def test_status_wording_reads_addresses_and_forms_a_status_check_used_to_miss(ph
 QUEUE = ROOT / "data" / "candidates"
 
 
+def _served_text():
+    """Every served JSON file, whatever its size. A size filter here (files of 3 MB or more were
+    skipped) was a silent hole: the file that grew past it would be the one read by nothing."""
+    return "\n".join(p.read_text(encoding="utf-8") for p in sorted(WEB.rglob("*.json"))).lower()
+
+
+def _named_in(text, needle):
+    """The whole id, not a prefix of a published one: two lanes named one event 'x-power-cuts' and
+    'x-power-cuts-generation-shortfall' (iteration 19)."""
+    return needle in text and re.search(r"(?<![\w-])" + re.escape(needle) + r"(?![\w-])", text) is not None
+
+
 @needs_payload
 @pytest.mark.skipif(not (QUEUE / "us.json").exists(), reason="the local queue is not in CI")
 def test_no_unpublished_record_is_named_in_any_served_string():
     """Iteration 18 red team: a held record's name reached the payload through research-log prose."""
-    served = "\n".join(p.read_text(encoding="utf-8") for p in WEB.rglob("*.json") if p.stat().st_size < 3_000_000).lower()
+    served = _served_text()
     published, names, ids = set(), set(), set()
     for sid in systems.COUNTRY_SYSTEMS:
         for e in _json(f"systems/{sid}/events.json")["events"]:
@@ -496,12 +508,63 @@ def test_no_unpublished_record_is_named_in_any_served_string():
             continue
         for r in json.loads((QUEUE / f"{sid}.json").read_text(encoding="utf-8")):
             cid = r.get("candidate_id") or ""
-            # The whole id, not a prefix of a published one: two lanes named one event
-            # 'x-power-cuts' and 'x-power-cuts-generation-shortfall' (iteration 19).
-            if (cid and cid not in published and len(cid) > 12 and cid in served
-                    and re.search(r"(?<![\w-])" + re.escape(cid.lower()) + r"(?![\w-])", served)):
+            if cid and cid not in published and len(cid) > 12 and _named_in(served, cid.lower()):
                 leaked.append(cid)
     assert not leaked, leaked[:10]
+
+
+IMPACT_QUEUE = QUEUE / "impacts22"
+
+# Titles a held candidate shares with a served string that is not about that candidate, each with
+# the reason. Keep it short: every entry is a place this test cannot see.
+NOT_A_TITLE_LEAK = {
+    "Index of Significant Events in the NEM": "a WattClarity index page; the oceania2 lane log names it "
+                                              "as a source family it searched, a process fact",
+}
+
+
+@needs_payload
+@pytest.mark.skipif(not IMPACT_QUEUE.is_dir(), reason="the local impact queue is not in CI")
+def test_no_unpublished_impact_candidate_is_named_in_any_served_string():
+    """The country-queue leak test above never read the impact queue, which also holds rejected and
+    held candidates, among them a record the Canada queue rejected (XL-01). A candidate that did not
+    publish under its own id, renamed or country-abstracted included, must not be named anywhere
+    served; nor may the title of a citation that no served string carries (TA-11)."""
+    served = _served_text()
+    doc = _json("global/impacts.json")
+    published = {str(r.get(k)) for r in doc["records"] + doc.get("attempts", [])
+                 for k in ("impact_id", "episode_id") if r.get(k)}
+    served_titles = {s.get(k) for r in doc["records"] + doc.get("attempts", []) for s in r.get("sources") or []
+                     for k in ("title_en", "title_original")}
+    for sid in systems.COUNTRY_SYSTEMS:
+        served_titles |= {s.get(k) for e in _json(f"systems/{sid}/events.json")["events"]
+                          for s in e.get("sources") or [] for k in ("title_en", "title_original")}
+    lanes = sorted(IMPACT_QUEUE.glob("*/candidates.json"))
+    assert lanes, "the impact queue holds no lane, so nothing here was checked"
+    leaked_ids, leaked_titles, read = [], [], 0
+    for lane in lanes:
+        rows = json.loads(lane.read_text(encoding="utf-8"))
+        rows = rows if isinstance(rows, list) else rows.get("records") or rows.get("candidates") or []
+        for r in rows:
+            read += 1
+            iid = str(r.get("impact_id") or "")
+            if iid in published:
+                continue                  # published as itself; its citations are served on purpose
+            if iid and len(iid) > 12 and _named_in(served, iid.lower()):
+                leaked_ids.append(f"{lane.parent.name}/{iid}")
+            for s in r.get("sources") or []:
+                if (s.get("url") or "").lower() in served:
+                    continue
+                for title in (s.get("title_en"), s.get("title_original")):
+                    # A title some published record also cites (a grid operator's generic index
+                    # page, say) is that record's citation, not this candidate's leak.
+                    if (title and len(title) > 25 and title not in served_titles
+                            and title not in NOT_A_TITLE_LEAK
+                            and json.dumps(title, ensure_ascii=False)[1:-1].lower() in served):
+                        leaked_titles.append(f"{lane.parent.name}/{iid}: {title[:40]}")
+    assert read, "the impact queue's lanes hold no candidate"
+    assert leaked_ids == [], leaked_ids[:10]
+    assert leaked_titles == [], leaked_titles[:10]
 
 
 @needs_payload
