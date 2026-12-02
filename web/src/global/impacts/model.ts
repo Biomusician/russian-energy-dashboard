@@ -264,6 +264,22 @@ function affectedText(a: AffectedFigure | string | null): { text: string | null;
   return { text, unitNote: a.value != null && a.unit ? `the source counts ${a.unit}` : null };
 }
 
+/** The language of a civilian-service figure's words, for `lang` on the card (iteration 24 red team,
+ *  ML-08), or undefined to leave the page's English. Set only for the source's own words
+ *  (`source_says`) written with no Latin letter: many of those are English paraphrases of a
+ *  non-English source ("more than 50 cement plants", cited to a Persian source), and tagging them
+ *  with the source's language would have a screen reader voice English as Persian. The language
+ *  is the first non-English one among the sources the figure cites. */
+export function quoteLang(s: ServiceImpact, sources: readonly ImpactSource[]): string | undefined {
+  const a = s.affected;
+  if (a == null || typeof a === "string" || !a.source_says || /[A-Za-z]/.test(a.source_says)) return undefined;
+  for (const ref of s.source_refs) {
+    const lang = sources.find((x) => x.ref === ref)?.language;
+    if (lang && lang !== "en") return lang;
+  }
+  return undefined;
+}
+
 /** One civilian-service impact as the card shows it. The figure keeps the source's own unit. */
 export function serviceLine(s: ServiceImpact): ServiceLine {
   const { text, unitNote } = affectedText(s.affected);
