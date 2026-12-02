@@ -55,11 +55,9 @@ def test_ux10_the_horizon_block_serves_the_half_life_the_decay_applies():
 
 @needs_web
 def test_ux10_a_served_half_life_matches_the_horizon_it_comes_from():
-    """Holds on any payload: an older one serves no half-life and the page then names none."""
+    """The served snapshot carries the half-life; a payload without it is stale and fails."""
     from pipeline import recovery
     h = _read(WEB / "snapshot.json").get("recovery_horizon_sensitivity") or {}
-    if "declared_refinery_half_life_days" not in h:
-        pytest.skip("this payload predates the served half-life; the next build serves it")
     assert h["declared_refinery_half_life_days"] == round(h["declared_refinery_horizon_days"] / recovery.FACTOR, 1)
 
 

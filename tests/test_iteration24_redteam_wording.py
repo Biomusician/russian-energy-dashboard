@@ -44,14 +44,12 @@ def test_rt03_attempts_field_note_uses_the_iteration24_label_not_the_old_wording
 
 
 def test_rt03_the_served_field_note_is_the_pipelines():
-    """Payload-level: the committed payload is rebuilt by the lead after merging, so a payload that
-    still carries the retired sentence is skipped with that reason, never passed or weakened."""
+    """Payload-level. No skip keyed on the retired sentence: that skip fired exactly when a stale
+    payload or a regression brought the sentence back, which is what this test exists to catch."""
     path = ROOT / "data" / "processed" / "global" / "impacts.json"
     if not path.exists():
         pytest.skip("no processed impact payload in this checkout")
     served = json.loads(path.read_text(encoding="utf-8"))["field_notes"]["attempts"]
-    if served.startswith("Documented attempts with no reported service disruption"):
-        pytest.skip("the committed payload predates the UX-RT-03 field note; it passes after the rebuild")
     assert served == G.FIELD_NOTES["attempts"]
 
 
