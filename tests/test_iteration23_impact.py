@@ -113,7 +113,9 @@ def test_f13_not_earned_is_said_as_not_recorded_never_as_no(tmp_path_factory):
       const why = (v) => text(h(chip.ConfidenceBreakdown, { value: v, method: null }));
       return { press: why(input.press), none: why(input.none) };
     """, {"press": CONF, "none": no_strong})
-    assert "not recorded as opened" in out["press"] and "not recorded: no cited source carries a date" in out["press"]
+    # Since iteration 24 (next to AB-14) the opened row says what is absent, never why.
+    assert "no cited source is recorded as opened" in out["press"]
+    assert "not recorded: no cited source carries a date" in out["press"]
     assert out["none"].count("not counted: no first-party source or press report") == 2
     for t in out.values():
         assert not re.search(r"\bno\s+0\b", t), "a component not earned is never a bare 'no'"
