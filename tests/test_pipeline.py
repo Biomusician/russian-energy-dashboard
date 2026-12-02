@@ -6814,14 +6814,52 @@ def test_country_events_are_region_scoped_whitelisted_and_sourced():
 
 @needs_systems
 def test_country_event_text_passes_the_scope_scan():
-    """The import gate scans candidates; this re-scans what actually shipped."""
+    """The import gate scans candidates; this re-scans what actually shipped, the served citations'
+    titles and publisher included: a headline is shipped text too, and neither this test nor the
+    import gate read one until the second iteration-24 red team (TA-09)."""
     imp = _import_gate()
     from pipeline import systems
+    checked_titles = 0
     for sid in systems.COUNTRY_SYSTEMS:
         for e in _sys_payload(sid, "events.json")["events"]:
             text = " ".join(str(e.get(k) or "") for k in imp.TEXT_FIELDS)
             text += json.dumps(e["recovery"], ensure_ascii=False)
             assert not imp.SCOPE_SCAN.search(text), (sid, e["event_id"])
+            for s in e["sources"]:
+                cited = " ".join(str(s.get(k) or "") for k in ("title_en", "title_original", "publisher"))
+                hit = imp.SCOPE_SCAN.search(cited)
+                assert not hit, (sid, e["event_id"], s.get("url"), hit.group(0))
+                checked_titles += bool(s.get("title_en") or s.get("title_original"))
+    assert checked_titles, "no served citation carries a title, so the title scan read nothing"
+
+
+@needs_systems
+def test_no_served_incident_string_carries_coordinate_or_map_link_text():
+    """The impact layer applies COORD_TEXT (map links, /@lat,lon, geo:) to every string, addresses
+    included. The country events and the theatre's incidents had only key-based coordinate checks
+    and a scan of selected text fields, so a Google Maps address as a citation passed (TA-09)."""
+    from pipeline import global_impacts, systems
+    docs = {f"systems/{sid}/events.json": _sys_payload(sid, "events.json") for sid in systems.COUNTRY_SYSTEMS}
+    docs["incidents.json"] = json.loads((PROCESSED / "incidents.json").read_text(encoding="utf-8"))
+    hits, strings = [], 0
+
+    def walk(x, where):
+        nonlocal strings
+        if isinstance(x, dict):
+            for k, v in x.items():
+                walk(v, f"{where}.{k}")
+        elif isinstance(x, list):
+            for i, v in enumerate(x):
+                walk(v, f"{where}[{i}]")
+        elif isinstance(x, str):
+            strings += 1
+            if global_impacts.COORD_TEXT.search(x):
+                hits.append(f"{where}: {x[:80]}")
+
+    for name, doc in docs.items():
+        walk(doc, name)
+    assert strings > 1000, "the scan read almost nothing"
+    assert hits == [], hits[:10]
 
 
 @needs_systems
