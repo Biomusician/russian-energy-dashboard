@@ -249,7 +249,7 @@ directive must not plan by one country's count against another's.
 4. Push to `main` with the owner's go, which deploys. Then CI, `scripts/verify_production.py
    --live`, `scripts/safety_scan.py`, and a final production red team.
 5. Re-measure performance against the production baseline of 1 December (`measure.mjs`).
-6. Fill `docs/ITERATION_24_REVIEW.md` §29–§34, remove its in-progress marker, move the three
+6. Fill `docs/ITERATION_24_REVIEW.md` §26 and §29–§34, remove its in-progress marker, move the three
    `current-iteration` markers to 24, and update `docs/HANDOFF.md`.
 
 The release ships `iteration-24` alone; the iteration-25 country-measure branches (§3) are not in

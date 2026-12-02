@@ -16,8 +16,9 @@ nothing in this iteration stands in for one. Figures below are dated; live figur
 step and its evidence, is [ITERATION_24_WORKING_STATE.md](ITERATION_24_WORKING_STATE.md); every owner
 question is in [ITERATION_24_OWNER_PACKETS.md](ITERATION_24_OWNER_PACKETS.md).
 
-**This review is written before the release.** Sections 31 to 34, the release table in §34 and the
-final test and mutation figures in §29 and §30 are marked "To be completed at release" and say what
+**This review is written before the release.** Sections 31 to 34, the release table in §34, the
+final test and mutation figures in §29 and §30, and the production performance after-measurement in
+§26 are marked "To be completed at release" and say what
 will go there. The `status: in-progress` marker above keeps the iteration pointers in README.md,
 CLAUDE.md and HANDOFF.md at 23 until then; the release removes it and moves all three to 24.
 

@@ -338,7 +338,7 @@ A record held at the confirmation round leaves its episode (`apply_reviews --con
 ## Next exact action
 
 Status on 2 December 2026: steps 1 to 3 are done; step 5's documents are written and merged
-(`f3edcdb`), with review §29–§34 left for the release; step 4 is next.
+(`f3edcdb`), with review §26 and §29–§34 left for the release; step 4 is next.
 
 1. Merge the AB-14 adjacent branch and the studies follow-up branch after review.
 2. Finish the study correction candidates:

@@ -39,7 +39,7 @@ Current, durable state of the project. Read this first when resuming.
 
 **Release pending.** Branch `iteration-24` (local, not pushed), release candidate `2f59696` plus the
 release documents (merged as `f3edcdb`). Read [ITERATION_24_REVIEW.md](ITERATION_24_REVIEW.md)
-(§31–§34 are filled at release), the ledger [ITERATION_24_WORKING_STATE.md](ITERATION_24_WORKING_STATE.md) and
+(§26 and §29–§34 are filled at release), the ledger [ITERATION_24_WORKING_STATE.md](ITERATION_24_WORKING_STATE.md) and
 [ITERATION_24_OWNER_PACKETS.md](ITERATION_24_OWNER_PACKETS.md). Nothing was ruled on the owner's
 behalf. Every reviewer was a Claude agent.
 
@@ -87,7 +87,7 @@ behalf. Every reviewer was a Claude agent.
   action", step 4): fetch and merge `origin/main`, commit the merge, rebuild; next-day simulation
   on `main`; full gate and the complete mutation campaign (1,186 mutants, never commit while it
   runs); push only with the owner's go; CI; `verify_production.py --live`; `safety_scan.py`;
-  production red team; performance after-measurement. Then fill review §29–§34, remove the
+  production red team; performance after-measurement. Then fill review §26 and §29–§34, remove the
   in-progress marker, move the three `current-iteration` markers to 24, and refresh
   [CHATGPT_HANDOFF_24.md](CHATGPT_HANDOFF_24.md) §3–§4 if anything moved. Iteration 25 starts from
   review §37.
