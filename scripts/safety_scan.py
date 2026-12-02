@@ -13,7 +13,9 @@ Reads only web/public/data, never the candidate queue. Exit 0 whenever the scan 
 
 Probe classes:
   campaign-place       place words on records of the eight campaign-policy systems: served unit
-                       names and aliases in any script, folded as the build folds them
+                       names and aliases in any script, folded as the build folds them. Wider than
+                       the build's gate: a two-letter native-script name, which the gate's phrase
+                       match cannot see, is matched here as a whole word
   abstracted           kinetic/sabotage records that are not abstracted, or carry a region,
                        headline, status wording, or an id not in the keyed form
   abstracted-citation  every citation address on an abstracted record, listed for manual reading
@@ -125,7 +127,8 @@ def region_names(data_dir):
                 if NAME_PATH.search(path) and 3 < len(s) < 40:
                     names.add(s)
                 elif ALIAS_PATH.search(path) and 1 < len(s) < 40:
-                    # A native-script name can be two or three letters long ("قم", "یزد").
+                    # A native-script name can be two or three letters long ("قم", "یزد"). Kept here;
+                    # whether it can match is _folded_phrases's business (the build's floor is three).
                     names.add(s)
         own = {fold(x).strip() for x in _own_names(a3)}
         out[a3] = {n for n in names if not re.search(COUNTRY_NAMES, n) and fold(n).strip() not in own}
@@ -145,8 +148,20 @@ def _own_names(a3):
 def _folded_phrases(a3, names):
     """The names as the build's campaign check folds them, the country's own names excluded the way
     the build excludes them (pipeline.global_impacts.system_unit_phrases): a governorate that shares
-    the country's name must not report every sentence that names the country."""
-    return tuple(G.name_phrases(names, exclude=_own_names(a3)))
+    the country's name must not report every sentence that names the country.
+
+    The build's phrase match (G.name_phrases) keeps only folded phrases of three letters or more, so a
+    two-letter native-script name ("قم", Qom) can match neither there nor through it here. The sweep
+    is meant to read wider than the gate it re-reads, so such a name is added back and matched as a
+    whole folded word. A two-letter Latin form is not: it would hit ordinary words in every sentence."""
+    own = _own_names(a3)
+    phrases = set(G.name_phrases(names, exclude=own))
+    skip = {" ".join(G._phrase_words(x)) for x in own}
+    for n in names:
+        p = " ".join(G._phrase_words(n))
+        if len(p) == 2 and not re.search(r"[a-z]", p) and p not in skip:
+            phrases.add(p)
+    return tuple(sorted(phrases))
 
 
 def place_hits(a3, text, regions):

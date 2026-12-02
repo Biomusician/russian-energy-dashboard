@@ -116,6 +116,22 @@ describe("M-05 / AB-09: an empty governorate says attacks are kept for the count
     expect(kept.length).toBeGreaterThan(0);
   });
 
+  it("it never says such records exist: most of these systems serve none", () => {
+    const t = attacksNotPlacedText("country", "governorate")!;
+    expect(t).not.toMatch(/They are in the national list/);
+    expect(t).toMatch(/Any such record is in the national list\.$/);
+    // The served fact behind the wording: a system that keeps attacks nationally and serves no record at
+    // all (the national list opens on the empty-corpus panel) must not be told its attacks are listed.
+    let empty = 0;
+    for (const s of manifest.systems.filter((x) => x.kind === "country")) {
+      const sys = read(`${s.root}/system.json`) as CountrySystem;
+      if (sys.geography.precision_policy?.kinetic !== "country") continue;
+      const events = read(`${s.root}/events.json`) as { events?: CountryEvent[] } | CountryEvent[];
+      if ((Array.isArray(events) ? events : events.events ?? []).length === 0) empty += 1;
+    }
+    expect(empty).toBeGreaterThan(0);
+  });
+
   it("the country page's region view prints it from the policy, with a way to the national list", () => {
     const view = src("./CountryView.tsx");
     expect(view).toMatch(/attacksNotPlacedText\(bundle\.system\.geography\.precision_policy\?\.kinetic, unit\)/);

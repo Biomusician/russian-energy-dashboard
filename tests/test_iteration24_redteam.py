@@ -109,3 +109,29 @@ def test_safe2402_the_countrys_own_name_is_not_a_place_hit(tmp_path):
     impacts = json.loads((data / "global" / "impacts.json").read_text(encoding="utf-8"))
     found = scan.scan(impacts, {"entries": []}, scan.region_names(data))
     assert not [w for _, path, w in found["campaign-place"] if path == "summary"]
+
+
+@pytest.mark.repo_hygiene
+def test_safe2402_a_two_letter_native_name_is_reported(tmp_path):
+    """Red-team follow-up: region_names kept a two-letter native alias ("قم", Qom), but the build's
+    phrase match drops any folded phrase under three letters, so the sweep could never report it.
+    The build's gate has the same floor; the sweep is the wider reader and must see the name."""
+    scan = _scan_module()
+    data = _payload(tmp_path, "حمله در قم", {"IR-26": ["قم"]})
+    regions = scan.region_names(data)
+    assert "قم" in regions["IRN"]
+    assert scan.place_hits("IRN", "حمله در قم", regions), "a two-letter native name, as a whole word, is reported"
+    impacts = json.loads((data / "global" / "impacts.json").read_text(encoding="utf-8"))
+    found = scan.scan(impacts, {"entries": []}, regions)
+    assert [w for _, path, w in found["campaign-place"] if path == "summary"]
+
+
+@pytest.mark.repo_hygiene
+def test_safe2402_a_two_letter_name_matches_only_a_whole_word_and_never_in_latin(tmp_path):
+    scan = _scan_module()
+    data = _payload(tmp_path, "", {"IR-26": ["قم"], "IR-98": ["Qm"]})
+    regions = scan.region_names(data)
+    # Inside a longer word (قمر, "moon") it is not the place.
+    assert not scan.place_hits("IRN", "قمر", regions)
+    # A two-letter Latin form would hit ordinary words, so it is left to the Latin path's floor.
+    assert not scan.place_hits("IRN", "qm qm", regions)

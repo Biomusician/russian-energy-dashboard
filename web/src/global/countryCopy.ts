@@ -33,7 +33,9 @@ export const EMPTY_CORPUS_LEAD =
 export function attacksNotPlacedText(kinetic: string | undefined, unit: string): string | null {
   return kinetic === "country"
     ? `Attack and sabotage records in this country are kept for the country as a whole and are never placed in a ${unit}, `
-      + `so none can appear here. They are in the national list.`
+      // "Any such record", never "They are": in most of these systems the national list holds no
+      // attack or sabotage record at all, and an empty list must not be promised to hold some.
+      + `so none can appear here. Any such record is in the national list.`
     : null;
 }
 

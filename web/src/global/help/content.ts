@@ -15,6 +15,7 @@
  *  Page order is a reading order, never a ranking.
  */
 import type { HelpSectionId } from "./anchors";
+import { STATUS } from "../homeSelection";
 
 export type HelpBlock =
   | { kind: "p"; text: string }
@@ -73,7 +74,9 @@ export const HELP_SECTIONS: HelpSection[] = [
     id: "navigating-the-map",
     answer: "Every page can be reached three ways, by the map, by search or by a list, and none of them depends on the others.",
     blocks: [
-      { kind: "p", text: "The home page is a world map with a list beside it. Selecting a monitored system opens its page; the Russia, Belarus & Crimea theatre is selected as one area. Selecting a country with reviewed impact records but no monitored system shows “Impact records available · Not a monitored country system” and a link to those records in the Impact Atlas. Any other country shows “No dedicated monitored system · No published impact record”: it was not searched systematically, so nothing here says whether disruptions happened there. On a phone, a tap opens a panel first and its button goes to the page." },
+      // The card statuses are quoted from STATUS itself, so Help cannot describe a card the home no longer
+      // shows (iteration 24 red team: UX-RT-05 changed the incident-only status and this paragraph kept the old one).
+      { kind: "p", text: `The home page is a world map with a list beside it. Selecting a monitored system opens its page; the Russia, Belarus & Crimea theatre is selected as one area. Selecting a country with reviewed impact records but no monitored system shows “${STATUS.impact_only}” and a link to those records in the Impact Atlas. A country whose only records are incidents in which the service itself was not reported disrupted shows “${STATUS.attempt_only}” and a link that opens those incidents in the Impact Atlas; such an incident is not a disruption. Any other country shows “${STATUS.no_record}”. Neither of these last two kinds of country was searched systematically, so nothing here says whether disruptions happened there. On a phone, a tap opens a panel first and its button goes to the page.` },
       { kind: "p", text: "The Gulf littoral is the one regional view. It sets the eight Gulf states side by side as a regional energy picture, with no score, no ranking and no count per country." },
       { kind: "p", text: "Search is a full alternative to the map, not a shortcut. Press “/” anywhere outside a text field to go to search. Search finds every country, the monitored systems under their other names and spellings, regions, the Gulf view and the terms explained on this page; each result says what choosing it does. The list beside the map, and its “All countries, A–Z” section, reach every place the map does. Every page has a breadcrumb back to the home page." },
       { kind: "p", text: "The maps are never the only way in. Search, the breadcrumb and the lists on each page reach everything a map does, so the site works without a mouse and without seeing a map. Each map also says in words what it shows." },
