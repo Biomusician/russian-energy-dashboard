@@ -350,6 +350,196 @@ Each item below is implemented as described. The owner can reverse any of them; 
 7. **Impact evidence moves from a method revision alone** (no record or source change) are still
    filed as evidence strengthened or weakened. The impact layer does not read the evidence
    method's version. Should such moves become a methodology note?
+8. **Unvalued regions leave the intensity ranking (AB-14, `24-24`).**
+   - **The change.** Belgorod, Kostroma and Oryol have no intensity composite. AB-02 listed them
+     last with a rank number and "not measured". They are now named under the ranking, unranked,
+     with the same capacity-figure caveat.
+   - **On the map.** A region with no value at a date is drawn in the world map's no-data grey,
+     with a legend key. Before, it would have coalesced to the lowest colour.
+   - **To reverse.** Restore AB-02's rows; the null-safe helpers stay.
+
+### OQ-24-23 — generation denominator: four vendor-row errors (study §46)
+
+The re-run audit checked four WRI rows against sources. All four are wrong in the vendor file:
+1. a duplicate 275 MW Smolensk TPP-2 row, placed in Rostov;
+2. Moscow's CHP-21, placed in the wrong region;
+3. a "CHP-23" row that is four Mosenergo plants, three of them in Moscow city;
+4. a "Surgut GRES-2" row that is two plants.
+
+Correcting them barely touches the national figure (−274 MW) and cannot move today's two-decimal
+headline. It does change Moscow Oblast: its regional generation denominator is inflated by 79%, so
+its published regional intensity is understated by a factor of 1.79 (0.29 should have been 0.52 on
+2026-08-31).
+
+- **Decision 1.** Should the rows be corrected through a curated vendor-override layer? The layer
+  would exclude, re-region or split rows by `gppd_idnr`, each with a source and a reason. Because
+  this changes a denominator, the iteration-9 §30 and iteration-10 §22/§32 rules apply: a frozen
+  replay, with both bases published.
+- **Decision 2.** Should future sensitivity runs use like-for-like, AOI-scaled GEM factors? The audit
+  module compares whole-country GEM against an AOI-only denominator. On a like-for-like basis the
+  worst historical movement is 0.0135–0.0245, not 0.0287.
+- **Lead recommendation:**
+  - yes to both, in their own run;
+  - first identify the two generic Quandra rows (R-1) and the possible Ivanovo overlap (R-2);
+  - retirements stay a GIPT acquisition question (memos M-1 to M-5).
+- **Status.** The stale facts in `docs/GENERATION_DENOMINATOR_AUDIT.md` are corrected in this
+  iteration; the rows themselves are not.
+
+### OQ-24-24 — confidence v1: what counts as a second host (study §91)
+
+In 53 of 64 "confirmed" incidents (83%), the citations show fewer than two publishers reporting
+the event at the time. None of this is evidence that an event did not occur. Two decisions, and
+both change scores:
+
+- **(a) Re-label 41 curated "confirmed" incidents as "probable" under v1's own host rule.** These
+  are the 40 curated "confirmed" incidents with one host, plus `cur-2022-12-20-urengoy`, whose
+  second host is Wikipedia. Headline effect: 4.91 → 4.77 today, and up to −9% at replay dates.
+- **(b) Stop counting three kinds of citation as a corroborating host in v1 and as an origin in
+  v2:**
+  - a running compilation (the Moscow Times factbox, cited 30 times);
+  - a citation dated before the event;
+  - a citation dated more than 30 days after the event.
+
+  Applied to the 12 strike-table cases, the headline moves 4.91 → 4.86.
+
+**Lead recommendation:** take (b) before (a). Under (b) the method says which citations do not
+corroborate. (a) is a curated relabel, and it should follow from a written host rule rather than
+precede one. Do not replace v1: conditions 1, 2, 5 and 8 of the eight are untouched.
+
+The study also found a parser fault: two dates in one upstream fragment, with no comma between
+them. In this iteration it is flagged into `parser_warnings` and not guessed. No label or weight
+moves.
+
+### OQ-24-25 — ECI calibration run 2: five decisions before a freeze (study §92)
+
+Run 2 is prepared, not run. Under the plan's §9 stop rule it cannot proceed without at least three
+human labellers, one from outside the build. A Claude agent is not one.
+
+1. **D-I22-4.** Confirm the bar, including the "every pair" reading of the κ 0.6 floor. Confirm the
+   sign test with an amendment for the ends of the scale (High, Preliminary), or replace it with a
+   marginal-homogeneity test.
+2. **Red-team M13 options 2–3** ("opened" and "dated" as gates). Adopt them before run 2 or not?
+   They change the frozen method, so they must come before the packets.
+3. **The §4 dispute rules** (a denial later superseded; a disagreement inside one source). Change
+   the model, or keep today's rule knowingly?
+4. **Measurement organisations.** Which comparison of the options decides the question (memo,
+   case 3)?
+5. **Labellers.** Who are the three or more labellers, and which is from outside the build?
+
+**Done in this iteration:** `scripts/eci_calibration.py` now refuses to overwrite run 1's folder and
+takes an explicit run folder. The plan's §6.7 names the `origin` field, and its population figures
+are marked to be regenerated at freeze time.
+
+### OQ-24-26 — evidence confidence v2: strict relay enforcement (study §93)
+
+Origin grouping is the one unreliable typing. About 1 source in 10 is mis-grouped, and the errors
+concentrate in High. The usual shape is two outlets relaying one first-party statement that the
+record does not itself cite, typed as two origins.
+
+**Question.** Should §2's "a relay never adds an origin, cited or not" be enforced strictly? That
+includes press reports that relay the same uncited statement but add different second-hand material
+(the Germany pattern). In the sample, strict enforcement moves 2–3 of 8 High records to Moderate.
+
+**If yes:** re-check origin grouping on all High records before the next publication. That is about
+2–3 sources per record, with no web search needed.
+
+**Lead recommendation:** yes. It is the method's own written rule, and the sample shows it is not
+being applied.
+
+**Already in progress:** the three clear cases (Sri Lanka, Suisun City, Qulliq) are going through
+the impact correction round.
+
+### OQ-24-27 — impact layer: named actor vs descriptor (study §94)
+
+The attribution statuses read as sound. The actor field's shape does not: in 17 of the 37
+actor-bearing records the field is not a single actor name.
+
+| Kind of value | Records |
+|---|---|
+| Descriptor | 7 (one on an ATTRIBUTED record) |
+| Name wrapped in caveat text | 4 |
+| Multi-name or alias string | 3 |
+| Name with an abbreviation packed in | 1 |
+| Same party, spelled differently | 2 |
+
+Options:
+- **(A)** Editorial clean-up only, as a lead normalisation. Touches 15 records.
+- **(B)** Split the field into `actor_named` and `actor_descriptor`, and restore `actor_aliases`.
+  - This reverses iteration 23's T-C6 decision.
+  - It loosens the "a status must name an actor" gate.
+  - The attribution reviewer must re-review 17 records.
+- **(C)** Null the actor on the 7 descriptor records. Risk: an ATTRIBUTED record shown as "actor not
+  named" can read as weaker than its source.
+- **(D)** Add an `actor_kind` field. Risk: it could become a filter to count or rank by, which the
+  ban on an actor leaderboard rules out.
+
+**Lead recommendation:** A now; B in its own run if the owner accepts reopening T-C6; C only if B
+is refused; not D.
+
+### OQ-24-28 — impact layer: cause provenance (study §95)
+
+**Recommendation: adopt for a subset.**
+- **The 72 cyber and sabotage records** get two new fields:
+  - a per-source `cause_support` (yes / partly / no / not_stated) with a one-line reason;
+  - a record-level cause basis (stated_by_authority / reported / claim_only / linked_by_inference /
+    not_stated).
+- **Unknown-cause records** get a separate record-level reason instead (stated_not_established /
+  candidate_unconfirmed / sources_silent).
+- **The other 154 records:** no extension until the field is tested on them.
+
+In the sample, 3 of 17 cyber or sabotage records rest their cause on a self-claim, a presumed cause
+or an unlinked later statement, and today's structured fields cannot say so.
+
+**Cost.** A desk pass over the existing `derived_claim` text matched the page-level roll-up for 21
+of 22 records, so most of the page re-reading can be avoided.
+
+**Question.** Adopt as recommended? If so, should records with a claim_only or not_stated basis be
+visibly marked in the UI, the way CLAIMED already caps evidence confidence?
+
+**Lead recommendation:** adopt. Mark them in the UI with words, not a colour.
+
+### OQ-24-29 — recovery: completion search (study, OQ-24-18 item 4)
+
+A fetch-only check found a dated full-restoration statement for 0 of 20 partial records. The 95%
+upper bound for this method is about 15%. What limits it is finding the page, not reading it. Some
+series also end structurally: DOE's Helene reports end with one titled FINAL, and utilities rarely
+say "100% restored".
+
+- **(a)** Should the schema gain `recovery.completion_search`?
+  - Values: searched_found / searched_not_found / not_searched, with not_searched the default.
+  - For searched records: searched_on, method (fetch_only / search), sources_opened, and
+    optionally a not-found reason.
+  - The field never changes a recovery `kind` on its own.
+- **(b)** Should the remaining 67 records stay not_searched? Or should a search-enabled pass be
+  authorised, starting with the 8 facility (partial_restart) records, where PHMSA case closures and
+  BSEE final updates are likelier?
+  - **Safety limit:** for an attacked facility, restart, repair and remaining capacity are never
+    researched. This pass covers non-conflict records only.
+- **(c)** May a study re-opening a source set `sources[].opened` to true? This affects 12 of 87
+  records' recovery sources and Evidence Confidence v2's "opened" component.
+
+**Lead recommendation:**
+- (a) yes;
+- (b) the facility pilot only;
+- (c) yes, but only through the review pipeline, never by a study writing directly. The three
+  Canadian re-openings are held for this ruling.
+
+**Corrections now in review:** four recovery corrections (Mississippi's later partial date, the
+Arkansas PHMSA case closure as a regulatory fact, Helene's FINAL report, the Ontario derecho's
+evidence date).
+
+### OQ-24-30 — transmission: grid-company outage disclosures (study §47/§90)
+
+No candidate source meets the five tests, so the event-burden proxy stays. A sentence recording the
+rejected alternative, regulator reliability indices, is added to METHODOLOGY.
+
+The one source that measures the right quantity is energy not supplied, in grid companies' monthly
+emergency-outage disclosures (Decree 24, §19(г)). It is published by grid zone, and it is not
+verified to still be published for 2022–present.
+
+**Lead recommendation:** do not pursue. Month-by-zone outage tables with causes can act as a
+damage and restoration assessment of attacked networks, which the scope boundary forbids. This is
+recorded so the question is not reopened without a new safety argument.
 
 ## C. Standing owner-only items (unchanged this iteration; triage priority)
 

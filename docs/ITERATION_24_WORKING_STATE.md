@@ -149,17 +149,42 @@ UX baseline: pending (wave 1b).
 - Pre-release red teams (data, UX, safety, methodology; every finding independently verified): 22
   findings survived and 1 was refuted; none is a blocker or a leak. Being fixed in `24-21`; owner
   items in OQ-24-20.
-- Studies (local reports in `data/candidates/i24/`, owner packets to follow): recovery horizon (no class has enough completed cases to estimate a horizon; M1's 150-vs-47 compares a single-facility reading with a fleet-survival reading); refinery basis (a uniform basis covers 10 of 34 refineries only; Afipsky conversion artifact and TANECO stale vintage are scored inputs → owner); coverage matrix (87 lanes, ranked 78-item queue, 14 doc/log inconsistencies).
+- `24-24`: AB-14 merged after independent review and one fix round.
+  - **Rule:** a null or missing index value is never drawn, ranked or printed as 0.
+  - **Where it applies:** the map fill and hover, the rankings, the dossier, Compare, the tray, the
+    briefing, the timeline and the sparklines.
+  - **Map fill:** a region with no value takes the world map's no-data grey. The legend key for it
+    appears only when such a region is on screen.
+  - **Intensity ranking:** the three null-composite regions (Belgorod, Kostroma, Oryol) are now
+    named under the list, unranked, instead of being ranked last as "not measured". This reverses
+    AB-02's display; the owner may reverse it (OQ-24-22).
+  - **Test dependency:** `@maplibre/maplibre-gl-style-spec` is now declared as a pinned dev
+    dependency, because the regression test evaluates the real fill expression.
+  - **Payload:** none changed; this is a web-only fix.
+- Studies, eight in all (`24-25`, local reports in `data/candidates/i24/studies/`):
+  - **Owner packets:** OQ-24-23..30.
+  - **Correction candidates:** sent to review.
+    - Impact layer: correction round 3, ST-01..04.
+    - Country systems: blind packets role3_us and role3_ca.
+  - **Code and doc follow-ups** (in review):
+    - the two-dates parser warning;
+    - protection for ECI calibration run 1;
+    - the generation-audit doc facts;
+    - the METHODOLOGY transmission sentence;
+    - the ECI plan's §6.7.
+- Earlier studies (local reports in `data/candidates/i24/`): recovery horizon (no class has enough completed cases to estimate a horizon; M1's 150-vs-47 compares a single-facility reading with a fleet-survival reading); refinery basis (a uniform basis covers 10 of 34 refineries only; Afipsky conversion artifact and TANECO stale vintage are scored inputs → owner); coverage matrix (87 lanes, ranked 78-item queue, 14 doc/log inconsistencies).
 
 - Run 1 (branch `run/01-durable-checks`): `scripts/gate.py`, `verify_production.py`, `safety_scan.py`, CLAUDE.md Commands; full gate PASS 2026-11-30 (pytest 2,133 passed / 2 skipped; tsc; vitest 726; build; Playwright 564/564).
 - `scripts/data_quality_audit.py` + tests; baseline above.
 
 ## Pending (in priority order)
 
-1. Merge the AB-14 branch (null regional values never draw or rank as 0); rebuild; full gate.
-2. Studies wave (running): transmission feasibility, generation audit, confidence v1, ECI run-2
-   readiness, ECI source-typing error rate, attribution actors, cause provenance, recovery
-   completion pilot → owner packets; correction candidates → review.
+1. AB-14's adjacent items, in review:
+   - three global-layer `?? 0` coercions (NationalContext, the context mix share, the
+     ConfidenceChip "0 points");
+   - the A/B change-metric map paint.
+2. Study follow-ups in review: impact correction round 3, the role3 country packets, and the
+   code/doc branch. Then import, rebuild, full gate.
 3. Effect evidence pass (historical, policy-compliant, existing citations first) and a recovery
    completion pass if the pilot shows it pays.
 4. Remaining targeted red teams: provenance, recovery, effect, multilingual, analyst, test
@@ -189,11 +214,7 @@ From the source-role review (SR-08/09), reviewer notes not applied in that pass:
 
 - Japan port-ransomware impact record: done in `24-12` (its three citations share one origin, the
   association's notices).
-- AB-14 (absence audit): latent null-to-zero coercions on the regional series and the intensity
-  ranking (`?? 0` in tabs.tsx, MapPanel.tsx, ComparisonTray.tsx, Comparison.tsx, briefing.ts,
-  App.tsx). Harmless on today's data (no null regional step; the only null composite is never
-  ranked), but they are the pattern iteration 14 removed from the ribbon. Fix in the next code
-  pass.
+- AB-14 (absence audit): done in `24-24`.
 - Iranian water impact record: owner question OQ-24-1 first (should one shared official quote merge two otherwise independent reporting chains under publisher joining?).
 
 ## Lead calls the owner may reverse
@@ -224,6 +245,11 @@ OQ-24-1 shared-quote origin merge (Iran water); Fern Tennessee id date (01-24 vs
 Dry-run an import after changing what it refuses. In `24-12` a stricter path check was run for real
 first; it withdrew 12 records and re-imported them as new, resetting their first-publication stamps,
 which the import cannot recover. The stamps were restored from git.
+
+A code change can move a mutation anchor. `24-23` changed one line in `run.py` that mutant H-M3
+anchors on, and the quick gate caught it through the two anchor tests, not the change's own test.
+Fixed in `c05c997`. After touching pipeline code, run
+`pytest tests/test_iteration19.py -k anchor` before committing.
 
 A record held at the confirmation round leaves its episode (`apply_reviews --confirm`); a later correction round that accepts it does not put it back. Re-add the episode membership explicitly (this pass: Florida Helene).
 
@@ -267,16 +293,16 @@ A record held at the confirmation round leaves its episode (`apply_reviews --con
   campaign is not yet rerun.
 - **RED-TEAM FINDINGS:** 22 verified pre-release findings, all fixed; production red team UX-01..16
   fixed.
-- **OWNER QUESTIONS:** OQ-24-1 to OQ-24-22 (`docs/ITERATION_24_OWNER_PACKETS.md`).
+- **OWNER QUESTIONS:** OQ-24-1 to OQ-24-30 (`docs/ITERATION_24_OWNER_PACKETS.md`).
 - **NEXT FIRST ACTION:** see below.
 
 ## Next exact action
 
-1. Read the gate result on the merged fix wave (`5e282be` + `b3c9d89`). Merge AB-14 after its review,
-   rebuild, commit the payload, full gate.
-2. Read the studies wave; write its owner packets (OQ-24-23 onward); send correction candidates
-   through the review queue (country: review24 packets; impact: correction round + lead file +
-   dry-run import).
+1. Merge the AB-14 adjacent branch and the studies follow-up branch after review.
+2. Finish the study correction candidates:
+   - impact: lead file, then dry-run import, then import;
+   - country: merge, reconcile, apply, confirm, import.
+   Then rebuild, commit the payload, full gate.
 3. Effect pass and remaining red teams, then freeze.
 4. Release: fetch and merge `origin/main` (unmoved since `1136acb`: production's 1 December refresh
    failed, see `24-23`), commit the merge, rebuild, next-day simulation, full gate plus the full
