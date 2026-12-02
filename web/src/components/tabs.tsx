@@ -1561,9 +1561,14 @@ export function SourcesTab(p: TabProps) {
           </div>
           <Note>
             {region && <><b>The first three tiles are for the whole monitored area, not filtered to {region.name}.</b>{" "}</>}
-            They count kinetic strikes and sabotage on refining and oil-logistics facilities
-            {windowEnd ? `, dated on or before ${windowEnd}, the end of the benchmark's last period` : ""}, against
-            the strikes a public source reports for the same universe.
+            {/* The served definition, word for word: it carries its own qualifiers (the benchmark's
+                source does not say whether it counts Crimea), which a hand-written "the same
+                universe" dropped. The ribbon shows the same string as its tooltip. */}
+            {cov.numerator_definition
+              ? <>They count {cov.numerator_definition}, against the strikes a public source reports.</>
+              : <>They count oil-sector strikes{windowEnd ? ` dated on or before ${windowEnd}` : ""}, against the
+                  strikes a public source reports; this build does not state how closely the two count the
+                  same strikes.</>}
             {cov.enumerated_after_window != null && cov.enumerated_after_window > 0 && (
               <> {cov.enumerated_after_window} more oil-sector strikes recorded
                 {windowEnd ? ` after ${windowEnd}` : " after the benchmark's end"} are outside the ratio.</>

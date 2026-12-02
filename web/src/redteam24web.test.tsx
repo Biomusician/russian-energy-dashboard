@@ -201,6 +201,23 @@ describe("the Sources tab says its coverage tiles are oil-sector strikes to the 
     const none = text(renderToStaticMarkup(<SourcesTab {...sourcesProps(sourcesBundle(), null)} />));
     expect(none).not.toContain("not filtered to");
   });
+
+  // Fix round: the note hand-wrote "the same universe" and dropped the served definition's own
+  // qualifier, that the benchmark's source does not say whether it counts Crimea.
+  it("quotes the served numerator definition, qualifiers included, and never claims the same universe", () => {
+    const served = servedBundle();
+    const def = served.snapshot.coverage!.numerator_definition!;
+    expect(def).toMatch(/does not say whether it counts Crimea/);
+    const b = sourcesBundle();
+    const withDef = { ...b, snapshot: { ...b.snapshot, coverage: { ...COVERAGE, numerator_definition: def } } } as unknown as Bundle;
+    const t = text(renderToStaticMarkup(<SourcesTab {...sourcesProps(withDef, null)} />));
+    expect(t).toContain(def);
+    expect(t).not.toMatch(/same universe/i);
+    // Unserved: says so, and still claims no match.
+    const without = text(renderToStaticMarkup(<SourcesTab {...sourcesProps(sourcesBundle(), null)} />));
+    expect(without).toContain("this build does not state how closely the two count the same strikes");
+    expect(without).not.toMatch(/same universe/i);
+  });
 });
 
 // ---------------------------------------------------------------- AN-06: Help quotes the current label
