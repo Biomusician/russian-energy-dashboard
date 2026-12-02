@@ -172,6 +172,32 @@ UX baseline: pending (wave 1b).
     - the generation-audit doc facts;
     - the METHODOLOGY transmission sentence;
     - the ECI plan's §6.7.
+- AB-14 neighbours (`fix/24-ab14-adjacent`, merged): global-layer nulls are no longer read as 0.
+  - A null national production makes the monitored-production share "not known".
+  - An unreported fuel's mix share is unknown, not 0%. Afghanistan's gas now reads "no data".
+  - The confidence chip says what is absent, never why.
+  - A two-date comparison sets the theatre map's surface, whatever the Choropleth choice.
+- Briefing export (`1737379`): the export describes the surface the map draws. In a comparison it
+  dates its event circles.
+- `24-26`: impact correction round 3 (Sri Lanka, Suisun City, Qulliq, Romania).
+  - Sri Lanka 2025 and Suisun City move from High to Moderate.
+- `24-27`: four country recovery corrections from the completion pilot (US 3, CA 1). No recovery kind
+  changed.
+- `24-28`: the payload is rebuilt; the two-dates parser warning is served.
+- `24-29`: the theatre effect evidence pass (directive §32–36), 24 source-stated effects.
+  - Scope: 166 embargo-cleared incidents, using existing citations only.
+  - Only effects reported within 7 days of the strike were recorded.
+  - Each row was checked blind by an evidence role and a safety role.
+  - Events with a reported effect: 14 → 36. The index is unchanged.
+- Remaining red teams (provenance, recovery and effect, multilingual, analyst, test architecture): 52
+  findings, each independently verified.
+  - TA-01 (`dddfc3e`): the suite was red after the AB-14-adjacent merge. The F13 mutants were
+    re-anchored and their test follows the new wording.
+  - Record corrections:
+    - `24-30a`: impact round 4 (Calgary feeder main, two Ukrainian glosses, Vanuatu);
+    - `24-30b`: four country source corrections (Keystone, Par Pacific, Numaligarh, Sichuan).
+  - Owner packets: OQ-24-31..34, each quantified by a pipeline replay.
+  - The lead-safe code fixes are in four review branches (`fix/24-rt2-*`).
 - Earlier studies (local reports in `data/candidates/i24/`): recovery horizon (no class has enough completed cases to estimate a horizon; M1's 150-vs-47 compares a single-facility reading with a fleet-survival reading); refinery basis (a uniform basis covers 10 of 34 refineries only; Afipsky conversion artifact and TANECO stale vintage are scored inputs → owner); coverage matrix (87 lanes, ranked 78-item queue, 14 doc/log inconsistencies).
 
 - Run 1 (branch `run/01-durable-checks`): `scripts/gate.py`, `verify_production.py`, `safety_scan.py`, CLAUDE.md Commands; full gate PASS 2026-11-30 (pytest 2,133 passed / 2 skipped; tsc; vitest 726; build; Playwright 564/564).
@@ -246,6 +272,10 @@ Dry-run an import after changing what it refuses. In `24-12` a stricter path che
 first; it withdrew 12 records and re-imported them as new, resetting their first-publication stamps,
 which the import cannot recover. The stamps were restored from git.
 
+Run the quick gate after every merge, before the next one. Twice in this iteration a reviewed
+branch was merged with every one of its own checks green, yet the tree was red. In both cases the
+branch had changed a line that a mutation elsewhere anchors on (H-M3 and F13).
+
 A code change can move a mutation anchor. `24-23` changed one line in `run.py` that mutant H-M3
 anchors on, and the quick gate caught it through the two anchor tests, not the change's own test.
 Fixed in `c05c997`. After touching pipeline code, run
@@ -255,6 +285,7 @@ A record held at the confirmation round leaves its episode (`apply_reviews --con
 
 ## Tests run
 
+- 2026-12-01: quick gate PASS on `6e4b494`: pytest 2,289 passed / 2 skipped; typecheck; vitest 903.
 - 2026-12-01: FULL GATE PASS on the merged UX wave (`24-19d`, `ee453a8`): pytest 2,232 passed / 2
   skipped; typecheck; vitest 789; build-tsc; build; Playwright 591/591 (31m40s).
 - 2026-12-01: quick gate PASS on `24-20` and on `24-22` (after two test fixes: a held-wording
