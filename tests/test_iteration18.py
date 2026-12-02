@@ -494,6 +494,21 @@ def _named_in(text, needle):
     return needle in text and re.search(r"(?<![\w-])" + re.escape(needle) + r"(?![\w-])", text) is not None
 
 
+def _url_is_served(source, served):
+    """A citation whose address is served is cited on purpose. A source with no url is not: the
+    empty string is in every text, and treating it as served skipped that source's title check."""
+    url = (source.get("url") or "").lower()
+    return bool(url) and url in served
+
+
+def test_a_source_without_a_url_is_not_treated_as_served():
+    served = "some served text naming https://example.org/a"
+    assert _url_is_served({"url": "https://example.org/a"}, served)
+    assert not _url_is_served({"url": "https://example.org/b"}, served)
+    for source in ({}, {"url": None}, {"url": ""}):
+        assert not _url_is_served(source, served), source
+
+
 @needs_payload
 @pytest.mark.skipif(not (QUEUE / "us.json").exists(), reason="the local queue is not in CI")
 def test_no_unpublished_record_is_named_in_any_served_string():
@@ -555,7 +570,7 @@ def test_no_unpublished_impact_candidate_is_named_in_any_served_string():
             if iid and len(iid) > 12 and _named_in(served, iid.lower()):
                 leaked_ids.append(f"{lane.parent.name}/{iid}")
             for s in r.get("sources") or []:
-                if (s.get("url") or "").lower() in served:
+                if _url_is_served(s, served):
                     continue
                 for title in (s.get("title_en"), s.get("title_original")):
                     # A title some published record also cites (a grid operator's generic index
