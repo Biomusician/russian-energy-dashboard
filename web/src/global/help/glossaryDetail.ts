@@ -4,6 +4,7 @@
  *  if an id is in one file and not the other. Reader copy, under the same rules as glossary.ts.
  */
 import { PLACEMENTS, PLACEMENT_LABEL, PLACEMENT_MEANING } from "../placement";
+import { NO_REPORT_LABEL } from "../../statusDelay";
 import { stateList } from "./glossary";
 
 /** The served Evidence Confidence method, as far as the glossary reads it: the statement, the
@@ -128,7 +129,9 @@ export const GLOSSARY_DETAIL: Record<string, GlossaryDetail> = {
     detail: "The record still shows that something was reported, its date, its broad class and its cause. Lists that put records from several countries side by side show such a record for the country as a whole, with a list entry number instead of its own name. When evidence held this way may be published is not yet decided for the country systems.",
   },
   "recovery-evidence": {
-    detail: "The kind travels with every figure and the three are never merged. Modelled recovery is used only in the indexed area; the country systems show reported restorations and labelled estimates only. “No restoration report by the cut-off” is not “known to be still offline”, and a reported restart is not full recovery.",
+    detail: "The kind travels with every figure and the three are never merged. Modelled recovery is used only in the indexed area; the country systems show reported restorations and labelled estimates only. "
+      // AN-06: the count's current label, from the one module that defines it.
+      + `“${NO_REPORT_LABEL}” is a model count, not “known to be still offline”, and a reported restart is not full recovery.`,
   },
   "recovery-horizon": {
     detail: "Almost all of the index fades on modelled horizons, because very few disruptions have a published restoration report. That is the largest assumption in the number: the Help section on the index states this build's assumption and how far the headline moves when the horizons are halved or doubled. A falling index is mostly this fading, not evidence of repair.",

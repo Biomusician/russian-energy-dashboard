@@ -61,6 +61,19 @@ export function theatreDelayLine(
     + `repair report is used ${when}. The site never shows whether a facility is working now.`;
 }
 
+/** The theatre's status policy as Help's facts file serves it (`theatre.status_delay_days`):
+ *  a number of days, null where the build says no campaign policy applies, absent in an older
+ *  build (the rule in words, no number). The same reading as `theatreDelayLine`. */
+export function policyFromDelayDays(days: number | null | undefined): StatusPolicy {
+  if (days === null) return { applied: false };
+  return days === undefined ? { applied: true } : { applied: true, evidence_embargo_days: days };
+}
+
+/** The sentence for a count whose number of reported facilities is not served. Exported so Help
+ *  says it in these words rather than its own (iteration 24 red team, AN-06: Help kept the retired
+ *  label and said "none was found" for a count that included facilities with reports). */
+export const NO_REPORT_SOME_MAY = "Some may carry a partial-restart or restoration report that did not close the disruption.";
+
 /** What the count means, in full. `withReport` is the served number of counted facilities that
  *  do carry a partial-restart or restoration report (`unresolved_with_recovery_report`); omitted
  *  where the build serves no such figure (a region, a sector), and then no number is claimed. */
@@ -72,7 +85,7 @@ export function noReportMeaning(
   const head = "A model count, not a reporting fact: facilities whose modelled exposure has not yet "
     + "decayed below the index's cut-off and that no usable report of full restoration has closed";
   const partial = withReport == null
-    ? " Some may carry a partial-restart or restoration report that did not close the disruption."
+    ? ` ${NO_REPORT_SOME_MAY}`
     : withReport > 0
       ? ` ${withReport} of them ${withReport === 1 ? "carries" : "carry"} a partial-restart or restoration report that did not close the disruption.`
       : " None of them carries a partial-restart or restoration report.";

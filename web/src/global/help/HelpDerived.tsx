@@ -11,6 +11,7 @@ import { COVERAGE_STATES, COVERAGE_STATE_MEANING, LANE_STATE_LABEL } from "../la
 import { ENVIRONMENT_LABEL, labelFor, type Manifest, type WhatsNew } from "../manifest";
 import { PLACEMENTS, PLACEMENT_LABEL, PLACEMENT_MEANING } from "../placement";
 import { readerText } from "../readerText";
+import { noReportMeaning, policyFromDelayDays } from "../../statusDelay";
 import { TAB_LABEL, TAB_ORDER } from "../countryTabs";
 import type { ConfidenceMethod } from "../impacts/types";
 import { navigateTo } from "../router";
@@ -297,6 +298,12 @@ export function Derived({ k, data }: { k: DerivedKey; data: HelpData }) {
       return <Defs label="Words for what is not known" items={f.impacts.absence_words.map((c) => ({ term: c.label, text: c.definition }))} />;
     case "placement.meanings":
       return <Defs label="Placements" items={PLACEMENTS.map((x) => ({ term: PLACEMENT_LABEL[x], text: PLACEMENT_MEANING[x] }))} />;
+    case "recovery.no_report":
+      // The ribbon's tooltip sentence, from the same function, with the build date and delay this
+      // file serves. The number of counted facilities that carry a report is not in this file, so
+      // the sentence claims none (AN-06).
+      if (!f) return needFacts("meaning of the recovery count");
+      return <p className="help-served">{noReportMeaning(f.as_of, policyFromDelayDays(f.theatre.status_delay_days))}</p>;
     case "theatre.delay":
       if (!f) return needFacts("recovery-evidence delay");
       return f.theatre.status_delay_days == null ? null
