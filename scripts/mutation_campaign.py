@@ -4440,6 +4440,8 @@ ITER24_REDTEAM_WN_MUTATIONS = [
 ]
 MUTATIONS += ITER24_REDTEAM_WN_MUTATIONS
 TEST_FILES += ("tests/test_iteration24_redteam.py",)
+# The two sibling red-team fix branches' test files (renamed at merge from the same name).
+TEST_FILES += ("tests/test_iteration24_redteam_recovery.py", "tests/test_iteration24_redteam_wording.py")
 
 
 if __name__ == "__main__":

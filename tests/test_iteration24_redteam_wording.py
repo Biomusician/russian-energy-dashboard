@@ -135,3 +135,13 @@ def test_safe2402_a_two_letter_name_matches_only_a_whole_word_and_never_in_latin
     assert not scan.place_hits("IRN", "قمر", regions)
     # A two-letter Latin form would hit ordinary words, so it is left to the Latin path's floor.
     assert not scan.place_hits("IRN", "qm qm", regions)
+
+
+def test_the_build_gate_checks_a_two_letter_native_unit_name():
+    # The sweep learned to see "قم" (Qom) in the fix round; the build's own campaign gate kept a
+    # three-letter floor and passed it. A two-letter Latin phrase stays out (too common to test for).
+    from pipeline import global_impacts as G
+    phrases = G.name_phrases(["قم", "Qom", "Al"])
+    assert any(not p.isascii() and len(p) == 2 for p in phrases), phrases
+    assert "al" not in phrases
+    assert G.names_in("گزارش قطعی برق در قم منتشر شد", phrases)

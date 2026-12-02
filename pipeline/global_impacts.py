@@ -375,7 +375,10 @@ def name_phrases(names, exclude=()):
         w = _phrase_words(n)
         for seq in (w, w[1:] if w and w[0] in _ARTICLES else []):
             p = " ".join(seq)
-            if len(p) >= 3 and p not in skip:
+            # Three letters for a Latin phrase (a shorter one is a common word), but a native-script
+            # unit name can be two ("قم", Qom): below three it was never checked, so a campaign
+            # record could name a province the gate exists to keep out (iteration 24, SAFE-24-02).
+            if (len(p) >= 3 or (len(p) == 2 and not p.isascii())) and p not in skip:
                 out.add(p)
     return sorted(out)
 
