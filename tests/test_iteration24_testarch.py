@@ -32,3 +32,37 @@ def test_no_test_skips_because_the_payload_predates_a_fix():
     assert offenders == [], (
         f"a test skips because the payload predates a fix: {offenders}. Rebuild the payload and "
         f"let a missing field fail.")
+
+
+# ---------------------------------------------------------------------- TA-03
+
+PROCESSED = ROOT / "data" / "processed"
+SERVED = ROOT / "web" / "public" / "data"
+
+# Files allowed to differ between the two trees, each with its reason. Empty: pipeline.run copies
+# the whole tree and prunes what it no longer makes, so the browser's copy is the build's copy.
+MIRROR_EXCEPTIONS: dict[str, str] = {}
+
+
+def _tree(root):
+    return {p.relative_to(root).as_posix(): p for p in root.rglob("*") if p.is_file()}
+
+
+@pytest.mark.skipif(not (PROCESSED / "snapshot.json").exists(), reason="no built payload")
+def test_the_served_tree_is_the_built_tree_byte_for_byte():
+    """The scope-boundary walks (no coordinate, no range-to-target field, no out-of-scope key) read
+    data/processed; production serves web/public/data. Only the country and global files were ever
+    byte-compared, so a coordinate in the served incidents.json, or a file present only in the
+    served tree, passed every test (TA-03). The two trees must be the same set of files with the
+    same bytes, apart from MIRROR_EXCEPTIONS."""
+    built, served = _tree(PROCESSED), _tree(SERVED)
+    only_built = sorted(set(built) - set(served) - set(MIRROR_EXCEPTIONS))
+    only_served = sorted(set(served) - set(built) - set(MIRROR_EXCEPTIONS))
+    assert only_served == [], f"served but never built, so no scope test read them: {only_served}"
+    assert only_built == [], f"built but not served: {only_built}"
+    different = sorted(n for n in set(built) & set(served) - set(MIRROR_EXCEPTIONS)
+                       if built[n].read_bytes() != served[n].read_bytes())
+    assert different == [], (
+        f"the served copy differs from the build's, so the scope tests did not read what ships: "
+        f"{different}. Rebuild with pipeline.run, which mirrors the tree; never hand-edit either copy.")
+    assert len(built) > 50, "the comparison read almost nothing"
