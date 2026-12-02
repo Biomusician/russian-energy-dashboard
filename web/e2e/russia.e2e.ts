@@ -104,6 +104,43 @@ test.describe("analytical panels", () => {
     await expect(legend).toContainText("Actual span compared");
   });
 
+  test("a briefing of a comparison names, values and caveats the surface the map draws", async ({ app, page }) => {
+    // Iteration 24, next to 631c8ec: the frame followed the Choropleth choice and the scrubber, so a
+    // PNG of Date A with "Change in ESDI · 30 days" chosen printed that label and its change caveat,
+    // no value and today's date over a map of the level at Date A.
+    await app.open("?sys=ru&m=d30");
+    await app.button(/compare dates/i).click();
+    const views = page.getByRole("group", { name: /map view/i });
+    await views.getByRole("button", { name: "Date A" }).click();
+    await app.button(/briefing & export/i).click();
+    const frame = page.locator(".briefing-frame");
+    await expect(frame.locator(".brief-metric")).toHaveText("Disruption exposure · Date A");
+    // The comparison block's Date A cell is the same figure for the same date.
+    const aCell = (await frame.locator(".brief-compare > div").nth(0).locator("strong").innerText()).trim();
+    await expect(frame.locator(".brief-value")).toHaveText(aCell);
+    const aDate = (await frame.locator(".brief-compare > div").nth(0).locator(".mono").innerText()).trim();
+    await expect(frame.locator(".brief-asof")).toContainText(`analytical date ${aDate}`);
+    const caveat = frame.locator(".brief-caveat").last();
+    await expect(caveat).toContainText("capacity AT disrupted sites");
+    await expect(caveat).not.toContainText("Not necessarily observed physical damage");
+    // The event circles stay on the timeline's date while the frame is dated Date A: say so.
+    await expect(frame.locator(".brief-halo-date")).toContainText("EVENT CIRCLES ARE ON THE TIMELINE'S DATE");
+    await expect(frame.locator(".brief-halo-date")).toContainText(`the shading is Date A (${aDate})`);
+    // The file is still a real image with the frame drawn into it.
+    const [download] = await Promise.all([page.waitForEvent("download"), app.button(/download png/i).click()]);
+    expect(readBytes((await download.path())!).subarray(1, 4).toString("ascii")).toBe("PNG");
+
+    // B − A: the change between the two dates, with the change caveat.
+    await app.button("Exit briefing").click();
+    await views.getByRole("button", { name: /B − A/ }).click();
+    await app.button(/briefing & export/i).click();
+    await expect(frame.locator(".brief-metric")).toContainText("Change in modelled exposure · B − A");
+    const delta = (await frame.locator(".brief-compare > div").nth(2).locator("strong").innerText()).trim();
+    await expect(frame.locator(".brief-value")).toHaveText(delta);
+    await expect(frame.locator(".brief-caveat").last()).toContainText("Not necessarily observed physical damage");
+    await expect(frame.locator(".brief-halo-date")).toContainText("the shading is the change between Date A and Date B");
+  });
+
   test("Recovery lifecycle opens and lists episodes", async ({ app, page }) => {
     await app.open();
     await app.button("Recovery lifecycle", { exact: true }).click();

@@ -14,11 +14,11 @@ import { inspectorFromLink, inspectorLink } from "./inspectorLink";
 import type { CompareState } from "./components/Comparison";
 import Briefing, { type ExportSize } from "./components/Briefing";
 import {
-  DEFAULT_OPTIONS, briefingFilename, buildBriefingContext, exportPixelSize, regionLabel,
+  DEFAULT_OPTIONS, briefingFilename, buildBriefingContext, exportPixelSize, mapComparisonFor,
+  regionSelectionLabel,
 } from "./briefing";
 import { downloadBlob, exportMapPng, withSourceData } from "./mapExport";
 import { localISODate } from "./freshness";
-import { indexAt } from "./indexText";
 import { drawBriefingFrame } from "./briefingFrame";
 import { loadHistorySeries, loadLifecycle, loadProductionHistory, resolvePoint } from "./data";
 import type maplibregl from "maplibre-gl";
@@ -430,6 +430,13 @@ export default function App() {
     document.documentElement.setAttribute("data-briefing", briefing ? "on" : "off");
   }, [briefing]);
 
+  // The two-date comparison the map draws. As published carries headline figures only, so the map
+  // keeps the current build rather than paint a reconstruction under an as-published label. One
+  // object for the map and the briefing frame (`mapComparisonFor`), so they cannot disagree.
+  const mapComparison = useMemo(() => (bundle && compare
+    ? mapComparisonFor(compare, stepFor(bundle.national.dates, compare.a), stepFor(bundle.national.dates, compare.b))
+    : null), [bundle, compare]);
+
   // Built from the SAME state the map is rendering, so the exported frame can never describe a
   // different view from the one captured beside it.
   const briefingContext = useMemo(() => {
@@ -441,7 +448,8 @@ export default function App() {
       ? `${selectedAsset.asset.name ?? selectedAsset.asset.asset_id}`
         + (selectedAsset.asset.precision === "region"
           ? " — administrative-region placement, not facility location" : "")
-      : region ? regionLabel(region, indexAt(bundle.regional.regions[region.code]?.esdi, step), step === dates.length - 1)
+      : region ? regionSelectionLabel(region, bundle.regional.regions[region.code]?.esdi,
+                                      { step, lastStep: dates.length - 1, comparison: mapComparison })
       : null;
     return buildBriefingContext({
       bundle, step, currentDate,
@@ -472,8 +480,8 @@ export default function App() {
         confidences: [filters.confidences.size, ALL_CONFIDENCES.length],
       },
     });
-  }, [bundle, step, currentDate, filters, selected, selectedAsset, compare, history, published,
-      lifecycleEpisode, lifecycleData, visibleIncidents]);
+  }, [bundle, step, currentDate, filters, selected, selectedAsset, compare, mapComparison, history,
+      published, lifecycleEpisode, lifecycleData, visibleIncidents]);
 
   const runExport = async (size: ExportSize) => {
     const map = mapRef.current;
@@ -637,13 +645,7 @@ export default function App() {
         lines={lines}
         linesFailed={linesFailed}
         onRetryLines={requestLines}
-        // As published carries headline figures only: the map keeps the current build rather than
-        // paint a reconstruction under an as-published label.
-        comparison={compare && compare.history !== "published" ? {
-          stepA: stepFor(bundle.national.dates, compare.a),
-          stepB: stepFor(bundle.national.dates, compare.b),
-          mode: compare.mode,
-        } : null}
+        comparison={mapComparison}
       />
       <Dossier
         drawer={dossierIsDrawer}

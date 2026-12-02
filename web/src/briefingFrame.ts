@@ -20,7 +20,7 @@
 import type { BriefingContext, BriefingOptions } from "./briefing";
 import { reconstructionLabel } from "./briefing";
 import { fmtDate } from "./data";
-import { SEVERITY_STOPS } from "./palette";
+import { ESDI_DELTA_STOPS, SEVERITY_STOPS } from "./palette";
 
 const SANS = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace';
@@ -270,6 +270,15 @@ export function drawBriefingFrame(
     }
   }
 
+  // A comparison dates the frame to Date A, Date B or a span, while the event circles stay on the
+  // timeline's date. The circles are in every capture, so this is not droppable either.
+  if (ctx0.haloNote) {
+    c.font = caveatFont;
+    for (const ln of wrap(c, ctx0.haloNote, maxText)) {
+      footLines.push({ text: ln, font: caveatFont, color: AMBER, lineHeight: Math.round(21 * s) });
+    }
+  }
+
   c.font = caveatFont;
   for (const ln of wrap(c, ctx0.caveat, maxText)) {
     footLines.push({ text: ln, font: caveatFont, color: AMBER, lineHeight: Math.round(21 * s) });
@@ -333,7 +342,8 @@ function drawLegend(
   // loudest mark in the picture, could read as damage; without the Crimea key the dashed unit
   // was unexplained (iteration-21 production export QA).
   const keys: { text: string; swatch: "halo" | "crimea" }[] = [
-    { text: HALO_KEY, swatch: "halo" },
+    // Dated when the frame's own date is not the circles' (a two-date comparison).
+    { text: ctx0.haloDate ? `${HALO_KEY} · to ${fmtDate(ctx0.haloDate)}` : HALO_KEY, swatch: "halo" },
     ...(ctx0.crimeaNote ? [{ text: CRIMEA_KEY, swatch: "crimea" as const }] : []),
   ];
   const keyH = Math.round(17 * s);
@@ -352,18 +362,23 @@ function drawLegend(
   c.textAlign = "left";
   c.fillText(ctx0.metricLabel.toUpperCase(), x, y - Math.round(8 * s));
 
-  const n = SEVERITY_STOPS.length;
+  // The ramp the map is painting: a change surface is the diverging one, with the live legend's
+  // end words. It used to be the exposure ramp under every label, so a B − A or 30-day change
+  // image keyed its blues and reds against "low … high" colours the map was not using.
+  const isChange = ctx0.surfaceKind === "change";
+  const stops = isChange ? ESDI_DELTA_STOPS : SEVERITY_STOPS;
+  const n = stops.length;
   const cell = w / n;
   for (let i = 0; i < n; i++) {
-    c.fillStyle = SEVERITY_STOPS[i][1];
+    c.fillStyle = stops[i][1];
     c.fillRect(x + i * cell, y, Math.ceil(cell), h);
   }
 
   c.font = `${Math.round(10.5 * s)}px ${SANS}`;
   c.fillStyle = DIM;
-  c.fillText("low", x, y + h + Math.round(14 * s));
+  c.fillText(isChange ? "index fell" : "low", x, y + h + Math.round(14 * s));
   c.textAlign = "right";
-  c.fillText("high", x + w, y + h + Math.round(14 * s));
+  c.fillText(isChange ? "index rose" : "high", x + w, y + h + Math.round(14 * s));
   c.textAlign = "left";
 
   let ky = y + h + Math.round(14 * s) + keyH;

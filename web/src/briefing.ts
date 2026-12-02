@@ -13,8 +13,44 @@
 import type { Bundle, HistorySeries, LifecycleEpisode, RegionSnapshot, ResolvedPoint, ProductionHistory } from "./types";
 import { FAMILY_LABEL, fmtDate, fmtNum, asPublishedOn } from "./data";
 import { assessFreshnessOn } from "./freshness";
-import { fmtIndex, fmtIndexMove, indexAt, NO_INDEX_VALUE } from "./indexText";
+import { fmtIndex, fmtIndexMove, indexAt, mapSurface, NO_INDEX_VALUE, type MapSurfaceKind } from "./indexText";
 import { zeroReasonAt } from "./absence";
+
+/** The two-date comparison the theatre map draws, or null when it draws none. One rule for the
+ *  map (App passes this to MapPanel) and for the exported frame (`buildBriefingContext`), so the
+ *  frame cannot describe a different surface from the one captured beside it. An as-published
+ *  comparison carries headline figures only, so the map keeps the current build for it. */
+export type MapComparison = { stepA: number; stepB: number; mode: "A" | "B" | "delta" };
+export function mapComparisonFor(
+  compare: { mode: "A" | "B" | "delta"; history?: "reconstruction" | "published" } | null | undefined,
+  stepA: number | null | undefined,
+  stepB: number | null | undefined,
+): MapComparison | null {
+  if (!compare || compare.history === "published" || stepA == null || stepB == null) return null;
+  return { stepA, stepB, mode: compare.mode };
+}
+
+/** The selected region's label on the surface the map is drawing. Without a comparison, or on a
+ *  comparison's Date A or Date B, it is the region's level at the date shown (`regionLabel`); on
+ *  B − A it is the region's movement between the two dates, printed from its two levels as the
+ *  map's hover prints it. The label used to read the level at the scrubber's date whatever the
+ *  map showed, a date the exported frame states nowhere (iteration 24, next to AB-14). */
+export function regionSelectionLabel(
+  region: RegionSnapshot, series: readonly (number | null)[] | undefined,
+  o: { step: number; lastStep: number; comparison: MapComparison | null },
+): string {
+  const cmp = o.comparison;
+  if (cmp?.mode === "delta") {
+    const move = fmtIndexMove(indexAt(series, cmp.stepA), indexAt(series, cmp.stepB));
+    // The dash the map's hover prints, and the reason. "No movement" read as "unchanged": a
+    // missing value taken for a stable index, the misreading AB-14 forbids.
+    return move === "—"
+      ? `${region.name} · B − A — (no change is stated: no index value exists at Date A or Date B)`
+      : `${region.name} · B − A ${move}`;
+  }
+  const shown = cmp ? (cmp.mode === "A" ? cmp.stepA : cmp.stepB) : o.step;
+  return regionLabel(region, indexAt(series, shown), shown === o.lastStep);
+}
 
 /** A region's label for the briefing frame and the exported image.
  *
@@ -52,9 +88,13 @@ export const DEFAULT_OPTIONS: BriefingOptions = {
 
 export interface BriefingContext {
   title: string;
+  /** The surface the map is drawing, not necessarily the Choropleth choice: a two-date
+   *  comparison sets the surface (`mapSurface`). Label, value, caveat and legend follow it. */
   metricId: string;
   metricLabel: string;
   metricValue: string | null;
+  /** Which colour ramp the map is painting, so the exported legend draws the same one. */
+  surfaceKind: MapSurfaceKind;
   /** What the dataset itself is current to. */
   asOf: string;
   /** The analytical date being displayed, when it differs from as-of. */
@@ -68,6 +108,11 @@ export interface BriefingContext {
    *  outlives the page it came from, so the warning has to travel with the pixels — and it is
    *  never droppable by an Include toggle, for the same reason the caveat is not. */
   stalenessNote: string | null;
+  /** The date the event circles count to, set only when the frame's own date does not say it: a
+   *  two-date comparison sets the shading's date, while the circles stay on the timeline's date. */
+  haloDate: string | null;
+  /** The sentence that says so. Never droppable by a toggle: the circles are in every capture. */
+  haloNote: string | null;
   scopeNote: string;
   crimeaNote: string | null;
   sourceFooter: string;
@@ -136,7 +181,13 @@ export const METRIC_LABEL: Record<string, string> = {
   esdi_delta_30d: "Change in modelled disruption exposure · 30 days",
   esdi_delta_90d: "Change in modelled disruption exposure · 90 days",
   incidents: "Recorded events",
+  // A two-date comparison's B − A surface. Its frame label is the map legend's (`mapSurface`)
+  // with the two dates; this is the name where no dates are at hand.
+  esdi_change_b_minus_a: "Change in modelled disruption exposure · B − A",
 };
+
+/** The id the exported frame records for the surface a two-date comparison draws. */
+export const COMPARISON_CHANGE_METRIC = "esdi_change_b_minus_a";
 
 /** One caveat per metric, not one disclaimer for everything (§7). Each names the specific
  *  misreading that metric invites. */
@@ -146,6 +197,9 @@ export const METRIC_CAVEAT: Record<string, string> = {
     "Change in modelled disruption exposure. Not necessarily observed physical damage or repair; "
     + "impairment also decays with time.",
   esdi_delta_90d:
+    "Change in modelled disruption exposure. Not necessarily observed physical damage or repair; "
+    + "impairment also decays with time.",
+  esdi_change_b_minus_a:
     "Change in modelled disruption exposure. Not necessarily observed physical damage or repair; "
     + "impairment also decays with time.",
   incidents: "Count of recorded events. Not a measure of severity or of capacity affected.",
@@ -295,6 +349,34 @@ function filterNote(
   return `FILTERED VIEW — showing ${parts.join("; ")}. This is a subset, not the whole corpus.`;
 }
 
+/** The date the event circles count to, and the sentence saying so, when the frame's own date
+ *  does not. The circles are counted to the timeline's date (App's `visibleIncidents` and
+ *  `haloByRegion`), whatever a comparison does to the shading. A frame of Date A is dated Date A,
+ *  so without this a year of later events read as recorded by Date A; a B − A frame states a
+ *  span, and the circles are not the events inside it. Briefing frame only (overlay and PNG):
+ *  the live page shows the timeline's date beside the map. */
+export function haloDateNote(
+  mapCmp: MapComparison | null,
+  shownDate: string | null,
+  timelineDate: string,
+  activityWindow: string | undefined,
+): { haloDate: string | null; haloNote: string | null } {
+  if (!mapCmp || (mapCmp.mode !== "delta" && shownDate === timelineDate)) {
+    return { haloDate: null, haloNote: null };
+  }
+  const days = activityWindow === "30d" ? 30 : activityWindow === "90d" ? 90 : null;
+  const counted = days
+    ? `the events recorded in the ${days} days to ${fmtDate(timelineDate)}`
+    : `every recorded event to ${fmtDate(timelineDate)}`;
+  const shading = mapCmp.mode === "delta" || !shownDate
+    ? "the shading is the change between Date A and Date B"
+    : `the shading is Date ${mapCmp.mode} (${fmtDate(shownDate)})`;
+  return {
+    haloDate: timelineDate,
+    haloNote: `EVENT CIRCLES ARE ON THE TIMELINE'S DATE — they count ${counted}, while ${shading}.`,
+  };
+}
+
 export function buildBriefingContext(args: {
   bundle: Bundle;
   step: number;
@@ -304,7 +386,7 @@ export function buildBriefingContext(args: {
   selectionLabel: string | null;
   pipelinesVisible: boolean;
   history: HistorySeries | null;
-  compare: { a: string; b: string; mode: string; history?: "reconstruction" | "published" } | null;
+  compare: { a: string; b: string; mode: "A" | "B" | "delta"; history?: "reconstruction" | "published" } | null;
   /** As-published history, needed only when the comparison shows it. */
   published?: ProductionHistory | null;
   pointA: ResolvedPoint | null;
@@ -324,12 +406,50 @@ export function buildBriefingContext(args: {
     confidences: [number, number];
   };
 }): BriefingContext {
-  const { bundle, step, currentDate, metricId, compare, pointA, pointB, history } = args;
+  const { bundle, step, compare, pointA, pointB, history } = args;
   const asOf = bundle.snapshot.as_of;
+
+  // What the map is drawing. A reconstruction comparison sets the surface whatever the Choropleth
+  // choice (`mapSurface`), and so it sets the frame's label, value, date, caveat and legend too.
+  // Before this (iteration 24, next to AB-14) the frame followed the Choropleth choice and the
+  // scrubber: a PNG of Date A with "Change in ESDI · 30 days" chosen printed the change label and
+  // caveat, no value and today's date over a map of the level at Date A.
+  const mapCmp = mapComparisonFor(compare, pointA?.step, pointB?.step);
+  const surface = mapSurface(args.metricId, mapCmp);
+  // The comparison's own values come from the same series as its Date A / Date B cells below.
+  const cmpSeries = history?.esdi ?? bundle.national.esdi;
+  let metricId = args.metricId;
+  let currentDate = args.currentDate;
+  let metricLabel = METRIC_LABEL[metricId] ?? metricId;
+  let cmpValue: string | null = null;
+  let cmpSpan: string | null = null;
+  if (mapCmp && pointA && pointB) {
+    if (mapCmp.mode === "delta") {
+      metricId = COMPARISON_CHANGE_METRIC;
+      // A change has no single analytical date: the label carries its two ends.
+      metricLabel = `${surface.label} (${fmtDate(pointA.resolved_series_date)} → `
+        + `${fmtDate(pointB.resolved_series_date)})`;
+      cmpValue = fmtIndexMove(indexAt(cmpSeries, mapCmp.stepA), indexAt(cmpSeries, mapCmp.stepB));
+      cmpSpan = `${pointA.resolved_series_date}/${pointB.resolved_series_date}`;
+    } else {
+      const shown = mapCmp.mode === "A" ? pointA : pointB;
+      metricId = "esdi";
+      metricLabel = surface.label;
+      currentDate = shown.resolved_series_date;
+      cmpValue = fmtIndex(indexAt(cmpSeries, shown.step));
+    }
+  }
   const isLive = currentDate === asOf;
+  // A B − A frame describes a span, so it states no single analytical date; its label names both.
+  const analyticalDate = cmpSpan || isLive ? null : currentDate;
+  // The circles stay on the timeline's date (`args.currentDate`) while the comparison moves the
+  // shading's, so the frame states theirs wherever the two differ.
+  const halo = haloDateNote(mapCmp, cmpSpan ? null : currentDate, args.currentDate, args.activityWindow);
 
   let metricValue: string | null = null;
-  if (metricId === "esdi") {
+  if (mapCmp) {
+    metricValue = cmpValue;
+  } else if (metricId === "esdi") {
     // One decimal, as on the ribbon and the timeline: the headline is published at one decimal
     // because a second would claim a precision the modelled decay does not support. ("—", never
     // 0.0, if absent.) Comparisons below use one decimal too, as the app does (iteration 24 red team,
@@ -407,8 +527,9 @@ export function buildBriefingContext(args: {
     transmissionVisible: transmissionVisible && metricId === "esdi",
     pipelinesVisible: args.pipelinesVisible,
     // A recovery trajectory is reconstructed from the current evidence set whatever date the map
-    // is on, so it earns the reconstruction caveat even at the live date.
-    historical: !!comparison || !isLive || !!episode,
+    // is on, so it earns the reconstruction caveat even at the live date. So does a map drawing a
+    // comparison, even before the history series behind the comparison block has loaded.
+    historical: !!comparison || !!mapCmp || !isLive || !!episode,
     published: comparison?.concept === "published",
     episode: !!episode,
   });
@@ -420,16 +541,19 @@ export function buildBriefingContext(args: {
   return {
     title: "Energy Disruption Monitor",
     metricId,
-    metricLabel: METRIC_LABEL[metricId] ?? metricId,
+    metricLabel,
     metricValue,
+    surfaceKind: surface.kind,
     asOf,
-    analyticalDate: isLive ? null : currentDate,
+    analyticalDate,
     exportedAt: args.now,
     caveat: caveats.join(" "),
     filterNote: filterNote(args.filterCounts, args.activityWindow),
     // `args.now` is the export date, which is exactly the clock to measure build age by.
     stalenessNote: assessFreshnessOn(
       asOf, bundle.snapshot.publication_freshness, args.now).banner,
+    haloDate: halo.haloDate,
+    haloNote: halo.haloNote,
     scopeNote: SCOPE_NOTE,
     crimeaNote: crimeaInScope ? CRIMEA_NOTE : null,
     sourceFooter: SOURCE_FOOTER,
@@ -440,7 +564,8 @@ export function buildBriefingContext(args: {
     provenance: {
       build_sha: bc?.lineage?.current_commit ?? null,
       data_as_of: asOf,
-      analytical_date: isLive ? asOf : currentDate,
+      // A B − A frame's two ends, as an ISO 8601 interval.
+      analytical_date: cmpSpan ?? (isLive ? asOf : currentDate),
       exported_at: args.now,
       metric: metricId,
       schema_version: String(bundle.snapshot.schema_version ?? ""),

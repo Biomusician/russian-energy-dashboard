@@ -12,7 +12,9 @@
 
 import { describe, expect, it } from "vitest";
 import { CRIMEA_KEY, drawBriefingFrame, HALO_KEY } from "./briefingFrame";
-import { DEFAULT_OPTIONS, type BriefingContext, type BriefingOptions } from "./briefing";
+import { DEFAULT_OPTIONS, buildBriefingContext, type BriefingContext, type BriefingOptions } from "./briefing";
+import { ESDI_DELTA_STOPS, SEVERITY_STOPS } from "./palette";
+import type { Bundle, HistorySeries } from "./types";
 
 /** Records every string drawn, and enough geometry to tell a footer from a header. */
 function recorder() {
@@ -67,6 +69,7 @@ const CTX: BriefingContext = {
   metricId: "esdi",
   metricLabel: "Energy System Disruption Exposure Index",
   metricValue: "16.69",
+  surfaceKind: "level",
   asOf: "2026-09-03",
   analyticalDate: null,
   exportedAt: "2026-09-03",
@@ -74,6 +77,8 @@ const CTX: BriefingContext = {
     + "loss. Transmission disruption burden is an event-burden proxy, not percent of grid offline.",
   stalenessNote: null,
   filterNote: null,
+  haloDate: null,
+  haloNote: null,
   scopeNote: "Monitored area: Belarus, western Russia and the Siberian Federal District, plus "
     + "occupied Crimea. Aggregated to administrative region.",
   crimeaNote: "Crimea is internationally recognised as part of Ukraine and is shown separately; "
@@ -301,10 +306,116 @@ describe("the legend checkbox actually draws a legend", () => {
     expect(noCrimea).not.toContain(CRIMEA_KEY);
   });
 
+  it("keys a change surface on the diverging ramp the map paints, not the exposure ramp", () => {
+    // Iteration 24, next to AB-14: the exported legend drew the exposure ramp and "low … high"
+    // under every label, so a B − A or 30-day change image keyed its blues and reds wrongly.
+    const fills: string[] = [];
+    const h2 = install();
+    const rec = h2.canvas.getContext("2d") as unknown as { fillRect: (...a: number[]) => void; fillStyle: string };
+    const fr = rec.fillRect;
+    rec.fillRect = (...a: number[]) => { fills.push(String(rec.fillStyle)); fr(...a); };
+    try {
+      drawBriefingFrame(h2.canvas, { ...CTX, surfaceKind: "change", metricLabel: "Change in modelled exposure · B − A" },
+                        { ...DEFAULT_OPTIONS, legend: true });
+    } finally {
+      h2.restore();
+    }
+    const drawn = h2.texts.map((t) => t.text).join(" ");
+    expect(drawn).toContain("index fell");
+    expect(drawn).toContain("index rose");
+    expect(drawn).not.toMatch(/\blow\b|\bhigh\b/);
+    for (const [, colour] of ESDI_DELTA_STOPS) expect(fills).toContain(colour);
+    expect(fills).not.toContain(SEVERITY_STOPS[SEVERITY_STOPS.length - 2][1]);
+    // A level surface keeps the exposure ramp.
+    const level = draw(CTX, { ...DEFAULT_OPTIONS, legend: true }).drawn;
+    expect(level).toContain("low");
+    expect(level).not.toContain("index rose");
+  });
+
   it("draws nothing when switched off", () => {
     const off = draw(CTX, { ...DEFAULT_OPTIONS, legend: false }).drawn;
     expect(off).not.toContain("low");
     expect(off).not.toContain("high");
+  });
+});
+
+describe("a two-date comparison's image describes the surface the map draws (iteration 24)", () => {
+  // The map follows the comparison whatever the Choropleth choice (`mapSurface`); the frame used
+  // to follow the Choropleth choice and the scrubber. With "Change in ESDI · 30 days" chosen and
+  // Date A shown, the PNG printed the 30-day change label and caveat, no value and today's date
+  // over a map of the level at Date A.
+  const bundle = {
+    national: { dates: ["2025-11-29", "2026-11-24", "2026-12-01"], esdi: [10.8, 5.0, 4.9] },
+    regional: { regions: {} },
+    regions: [{ code: "RU-KDA", name: "Krasnodar Krai" }],
+    buildChanges: null,
+    snapshot: { as_of: "2026-12-01", schema_version: 2, sectors_covered: ["refining", "transmission"], regions: {} },
+  } as unknown as Bundle;
+  const history = { dates: bundle.national.dates, esdi: bundle.national.esdi } as unknown as HistorySeries;
+  const point = (step: number) => ({
+    requested_date: bundle.national.dates[step], resolved_series_date: bundle.national.dates[step], step, exact: true,
+  });
+  const image = (metricId: string, mode: "A" | "B" | "delta") => {
+    const ctx = buildBriefingContext({
+      bundle, step: 2, currentDate: "2026-12-01", metricId, selectedRegion: null, selectionLabel: null,
+      pipelinesVisible: false, history, compare: { a: "2025-11-29", b: "2026-12-01", mode },
+      pointA: point(0), pointB: point(2), episode: null, now: "2026-12-01",
+    });
+    return draw(ctx, { ...DEFAULT_OPTIONS, legend: true });
+  };
+
+  it("Date A with a change metric chosen: the level at Date A, its date and the exposure caveat", () => {
+    const d = image("esdi_delta_30d", "A").drawn;
+    expect(d).toContain("Disruption exposure · Date A");
+    expect(d).toContain("DISRUPTION EXPOSURE · DATE A");
+    expect(d).toContain("CURRENT-EVIDENCE RECONSTRUCTION FOR 2025-11-29");
+    expect(d).toContain("10.8");
+    expect(d).toContain("capacity AT disrupted sites");
+    expect(d).not.toContain("30 days");
+    expect(d).not.toContain("Not necessarily observed physical damage or repair");
+  });
+
+  it("Date A with recorded events chosen: no event count over an exposure map", () => {
+    const { drawn, texts } = image("incidents", "A");
+    expect(drawn).toContain("Disruption exposure · Date A");
+    expect(drawn).toContain("10.8");
+    expect(texts.map((t) => t.text)).not.toContain("Recorded events");
+    expect(drawn).not.toContain("Count of recorded events");
+  });
+
+  it("B − A with the index chosen: the change, its span and the change caveat and ramp", () => {
+    const d = image("esdi", "delta").drawn;
+    expect(d).toContain("Change in modelled exposure · B − A (29 Nov 2025 → 1 Dec 2026)");
+    expect(d).toContain("−5.9");
+    expect(d).toContain("Not necessarily observed physical damage or repair");
+    expect(d).not.toContain("capacity AT disrupted sites");
+    expect(d).toContain("index rose");
+  });
+
+  it("dates the event circles where the frame's own date is not theirs", () => {
+    // The circles are counted to the timeline's date (1 Dec 2026); the frame is dated Date A. The
+    // image read "reconstruction for 2025-11-29" over circles holding a year of later events.
+    const a = image("esdi", "A");
+    expect(a.drawn).toContain("CURRENT-EVIDENCE RECONSTRUCTION FOR 2025-11-29");
+    expect(a.drawn).toContain("EVENT CIRCLES ARE ON THE TIMELINE'S DATE");
+    expect(a.drawn).toContain("1 Dec 2026");
+    expect(a.drawn).toContain(`${HALO_KEY} · to 1 Dec 2026`);
+    // In the footer, with the caveat, where no Include toggle removes it.
+    const note = a.texts.find((t) => t.text.startsWith("EVENT CIRCLES"))!;
+    expect(note.y).toBeGreaterThan(a.h / 2);
+    const bare = draw(buildBriefingContext({
+      bundle, step: 2, currentDate: "2026-12-01", metricId: "esdi", selectedRegion: null, selectionLabel: null,
+      pipelinesVisible: false, history, compare: { a: "2025-11-29", b: "2026-12-01", mode: "A" },
+      pointA: point(0), pointB: point(2), episode: null, now: "2026-12-01",
+    }), { title: false, selectionLabel: false, scopeNote: false, legend: false, sourceFooter: false, comparisonSummary: false });
+    expect(bare.drawn).toContain("EVENT CIRCLES ARE ON THE TIMELINE'S DATE");
+
+    expect(image("esdi", "delta").drawn).toContain("EVENT CIRCLES ARE ON THE TIMELINE'S DATE");
+    // Date B is the timeline's date here: the frame's date is the circles' date, so no note.
+    const b = image("esdi", "B").drawn;
+    expect(b).not.toContain("EVENT CIRCLES");
+    expect(b).not.toContain(`${HALO_KEY} · to`);
+    expect(b).toContain(HALO_KEY);
   });
 });
 

@@ -94,6 +94,7 @@ export default function Briefing({
               frozen build would have removed the only remaining date context. */}
           {ctx.stalenessNote && <p className="brief-caveat">{ctx.stalenessNote}</p>}
           {ctx.filterNote && <p className="brief-caveat">{ctx.filterNote}</p>}
+          {ctx.haloNote && <p className="brief-caveat brief-halo-date">{ctx.haloNote}</p>}
           <p className="brief-caveat">{ctx.caveat}</p>
           {options.scopeNote && <p className="brief-scope">{ctx.scopeNote}</p>}
           {options.scopeNote && ctx.crimeaNote && <p>{ctx.crimeaNote}</p>}
