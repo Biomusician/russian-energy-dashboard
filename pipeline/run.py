@@ -534,12 +534,15 @@ def history_concept(args):
     calendar date, never with itself: comparing as_of with as_of would label every
     reconstruction a current build (iteration 23, history mutant H-M3)."""
     return production_history.history_concept(
-        args.as_of, dt.date.today().isoformat(), build_mode=args.mode)
+        args.as_of, wikirev.build_today(), build_mode=args.mode)
 
 
 def main():
+    # One calendar date for the whole build, read once: a run that crosses midnight UTC must not
+    # find its own as-of date in the past halfway through (pipeline/wikirev.py, BUILD_TODAY).
+    wikirev.BUILD_TODAY = dt.date.today().isoformat()
     ap = argparse.ArgumentParser()
-    ap.add_argument("--as-of", default=dt.date.today().isoformat())
+    ap.add_argument("--as-of", default=wikirev.BUILD_TODAY)
     # Iteration 17: the build's intent is declared, never inferred from --as-of. See outputs.py.
     ap.add_argument("--mode", choices=outputs.MODES, default="current")
     ap.add_argument("--output-root", default=None,
@@ -553,7 +556,7 @@ def main():
         raise outputs.OutputRefused("--evidence-embargo-days is a study override; the published "
                                     "embargo comes from methodology/scoring.json")
     # Validated before any work: a refused combination costs nothing and writes nothing.
-    outputs.set_target(outputs.plan(args.mode, args.as_of, dt.date.today().isoformat(),
+    outputs.set_target(outputs.plan(args.mode, args.as_of, wikirev.BUILD_TODAY,
                                     args.output_root, args.allow_protected_root))
 
     log("=" * 62)

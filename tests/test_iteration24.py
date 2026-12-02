@@ -623,3 +623,25 @@ def test_a_regions_zero_reason_is_given_only_at_the_publication_date(tmp_path_fa
     assert out["latest"] and isinstance(out["latest"], str)
     assert out["earlier"] is None
     assert out["nonzero"] is None and out["nobasis"] is None
+
+
+def test_a_build_keeps_the_date_it_started_on_across_midnight(monkeypatch):
+    # 2026-12-01: the daily refresh started at 23:54 UTC and fetched Wikipedia at 00:06 UTC. Each
+    # step read the wall clock, so the build found its own as-of date in the past, pinned the
+    # article revision, served itself as a reconstruction and failed its tests. The build's date
+    # is now read once (wikirev.BUILD_TODAY, set first thing in run.main). A date long past stands
+    # in for "the clock has moved on" here.
+    import argparse
+    from pipeline import run, wikirev
+    monkeypatch.setattr(wikirev, "BUILD_TODAY", "2026-01-01")
+    assert not wikirev.is_historical("2026-01-01")
+    assert wikirev.is_historical("2025-12-31")
+    concept = run.history_concept(argparse.Namespace(as_of="2026-01-01", mode="current"))
+    assert concept["mode"] == "current_build", concept
+    monkeypatch.setattr(wikirev, "BUILD_TODAY", None)
+    assert wikirev.is_historical("2026-01-01")          # without a build date, the clock decides
+    main_src = (ROOT / "pipeline" / "run.py").read_text(encoding="utf-8")
+    body = main_src[main_src.index("def main():"):]
+    assert body.index("wikirev.BUILD_TODAY = ") < body.index("ap.add_argument(\"--as-of\"")
+    # The clock is read exactly once before the build starts: the line that fixes BUILD_TODAY.
+    assert body[:body.index("log(\"=\" * 62)")].count("dt.date.today()") == 1

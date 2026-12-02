@@ -31,9 +31,21 @@ API = "https://en.wikipedia.org/w/api.php"
 FOREVER_HOURS = 24 * 365 * 100
 
 
+# The build's own calendar date, fixed once when a build starts (pipeline/run.py). Read from the
+# wall clock at each call instead, a daily refresh that started at 23:54 UTC and fetched Wikipedia
+# at 00:06 UTC judged its own date to be in the past: it pinned the revision, served itself as a
+# reconstruction and failed its tests, so production missed that day's refresh (2026-12-01).
+BUILD_TODAY = None
+
+
+def build_today():
+    """Today as the running build sees it: the date it started on, never a later one."""
+    return BUILD_TODAY or dt.date.today().isoformat()
+
+
 def is_historical(as_of, today=None):
     """True when `as_of` is strictly before today: only then is there a past revision to pin."""
-    return bool(as_of) and as_of < (today or dt.date.today().isoformat())
+    return bool(as_of) and as_of < (today or build_today())
 
 
 def latest_url(page):
