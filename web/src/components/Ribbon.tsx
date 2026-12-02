@@ -253,7 +253,8 @@ export default function Ribbon({
                     <span className="sc-name">{name}</span>
                     <span className="num sc-value" style={{ color }}>{fmtIndex(value)}</span>
                   </span>
-                  <span className="sector-bar"><i style={{ width: `${Math.min(100, value ?? 0)}%`, background: color }} /></span>
+                  {/* No value draws no bar, not an empty one at 0 (AB-14). */}
+                  <span className="sector-bar">{value != null && <i style={{ width: `${Math.min(100, value)}%`, background: color }} />}</span>
                   {gloss && <span className="sc-basis">{gloss.short}</span>}
                 </button>
               );

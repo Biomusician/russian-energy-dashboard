@@ -7,13 +7,31 @@ import { fmtDate, fmtNum, titleCase } from "../data";
 import { readerText } from "../global/readerText";
 import { LearnMore } from "../global/help/LearnMore";
 
+/** The unbroken runs of a series, as [index, value] pairs. A step with no value ends a run: it is
+ *  a gap in the line, never a drop to 0 (iteration 24, AB-14). */
+export function seriesRuns(values: readonly (number | null | undefined)[]): [number, number][][] {
+  const runs: [number, number][][] = [];
+  let run: [number, number][] = [];
+  values.forEach((v, i) => {
+    if (v == null || Number.isNaN(v)) {
+      if (run.length) runs.push(run);
+      run = [];
+    } else {
+      run.push([i, v]);
+    }
+  });
+  if (run.length) runs.push(run);
+  return runs;
+}
+
 /** A dependency-free inline SVG sparkline (§18-19). Draws a value series as a filled line with
  *  the current scrubber position marked, so the dossier shows a trajectory at a glance rather
- *  than a single point in time. Scaled to the series' own min/max; purely presentational. */
+ *  than a single point in time. Scaled to the series' own min/max; purely presentational. A step
+ *  with no value is left as a gap, and an unvalued current step has no marker. */
 export function Sparkline({
   values, width = 168, height = 36, color = "var(--accent)", markIndex, ariaLabel,
 }: {
-  values: number[];
+  values: readonly (number | null)[];
   width?: number;
   height?: number;
   color?: string;
@@ -21,17 +39,19 @@ export function Sparkline({
   ariaLabel?: string;
 }) {
   if (!values || values.length < 2) return null;
+  const runs = seriesRuns(values);
+  if (runs.length === 0) return null;
+  const known = runs.flat().map(([, v]) => v);
   const pad = 3;
   const w = width - pad * 2;
   const h = height - pad * 2;
-  const max = Math.max(...values);
-  const min = Math.min(...values, 0);
+  const max = Math.max(...known);
+  const min = Math.min(...known, 0);
   const span = max - min || 1;
   const px = (i: number) => pad + (i / (values.length - 1)) * w;
   const py = (v: number) => pad + h - ((v - min) / span) * h;
-  const line = values.map((v, i) => `${px(i).toFixed(1)},${py(v).toFixed(1)}`).join(" ");
-  const area = `${pad.toFixed(1)},${(pad + h).toFixed(1)} ${line} ${(pad + w).toFixed(1)},${(pad + h).toFixed(1)}`;
   const mi = markIndex != null ? Math.max(0, Math.min(values.length - 1, markIndex)) : null;
+  const marked = mi != null ? values[mi] : null;
   return (
     // A viewBox plus max-width lets the fixed drawing coordinates scale down inside a narrow
     // rail. Without it the 300px lifecycle sparkline was silently clipped by the dossier's
@@ -39,9 +59,19 @@ export function Sparkline({
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}
          preserveAspectRatio="xMidYMid meet" role="img" aria-label={ariaLabel}
          style={{ display: "block", overflow: "visible", maxWidth: "100%" }}>
-      <polyline points={area} fill={color} fillOpacity={0.12} stroke="none" />
-      <polyline points={line} fill="none" stroke={color} strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" />
-      {mi != null && <circle cx={px(mi)} cy={py(values[mi])} r={2.6} fill={color} />}
+      {runs.map((run) => {
+        const line = run.map(([i, v]) => `${px(i).toFixed(1)},${py(v).toFixed(1)}`).join(" ");
+        const x0 = px(run[0][0]).toFixed(1);
+        const x1 = px(run[run.length - 1][0]).toFixed(1);
+        const floor = (pad + h).toFixed(1);
+        return (
+          <g key={run[0][0]}>
+            <polyline points={`${x0},${floor} ${line} ${x1},${floor}`} fill={color} fillOpacity={0.12} stroke="none" />
+            <polyline points={line} fill="none" stroke={color} strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" />
+          </g>
+        );
+      })}
+      {mi != null && marked != null && <circle cx={px(mi)} cy={py(marked)} r={2.6} fill={color} />}
     </svg>
   );
 }

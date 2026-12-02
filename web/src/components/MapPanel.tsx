@@ -5,10 +5,10 @@ import { MAP_LOAD_INITIAL, mapLoadPhase, mapLoadReducer } from "../mapLoad";
 import type { FilterState, FlyTarget } from "../App";
 import type { Asset, Bundle, Incident, PipelineRegistry } from "../types";
 import {
-  CLASS_COLOR, ESDI_DELTA_STOPS, SEVERITY_STOPS, zeroIsUnmeasured,
+  CLASS_COLOR, ESDI_DELTA_STOPS, NO_VALUE_FILL, SEVERITY_STOPS, choroplethFill, zeroIsUnmeasured,
 } from "../palette";
 import { daysBetween, displayName, fmtNum, loadContextLayer, loadPipelineRegistry, titleCase, windowRef } from "../data";
-import { fmtIndex, fmtIndexMove, regionMove } from "../indexText";
+import { fmtIndex, fmtIndexMove, NO_INDEX_VALUE, regionSurfaceValue } from "../indexText";
 import { ZERO_REASON_LATEST_ONLY, zeroReasonAt } from "../absence";
 import { iconImageId, prewarmIcons } from "../icons";
 import { AssetHoverCard } from "./AssetDetail";
@@ -112,7 +112,8 @@ interface HoverInfo {
   code: string;
   name: string;
   district: string;
-  value: number;
+  /** Null where the region has no value on the surface shown (AB-14): the card prints a dash. */
+  value: number | null;
   /** On a change surface, the two levels `value` was taken between, so the hover prints the
    *  movement as the dossier does (`fmtIndexMove`). Null on any other surface. */
   before: number | null;
@@ -435,10 +436,7 @@ export default function MapPanel({
         source: "regions",
         filter: ["!=", ["get", "special"], true],
         paint: {
-          "fill-color": [
-            "interpolate", ["linear"], ["coalesce", ["feature-state", "value"], 0],
-            ...SEVERITY_STOPS.flatMap(([stop, color]) => [stop, color]),
-          ] as unknown as maplibregl.ExpressionSpecification,
+          "fill-color": choroplethFill(SEVERITY_STOPS) as unknown as maplibregl.ExpressionSpecification,
           "fill-opacity": 0.92,
         },
       });
@@ -874,14 +872,14 @@ export default function MapPanel({
       m.getCanvas().style.cursor = "pointer";
       const meta = regionMeta.get(code);
       const state = m.getFeatureState({ source: "regions", id: code }) as
-        { value?: number; before?: number | null; after?: number | null };
+        { value?: number | null; before?: number | null; after?: number | null };
       setHover({
         x: e.point.x,
         y: e.point.y,
         code,
         name: meta?.name ?? code,
         district: meta?.district ?? "",
-        value: state?.value ?? 0,
+        value: state?.value ?? null,
         before: state?.before ?? null,
         after: state?.after ?? null,
         incidents: incidentsByRegion.get(code)?.length ?? 0,
@@ -1031,9 +1029,7 @@ export default function MapPanel({
   }, [ready, selectedAssetKey, centroidGroups]);
 
   // --- choropleth values --------------------------------------------------
-  useEffect(() => {
-    const m = map.current;
-    if (!m || !ready) return;
+  const surface = useMemo(() => {
     // For a "change in ESDI" surface, the reference step is the timeline position `window`
     // days before the scrubber; the value is the signed difference of the region's own ESDI
     // series between then and now. This is a modelled index delta, never physical damage.
@@ -1045,35 +1041,32 @@ export default function MapPanel({
     // A comparison overrides the scrubber: the map is showing one of the two analytical dates,
     // or their difference. Every region reads from the SAME precomputed regional series the
     // headline uses, so the comparison cannot become a second scoring model.
-    const cmpStep = comparison
-      ? (comparison.mode === "A" ? comparison.stepA : comparison.stepB)
-      : step;
+    const out = new Map<string, ReturnType<typeof regionSurfaceValue>>();
     for (const r of bundle.regions) {
-      const series = bundle.regional.regions[r.code]?.esdi;
-      let value: number;
-      // The levels travel with a change so the hover can print it from them (UX-RT-06 review);
-      // reset to null on every other surface, because feature state merges.
-      let before: number | null = null;
-      let after: number | null = null;
-      if (comparison?.mode === "delta") {
-        const mv = regionMove(series, comparison.stepA, comparison.stepB);
-        value = mv.value; before = mv.before; after = mv.after;
-      } else if (comparison) {
-        value = filters.metric === "incidents"
-          ? incidentsByRegion.get(r.code)?.length ?? 0
-          : series?.[cmpStep] ?? 0;
-      } else if (deltaDays) {
-        const mv = regionMove(series, refStep, step);
-        value = mv.value; before = mv.before; after = mv.after;
-      } else if (filters.metric === "esdi") {
-        value = series?.[step] ?? 0;
-      } else {
-        value = incidentsByRegion.get(r.code)?.length ?? 0;
-      }
-      m.setFeatureState({ source: "regions", id: r.code }, { value, before, after });
+      // A region with no value is painted the no-value fill, never as 0 (AB-14).
+      out.set(r.code, regionSurfaceValue(bundle.regional.regions[r.code]?.esdi, {
+        metric: filters.metric, step, refStep, deltaDays, comparison,
+        incidents: incidentsByRegion.get(r.code)?.length ?? 0,
+      }));
     }
-  }, [ready, step, filters.metric, bundle.regions, bundle.regional, bundle.national.dates,
-      incidentsByRegion, comparison]);
+    return out;
+  }, [step, filters.metric, bundle.regions, bundle.regional, bundle.national.dates, incidentsByRegion, comparison]);
+  // Keyed only when a region on the surface actually has no value, so the legend names what is
+  // drawn. Crimea (the only unit with an analytic_scope) has its own fill and never takes it.
+  const surfaceHasNoValue = useMemo(() => {
+    for (const r of bundle.regions) if (!r.analytic_scope && surface.get(r.code)?.value == null) return true;
+    return false;
+  }, [surface, bundle.regions]);
+
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !ready) return;
+    for (const [code, { value, before, after }] of surface) {
+      // The levels travel with a change so the hover can print it from them (UX-RT-06 review);
+      // they are null on every other surface, and set every time, because feature state merges.
+      m.setFeatureState({ source: "regions", id: code }, { value, before, after });
+    }
+  }, [ready, surface]);
 
   // Swap the choropleth ramp when the surface flips between sequential exposure/events and the
   // DIVERGING change view, so "improved" (blue) can never read as "low exposure" (§14-15).
@@ -1083,10 +1076,8 @@ export default function MapPanel({
     const isDelta = filters.metric === "esdi_delta_30d" || filters.metric === "esdi_delta_90d"
       || comparison?.mode === "delta";
     const stops = isDelta ? ESDI_DELTA_STOPS : SEVERITY_STOPS;
-    m.setPaintProperty("regions-fill", "fill-color", [
-      "interpolate", ["linear"], ["coalesce", ["feature-state", "value"], 0],
-      ...stops.flatMap(([stop, color]) => [stop, color]),
-    ] as unknown as maplibregl.ExpressionSpecification);
+    m.setPaintProperty("regions-fill", "fill-color",
+      choroplethFill(stops) as unknown as maplibregl.ExpressionSpecification);
   }, [ready, filters.metric, comparison]);
 
   // --- selection ----------------------------------------------------------
@@ -1398,6 +1389,12 @@ export default function MapPanel({
           <span>{isDelta ? "index fell" : "low"}</span>
           <span>{isDelta ? "index rose" : "high"}</span>
         </div>
+        {surfaceHasNoValue && (
+          <div className="legend-no-value" style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 4 }}>
+            <span style={{ width: 16, height: 8, background: NO_VALUE_FILL, flex: "0 0 auto" }} />
+            <span style={{ fontSize: 9.5, color: "var(--text-faint)" }}>no value at this date (not zero)</span>
+          </div>
+        )}
         {isDelta && (
           <div style={{ fontSize: 9, color: "var(--text-faint)", marginTop: 3, lineHeight: 1.35 }}>
             Modelled index change over the window — not observed physical damage.
@@ -1475,9 +1472,14 @@ export default function MapPanel({
               <div className="kv" style={{ marginTop: 5 }}>
                 <span className="k">{metricLabel}</span>
                 <span className="v">
-                  {isDelta ? fmtIndexMove(hover.before, hover.after) : filters.metric === "esdi" ? fmtIndex(hover.value) : hover.value}
+                  {isDelta ? fmtIndexMove(hover.before, hover.after) : filters.metric === "esdi" ? fmtIndex(hover.value) : hover.value ?? "—"}
                 </span>
               </div>
+              {hover.value == null && (
+                <div className="no-index-value" style={{ fontSize: 10, color: "var(--text-faint)", marginTop: 5, lineHeight: 1.4 }}>
+                  {isDelta ? `No change shown: ${NO_INDEX_VALUE} at one end of the window` : `— ${NO_INDEX_VALUE}, not zero`}.
+                </div>
+              )}
               <div className="kv">
                 <span className="k">Events to date</span>
                 <span className="v">{hover.incidents}</span>

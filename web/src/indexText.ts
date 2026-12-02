@@ -78,19 +78,56 @@ export function fmtIndexMove(before: number | null | undefined, after: number | 
   return `${shown > 0 ? "+" : "−"}${Math.abs(shown).toFixed(1)}`;
 }
 
+/** Said where an index series has no value at a step. The ribbon's words for the same absence. */
+export const NO_INDEX_VALUE = "no index value exists for this date";
+
+/** One step of an index series, or null where the series has none: a null step, a step past its
+ *  end, or no series at all (iteration 24, AB-14). Every regional read used `?? 0`, so a missing
+ *  value sorted, ranked, coloured and printed as a measured zero: the pattern iteration 14 removed
+ *  from the ribbon. A measured 0 stays 0. */
+export function indexAt(series: readonly (number | null | undefined)[] | null | undefined, step: number): number | null {
+  const v = series?.[step];
+  return v == null || Number.isNaN(v) ? null : v;
+}
+
 /** A region's change between two steps of its own ESDI series: the signed `value` the map's change
  *  surface paints, and the two levels it was taken between. The map's hover prints the movement
  *  from those levels with `fmtIndexMove`, so it says what the dossier, the comparison tray and the
  *  Comparison view say for the same region and window. Rounding the bare delta instead was a
  *  second rule: Leningrad 2.16 to 0.33 printed −1.8 on the map and −1.9 in the dossier (fix-round
- *  review of UX-RT-06). There is deliberately no formatter for a bare movement. A missing step reads
- *  0, as every one of those views reads it; no series at all has no levels, and prints a dash. */
-export function regionMove(series: number[] | undefined, fromStep: number, toStep: number):
-  { value: number; before: number | null; after: number | null } {
-  if (!series) return { value: 0, before: null, after: null };
-  const before = series[fromStep] ?? 0;
-  const after = series[toStep] ?? 0;
-  return { value: after - before, before, after };
+ *  review of UX-RT-06). There is deliberately no formatter for a bare movement. With no value at
+ *  either step, or no series at all, there is no movement: `value` is null and the map draws the
+ *  region as having no value (AB-14; it used to read the missing level as 0). */
+export function regionMove(series: readonly (number | null)[] | undefined, fromStep: number, toStep: number):
+  { value: number | null; before: number | null; after: number | null } {
+  const before = indexAt(series, fromStep);
+  const after = indexAt(series, toStep);
+  return { value: before == null || after == null ? null : after - before, before, after };
+}
+
+/** What the theatre map paints for one region, and the two levels behind a change. `value` is
+ *  null where the region has no value on the surface shown (a null or missing step, or a change
+ *  with no level at one end); the map then draws its no-value fill, not the ramp's lowest colour,
+ *  and the hover prints a dash. A recorded-event count is always a number. Lifted out of
+ *  MapPanel's effect so it can be tested without a map (AB-14). */
+export function regionSurfaceValue(series: readonly (number | null)[] | undefined, o: {
+  metric: string;
+  step: number;
+  /** The window's comparison step on a 30/90-day change surface; 0 deltaDays means none. */
+  refStep: number;
+  deltaDays: number;
+  comparison: { stepA: number; stepB: number; mode: "A" | "B" | "delta" } | null | undefined;
+  incidents: number;
+}): { value: number | null; before: number | null; after: number | null } {
+  const none = { before: null, after: null };
+  if (o.comparison?.mode === "delta") return regionMove(series, o.comparison.stepA, o.comparison.stepB);
+  if (o.comparison) {
+    const cmpStep = o.comparison.mode === "A" ? o.comparison.stepA : o.comparison.stepB;
+    return { value: o.metric === "incidents" ? o.incidents : indexAt(series, cmpStep), ...none };
+  }
+  if (o.deltaDays) return regionMove(series, o.refStep, o.step);
+  if (o.metric === "esdi") return { value: indexAt(series, o.step), ...none };
+  return { value: o.incidents, ...none };
 }
 
 /** One part of a decomposition (a sector's value or its index points) at the two decimals a

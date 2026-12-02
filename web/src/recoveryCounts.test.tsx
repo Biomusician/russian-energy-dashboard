@@ -101,7 +101,8 @@ describe("index movements at one decimal (UX-RT-06)", () => {
     expect(hover(0.73, 0.17)).toBe("−0.5");       // RU-YAR (map said −0.6)
     expect(hover(0.24, 0.37)).toBe("+0.2");       // RU-BA (map said +0.1)
     expect(hover(1.08, 1.13)).toBe("up <0.1");    // RU-OMS, 2026-11-28 (map said +0.1)
-    expect(regionMove(undefined, 0, 1)).toEqual({ value: 0, before: null, after: null });
+    // No series has no movement: null, never a painted 0 (AB-14).
+    expect(regionMove(undefined, 0, 1)).toEqual({ value: null, before: null, after: null });
     expect(fmtIndexMove(null, null)).toBe("—");
   });
 
@@ -116,9 +117,9 @@ describe("index movements at one decimal (UX-RT-06)", () => {
           // MapPanel's change surface: regionMove(series, refStep, step), printed from its levels.
           const refStep = windowRef(dates, step, days).comparisonStep;
           const mv = regionMove(esdi, refStep, step);
-          expect(mv.value).toBe((esdi[step] ?? 0) - (esdi[refStep] ?? 0));   // the painted value is unchanged
+          expect(mv.value).toBe(esdi[step] - esdi[refStep]);   // the painted value is unchanged
           // The dossier's TrajectorySpark and the ComparisonTray: fmtIndexMove(series[ref], series[step]).
-          const dossier = fmtIndexMove(esdi[refStep] ?? 0, esdi[step]);
+          const dossier = fmtIndexMove(esdi[refStep], esdi[step]);
           expect(`${code}@${step}/${days}: ${fmtIndexMove(mv.before, mv.after)}`).toBe(`${code}@${step}/${days}: ${dossier}`);
           compared += 1;
         }

@@ -10,10 +10,26 @@
  *  this module is the one place either is decided, and it is unit-tested.
  */
 
-import type { Bundle, HistorySeries, LifecycleEpisode, ResolvedPoint, ProductionHistory } from "./types";
+import type { Bundle, HistorySeries, LifecycleEpisode, RegionSnapshot, ResolvedPoint, ProductionHistory } from "./types";
 import { FAMILY_LABEL, fmtDate, fmtNum, asPublishedOn } from "./data";
 import { assessFreshnessOn } from "./freshness";
-import { fmtIndex, fmtIndexMove } from "./indexText";
+import { fmtIndex, fmtIndexMove, indexAt, NO_INDEX_VALUE } from "./indexText";
+import { zeroReasonAt } from "./absence";
+
+/** A region's label for the briefing frame and the exported image.
+ *
+ *  It read "Krasnodar Krai · 0.00" for a region with live recorded impairment that the index
+ *  cannot size — indistinguishable, in an image that will outlive this page, from a region that
+ *  was looked at and found undisturbed. The zero taxonomy travels on the region record, so the
+ *  label can say which zero it is. A step with no value says that, never "0.00" (AB-14). */
+export function regionLabel(region: RegionSnapshot, value: number | null, atLatest: boolean): string {
+  if (value == null) return `${region.name} · ${NO_INDEX_VALUE}`;
+  const base = `${region.name} · ${fmtNum(value, 2)}`;
+  if (value !== 0) return base;
+  // The basis is true of the publication date only, so an earlier step gets no reason (AB-07).
+  const why = zeroReasonAt(value, region.zero_basis, atLatest);
+  return why ? `${base} — ${why}` : base;
+}
 
 export interface BriefingOptions {
   title: boolean;
@@ -348,8 +364,9 @@ export function buildBriefingContext(args: {
       mode: compare.mode,
     };
   } else if (compare && pointA && pointB && history) {
-    const a = history.esdi[pointA.step] ?? 0;
-    const b = history.esdi[pointB.step] ?? 0;
+    // A date with no value reads "—" and no movement is stated; never 0.0 (AB-14).
+    const a = indexAt(history.esdi, pointA.step);
+    const b = indexAt(history.esdi, pointB.step);
     comparison = {
       concept: "reconstruction",
       heading: historyHeading("reconstruction", pointA.resolved_series_date, pointB.resolved_series_date),

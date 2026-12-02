@@ -25,7 +25,7 @@ import {
 } from "../data";
 import type { InspectTarget } from "./Inspector";
 // Index levels and movements at the headline's one decimal (iteration 24 red team, UX-RT-06).
-import { fmtIndex, fmtIndexMove } from "../indexText";
+import { fmtIndex, fmtIndexMove, indexAt, NO_INDEX_VALUE } from "../indexText";
 import { readerText } from "../global/readerText";
 
 export type CompareMode = "A" | "B" | "delta";
@@ -46,10 +46,37 @@ export const CONCEPT_LABEL: Record<HistoryConcept, string> = {
 
 /** Neutral by construction. "Improved" and "worsened" are claims about the world; these are
  *  claims about a model, which is all the data supports. */
-function deltaWord(delta: number): string {
+export function deltaWord(delta: number | null): string {
+  if (delta == null) return `No comparison was made: ${NO_INDEX_VALUE} at one of the two dates`;
   if (delta > 0) return "higher modelled disruption exposure at B";
   if (delta < 0) return "lower modelled disruption exposure at B";
   return "no change in modelled exposure";
+}
+
+/** The selected region's two levels and their movement. A date with no value prints a dash and
+ *  says so; it used to print 0.0 and a movement from it (AB-14). */
+export function RegionLevels({ series, stepA, stepB }: {
+  series: readonly (number | null)[]; stepA: number; stepB: number;
+}) {
+  const a = indexAt(series, stepA);
+  const b = indexAt(series, stepB);
+  return (
+    <>
+      <div className="cmp-headline">
+        <div><span className="eyebrow">A</span><span className="mono big">{fmtIndex(a)}</span></div>
+        <div><span className="eyebrow">B</span><span className="mono big">{fmtIndex(b)}</span></div>
+        <div>
+          <span className="eyebrow">Δ</span>
+          <span className="mono big">{fmtIndexMove(a, b)}</span>
+        </div>
+      </div>
+      {(a == null || b == null) && (
+        <p className="cmp-read no-index-value">
+          {a == null && b == null ? "At both dates" : `At ${a == null ? "A" : "B"}`}: {NO_INDEX_VALUE}, so no comparison was made.
+        </p>
+      )}
+    </>
+  );
 }
 
 export default function Comparison({
@@ -91,9 +118,11 @@ export default function Comparison({
   const B = resolvePoint(history.dates, state.b);
   if (!A || !B) return null;
 
-  const esdiA = history.esdi[A.step];
-  const esdiB = history.esdi[B.step];
-  const esdiDelta = +(esdiB - esdiA).toFixed(2);
+  // Null, never 0, where a series has no value at a date (AB-14): the level prints a dash, and
+  // no movement or direction is stated.
+  const esdiA = indexAt(history.esdi, A.step);
+  const esdiB = indexAt(history.esdi, B.step);
+  const esdiDelta = esdiA == null || esdiB == null ? null : +(esdiB - esdiA).toFixed(2);
 
   const region = selected ? bundle.snapshot.regions[selected] : null;
   const regionSeries = selected ? bundle.regional.regions[selected]?.esdi : null;
@@ -239,16 +268,7 @@ export default function Comparison({
       {region && regionSeries && (
         <section className="cmp-block">
           <h3>{region.name}</h3>
-          <div className="cmp-headline">
-            <div><span className="eyebrow">A</span><span className="mono big">{fmtIndex(regionSeries[A.step] ?? 0)}</span></div>
-            <div><span className="eyebrow">B</span><span className="mono big">{fmtIndex(regionSeries[B.step] ?? 0)}</span></div>
-            <div>
-              <span className="eyebrow">Δ</span>
-              <span className="mono big">
-                {fmtIndexMove(regionSeries[A.step] ?? 0, regionSeries[B.step] ?? 0)}
-              </span>
-            </div>
-          </div>
+          <RegionLevels series={regionSeries} stepA={A.step} stepB={B.step} />
           <button className="ghost"
                   onClick={() => onExplain({ kind: "region", code: region.code })}>
             Explain this region at the latest build
