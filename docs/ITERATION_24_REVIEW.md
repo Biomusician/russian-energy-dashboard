@@ -524,7 +524,7 @@ mutation elsewhere anchors on (H-M3, F13). After touching pipeline code, run
 | Full gate on `5438d5f` (1 Dec) | 2,213 passed, 2 skipped | clean | 754 | 564/564 (27m47s) |
 | Full gate on `ee453a8`, UX wave merged (1 Dec) | 2,232 passed, 2 skipped | clean | 789 | 591/591 (31m40s) |
 | Quick gate on `6e4b494` (1 Dec) | 2,289 passed, 2 skipped | clean | 903 | — |
-| Full gate after `2f59696` (2 Dec; `.logs/gate-full.log` in the main checkout, not yet in the ledger) | 2,505 passed, 2 skipped | clean (typecheck and build-tsc) | 940 in 62 files | 611/611 (17.7 min) |
+| Full gate after `2f59696` (2 Dec; ledger, "Tests run") | 2,505 passed, 2 skipped | clean (typecheck and build-tsc) | 940 in 62 files | 611/611 (17.7 min) |
 
 The two skips are the tests that need a warm raw cache. Accessibility checks run inside Playwright
 (§25); there is no separate accessibility count. CI shards: see §33.
@@ -576,6 +576,7 @@ public annotations; the first run of `link-health.yml` if dispatched.
 |---|---|
 | Starting SHA | `1136acb` (`origin/main` and production on 30 November); branch base `dd970cf` (run 1) |
 | Release candidate before these documents | `2f59696` |
+| These documents merged into `iteration-24` | `f3edcdb` (pre-release) |
 | Merged-main SHA | To be completed at release |
 | Release SHA | To be completed at release |
 | Production SHA | To be completed at release |
@@ -683,6 +684,15 @@ ADJ-1..4 and the rest of the register's owner-only and researchable items (packe
    the impact research log if the owner agrees.
 6. A real-device and screen-reader accessibility pass; the wide font on the remaining phone checks.
 7. Move the CI actions off the deprecated Node 20 majors.
-8. No new country and no new score, per this iteration's doctrine.
+8. No new country. Country measures are the one change of direction: on 2 December 2026, after
+   this iteration's work closed, the owner asked for indices to be built outside the theatre. A
+   provisional design (`docs/ITERATION_25_COUNTRY_INDICES_DESIGN.md` on branch
+   `design/25-country-indices`) and implementation branches (`feat/25-*`) exist; none is part of
+   this release. The design reads the instruction as approving the direction, not as ratifying the
+   `GLOBAL_METHODOLOGY.md` §8 decisions the measures need; it takes those provisionally (its §9) and
+   holds every value behind a ratification gate in code. Its bottom line: no country composite; one
+   EXPERIMENTAL United States refining measure; no measure for any Gulf system; no kinetic,
+   sabotage or cyber record in any numerator. Until the owner ratifies, the "no country score" rule
+   stands as written in CLAUDE.md.
 
 The ChatGPT handoff for planning that sprint is [CHATGPT_HANDOFF_24.md](CHATGPT_HANDOFF_24.md).

@@ -90,8 +90,19 @@ This is never a targeting or operational tool. Never produce, suggest or infer:
 ### Where the code is
 
 - **Branch `iteration-24` is local and not yet pushed.** The release candidate is `2f59696` plus the
-  release documents (`docs/ITERATION_24_REVIEW.md`, with its release sections still to fill). As of
-  the ledger, production serves iteration 23 plus the daily refreshes through the 30 November data.
+  release documents (`docs/ITERATION_24_REVIEW.md`, with its release sections still to fill), merged
+  as `f3edcdb`. As of the ledger, production serves iteration 23 plus the daily refreshes through
+  the 30 November data.
+- **Country measures, a change of direction under way on other branches.** On 2 December the owner
+  asked for indices to be built outside the theatre. A provisional design
+  (`docs/ITERATION_25_COUNTRY_INDICES_DESIGN.md` on branch `design/25-country-indices`) and
+  implementation branches (`feat/25-*`) exist; they are not part of the iteration-24 release. The
+  design reads the instruction as approving the direction, takes the `GLOBAL_METHODOLOGY.md` §8
+  decisions provisionally (its §9), and holds every value behind a ratification gate in code. Its
+  bottom line: no country composite; one EXPERIMENTAL United States refining measure; no measure
+  for any Gulf system; no kinetic, sabotage or cyber record in any numerator. §2's "no country
+  score" stands until the owner ratifies. A directive should treat this work as in progress on its
+  own branches, not re-plan it, and never extend it to a Gulf system or to any ranking.
 - **Full gate PASS on 2 December**, run after `2f59696`: pytest 2,505 passed and 2 skipped;
   typecheck; vitest 940; build; Playwright 611/611. The complete mutation campaign (1,186 mutants)
   has not yet run on the release tree; every subset added this iteration was run and caught.
@@ -241,7 +252,8 @@ directive must not plan by one country's count against another's.
 6. Fill `docs/ITERATION_24_REVIEW.md` §29–§34, remove its in-progress marker, move the three
    `current-iteration` markers to 24, and update `docs/HANDOFF.md`.
 
-The directive you write starts after this. It should assume released `main` and must not repeat
+The release ships `iteration-24` alone; the iteration-25 country-measure branches (§3) are not in
+it. The directive you write starts after this. It should assume released `main` and must not repeat
 release work.
 
 ## 5. Open items the next directive must account for
