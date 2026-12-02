@@ -974,6 +974,9 @@ export interface WhatsNewItem {
    *  Present only outside the campaign rule, and never on a withdrawn record: under the rule an
    *  id may name the facility, and `key` stands in for it. */
   record_id?: string;
+  /** A record an older served build showed, held for re-review and published again (iteration 24
+   *  red team, AN-02): the as-of of the last build that showed it, and what was corrected since. */
+  returned?: { shown_until: string; fields: string[] };
 }
 
 export interface WhatsNewChange {
@@ -983,6 +986,9 @@ export interface WhatsNewChange {
   more?: boolean;
   event_dates?: [string, string] | null;
   all_predate_previous_build?: boolean;
+  /** Some (or all) added records were shown before, held and published again (AN-02). */
+  includes_returned?: boolean;
+  all_returned?: boolean;
   /** A campaign system's withdrawn or held records: one sentence, nothing countable. */
   aggregated?: boolean;
   /** Where the page explains this kind of change: a tab of the country's page, or a section of
@@ -1029,7 +1035,10 @@ export interface WhatsNewSystem {
   name: string;
   kind: string;
   changes: WhatsNewChange[];
-  index?: { label: string; before: number | null; after: number | null; separable: boolean };
+  /** `fingerprints_comparable` false: not separable because the two builds cannot be compared,
+   *  which is not the same as a known method change (iteration 24 red team, PV-03). Absent in a
+   *  file built before it, and then read as comparable. */
+  index?: { label: string; before: number | null; after: number | null; separable: boolean; fingerprints_comparable?: boolean };
   unavailable?: string;
 }
 

@@ -1,7 +1,10 @@
 import { useState } from "react";
 import type { Bundle } from "../types";
 import { fmtDate, fmtNum } from "../data";
-import { buildDeltaTitle, fmtIndex, fmtIndexMove, horizonSensitivityText } from "../indexText";
+import {
+  buildDeltaCount, buildDeltaLabel, buildDeltaQualifier, buildDeltaTitle, fmtIndex, fmtIndexMove, horizonSensitivityText, unbenchmarkedShort,
+  unbenchmarkedTitle,
+} from "../indexText";
 import { assessFreshness } from "../freshness";
 import { HEADLINE_SHARE, HEADLINE_WEIGHTING, TRANSMISSION_CAVEAT, reconstructionLabel } from "../briefing";
 import { severityColor } from "../palette";
@@ -210,6 +213,19 @@ export default function Ribbon({
               <span className="known-label">benchmark unavailable</span>
             )}
           </div>
+          {/* Iteration 24 red team (AN-03): the ratio beside it speaks for strikes up to the
+              benchmark's end, while nearly all of today's headline rests on later events, where
+              recording is not benchmarked. Both figures come from the build, never computed here. */}
+          {coverage?.headline_after_window && (
+            <div className="known-item known-unbenchmarked"
+                 title={unbenchmarkedTitle(coverage.headline_after_window, coverage.newest_event_date)}>
+              <span className="eyebrow">After benchmark</span>
+              <span className="known-num num">
+                {Math.round(coverage.headline_after_window.share * 100)}%
+              </span>
+              <span className="known-label">{unbenchmarkedShort(coverage.headline_after_window.window_end, coverage.newest_event_date)}</span>
+            </div>
+          )}
           <div className="known-item">
             <span className="eyebrow">Capacity quantified</span>
             <span className="known-num num">
@@ -348,24 +364,24 @@ function BuildDelta({
     );
   }
 
-  const substantive = bc.change_count;
-  const label = bc.time_progression_only
-    ? "date moved only"
-    : substantive === 0
-      ? "no changes"
-      : `${substantive} change${substantive === 1 ? "" : "s"}`;
+  const move = fmtIndexMove(bc.esdi_before, bc.esdi_after);
+  // Iteration 24 red team (AN-01): with only citation corrections beside a moved index, the chip
+  // says they do not enter it and the movement is not separated from time decay.
+  const qualifier = buildDeltaQualifier(bc);
 
   return (
     <button
       className="explain-btn build-delta"
       onClick={() => onExplain({ kind: "build" })}
-      title={buildDeltaTitle(bc.previous_build)}
+      title={buildDeltaTitle(bc.previous_build) + (bc.inert_changes_note ? ` ${bc.inert_changes_note}` : "")}
+      aria-label={`${move} since last build · ${buildDeltaLabel(bc)}`}
     >
       {/* Neutral, whichever way it moved (UX-09): theme.css says why. One decimal, read from the
           two levels as What's New reads them (UX-RT-06). diff_builds serves esdi_delta only when
           both levels are served, so a missing level is a dash, never a second rounding rule. */}
-      <span className="delta-value">{fmtIndexMove(bc.esdi_before, bc.esdi_after)}</span>
-      {" "}since last build · {label}
+      <span className="delta-value">{move}</span>
+      {" "}since last build · {buildDeltaCount(bc)}
+      {qualifier && <span className="bd-qualifier">{qualifier}</span>}
     </button>
   );
 }

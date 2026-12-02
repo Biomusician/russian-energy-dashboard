@@ -6,7 +6,10 @@ import { useMemo, useState } from "react";
 import type { Bundle, CoverageDetail, Incident, LiveDisruption, RegionSnapshot } from "../types";
 import { addDays, displayName, fmtDate, fmtNum, inWindow, plural, titleCase, windowRef, withArticle } from "../data";
 import { fmtIndex, fmtIndexMove, indexAt, NO_INDEX_VALUE } from "../indexText";
-import { countText, evidenceRowLabel, fullReconstitutions, isOwnEvidenceRow, reconstitutionTitle, substantialRestorations } from "../recoveryCounts";
+import {
+  classMedianTitle, countText, evidenceRowLabel, fullReconstitutions, isOwnEvidenceRow, MIXED_CLASS_TITLE,
+  mixedClassText, modelledMeaning, reconstitutionTitle, substantialRestorations,
+} from "../recoveryCounts";
 import {
   classColor, evidence, severityColor, zeroIsUnmeasured,
 } from "../palette";
@@ -979,8 +982,8 @@ export function ReconstitutionTab(p: TabProps) {
         multi-day strike counts once). No single "typical" repair time is claimed — a ~2-day
         oil-terminal restart and a ~205-day gas-plant repair are different repair problems, so a
         median is shown for an infrastructure class only once that class has ≥{" "}
-        {rs.min_sector_median_episodes ?? 3} of its own observed episodes (see <i>By
-        infrastructure class</i> below).
+        {rs.min_sector_median_episodes ?? 3} of its own observed episodes of one evidence
+        family (see <i>By infrastructure class</i> below).
       </Note>
 
       {rs.median_observed_restoration_days != null && (
@@ -1010,7 +1013,7 @@ export function ReconstitutionTab(p: TabProps) {
           ))}
         </div>
         <div style={{ fontSize: 10.5, color: "var(--text-faint)", padding: "0 14px" }}>
-          'Modelled' means no source-reported timing exists and a generic per-sector assumption was used.
+          {modelledMeaning(rs.modelled_with_unscored_recovery_report)}
         </div>
       </Block>
 
@@ -1019,7 +1022,8 @@ export function ReconstitutionTab(p: TabProps) {
           {([
             ["facility_reconstitution", "Facility reconstitution", "var(--green)", "the damaged equipment itself returned to service"],
             ["unit_restart", "Unit restart", "var(--text)", "a damaged unit resumed, full repair not always confirmed"],
-            ["service_restoration", "Service restoration", "var(--amber)", "supply re-energised, often around a still-damaged node"],
+            ["service_restoration", "Service restoration", "var(--amber)", "supply or output restored, often around a still-damaged node"],
+            ["partial_operations", "Partial operations resumed", "var(--amber)", "some operations resumed at reduced capacity; not a restoration"],
             ["flow_rerouting", "Flow rerouting", "var(--amber)", "throughput restored by rerouting, node not repaired"],
             ["estimate", "Repair estimate", "var(--text-dim)", "a sourced repair-time projection, no restart yet"],
           ] as const).filter(([k]) => (rs.evidence_family_counts?.[k] ?? 0) > 0).map(([k, label, color, hint]) => (
@@ -1031,7 +1035,8 @@ export function ReconstitutionTab(p: TabProps) {
           <div style={{ fontSize: 10.5, color: "var(--text-faint)", padding: "4px 14px 0", lineHeight: 1.45 }}>
             Only <b style={{ color: "var(--green)" }}>facility reconstitution</b> means the struck
             equipment returned. Service restoration and flow rerouting bring supply back around a
-            node that may still be destroyed — never read as a repair.
+            node that may still be destroyed — never read as a repair. A partial restart is
+            neither: some operations resumed, and no restoration was reported.
           </div>
         </Block>
       )}
@@ -1046,7 +1051,11 @@ export function ReconstitutionTab(p: TabProps) {
             </span>
             <span className="v">
               {s.median_observed_restoration_days != null
-                ? <><span style={{ color: "var(--green)" }} title="Median of this class's own observed episodes">{s.median_observed_restoration_days}d median</span> <span className="tile-n">n={s.observed_restoration_episodes}</span></>
+                ? <><span style={{ color: "var(--green)" }} title={classMedianTitle(s.median_evidence_family)}>{s.median_observed_restoration_days}d median</span> <span className="tile-n">n={s.observed_restoration_episodes}</span></>
+                : s.mixed_evidence_families && s.observed_restoration_episodes > 0
+                  ? <span className="tile-n" title={MIXED_CLASS_TITLE}>
+                      {mixedClassText(s.observed_restoration_by_family ?? {}, s.median_by_family ?? {})}
+                    </span>
                 : s.observed_restoration_episodes > 0
                   ? <span className="tile-n" title={`Below the ${rs.min_sector_median_episodes ?? 3}-episode gate for a class median`}>
                       {(s.observed_restoration_values ?? []).join(", ")}d · n={s.observed_restoration_episodes} (below median gate)
@@ -1061,8 +1070,10 @@ export function ReconstitutionTab(p: TabProps) {
         ))}
         <div style={{ fontSize: 10.5, color: "var(--text-faint)", padding: "4px 14px 0" }}>
           A class shows a median only at ≥{rs.min_sector_median_episodes ?? 3} of its own
-          observed episodes; below that, the individual durations are listed rather than a
-          median that a small sample cannot support.
+          observed episodes, all of one evidence family; below that, the individual durations
+          are listed rather than a median that a small sample cannot support. A class whose
+          episodes mix families (a unit restart and a reconstitution measure different
+          endpoints) shows each family's durations instead.
         </div>
       </Block>
 

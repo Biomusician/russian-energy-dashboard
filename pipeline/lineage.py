@@ -254,6 +254,22 @@ def previous_dated_build(root, current_as_of, max_commits=60):
     return None, lineage
 
 
+def served_builds_before(root, sha, max_commits=60):
+    """Builds readers were served that are ancestors of `sha` (itself excluded), newest first.
+
+    What's New uses it to tell a record that was shown before, held and published again from one
+    published for the first time (iteration 24 red team, AN-02). With no deployment ledger nothing
+    can say what was served, so the answer is empty: no "shown before" claim without evidence."""
+    _ref, tip = _resolve_baseline_ref(root)
+    if not tip:
+        return []
+    served = served_builds(root, tip)
+    if not served:
+        return []
+    log = _git(root, "log", "--format=%H", sha)
+    return [c for c in (log or "").split()[1:] if c in served][:max_commits]
+
+
 def show_json(root, sha, relpath):
     """One committed JSON file at `sha`, or None when it is absent or unreadable."""
     return _show_json(root, sha, relpath)

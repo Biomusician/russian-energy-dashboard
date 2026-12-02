@@ -16,7 +16,9 @@ much of the record would rest on that citation if the doubt were right:
     low     a doubt worth a look; other evidence on the record covers the claim
 
 Reads published data only: the theatre's served incidents (data/processed/incidents.json), the
-country systems' and the impact layer's curated records, and the three committed link-health files.
+country systems' and the impact layer's curated records, the theatre's curated recovery records
+(data/curated/recovery.csv: does any recorded date show a page that could state the restart date a
+record serves? iteration 24 red team, PV-02), and the three committed link-health files.
 Targets are kept only for ids the served payload carries. It never opens data/candidates/ (a test
 holds it to that), so no queue id, held record or reviewer note can reach the output.
 
@@ -48,10 +50,16 @@ PROCESSED = ROOT / "data" / "processed"
 OUT = ROOT / "reports" / "source_claim_audit.json"
 SCHEMA_VERSION = 1
 
-CORPORA = ("theatre", "country_systems", "impact_layer")
+CORPORA = ("theatre", "country_systems", "impact_layer", "theatre_recovery")
 LINK_FILES = {"theatre": CURATED / "theatre_link_health.json",
               "country_systems": CURATED / "systems" / "source_link_health.json",
-              "impact_layer": CURATED / "global_impacts" / "link_health.json"}
+              "impact_layer": CURATED / "global_impacts" / "link_health.json",
+              # Recovery citations are theatre citations: one link check covers both.
+              "theatre_recovery": CURATED / "theatre_link_health.json"}
+RECOVERY = CURATED / "recovery.csv"
+# The statuses whose observed date can shorten a scoring horizon (methodology/scoring.json's
+# horizon-override states); a partial restart's date is shown only.
+RESTORED_STATUSES = ("substantially_restored", "fully_reconstituted")
 PAGE_DATES = CURATED / "systems" / "source_link_health.json"
 
 # The contemporaneous window is Evidence Confidence's own (methodology/evidence_confidence.json), so
@@ -86,7 +94,16 @@ CHECKS = {
                                "a page that states it.",
     "only_support_link_gone": "Every citation supporting this claim was dead, deleted or refused at the last link "
                               "check, so a reader cannot see a page that states it.",
+    # Iteration 24 red team, PV-02: two restart dates were served from pages dated before the restart
+    # that report only the halt, and nothing could notice, because no recovery citation records a date.
+    "recovery_date_not_stated": "A recovery record serves a restart or restoration date, but neither a citation "
+                                "recorded as dated on or after it nor the record's own evidence date shows a page "
+                                "that could state it.",
+    "recovery_citation_dated_before_restart": "A recovery citation is recorded as dated before the restart or "
+                                              "restoration date the record serves, so it cannot be the page that "
+                                              "states that date.",
 }
+RECOVERY_CHECKS = ("recovery_date_not_stated", "recovery_citation_dated_before_restart")
 # Which checks can run on which corpus, and why not where they cannot (absence is not zero).
 NOT_APPLICABLE = {
     "theatre": {
@@ -105,7 +122,23 @@ NOT_APPLICABLE = {
         "figure_not_in_citations": "country citations carry no recorded claim text",
     },
     "impact_layer": {},
+    "theatre_recovery": {
+        "citation_dated_before_event": "a recovery record is checked against its restart date, not the event's",
+        "citation_dated_long_after_event": "a recovery citation reports later status by nature",
+        "page_date_disagrees": "the theatre link checker records no page dates",
+        "attribution_unsupported": "recovery records carry no attribution",
+        "attribution_ref_does_not_support": "recovery records carry no attribution",
+        "ai_involvement_unsupported": "recovery records carry no AI-involvement field",
+        "quantified_effect_unsupported": "recovery citations carry no claim-level supports",
+        "only_discovery_aid_support": "recovery citations carry no claim-level supports",
+        "figure_not_in_citations": "recovery citations carry no recorded claim text",
+        "only_support_not_opened": "recovery citations do not record whether they were opened",
+        "only_support_link_gone": "recovery citations carry no claim-level supports",
+    },
 }
+for _corpus in ("theatre", "country_systems", "impact_layer"):
+    for _check in RECOVERY_CHECKS:
+        NOT_APPLICABLE[_corpus][_check] = "only a theatre recovery record serves a restart or restoration date"
 NO_ATTRIBUTION = (None, "NOT_APPLICABLE", "UNKNOWN")
 
 # Numbers in prose. A figure is a number that is not part of a date, a time or a code: years, days
@@ -145,7 +178,36 @@ def load_corpora():
         sid = Path(path).parent.name
         country += [(sid, e["event_id"], e) for e in load(path)["events"]]
     impacts = [(None, r["impact_id"], r) for r in load(CURATED / "global_impacts" / "events.json")["records"]]
-    return {"theatre": theatre, "country_systems": country, "impact_layer": impacts}
+    return {"theatre": theatre, "country_systems": country, "impact_layer": impacts,
+            "theatre_recovery": recovery_rows([r for _, _, r in theatre])}
+
+
+def recovery_rows(theatre_records, path=RECOVERY):
+    """The theatre's recovery records as (None, incident_id, record). A recovery citation records an
+    address and nothing else, so its date is the one the theatre's own incident citations record for
+    the same address, where one does; otherwise none. Never a date read out of the address."""
+    import csv
+    known = {}
+    for r in theatre_records:
+        for s in r.get("sources") or []:
+            if s.get("url") and cite_iso(s.get("date")):
+                known.setdefault(s["url"], cite_iso(s.get("date")))
+    if not Path(path).exists():
+        return []
+    with open(path, encoding="utf-8", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    out = []
+    for row in rows:
+        urls = [u for u in (row.get("source_urls") or "").split("|") if u]
+        out.append((None, row["incident_id"], {
+            "incident_id": row["incident_id"],
+            "recovery_status": (row.get("recovery_status") or "").strip(),
+            "observed_date": (row.get("observed_date") or "").strip() or None,
+            "partial_operations_resumed_at": (row.get("partial_operations_resumed_at") or "").strip() or None,
+            "evidence_as_of": (row.get("evidence_as_of") or "").strip() or None,
+            "sources": [{"url": u, "date": known.get(u)} for u in urls],
+        }))
+    return out
 
 
 def served_ids():
@@ -407,7 +469,44 @@ def claim_targets(corpus, system, rid, record, states):
     return out
 
 
+def recovery_targets(rid, record, page_dates):
+    """A recovery record's served dates against what its citations are recorded as dated (PV-02).
+    It reports and never refuses: the build does not read this tool."""
+    out = []
+    corpus = "theatre_recovery"
+    sources = record.get("sources") or []
+    served = []
+    # The restoration date is served only for a restored status (build_index, M-02); a partial
+    # restart's date is shown but drives no horizon, so it weighs less.
+    if record.get("observed_date") and record.get("recovery_status") in RESTORED_STATUSES:
+        served.append(("restoration_date", record["observed_date"], "high"))
+    if record.get("partial_operations_resumed_at"):
+        served.append(("partial_restart_date", record["partial_operations_resumed_at"], "medium"))
+    for claim, day, priority in served:
+        when = eci._date(day)
+        if not when:
+            continue
+        dated = [(i, s, cite_iso(page_dates.get(s.get("url")) or s.get("date"))) for i, s in enumerate(sources)]
+        dated = [(i, s, d) for i, s, d in dated if d]
+        after = [d for _i, _s, d in dated if eci._date(d, end=True) and eci._date(d, end=True) >= when]
+        as_of = eci._date(record.get("evidence_as_of"), end=True)
+        if not after and not (as_of and as_of >= when):
+            undated = len(sources) - len(dated)
+            out.append(target(corpus, None, rid, None, None, "recovery_date_not_stated", claim, priority,
+                              f"serves {claim.replace('_', ' ')} {day}; no citation is recorded as dated on or "
+                              f"after it and no evidence date is recorded"
+                              + (f"; {undated} of {len(sources)} citation(s) carry no recorded date" if undated else "")))
+        for i, s, d in dated:
+            if is_before(d, when):
+                out.append(target(corpus, None, rid, i, s, "recovery_citation_dated_before_restart", claim,
+                                  priority if len(sources) == 1 else lower(priority),
+                                  f"citation dated {d}; the record serves {claim.replace('_', ' ')} {day}"))
+    return out
+
+
 def record_targets(corpus, system, rid, record, states, page_dates):
+    if corpus == "theatre_recovery":
+        return recovery_targets(rid, record, page_dates)
     return date_targets(corpus, system, rid, record, page_dates) + claim_targets(corpus, system, rid, record, states)
 
 
@@ -437,9 +536,9 @@ def coverage(corpus, rows, states, checked, ref, not_applicable=None):
         # A citation without a readable date cannot be date-checked: "not checked", never "fine".
         "citations_without_readable_date": sum(1 for s in cites if not cite_iso(s.get("date"))),
         "link_check": ({"checked": checked[corpus], "age_days": (eci._date(ref) - eci._date(checked[corpus])).days}
-                       if checked[corpus] else "not recorded: no link-health file for this corpus"),
+                       if checked.get(corpus) else "not recorded: no link-health file for this corpus"),
         "citations_link_unchecked": (sum(1 for s in cites if s.get("url") not in states[corpus])
-                                     if states[corpus] is not None else len(cites)),
+                                     if states.get(corpus) is not None else len(cites)),
         "checks_not_applicable": dict(sorted((not_applicable or NOT_APPLICABLE[corpus]).items())),
     }
 

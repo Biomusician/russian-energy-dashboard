@@ -36,6 +36,18 @@ export interface HelpFacts {
       enumerated_oil_strikes: number | null;
       reported_oil_strikes: number | null;
       coverage_ratio: number | null;
+      /** Iteration 24 red team (AN-07): the window the ratio counts, and the strikes outside it.
+       *  Absent in a facts file built before the fix. */
+      numerator_window_end?: string | null;
+      enumerated_after_window?: number | null;
+      /** AN-03: how much of today's headline rests on events after the window, and the newest event. */
+      headline_after_window?: {
+        share: number; window_end: string; index_points_after: number; index_points_within: number;
+        index_points_unmatched: number;
+      } | null;
+      newest_event_date?: string | null;
+      /** AN-07: events where "capacity removed" has a unit in this model (Help's capacity answer). */
+      incidents_capacity_applicable?: number | null;
       incidents_with_quantified_capacity: number | null;
       incidents_with_reported_effect?: number | null;
       incident_total: number | null;

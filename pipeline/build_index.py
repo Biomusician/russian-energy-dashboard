@@ -1522,6 +1522,7 @@ def _recovery_stats(live, incidents, recovery_by_incident, facility_info):
     partial_episodes, full_episodes, estimate_episodes = set(), set(), set()
     substantial_episodes = set()
     obs_by_sector = collections.defaultdict(dict)  # sector -> {episode: days}
+    obs_family_by_sector = collections.defaultdict(dict)  # sector -> {episode: evidence family}
     partial_by_sector = collections.defaultdict(set)  # sector -> {episode} (partial restarts)
     by_family = collections.defaultdict(set)  # §15: evidence_family -> {episode}
     for incident_id, rec in recovery_by_incident.items():
@@ -1553,6 +1554,7 @@ def _recovery_stats(live, incidents, recovery_by_incident, facility_info):
             observed_by_episode[episode] = rec["observed_days"]
             if sector:
                 obs_by_sector[sector][episode] = rec["observed_days"]
+                obs_family_by_sector[sector][episode] = fam
 
     observed_durations = list(observed_by_episode.values())
     ages = [x["recovery"]["impairment_age_days"] for x in unresolved if x["recovery"]["impairment_age_days"] is not None]
@@ -1564,18 +1566,35 @@ def _recovery_stats(live, incidents, recovery_by_incident, facility_info):
         if not sect_live and sector not in obs_by_sector:
             continue
         sect_obs = sorted(int(d) for d in obs_by_sector.get(sector, {}).values())
+        # The same episodes by evidence family (iteration 24 red team, RE-05). A class median
+        # pooled a physical reconstitution (Tuapse, 98 d) with three unit restarts and served
+        # "Refining 47d median" as the class's repair time, while the lifecycle says these
+        # endpoints are never pooled. A class median is now served only when every observed
+        # episode in the class is one family; otherwise only per-family medians, each at the gate.
+        fams = collections.defaultdict(list)
+        for ep, days in obs_by_sector.get(sector, {}).items():
+            fams[obs_family_by_sector[sector][ep]].append(int(days))
+        by_family_values = {f: sorted(v) for f, v in sorted(fams.items())}
+        mixed = len(by_family_values) > 1
         by_sector[sector] = {
             "disrupted_facilities": len(sect_live),
             "unresolved": sum(1 for x in sect_live if not x["recovery"]["resolved"]),
             "observed_restoration_episodes": len(sect_obs),
             "observed_restoration_values": sect_obs,
+            "observed_restoration_by_family": by_family_values,
+            "mixed_evidence_families": mixed,
             # Partial restarts are recovery EVIDENCE for the class but not a full-restoration
             # duration — so a class can have partial evidence while showing no observed median.
             "partial_restart_episodes": len(partial_by_sector.get(sector, set())),
-            # Per-class median (§12): needs episodes WITHIN the class; below the gate the UI
-            # shows the individual durations, which is honest for a small sample.
+            # Per-class median (§12): needs episodes WITHIN the class, all of ONE evidence family;
+            # below the gate the UI shows the individual durations, which is honest for a small sample.
             "median_observed_restoration_days":
-                _median(sect_obs) if len(sect_obs) >= MIN_SECTOR_MEDIAN_EPISODES else None,
+                _median(sect_obs) if len(sect_obs) >= MIN_SECTOR_MEDIAN_EPISODES and not mixed else None,
+            "median_evidence_family":
+                next(iter(by_family_values)) if len(sect_obs) >= MIN_SECTOR_MEDIAN_EPISODES and not mixed else None,
+            # Each family that clears the gate on its own, so a mixed class still shows what it can.
+            "median_by_family": {f: _median(v) for f, v in by_family_values.items()
+                                 if len(v) >= MIN_SECTOR_MEDIAN_EPISODES},
         }
 
     n_episodes = len(observed_durations)
@@ -1587,6 +1606,8 @@ def _recovery_stats(live, incidents, recovery_by_incident, facility_info):
         for sec, m in by_sector.items()
         if m["median_observed_restoration_days"] is not None
     }
+    # Every (class, evidence family) median that clears the gate, mixed classes included (RE-05).
+    sector_family_medians = {sec: m["median_by_family"] for sec, m in by_sector.items() if m["median_by_family"]}
     return {
         # A MODEL count: facilities whose modelled exposure is still above the scoring cutoff and
         # that no usable full-reconstitution report has closed. Not "no restoration report": some
@@ -1611,8 +1632,10 @@ def _recovery_stats(live, incidents, recovery_by_incident, facility_info):
         # a physical rebuild. facility_reconstitution is the only family that means the damaged
         # equipment itself returned.
         "evidence_family_counts": {f: len(eps) for f, eps in sorted(by_family.items())},
-        # Per-class medians that individually clear MIN_SECTOR_MEDIAN_EPISODES (may be empty).
+        # Per-class medians that individually clear MIN_SECTOR_MEDIAN_EPISODES (may be empty), for
+        # classes whose observed episodes are all one evidence family; see sector_family_medians.
         "sector_medians": sector_medians,
+        "sector_family_medians": sector_family_medians,
         "median_impairment_age_days": _median(ages) if len(ages) >= MIN_MEDIAN_EPISODES else None,
         "impairment_age_sample": len(ages),
         "partial_restart_episodes": len(partial_episodes),
@@ -1624,14 +1647,23 @@ def _recovery_stats(live, incidents, recovery_by_incident, facility_info):
         "estimate_episodes": len(estimate_episodes),
         "recovery_record_count": records,
         "evidence_kind_counts": dict(by_kind),
+        # Facilities whose decay is modelled although a source reported something about their
+        # recovery: a partial restart (display only, by rule) or a restoration with no date.
+        # "Modelled" means no observed restoration or sourced estimate DRIVES the decay, not that
+        # no source said anything (iteration 24 red team, RE-08).
+        "modelled_with_unscored_recovery_report": sum(
+            1 for x in live if x["recovery"]["scoring_evidence_kind"] == "modelled"
+            and x["recovery"]["recovery_status"] not in ("impaired", "unknown", None)),
         "by_sector": by_sector,
         "note": (
             "Recovery is tracked per incident and counted by DISTINCT EPISODE: a multi-day "
             f"strike counts once. National observed-restoration evidence is n={n_episodes}. A "
             f"per-CLASS median appears only where a class has >= {MIN_SECTOR_MEDIAN_EPISODES} "
-            "independent observed episodes; the pooled cross-class figure is MIXED-"
+            "independent observed episodes of one evidence family; a class whose episodes mix "
+            "families shows a median per family instead. The pooled cross-class figure is MIXED-"
             "INFRASTRUCTURE evidence, not a generic repair time, and is never the headline. "
-            "'modelled' scoring means no credible source-reported timing exists; a partial "
+            "'modelled' scoring means no observed restoration or sourced estimate drives the decay "
+            "(a partial-restart or undated restoration report may still be shown); a partial "
             "restart (including flow rerouted around a still-damaged node) is recorded but "
             "never treated as full reconstitution."
         ),

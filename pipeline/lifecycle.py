@@ -48,6 +48,8 @@ MIN_SAMPLE = 3
 # episode reaches only the stages its evidence supports, in whatever combination that is.
 FAMILY_STAGE = {
     "flow_rerouting": "flow_rerouting",
+    # A partial restart's endpoint is the partial resumption itself, never a restoration (RE-01).
+    "partial_operations": "partial_operations_resumed",
     "service_restoration": "service_restoration",
     "unit_restart": "unit_restart",
     "facility_reconstitution": "physical_reconstitution",
@@ -160,6 +162,13 @@ def build_episode(incident, record, event, timeline, weight_fn, trace_fn, first_
     # evidence". That is the opposite of true: someone published a horizon, and the estimate is
     # what the model decays against.
     family = (event or {}).get("evidence_family") or (record or {}).get("evidence_family")
+    # A partial restart never reaches a service-restoration, unit-restart or reconstitution stage,
+    # whatever family a caller hands in (iteration 24 red team, RE-01). Every theatre partial
+    # restart was served twice, as "Partial operations resumed" and again as "Service restored",
+    # and its time to a partial, same-day re-energisation was published as a restoration time.
+    status = (event or {}).get("recovery_status") or (record or {}).get("recovery_status")
+    if status == "partial_restart" and family not in ("flow_rerouting", "estimate", None):
+        family = "partial_operations"
     stage = FAMILY_STAGE.get(family)
     if stage == "estimated_restoration" and (record or {}).get("estimate_central_days"):
         milestones.append({
@@ -180,7 +189,8 @@ def build_episode(incident, record, event, timeline, weight_fn, trace_fn, first_
             "what_source_establishes": record.get("estimate_basis"),
             "meaning": STAGE_MEANING["estimated_restoration"],
         })
-    elif stage and (event or {}).get("evidence_date"):
+    elif stage and (event or {}).get("evidence_date") and stage not in {m["stage"] for m in milestones}:
+        # The partial milestone above already says what a partial restart's event says.
         milestones.append({
             "stage": stage,
             "date": event["evidence_date"],

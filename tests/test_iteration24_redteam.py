@@ -378,7 +378,12 @@ def test_the_first_build_with_a_code_fingerprint_reports_no_methodology_change()
     new["build_inputs"]["basis"]["incident_corpus"] = build_manifest.EXTRACTED_BASIS
     led = diff_builds.diff(old, new, [], [], [], [])
     assert led["changes"] == [] and led["input_fingerprints_comparable"] is False
-    assert led["attribution_separable"] is True and led["time_progression_only"] is False
+    # Not a methodology change, and not separable either: fingerprints that cannot be compared
+    # prove nothing about the code. This line pinned `attribution_separable is True`, which was the
+    # defect (iteration 24 red team, PV-03): the ledger failed open and served "separable".
+    assert led["attribution_separable"] is False and led["time_progression_only"] is False
+    assert led["non_separable_reason"].startswith("The two builds' input fingerprints cannot be compared")
+    assert "The methodology changed" not in led["non_separable_reason"]
     rows = W.theatre_changes(led)
     assert [c["category"] for c in rows] == ["build_only"]
     assert "cannot be compared" in rows[0]["notes"][0]

@@ -32,15 +32,26 @@ export function changeSummary(c: WhatsNewChange): string {
   if (c.category === "records_added" && c.event_dates) {
     const [a, b] = c.event_dates;
     const span = a === b ? `dated ${recordDate(a)}` : `dated ${recordDate(a)} to ${recordDate(b)}`;
+    // A record shown before, held for re-review and published again is not a research find
+    // (iteration 24 red team, AN-02); each such row says so and names what was corrected.
+    if (c.all_returned) {
+      return `${span}. Shown in an earlier build, held for re-review and published again; the dates are when the events happened.`;
+    }
+    const returned = c.includes_returned
+      ? " Some were shown in an earlier build, held for re-review and published again; each says so." : "";
     return c.all_predate_previous_build
-      ? `${span}. All dated before the previous build: the record catching up, not new disruption.`
-      : `${span}. Found by research; the dates are when the events happened.`;
+      ? `${span}. All dated before the previous build: the record catching up, not new disruption.${returned}`
+      : `${span}. Found by research; the dates are when the events happened.${returned}`;
   }
   return "";
 }
 
 export function itemText(it: WhatsNewItem): string {
   let s = `${recordDate(it.date)} · ${itemPlace(it.region)} · ${it.class}`;
+  if (it.returned) {
+    s += ` — shown until ${recordDate(it.returned.shown_until)}, held for re-review, published again`;
+    s += it.returned.fields.length ? ` with corrected: ${it.returned.fields.join(", ")}` : " unchanged";
+  }
   if (it.fields?.length) s += ` — corrected: ${it.fields.join(", ")}`;
   if (it.recovery_kind) {
     s += ` — ${it.recovery_kind}`;
@@ -131,5 +142,5 @@ export function impactItemText(it: WhatsNewImpactItem, category: string): string
 export function indexText(row: WhatsNewSystem): string | null {
   const ix = row.index;
   if (!ix || ix.before == null || ix.after == null) return null;
-  return indexMoveText(ix.label, ix.before, ix.after, ix.separable);
+  return indexMoveText(ix.label, ix.before, ix.after, ix.separable, ix.fingerprints_comparable !== false);
 }

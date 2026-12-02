@@ -114,6 +114,41 @@ GROUP_CATEGORY = {
 # Groups whose movement changes the measurement itself, so no exact attribution survives it.
 MEASUREMENT_GROUPS = ("methodology", "scoring_code")
 
+# Ledger rows that cannot move the index on their own (iteration 24 red team, AN-01). A citation's
+# address, date, publisher or title is not read by the scorer: build_index reads an event's
+# `confidence`, and a change to it is its own `incident_revised` row. An index that moved beside
+# only these rows moved for another reason, usually time decay, and the ledger must not leave the
+# reader to infer that the corrections moved it.
+INDEX_INERT_CATEGORIES = ("source_added", "source_replaced", "source_removed", "source_revised")
+# An edited input file adds nothing beside the published rows it explains (whats_new.EXPLAINED_BY):
+# a corpus fingerprint moved by a citation correction is that correction arriving.
+_EXPLAINED_INPUT_ROWS = ("incident_corpus_changed",)
+
+
+def changes_enter_index(changes):
+    """False when there are changes and none of them can move the index; True when one can; None
+    when there are none. Pure, so What's New and the build ledger read one rule."""
+    if not changes:
+        return None
+    cats = {c["category"] for c in changes}
+    inert = set(INDEX_INERT_CATEGORIES)
+    explained = bool(cats & inert)
+    return not all(c in inert or (explained and c in _EXPLAINED_INPUT_ROWS) for c in cats)
+
+
+# Said wherever the index moved beside changes that cannot move it (What's New, the ribbon's chip
+# title, the Inspector), so they cannot drift apart.
+INERT_CHANGES_NOTE = ("None of these changes enters the index. The index also moved; this comparison does not "
+                      "separate how much of that movement is time decay.")
+
+# The previous build fingerprinted its inputs differently (or not at all), so whether the scoring
+# code, the method or any input changed cannot be established. Separability is then unknown, and
+# unknown is never served as "separable" (iteration 24 red team, PV-03).
+NOT_COMPARABLE_REASON = (
+    "The two builds' input fingerprints cannot be compared (one build lacks a group the other has, or "
+    "they were made differently), so whether the methodology, the code that computes the index or "
+    "any input changed between them is not established. ")
+
 # What a moved fingerprint group says, where "the X inputs changed" would say more than is known.
 # The incident group is hashed by what the build parsed from its live pages (build_manifest), so
 # its row means the curated incident file or the parsed tables changed: not merely that a page
@@ -586,7 +621,7 @@ def _sector_attribution(prev_snap, curr_snap, rescaled_sectors):
     }
 
 
-def _facility_attribution(prev_snap, curr_snap, rescaled_sectors, separable):
+def _facility_attribution(prev_snap, curr_snap, rescaled_sectors, separable, comparable=True):
     """Where inside each sector the movement sits — an account, not a decomposition.
 
     Facility deltas do not have to sum to the sector delta: a capped sector absorbs them, a
@@ -613,6 +648,9 @@ def _facility_attribution(prev_snap, curr_snap, rescaled_sectors, separable):
                 continue
             src = cf.get(aid) or pf.get(aid)
             reason = (
+                "the two builds' input fingerprints cannot be compared, so whether the measurement "
+                "changed is not established; data and methodology effects are not separable"
+                if not separable and not comparable else
                 "the measurement itself changed between these builds; data and methodology "
                 "effects are not separable" if not separable else
                 "sector denominator or weight changed; this facility's movement is not its own"
@@ -685,7 +723,27 @@ def diff(prev_snap, curr_snap, prev_incidents, curr_incidents, prev_assets, curr
     # effects from measurement effects would need a replay of the old scoring code, which this
     # pipeline cannot execute. Saying so beats a decomposition with no basis.
     methodology_moved = bool(methodology) or any(g in changed_groups for g in MEASUREMENT_GROUPS)
-    separable = not methodology_moved
+    # Fingerprints that cannot be compared prove nothing either way: a change to the scoring code
+    # is then possible and unshown, so the transition is not separable (PV-03). This used to fail
+    # open: with no comparable group, no measurement group could be seen to move, and "separable"
+    # was served beside a build whose index code had in fact changed.
+    separable = not methodology_moved and fingerprints_comparable
+    if separable:
+        non_separable_reason = None
+    else:
+        if bool(methodology) or "methodology" in changed_groups:
+            why = "The methodology changed between these builds. "
+        elif not methodology_moved:
+            why = NOT_COMPARABLE_REASON
+        else:
+            why = ("The code that computes the index changed between these builds, or only the code that "
+                   "explains it: which, and whether the measurement itself changed, is not established. ")
+        non_separable_reason = (
+            why + "Separating what moved because the "
+            "world changed from what moved because the measurement changed would require "
+            "replaying the previous build's scoring code against both datasets, which this "
+            "pipeline cannot do. Score movement is therefore NOT fully separable from data "
+            "changes, and no exact attribution is offered.")
 
     by_nature = {n: sum(1 for c in changes if c["nature"] == n) for n in NATURES}
     by_category = {}
@@ -741,20 +799,18 @@ def diff(prev_snap, curr_snap, prev_incidents, curr_incidents, prev_assets, curr
         "by_category": by_category,
         "by_record_class": by_record_class,
         "changes": changes,
+        # Whether any change row can move the index (AN-01). False beside a moved index means the
+        # movement came from elsewhere, and every surface says so with INERT_CHANGES_NOTE.
+        "changes_enter_index": changes_enter_index(changes),
+        "inert_changes_note": (
+            INERT_CHANGES_NOTE if changes_enter_index(changes) is False and delta not in (None, 0, 0.0)
+            else None),
         "attribution_separable": separable,
-        "non_separable_reason": (
-            None if separable else
-            ("The methodology changed between these builds. " if bool(methodology) or "methodology" in changed_groups
-             else "The code that computes the index changed between these builds, or only the code that "
-                  "explains it: which, and whether the measurement itself changed, is not established. ") +
-            "Separating what moved because the "
-            "world changed from what moved because the measurement changed would require "
-            "replaying the previous build's scoring code against both datasets, which this "
-            "pipeline cannot do. Score movement is therefore NOT fully separable from data "
-            "changes, and no exact attribution is offered."),
+        "non_separable_reason": non_separable_reason,
         "sector_attribution": _sector_attribution(prev_snap, curr_snap, rescaled),
         "facility_attribution": _facility_attribution(
-            prev_snap, curr_snap, rescaled, separable),
+            prev_snap, curr_snap, rescaled, separable,
+            comparable=fingerprints_comparable or methodology_moved),
         "rescaled_sectors": sorted(rescaled),
         "attribution_note": (
             "Per-sector index-point deltas sum to the headline delta exactly — that is "
@@ -780,7 +836,8 @@ def unavailable(curr_snap, lineage, reason):
         "time_progression_only": False, "time_progression_note": None,
         "change_count": 0, "by_nature": {n: 0 for n in NATURES}, "by_category": {},
         "by_record_class": {},
-        "changes": [], "attribution_separable": False, "non_separable_reason": None,
+        "changes": [], "changes_enter_index": None, "inert_changes_note": None,
+        "attribution_separable": False, "non_separable_reason": None,
         "sector_attribution": None, "facility_attribution": [], "rescaled_sectors": [],
         "unavailable_reason": reason,
         "attribution_note": None,

@@ -36,13 +36,73 @@ export function buildDeltaTitle(previousBuild: string | null | undefined): strin
     "The home page's What's new compares with the last build dated before this one, so its movement can differ.";
 }
 
+/** How much of today's headline rests on events after the coverage benchmark's window (iteration 24
+ *  red team, AN-03). The ribbon showed one coverage ratio, for strikes up to the benchmark's end,
+ *  beside a headline that rests about 95% on later events, where recording is not benchmarked, and
+ *  gave no newest event date: a fall-off in recording could not be told from a real decline. Both
+ *  figures are served by the build; this only words them, for the ribbon, Help and Methodology. */
+export function unbenchmarkedLabel(h: { share: number; window_end: string }, newest: string | null | undefined): string {
+  return `of today's index rests on events after ${fmtDate(h.window_end)}, the benchmark's end, where `
+    + `recording is not benchmarked${newest ? `; newest recorded event ${fmtDate(newest)}` : ""}.`;
+}
+
+/** The ribbon's short form, under the figure; the full sentence is its tooltip. It names the
+ *  window's end date: a phone hides the coverage ratio's own line, which is the only other place
+ *  the first screen gives that date (AN-03 fix round). */
+export function unbenchmarkedShort(windowEnd: string, newest: string | null | undefined): string {
+  return `of today's index rests on events after ${fmtDate(windowEnd)}, where recording is not benchmarked`
+    + `${newest ? `; newest event ${fmtDate(newest)}` : ""}.`;
+}
+
+export function unbenchmarkedTitle(h: {
+  share: number; window_end: string; index_points_after: number; index_points_within: number;
+  index_points_unmatched: number;
+}, newest: string | null | undefined): string {
+  const total = h.index_points_after + h.index_points_within + h.index_points_unmatched;
+  return `${Math.round(h.share * 100)}% of today's index (${fmtNum(h.index_points_after, 2)} of `
+    + `${fmtNum(total, 2)} points) comes from facilities whose driving event is dated after `
+    + `${fmtDate(h.window_end)}. The oil-strike coverage ratio covers strikes up to that date only; after it, `
+    + "how much of what happened is recorded is not measured, so a fall in recording and a real decline look alike."
+    + (newest ? ` The newest recorded event is dated ${fmtDate(newest)}.` : "");
+}
+
+/** The words after the ribbon's "since last build" movement. When the index moved and none of the
+ *  changes can move it (citation corrections only), "47 changes" beside "−0.1" read as the
+ *  corrections having moved it (iteration 24 red team, AN-01). The chip then says they do not
+ *  enter the index and that the movement is not separated from time decay, as What's New does. */
+type DeltaLedger = {
+  time_progression_only: boolean; change_count: number; esdi_delta: number | null;
+  changes_enter_index?: boolean | null;
+};
+
+/** The count part of the chip: what it said before AN-01. */
+export function buildDeltaCount(bc: DeltaLedger): string {
+  if (bc.time_progression_only) return "date moved only";
+  const n = bc.change_count;
+  return n === 0 ? "no changes" : `${n} change${n === 1 ? "" : "s"}`;
+}
+
+/** The qualifier the chip adds when the index moved and no change can move it, or "". Shown at
+ *  every width: hidden on a phone, the chip read "−0.1 since last build · 47 changes" again, the
+ *  exact text AN-01 flagged (fix round). */
+export function buildDeltaQualifier(bc: DeltaLedger): string {
+  const moved = bc.esdi_delta != null && bc.esdi_delta !== 0;
+  return !bc.time_progression_only && bc.change_count > 0 && moved && bc.changes_enter_index === false
+    ? ", none entering the index; movement not separated from time decay" : "";
+}
+
+export function buildDeltaLabel(bc: DeltaLedger): string {
+  return buildDeltaCount(bc) + buildDeltaQualifier(bc);
+}
+
 /** The theatre row of "What's new", all at the headline's one decimal. The headline is published to
  *  one decimal because the modelled decay does not support a second ("Why this number?" says so);
  *  printing the levels as "6.80 to 6.69" contradicted that. The movement used to keep two decimals
  *  beside one-decimal levels ("5.1 to 5.0 (−0.08)", UX-01), so the sentence did not add up on its
  *  own terms. It is now the difference of the two printed levels, and a movement too small to
  *  change the printed level says so in words rather than being rounded away to "±0.0". */
-export function indexMoveText(label: string, before: number, after: number, separable: boolean): string {
+export function indexMoveText(label: string, before: number, after: number, separable: boolean,
+  fingerprintsComparable = true): string {
   const d = +(after - before).toFixed(2);
   if (d === 0) return `${label} unchanged at ${fmtNum(after, 1)}.`;
   // Read back from the printed text, so the movement is exactly the difference a reader sees.
@@ -53,6 +113,11 @@ export function indexMoveText(label: string, before: number, after: number, sepa
   // Not separable since iteration 24 also when only the code that computes the index changed (M-09),
   // so the sentence names both rather than asserting the method itself changed. "The method
   // changed" stays the sentence's own words: tests on both sides read it.
+  // Not separable because the two builds cannot be compared (iteration 24 red team, PV-03): saying
+  // "the method changed" there would claim a change nobody established.
+  if (!separable && !fingerprintsComparable) {
+    return `${base} The two builds' input fingerprints cannot be compared, so whether the method or the code that computes it changed is not known, and the movement cannot be split between data, method and time decay.`;
+  }
   return separable ? base : `${base} The method changed too, or the code that computes it did, so the movement cannot be split between data and method.`;
 }
 

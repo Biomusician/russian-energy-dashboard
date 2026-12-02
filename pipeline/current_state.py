@@ -83,8 +83,15 @@ def render(snapshot, test_count):
         f"estimate**: {rs.get('recovery_record_count')} / {rs.get('partial_restart_episodes')} / "
         f"{substantial} / {full} / "
         f"{rs.get('estimate_episodes')}",
-        f"- **Per-class medians (n ≥ {rs.get('min_sector_median_episodes')})**: "
-        + (", ".join(f"{k} {v}d" for k, v in (rs.get('sector_medians') or {}).items()) or "none yet"),
+        # Per (class, evidence family) since iteration 24's second red-team round (RE-05); a snapshot
+        # built before it has only the class medians, which may pool families, and is labelled as such.
+        (f"- **Per-class medians (n ≥ {rs.get('min_sector_median_episodes')}, one evidence family)**: "
+         + (", ".join(f"{k} {fam.replace('_', ' ')} {v}d"
+                      for k, by_fam in rs['sector_family_medians'].items() for fam, v in by_fam.items())
+            or "none yet")
+         if "sector_family_medians" in rs else
+         f"- **Per-class medians (n ≥ {rs.get('min_sector_median_episodes')})**: "
+         + (", ".join(f"{k} {v}d" for k, v in (rs.get('sector_medians') or {}).items()) or "none yet")),
         f"- **Pooled cross-class median (mixed-infrastructure, not headline)**: "
         f"{rs.get('median_observed_restoration_days')}",
         "",

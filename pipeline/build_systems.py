@@ -1123,9 +1123,22 @@ def _disclosed_review(review):
     return {**review, "process": f"{process} {REVIEWER_DISCLOSURE}".strip()}
 
 
+def _opened_within_sources(review, n_sources):
+    """A served reviewer-opened count never exceeds the published sources: a higher figure says a
+    further source exists and is not shown (iteration 24 red team, PV-08). The import now caps it
+    on every path; records imported before that carry the higher count, so the build caps what it
+    serves too. Only the served copy changes; the curated record is left as the reviewer reported."""
+    if not isinstance(review, dict):
+        return review
+    opened = review.get("sources_opened_by_reviewer")
+    if isinstance(opened, int) and not isinstance(opened, bool) and opened > n_sources:
+        return {**review, "sources_opened_by_reviewer": n_sources}
+    return review
+
+
 def _event(raw, unit_names):
     ev = {k: raw.get(k) for k in EVENT_FIELDS}
-    ev["review"] = _disclosed_review(ev["review"])
+    ev["review"] = _opened_within_sources(_disclosed_review(ev["review"]), len(raw.get("sources") or []))
     ev.update({k: raw[k] for k in OPTIONAL_EVENT_FIELDS if raw.get(k)})
     ev["sources"] = [{**{k: s.get(k) for k in SOURCE_FIELDS},
                       **{k: s[k] for k in OPTIONAL_SOURCE_FIELDS if s.get(k)}} for s in raw["sources"]]
@@ -2176,6 +2189,14 @@ def _theatre_status_delay(theatre_snapshot):
     return policy.get("evidence_embargo_days") if policy.get("applied") else None
 
 
+# What the theatre's headline measures, as the home card says it. The ribbon's words (HEADLINE_SCALE
+# in web/src/briefing.ts, METHODOLOGY §1) with a capital and the "not measured loss" the ribbon
+# prints after them; a test holds the two together. It used to call the index purely a capacity
+# share and leave out the transmission event-count part (iteration 24 red team, AN-08).
+THEATRE_HEADLINE_MEANING = ("Mostly capacity shares at recently disrupted sites, plus a transmission event count, "
+                            "weighted by evidence, cause and elapsed time; not measured loss.")
+
+
 def build_manifest(country_payloads, theatre_snapshot, build_time):
     entries = []
     for s in systems.SYSTEMS:
@@ -2186,7 +2207,7 @@ def build_manifest(country_payloads, theatre_snapshot, build_time):
                 "index": {"id": "esdi", "name": "Monitored-Area ESDI"},
                 "headline": {"value": theatre_snapshot["esdi"], "as_of": theatre_snapshot["as_of"],
                              "label": "Monitored-Area ESDI",
-                             "meaning": "Share of tracked capacity at recently disrupted sites, weighted by evidence, cause and elapsed time; not measured loss."},
+                             "meaning": THEATRE_HEADLINE_MEANING},
                 "reporting_environment": "conflict_restricted",
                 "as_of": theatre_snapshot["as_of"],
                 # The home page states the theatre's status-delay rule without loading the 280 kB

@@ -21,6 +21,7 @@ attribution_confidence="probable" because the source table's framing is media
 reporting of Ukrainian responsibility, not independent confirmation.
 """
 
+import datetime as dt
 import re
 from urllib.parse import urlsplit
 
@@ -302,6 +303,8 @@ def build(as_of=None):
                     inc["unenumerated_series_total"] = unenumerated
                     inc["series_events_extracted"] = len(row_incidents)
                 facilities[-1]["unenumerated_events"] = unenumerated
+            for inc in row_incidents:
+                warnings.extend(citation_warnings(name, inc))
             incidents.extend(row_incidents)
 
     log(f"wikipedia: {len(facilities)} facilities, {len(incidents)} incidents")
@@ -501,6 +504,59 @@ def _confidence(citations):
 def _host(url):
     m = re.match(r"https?://([^/]+)", url or "")
     return m.group(1).lower().removeprefix("www.") if m else None
+
+
+# A citation whose address is a site's front page names an outlet, not an article anyone can check.
+_HOME_PAGE = re.compile(r"^https?://[^/?#]+/?$")
+# A sole citation published this long after the event may describe a later attack or a summary;
+# the same window as OQ-24-24(b)'s "more than 30 days after" citation kind.
+LATE_SOLE_CITATION_DAYS = 30
+
+
+def _cite_day(text):
+    """A citation's date as a datetime.date at day precision, or None. No guess: a month or year
+    alone, or anything unreadable, is None."""
+    raw = str(text or "").strip()
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", raw):
+        found = raw
+    else:
+        dates = parse_dates(raw)
+        found = dates[0][0] if dates and dates[0][1] == "day" else None
+    try:
+        return dt.date.fromisoformat(found) if found else None
+    except ValueError:
+        return None
+
+
+def citation_warnings(name, incident):
+    """Strike-table citations a reader should know are weak, flagged into parser_warnings and
+    never acted on (iteration 24 red team, PV-04). Nothing here changes `confidence`, a label or a
+    weight: whether a home page counts as an outlet, and what a late sole citation is worth, are
+    open owner questions, and until they are answered the flag is the whole response.
+
+    1. A bare home-page citation. `_confidence` counts distinct hosts, so a home page can be the
+       second host that makes an event "confirmed".
+    2. An event whose only citation is dated more than LATE_SOLE_CITATION_DAYS after it: it may
+       report a later attack rather than this one.
+    """
+    out = []
+    label = f"{name} {incident.get('date')}"
+    sources = incident.get("sources") or []
+    for s in sources:
+        if _HOME_PAGE.match(s.get("url") or ""):
+            out.append(f"{label}: a citation is a publisher's home page ({_host(s['url'])}), not an article; "
+                       "it is still counted as an outlet toward occurrence confidence")
+    if len(sources) == 1:
+        cited = _cite_day(sources[0].get("date"))
+        end_raw = str(incident.get("date_end") or incident.get("date") or "")
+        try:
+            end = dt.date.fromisoformat(end_raw) if len(end_raw) == 10 else None
+        except ValueError:
+            end = None
+        if cited and end and (cited - end).days > LATE_SOLE_CITATION_DAYS:
+            out.append(f"{label}: the only citation is dated {cited.isoformat()}, more than "
+                       f"{LATE_SOLE_CITATION_DAYS} days after the event; it may report a later event")
+    return out
 
 
 if __name__ == "__main__":

@@ -222,6 +222,8 @@ export const FAMILY_LABEL: Record<string, string> = {
   service_restoration: "service restoration",
   unit_restart: "unit restart",
   facility_reconstitution: "facility reconstitution",
+  // A partial restart is its own family (iteration 24 red team, RE-01), never "service restoration".
+  partial_operations: "partial operations resumed",
   flow_rerouting: "flow rerouting",
   estimate: "estimate",
   none: "no recovery evidence",
