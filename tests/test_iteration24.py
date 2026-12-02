@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -734,6 +735,19 @@ def test_the_generation_audit_states_its_open_owner_decisions_itself():
     assert "decision 2" not in text, "a bare packet decision number reads as nothing without the packet"
 
 
+def test_a_parser_warning_prints_dates_as_the_pages_do_never_iso():
+    """parser_warnings are sentences in the Methodology dialog, which prints no ISO date (its browser
+    test forbids one). The first warnings to carry dates (24-28) printed them ISO; the served
+    snapshot and the formatter are both held here."""
+    from pipeline import fetch_wikipedia as FW
+    assert FW.reader_date("2026-06-18") == "18 Jun 2026"
+    assert FW.reader_date("2025-08") == "Aug 2025"
+    assert FW.reader_date("late 2024") == "late 2024"
+    snap = json.loads((ROOT / "data" / "processed" / "snapshot.json").read_text(encoding="utf-8"))
+    iso = [w for w in snap.get("parser_warnings") or [] if re.search(r"\d{4}-\d{2}-\d{2}", w)]
+    assert not iso, iso
+
+
 def test_the_unseparated_fragment_reaches_parser_warnings_with_facility_and_dates(monkeypatch):
     from pipeline import fetch_wikipedia as FW
     row = ("| Synthetic Refinery || Moscow || Synthetic Operator || 5.0 || 987654 || "
@@ -746,6 +760,6 @@ def test_the_unseparated_fragment_reaches_parser_warnings_with_facility_and_date
     _facilities, incidents, warnings, _ = FW.build()
     flagged = [w for w in warnings if "no comma" in w]
     assert len(flagged) == 2, warnings          # one per table row
-    assert flagged[0].startswith("Synthetic Refinery: dates 2026-06-18, 2026-09-20 ")
+    assert flagged[0].startswith("Synthetic Refinery: dates 18 Jun 2026, 20 Sep 2026 ")
     assert "all 4 of the fragment's citations" in flagged[0]
     assert "987654" not in json.dumps([incidents, warnings]), "the distance column was read"

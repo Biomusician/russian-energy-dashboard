@@ -1,8 +1,7 @@
 """Iteration 24 red team, second round: the build ledger, What's New, recovery and coverage.
 
 Each test here failed on the code before its fix. The payload tests read the committed
-data/processed files, which the lead rebuilds after merging; where a payload predates these fixes
-they skip with the reason, keyed on a field the fixes added, never on a defect's own text.
+data/processed files; a missing payload field fails, never skips (TA-05).
 
   PV-03 / AN-01  fingerprints that cannot be compared served "separable"; citation corrections
                  beside a moved index were the only visible reason it moved.
@@ -41,13 +40,6 @@ PROCESSED = ROOT / "data" / "processed"
 def _json(name):
     return json.loads((PROCESSED / name).read_text(encoding="utf-8"))
 
-
-def _predates():
-    """A payload built before this round: it carries no modelled_with_unscored_recovery_report."""
-    return "modelled_with_unscored_recovery_report" not in _json("snapshot.json")["recovery_stats"]
-
-
-PREDATES = "payload predates the iteration-24 second-round fixes; the lead rebuilds after merging"
 
 
 # ------------------------------------------------------------------ PV-03 / AN-01: the ledger
@@ -122,8 +114,6 @@ def test_whats_new_says_which_reason_makes_the_index_inseparable():
 
 def test_the_served_ledger_is_never_separable_without_comparable_fingerprints():
     led = _json("build_changes.json")
-    if "changes_enter_index" not in led:
-        pytest.skip(PREDATES)
     if led.get("input_fingerprints_comparable") is False and not led.get("unavailable_reason"):
         assert led["attribution_separable"] is False
 
@@ -225,8 +215,6 @@ def test_a_partial_restart_never_reaches_a_restoration_stage_or_distribution():
 
 
 def test_no_served_partial_restart_episode_reaches_a_restoration():
-    if _predates():
-        pytest.skip(PREDATES)
     lc = _json("recovery_lifecycle.json")
     bad = [e["episode_id"] for e in lc["episodes"] if e["recovery_status"] == "partial_restart"
            and ({m["stage"] for m in e["milestones"]} & {"service_restoration", "unit_restart", "physical_reconstitution"}
@@ -268,8 +256,6 @@ def test_a_class_median_never_mixes_evidence_families():
 
 
 def test_no_served_class_median_mixes_evidence_families():
-    if _predates():
-        pytest.skip(PREDATES)
     rs = _json("snapshot.json")["recovery_stats"]
     for sector, m in rs["by_sector"].items():
         if m["median_observed_restoration_days"] is not None:
@@ -290,8 +276,6 @@ def test_modelled_says_what_drives_the_decay_and_counts_the_shown_reports():
 
 
 def test_the_served_horizon_note_counts_the_shown_reports():
-    if _predates():
-        pytest.skip(PREDATES)
     snap = _json("snapshot.json")
     n = snap["recovery_stats"]["modelled_with_unscored_recovery_report"]
     live = [x for x in snap["live_disruptions"] if x["recovery"]["scoring_evidence_kind"] == "modelled"
@@ -308,11 +292,11 @@ def test_a_home_page_citation_and_a_late_sole_citation_reach_parser_warnings():
         {"url": "https://kyivindependent.com/ukraine-struck-russian-oil-facilities/", "date": "18 September 2025"},
         {"url": "https://euromaidanpress.com/", "date": "18 September 2025"}]}
     w = FW.citation_warnings("Gazprom Neftekhim Salavat", salavat)
-    assert w == ["Gazprom Neftekhim Salavat 2025-09-18: a citation is a publisher's home page (euromaidanpress.com), "
+    assert w == ["Gazprom Neftekhim Salavat 18 Sep 2025: a citation is a publisher's home page (euromaidanpress.com), "
                  "not an article; it is still counted as an outlet toward occurrence confidence"]
     ryazan = {"date": "2025-01-24", "sources": [{"url": "https://newsukraine.rbc.ua/news/x.html", "date": "23 October 2025"}]}
     (w,) = FW.citation_warnings("Ryazan refinery", ryazan)
-    assert "only citation is dated 2025-10-23" in w and "more than 30 days after" in w
+    assert "only citation is dated 23 Oct 2025" in w and "more than 30 days after" in w
     # Inside 30 days, an undated citation, or a second citation: no flag, and no guess.
     assert FW.citation_warnings("X", {"date": "2025-01-24", "sources": [{"url": "https://a.example/x", "date": "20 February 2025"}]}) == []
     assert FW.citation_warnings("X", {"date": "2025-01-24", "sources": [{"url": "https://a.example/x", "date": None}]}) == []
@@ -332,7 +316,7 @@ def test_the_flags_reach_the_builds_warnings(monkeypatch):
     monkeypatch.setattr(FW, "log", lambda *a, **k: None)
     _facilities, incidents, warnings, _ = FW.build()
     assert any("home page (synthetic.example)" in w for w in warnings), warnings
-    assert any("only citation is dated 2025-10-23" in w for w in warnings), warnings
+    assert any("only citation is dated 23 Oct 2025" in w for w in warnings), warnings
     assert all(i["confidence"] == "probable" for i in incidents)
     assert "987654" not in json.dumps([incidents, warnings]), "the distance column was read"
 
@@ -346,6 +330,7 @@ def _import():
     return imp
 
 
+@pytest.mark.repo_hygiene
 def test_the_reviewer_opened_count_never_exceeds_the_published_sources():
     imp = _import()
     base = {"candidate_id": "us-x", "geography_precision": "admin1", "admin1_code": "US-TX", "date": "2026-01-01",
@@ -361,8 +346,6 @@ def test_the_reviewer_opened_count_never_exceeds_the_published_sources():
 
 
 def test_no_served_country_record_claims_more_pages_opened_than_it_shows():
-    if _predates():
-        pytest.skip(PREDATES)
     over = []
     for path in (PROCESSED / "systems").glob("*/events.json"):
         for e in json.loads(path.read_text(encoding="utf-8"))["events"]:
@@ -428,8 +411,6 @@ def test_the_share_of_the_headline_after_the_benchmark_window_is_computed_from_t
 
 
 def test_the_served_coverage_states_what_the_ratio_can_speak_for():
-    if _predates():
-        pytest.skip(PREDATES)
     snap = _json("snapshot.json")
     cov = snap["coverage"]
     h = cov["headline_after_window"]
@@ -444,6 +425,7 @@ def test_the_served_coverage_states_what_the_ratio_can_speak_for():
     assert facts["incidents_capacity_applicable"] == snap["capacity_measurement_audit"]["applicable_events"]
 
 
+@pytest.mark.repo_hygiene
 def test_help_and_methodology_word_the_unbenchmarked_share_from_served_figures():
     help_derived = (ROOT / "web" / "src" / "global" / "help" / "HelpDerived.tsx").read_text(encoding="utf-8")
     meth = (ROOT / "web" / "src" / "components" / "Methodology.tsx").read_text(encoding="utf-8")
@@ -464,6 +446,7 @@ def _headline_scale():
     return f"{share}, {weighting}"
 
 
+@pytest.mark.repo_hygiene
 def test_every_definition_of_the_headline_names_its_transmission_part():
     scale = _headline_scale()
     assert "plus a transmission event count" in scale
@@ -478,6 +461,4 @@ def test_every_definition_of_the_headline_names_its_transmission_part():
 def test_the_served_manifest_carries_the_full_headline_meaning():
     manifest = _json("global/manifest.json")
     ru = next(s for s in manifest["systems"] if s["id"] == "ru")
-    if "plus a transmission event count" not in ru["headline"]["meaning"] and _predates():
-        pytest.skip(PREDATES)
     assert ru["headline"]["meaning"] == build_systems.THEATRE_HEADLINE_MEANING

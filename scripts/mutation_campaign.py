@@ -4403,6 +4403,10 @@ ITER24_MUTATIONS = [
      [("pipeline/fetch_wikipedia.py", _text("            unseparated.append((asset_id, runs, len(citations)))\n",
                                             "            unseparated.append((asset_id, runs, len(W.refs_in(fragment, spans))))\n"))],
      "the_flagged_citation_count_is_what_each_incident_carries"),
+    ("I24-28: a parser warning prints its dates ISO in the Methodology dialog",
+     [("pipeline/fetch_wikipedia.py", _text('    if not m or not 1 <= int(m.group(2)) <= 12:\n        return s\n',
+                                            '    if True:\n        return s\n'))],
+     "a_parser_warning_prints_dates_as_the_pages_do_never_iso"),
 ]
 MUTATIONS += ITER24_MUTATIONS
 TEST_FILES += ("tests/test_iteration24.py",)
@@ -4516,9 +4520,9 @@ ITER24_REDTEAM2_MUTATIONS = [
      [(I24RT2_BI, _text("        restored = status in RESTORED_STATUSES\n", "        restored = True\n"))],
      "partial_restart_record_is_never_emitted_as_a_restoration"),
     ("I24RT2-M06a: the horizon note goes back to the fixed 'handful of facilities' sentence",
-     [(I24RT2_HS, _text('f"{_reach(kinds)} Halving and doubling the horizons "',
-                        '"Almost the whole headline rests on it; only a handful of facilities do not. '
-                        'Halving and doubling the horizons "'))],
+     # RE-08 (second red-team round) gave _reach the count of shown-but-unscored reports.
+     [(I24RT2_HS, _text("            f\"{_reach(kinds, (snapshot.get('recovery_stats') or {}).get('modelled_with_unscored_recovery_report'))} \"\n",
+                        "            \"Almost the whole headline rests on it; only a handful of facilities do not. \"\n"))],
      "built_horizon_note_states_the_reach"),
     ("I24RT2-M06b: a mixed evidence count is described as all modelled",
      [(I24RT2_HS, _text("    if modelled == total:\n", "    if modelled:\n"))],
@@ -4557,8 +4561,9 @@ ITER24_REDTEAM2_MUTATIONS = [
                           "        if len(p) == 2 and p not in skip:"))],
      "safe2402_a_two_letter_name_matches_only_a_whole_word"),
     ("I24RT2-SAFE05: the build's campaign gate keeps its three-letter floor for a native-script name",
-     [(I24RT2_GI, _text("            if (len(p) >= 3 or (len(p) == 2 and not p.isascii())) and p not in skip:",
-                        "            if len(p) >= 3 and p not in skip:"))],
+     # The floor moved into build_systems.place_phrases with the multilingual fixes (ML-01..07).
+     [("pipeline/build_systems.py", _text("                        if (len(q) >= 3 or (len(q) == 2 and not q.isascii())) and q not in skip:",
+                                          "                        if len(q) >= 3 and q not in skip:"))],
      "build_gate_checks_a_two_letter_native_unit_name"),
     # 24-19 area B (tests/test_iteration24_theatre.py): UX-06, UX-07, UX-09, UX-10
     ("I24RT2-UX10a: the horizon block serves the horizon as its half-life",
@@ -4621,6 +4626,8 @@ TEST_FILES += ("tests/test_iteration24_theatre.py", "tests/test_iteration24_ux_a
 TEST_FILES += ("tests/test_data_quality_audit.py", "tests/test_link_health_workflow.py",
                "tests/test_research_coverage_docs.py", "tests/test_source_claim_audit.py",
                "tests/test_iteration24_testarch.py")
+# The second red-team round's pipeline and multilingual guards (fix/24-rt2-pipeline, -multilingual).
+TEST_FILES += ("tests/test_iteration24_redteam_round2.py", "tests/test_iteration24_multilingual.py")
 
 
 if __name__ == "__main__":

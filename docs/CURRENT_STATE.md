@@ -4,10 +4,10 @@
 > A test (`test_current_state_doc_is_in_sync`) fails if this drifts from the build.
 > Other docs should link here instead of re-quoting these numbers (§2).
 
-- **as_of**: 2026-12-01
-- **Headline ESDI (monitored area)**: 4.91
-- **Uncovered-sector zero-assumption sensitivity**: 4.17
-- **Sector exposures**: refining 10.66, electric_generation 0.02, transmission 2.38, oil_logistics 1.01, gas —, coal —
+- **as_of**: 2026-12-02
+- **Headline ESDI (monitored area)**: 4.83
+- **Uncovered-sector zero-assumption sensitivity**: 4.11
+- **Sector exposures**: refining 10.50, electric_generation 0.02, transmission 2.32, oil_logistics 0.98, gas —, coal —
 
 ## Coverage
 - **Oil-strike benchmark coverage**: 38.0% (116 enumerated oil-sector strikes dated to 2026-06-30 / 305 reported; 37 more recorded after the benchmark's last period, outside the ratio)
@@ -19,7 +19,7 @@
 ## Recovery
 - **Observed-restoration episodes (monitored area)**: n = 9
 - **Recovery records / partial restart / substantially restored / fully reconstituted / estimate**: 23 / 13 / 8 / 2 / 0
-- **Per-class medians (n ≥ 3)**: refining 47.0d
+- **Per-class medians (n ≥ 3, one evidence family)**: refining unit restart 22d
 - **Pooled cross-class median (mixed-infrastructure, not headline)**: 22.0
 
 ## Refining denominator
@@ -30,8 +30,8 @@
 - **Within-census exposure**: 9.0% (2 of 12 censused plants, 91.91 bcm/y total)
 
 ## Transmission (event-burden, theatre-concentrated)
-- **Headline value**: 2.38 at saturation 8.0
-- **Sensitivity range across saturations**: 1.19–4.76
+- **Headline value**: 2.32 at saturation 8.0
+- **Sensitivity range across saturations**: 1.16–4.65
 - **Top-theatre share**: 54.9% over 2 region(s)
 
 ## Strategic effects (source-backed, observational)

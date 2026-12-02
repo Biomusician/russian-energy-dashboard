@@ -205,6 +205,7 @@ def test_ml03_the_python_fold_matches_the_search_fold():
     assert B.fold("Мінськ") == B.fold("Минськ") and B.fold("Бєлгород") == B.fold("Белгород")
 
 
+@pytest.mark.repo_hygiene
 def test_ml03_the_two_campaign_gates_strip_the_same_prefixes():
     """The country import (scripts/import_candidates.py) and the impact layer read one rule."""
     imp = _load("import_candidates")

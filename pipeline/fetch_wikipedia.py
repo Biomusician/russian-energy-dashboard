@@ -288,7 +288,7 @@ def build(as_of=None):
                     f"(no |url= and no bracketed link): {snippet!r}")
             for _aid, dates, n_cites in unseparated:
                 warnings.append(
-                    f"{name}: dates {', '.join(dates)} sit in one date-cell fragment with a "
+                    f"{name}: dates {', '.join(reader_date(d) for d in dates)} sit in one date-cell fragment with a "
                     f"citation between them and no comma, so each was given all {n_cites} of "
                     f"the fragment's citations; which citation documents which date is not "
                     f"guessed")
@@ -528,6 +528,22 @@ def _cite_day(text):
         return None
 
 
+_MONTH_ABBR = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+
+def reader_date(iso):
+    """A date as the pages print it ("18 Jun 2026"; a month-precision "2025-08" as "Aug 2025").
+    parser_warnings are sentences a reader sees in the Methodology dialog, where ISO dates are not
+    printed (iteration 24: the first warnings to carry dates printed them ISO, and the dialog's
+    browser test caught it). Anything that is not an ISO day or month is returned unchanged."""
+    s = str(iso or "")
+    m = re.fullmatch(r"(\d{4})-(\d{2})(?:-(\d{2}))?", s)
+    if not m or not 1 <= int(m.group(2)) <= 12:
+        return s
+    month = _MONTH_ABBR[int(m.group(2)) - 1]
+    return f"{int(m.group(3))} {month} {m.group(1)}" if m.group(3) else f"{month} {m.group(1)}"
+
+
 def citation_warnings(name, incident):
     """Strike-table citations a reader should know are weak, flagged into parser_warnings and
     never acted on (iteration 24 red team, PV-04). Nothing here changes `confidence`, a label or a
@@ -540,7 +556,7 @@ def citation_warnings(name, incident):
        report a later attack rather than this one.
     """
     out = []
-    label = f"{name} {incident.get('date')}"
+    label = f"{name} {reader_date(incident.get('date'))}"
     sources = incident.get("sources") or []
     for s in sources:
         if _HOME_PAGE.match(s.get("url") or ""):
@@ -554,7 +570,7 @@ def citation_warnings(name, incident):
         except ValueError:
             end = None
         if cited and end and (cited - end).days > LATE_SOLE_CITATION_DAYS:
-            out.append(f"{label}: the only citation is dated {cited.isoformat()}, more than "
+            out.append(f"{label}: the only citation is dated {reader_date(cited.isoformat())}, more than "
                        f"{LATE_SOLE_CITATION_DAYS} days after the event; it may report a later event")
     return out
 
