@@ -8,7 +8,7 @@ import {
   CLASS_COLOR, ESDI_DELTA_STOPS, NO_VALUE_FILL, SEVERITY_STOPS, choroplethFill, zeroIsUnmeasured,
 } from "../palette";
 import { daysBetween, displayName, fmtNum, loadContextLayer, loadPipelineRegistry, titleCase, windowRef } from "../data";
-import { fmtIndex, fmtIndexMove, NO_INDEX_VALUE, regionSurfaceValue } from "../indexText";
+import { NO_INDEX_VALUE, mapSurface, regionSurfaceValue, surfaceValueText } from "../indexText";
 import { ZERO_REASON_LATEST_ONLY, zeroReasonAt } from "../absence";
 import { iconImageId, prewarmIcons } from "../icons";
 import { AssetHoverCard } from "./AssetDetail";
@@ -1073,9 +1073,9 @@ export default function MapPanel({
   useEffect(() => {
     const m = map.current;
     if (!m || !ready || !m.getLayer("regions-fill")) return;
-    const isDelta = filters.metric === "esdi_delta_30d" || filters.metric === "esdi_delta_90d"
-      || comparison?.mode === "delta";
-    const stops = isDelta ? ESDI_DELTA_STOPS : SEVERITY_STOPS;
+    // From the surface actually drawn: a comparison's Date A is a level even while a change
+    // metric is chosen, and must not take the change scale.
+    const stops = mapSurface(filters.metric, comparison).kind === "change" ? ESDI_DELTA_STOPS : SEVERITY_STOPS;
     m.setPaintProperty("regions-fill", "fill-color",
       choroplethFill(stops) as unknown as maplibregl.ExpressionSpecification);
   }, [ready, filters.metric, comparison]);
@@ -1285,8 +1285,11 @@ export default function MapPanel({
     return [...seen].sort();
   }, [bundle.snapshot.network_coverage, filters.showGasNetwork, filters.showOilNetwork]);
 
-  const isDelta = filters.metric === "esdi_delta_30d" || filters.metric === "esdi_delta_90d"
-    || comparison?.mode === "delta";
+  // One answer for the colour scale, the legend and the hover (see `mapSurface`).
+  const { kind: surfaceKind, label: metricLabel } = mapSurface(filters.metric, comparison);
+  const isDelta = surfaceKind === "change";
+  // A comparison sets the map whatever the Choropleth choice; say so where the choice is not shown.
+  const metricSetAside = !!comparison && filters.metric !== "esdi";
   // The step the exposure surface is drawing: a comparison date overrides the scrubber.
   const shownStep = comparison && comparison.mode !== "delta"
     ? (comparison.mode === "A" ? comparison.stepA : comparison.stepB)
@@ -1303,15 +1306,8 @@ export default function MapPanel({
   // ESDI (and its deltas) are precomputed per region over every class; only the event-count
   // surface responds to the type filter.
   const indexIgnoresClassFilter =
-    filters.metric !== "incidents"
+    surfaceKind !== "events"
     && filters.classes.size < Object.keys(bundle.taxonomy.asset_classes).length;
-  const metricLabel =
-    comparison?.mode === "delta" ? "Change in modelled exposure · B − A"
-    : comparison ? `Disruption exposure · Date ${comparison.mode}`
-    : filters.metric === "esdi" ? "Disruption exposure"
-    : filters.metric === "incidents" ? "Recorded events"
-    : filters.metric === "esdi_delta_30d" ? "Change in ESDI · 30 days"
-    : "Change in ESDI · 90 days";
 
   return (
     // <main>, not a div: the map IS the workspace, and without a main landmark a screen-reader
@@ -1389,6 +1385,12 @@ export default function MapPanel({
           <span>{isDelta ? "index fell" : "low"}</span>
           <span>{isDelta ? "index rose" : "high"}</span>
         </div>
+        {metricSetAside && (
+          <div className="legend-set-aside" style={{ fontSize: 9, color: "var(--text-faint)", marginTop: 3, lineHeight: 1.35 }}>
+            Two dates are being compared, so the map shows the comparison. The Choropleth choice applies
+            again when the comparison is closed.
+          </div>
+        )}
         {surfaceHasNoValue && (
           <div className="legend-no-value" style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 4 }}>
             <span style={{ width: 16, height: 8, background: NO_VALUE_FILL, flex: "0 0 auto" }} />
@@ -1472,7 +1474,7 @@ export default function MapPanel({
               <div className="kv" style={{ marginTop: 5 }}>
                 <span className="k">{metricLabel}</span>
                 <span className="v">
-                  {isDelta ? fmtIndexMove(hover.before, hover.after) : filters.metric === "esdi" ? fmtIndex(hover.value) : hover.value ?? "—"}
+                  {surfaceValueText(surfaceKind, hover)}
                 </span>
               </div>
               {hover.value == null && (
@@ -1497,7 +1499,7 @@ export default function MapPanel({
               {/* The zero basis is computed for the publication date. At an earlier step it
                   told a reader Kostroma had disruption it could not measure before its only event
                   (iteration 24, AB-07), so it is shown only when the map is at the latest step. */}
-              {!isDelta && filters.metric === "esdi" && zeroReasonAt(hover.value, hover.zeroBasis, shownStepIsLatest) && (
+              {surfaceKind === "level" && zeroReasonAt(hover.value, hover.zeroBasis, shownStepIsLatest) && (
                 <div style={{
                   fontSize: 10, marginTop: 5, lineHeight: 1.4,
                   color: zeroIsUnmeasured(hover.zeroBasis) ? "var(--amber)" : "var(--text-faint)",
@@ -1505,7 +1507,7 @@ export default function MapPanel({
                   0.00 — {zeroReasonAt(hover.value, hover.zeroBasis, shownStepIsLatest)}.
                 </div>
               )}
-              {!isDelta && filters.metric === "esdi" && !shownStepIsLatest && hover.value === 0 && hover.incidents > 0 && (
+              {surfaceKind === "level" && !shownStepIsLatest && hover.value === 0 && hover.incidents > 0 && (
                 <div style={{ fontSize: 10, marginTop: 5, lineHeight: 1.4, color: "var(--text-faint)" }}>
                   0.00 at this date — {ZERO_REASON_LATEST_ONLY}.
                 </div>

@@ -34,8 +34,10 @@ function fallbackFacets(bundle: Bundle, lines: GeoJSON.FeatureCollection | null)
  *  "nothing recorded here" rather than as a broken filter. */
 export default function Filters({
   bundle, filters, setFilters, onPickRegion, onPickAsset, compareCount = 0,
-  drawer = false, open = false, onCloseDrawer, lines = null,
+  drawer = false, open = false, onCloseDrawer, lines = null, comparingDates = false,
 }: {
+  /** True while a two-date comparison sets the map, so the Choropleth choice is set aside. */
+  comparingDates?: boolean;
   bundle: Bundle;
   /** The line network, once its file has arrived (iteration 22). */
   lines?: GeoJSON.FeatureCollection | null;
@@ -129,7 +131,15 @@ export default function Filters({
           <option value="esdi_delta_30d">Change in ESDI · last 30 days</option>
           <option value="esdi_delta_90d">Change in ESDI · last 90 days</option>
         </select>
-        {(filters.metric === "esdi_delta_30d" || filters.metric === "esdi_delta_90d") && (
+        {/* The comparison's own "Map shows" control decides the map while it is open: a change
+            metric left chosen here would otherwise colour Date A's levels on the change scale. */}
+        {comparingDates && (
+          <div className="note choropleth-set-aside" style={{ marginTop: 6 }}>
+            Two dates are being compared, so the map shows Date A, Date B or the change B − A, as chosen
+            in the comparison. This choice applies again when the comparison is closed.
+          </div>
+        )}
+        {!comparingDates && (filters.metric === "esdi_delta_30d" || filters.metric === "esdi_delta_90d") && (
           <div className="note" style={{ marginTop: 6 }}>
             Diverging scale: blue where the index fell, red where it rose. A modelled change in
             exposure, not observed physical damage — a region with <em>no new recorded events

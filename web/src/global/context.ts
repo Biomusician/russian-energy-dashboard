@@ -188,10 +188,17 @@ export function dominantFuel(r: ContextRow): string | null {
   if (!total) return null;
   let best: string | null = null;
   let bestV = 0;
+  let reported = 0;
+  let anyUnreported = false;
   for (const [id] of MIX_FUELS) {
     const v = r.values[id];
-    if (v != null && v > bestV) { best = id; bestV = v; }
+    if (v == null) { anyUnreported = true; continue; }
+    reported += v;
+    if (v > bestV) { best = id; bestV = v; }
   }
+  // An unreported fuel is unknown, not 0: it could be the largest whenever what the reported fuels
+  // leave of the total could exceed the leader. Then the largest source is not known.
+  if (anyUnreported && total - reported > bestV) return null;
   return best;
 }
 
@@ -200,12 +207,14 @@ export function mixMode(ctx: EnergyContext): MapMode {
   const name = Object.fromEntries(MIX_FUELS.map(([id, n]) => [id, n]));
   return {
     id: "mix", title: `Largest source in energy production — ${ctx.comparison_year}`, unitNote: "category: the largest fuel by energy content",
-    legend: [{ color: NO_DATA, label: "no data or no production" }, ...MIX_FUELS.map(([, label, c]) => ({ color: c, label }))],
+    legend: [{ color: NO_DATA, label: "no data, no production, or largest source not known" }, ...MIX_FUELS.map(([, label, c]) => ({ color: c, label }))],
     fill: matchFill((r) => { const f = dominantFuel(r); return f ? color[f] : NO_DATA; }, ctx.countries),
     describe: (r) => {
       if (r?.values.total_production === 0) return "no production reported";
       const f = r && dominantFuel(r);
-      return f ? `largest source: ${name[f].toLowerCase()}` : "no data";
+      if (f) return `largest source: ${name[f].toLowerCase()}`;
+      const gaps = r ? unreportedFuels(r, MIX_FUELS, "total_production") : [];
+      return gaps.length ? `largest source not known: no data for ${gaps.join(", ").toLowerCase()}` : "no data";
     },
   };
 }
@@ -233,9 +242,46 @@ export function rowForSystem(ctx: EnergyContext, id: string): ContextRow | null 
   return rows.reduce((a, b) => ((b.values.total_production ?? 0) > (a.values.total_production ?? 0) ? b : a));
 }
 
+/** The production mix: a share for each fuel the source reports, and the names of those it does
+ *  not. A share of an unreported fuel is unknown, not 0% (iteration 24, next to AB-14): it used to
+ *  be read as 0 and dropped, so the mix said nothing about a fuel the source left blank, and the
+ *  shares shown could fall short of the whole with no word why. A reported zero stays a zero and
+ *  is left out of the bar as before. */
 export function mixShares(r: ContextRow): { id: string; label: string; share: number; color: string }[] {
   const total = r.values.total_production;
   if (!total) return [];
-  return MIX_FUELS.map(([id, label, color]) => ({ id, label, color, share: (r.values[id] ?? 0) / total }))
-    .filter((x) => x.share > 0.0005);
+  return MIX_FUELS.flatMap(([id, label, color]) => {
+    const v = r.values[id];
+    return v == null ? [] : [{ id, label, color, share: v / total }];
+  }).filter((x) => x.share > 0.0005);
+}
+
+/** The fuels a row leaves unreported, by label, for "no data" beside a mix: `fuels` is MIX_FUELS
+ *  with `total_production`, or ELEC_FUELS with `electricity_generation`. Empty where there is no
+ *  total, since then no mix is shown to qualify. */
+export function unreportedFuels(r: ContextRow, fuels: readonly (readonly string[])[], totalKey: string): string[] {
+  if (!r.values[totalKey]) return [];
+  return fuels.filter(([id]) => r.values[id] == null).map(([, label]) => label);
+}
+
+/** Electricity generation by source, for each source reported; same rule as `mixShares`. A
+ *  source below 1% is left out of the line, as before. */
+export function elecShares(r: ContextRow): { label: string; share: number }[] {
+  const total = r.values.electricity_generation;
+  if (!total) return [];
+  return ELEC_FUELS.flatMap(([id, label]) => {
+    const v = r.values[id];
+    return v == null ? [] : [{ label, share: v / total }];
+  }).filter((x) => x.share >= 0.01);
+}
+
+/** The national production of every country holding a monitored system, summed: a known figure
+ *  only when every one of them reports one. One null and the sum is not known (iteration 24, next
+ *  to AB-14): it used to be read as 0, so the share printed under the world figure would have been
+ *  too low with nothing to say so. `missing` names the countries without a figure. */
+export function monitoredProduction(ctx: EnergyContext): { total: number | null; missing: string[] } {
+  const rows = ctx.countries.filter((r) => r.system_id);
+  const missing = rows.filter((r) => r.values.total_production == null).map((r) => r.name);
+  if (missing.length) return { total: null, missing };
+  return { total: rows.reduce((a, r) => a + (r.values.total_production as number), 0), missing };
 }

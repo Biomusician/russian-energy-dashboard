@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import {
-  ELEC_FUELS, ROLE_LABEL, UNIT_SHORT, fmtValue, mixShares, type ContextRow, type EnergyContext,
+  ELEC_FUELS, MIX_FUELS, ROLE_LABEL, UNIT_SHORT, elecShares, fmtValue, mixShares, monitoredProduction, unreportedFuels,
+  type ContextRow, type EnergyContext,
 } from "./context";
 import { fmtDate } from "../data";
 import { navigate } from "./router";
@@ -19,7 +20,10 @@ export function NationalFigures({ row, ctx }: { row: ContextRow; ctx: EnergyCont
   const m = ctx.metrics;
   const v = row.values;
   const shares = mixShares(row);
+  const mixGaps = unreportedFuels(row, MIX_FUELS, "total_production");
   const elecTotal = v.electricity_generation;
+  const elec = elecShares(row);
+  const elecGaps = unreportedFuels(row, ELEC_FUELS, "electricity_generation");
   const roles = Object.entries(row.roles.by_commodity).filter(([, r]) => r);
   return (
     <>
@@ -32,22 +36,25 @@ export function NationalFigures({ row, ctx }: { row: ContextRow; ctx: EnergyCont
         <Figure label={`${m.electricity_generation.label}, ${ctx.comparison_year}`} title={m.electricity_generation.definition} value={fmtValue(elecTotal, m.electricity_generation.unit)} />
       </div>
       {row.scope_note && <p className="small dim">{row.scope_note}</p>}
-      {shares.length > 0 && (
+      {(shares.length > 0 || mixGaps.length > 0) && (
         <div>
           <div className="eyebrow">Production mix</div>
-          <div className="mix-bar" role="img"
-            aria-label={shares.map((s) => `${s.label} ${Math.round(s.share * 100)}%`).join(", ")}>
-            {shares.map((s) => <span key={s.id} style={{ width: `${s.share * 100}%`, background: s.color }} />)}
-          </div>
-          <div className="small dim">{shares.map((s) => `${s.label} ${Math.round(s.share * 100)}%`).join(" · ")}</div>
+          {shares.length > 0 && (
+            <div className="mix-bar" role="img"
+              aria-label={shares.map((s) => `${s.label} ${Math.round(s.share * 100)}%`).join(", ")}>
+              {shares.map((s) => <span key={s.id} style={{ width: `${s.share * 100}%`, background: s.color }} />)}
+            </div>
+          )}
+          {/* An unreported fuel is named with "no data", never dropped as if it were 0%. */}
+          <div className="small dim">{shares.map((s) => `${s.label} ${Math.round(s.share * 100)}%`).join(" · ")}
+            {mixGaps.length > 0 && <span className="mix-gaps">{shares.length ? " · " : ""}{mixGaps.join(", ")}: no data (share not known, not 0%)</span>}</div>
           {ctx.accounting_convention && <div className="small dim">{ctx.accounting_convention}</div>}
         </div>
       )}
       {elecTotal != null && elecTotal > 0 && (
-        <div className="small dim">Electricity by source: {ELEC_FUELS
-          .map(([id, label]) => [label, (v[id] ?? 0) / elecTotal] as const)
-          .filter(([, s]) => s >= 0.01)
-          .map(([label, s]) => `${label} ${Math.round(s * 100)}%`).join(" · ")}</div>
+        <div className="small dim">Electricity by source: {elec
+          .map((s) => `${s.label} ${Math.round(s.share * 100)}%`).join(" · ")}
+          {elecGaps.length > 0 && <span className="mix-gaps">{elec.length ? " · " : ""}{elecGaps.join(", ")}: no data (share not known, not 0%)</span>}</div>
       )}
       {row.roles.overall && (
         <div className="small">{ROLE_LABEL[row.roles.overall]}
@@ -125,7 +132,7 @@ export function WorldProfile({ ctx, partly, impactRecords, onContext, systemName
 }) {
   const w = ctx.world.values;
   const total = w.total_production;
-  const monitored = ctx.countries.filter((r) => r.system_id).reduce((a, r) => a + (r.values.total_production ?? 0), 0);
+  const monitored = monitoredProduction(ctx);
   const fake: ContextRow = { a3: "WLD", name: "World", on_map: false, system_id: null, values: w, newer: {}, roles: { overall: null, by_commodity: {} } };
   const shares = mixShares(fake);
   return (
@@ -134,7 +141,13 @@ export function WorldProfile({ ctx, partly, impactRecords, onContext, systemName
       <p className="small">
         World production: {fmtValue(total, ctx.metrics.total_production.unit)}.{" "}
         {shares.map((s) => `${s.label} ${Math.round(s.share * 100)}%`).join(" · ")}.
-        {total ? ` The countries containing the monitored systems produced ${Math.round((monitored / total) * 100)}% of it; the rest are shown for context only.` : ""}
+        {/* The share covers every country holding a monitored system or it is not stated: a sum
+            with a missing term read as 0 would be too low and look measured. */}
+        {total && monitored.total != null
+          ? ` The countries containing the monitored systems produced ${Math.round((monitored.total / total) * 100)}% of it; the rest are shown for context only.`
+          : total
+            ? ` The share produced by the countries containing the monitored systems is not known: the source gives no ${ctx.comparison_year} production figure for ${monitored.missing.join(", ")}. The other countries are shown for context only.`
+            : ""}
       </p>
       {ctx.accounting_convention && <p className="small dim">{ctx.accounting_convention}</p>}
       {/* No "largest producers" list (iteration 20, §80): a top-N selection is a ranking even when

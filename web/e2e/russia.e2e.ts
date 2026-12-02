@@ -84,6 +84,26 @@ test.describe("analytical panels", () => {
     await expect(page.getByRole("group", { name: /map view/i })).toBeVisible();
   });
 
+  test("a comparison's Date A draws a level, not a change, while a change metric is chosen", async ({ app, page }) => {
+    // Iteration 24, next to AB-14: with "Change in ESDI · 30 days" chosen, Date A painted each
+    // region's level on the diverging change scale under "Change in ESDI … Actual span compared".
+    await app.open("?sys=ru&m=d30");
+    const legend = page.locator(".map-legend");
+    await expect(legend).toContainText("Actual span compared");
+    await app.button(/compare dates/i).click();
+    const views = page.getByRole("group", { name: /map view/i });
+    await views.getByRole("button", { name: "Date A" }).click();
+    await expect(legend.locator(".eyebrow").first()).toHaveText(/Disruption exposure · Date A/i);
+    await expect(legend).not.toContainText("Actual span compared");
+    await expect(legend).not.toContainText("index rose");
+    await expect(legend).toContainText("The Choropleth choice applies again when the comparison is closed.");
+    await expect(page.locator(".choropleth-set-aside")).toContainText("Two dates are being compared");
+    // B − A is a change again, over the comparison's own span.
+    await views.getByRole("button", { name: /B − A/ }).click();
+    await expect(legend).toContainText("index rose");
+    await expect(legend).toContainText("Actual span compared");
+  });
+
   test("Recovery lifecycle opens and lists episodes", async ({ app, page }) => {
     await app.open();
     await app.button("Recovery lifecycle", { exact: true }).click();

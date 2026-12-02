@@ -131,7 +131,10 @@ describe("index movements at one decimal (UX-RT-06)", () => {
   it("leaves no second formatter for a bare movement in the source", () => {
     const src = (p: string) => readFileSync(fileURLToPath(new URL(p, import.meta.url)), "utf-8");
     const map = src("./components/MapPanel.tsx");
-    expect(map).toContain("fmtIndexMove(hover.before, hover.after)");
+    // The hover prints through `surfaceValueText` since the A/B fix (iteration 24, next to AB-14),
+    // which prints a change from its two levels.
+    expect(map).toContain("surfaceValueText(surfaceKind, hover)");
+    expect(src("./indexText.ts")).toContain('if (kind === "change") return fmtIndexMove(v.before, v.after);');
     // The hover never formats the painted delta itself.
     expect(map).not.toMatch(/isDelta \? fmt\w*\(hover\.value\)/);
     for (const p of ["./indexText.ts", "./components/MapPanel.tsx", "./components/Ribbon.tsx",
