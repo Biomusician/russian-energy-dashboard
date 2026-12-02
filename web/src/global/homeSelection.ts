@@ -206,6 +206,10 @@ export function impactRecordsHref(a3: string): string {
 }
 
 export const THEATRE_MEANING = "Exposure, not loss and not a percentage; the only system with an index.";
+/** Where the headline's two honesty ratios are (iteration 24 red team, AN-04). The home does not
+ *  load the snapshot and is navigation, so the card names them and the page shows them. */
+export const THEATRE_KNOWN = "How much of the record the index can see, oil-strike coverage and capacity quantified, "
+  + "is shown beside it on its page.";
 const CRIMEA_IN_THEATRE = `Includes Crimea and Sevastopol, ${OCCUPIED_PHRASE}, as a separate unit. `
   + "Including it in the index is an analytic choice, not a statement about sovereignty.";
 
@@ -270,7 +274,8 @@ export function cardFor(key: string, idx: WorldIndex | null, m: Manifest, featur
     return {
       ...base,
       lines: [...(feature?.occupied ? [`${feature.name}: ${OCCUPIED_PHRASE}, monitored as a separate unit in this theatre.`] : []),
-              ...(head ? [head] : []), ...(sys.headline ? [sys.headline.meaning] : []), THEATRE_MEANING, CRIMEA_IN_THEATRE],
+              ...(head ? [head] : []), ...(sys.headline ? [sys.headline.meaning] : []), THEATRE_MEANING,
+              ...(head ? [THEATRE_KNOWN] : []), CRIMEA_IN_THEATRE],
       actions: [{ label: `Open ${sys.name}`, href: hrefFor(sys.id), ret: "card:open", primary: true }],
       contextA3: null,
     };

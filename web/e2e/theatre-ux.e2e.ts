@@ -261,6 +261,33 @@ test.describe("the view switch: Analyze · Map focus · Briefing", () => {
       await expect(page.locator(".map-scope-note")).toBeVisible();
     });
   }
+
+  // Iteration 24 red team (AN-04): the headline left the ribbon without either honesty ratio. The
+  // frame now carries both beside the value, and the zoom buttons move below the line, in the
+  // wide fallback font too.
+  for (const wide of [false, true]) {
+    test(`desktop${wide ? ", wide font" : ""}: the briefing frame carries both honesty ratios beside the value, clear of the zoom buttons`, async ({ app, page }) => {
+      await page.setViewportSize(DESKTOP);
+      await app.open();
+      if (wide) await page.addStyleTag({ content: WIDE_FONT });
+      const snap = await payload(page, "snapshot.json");
+      const c = snap.coverage;
+      const ratio = `${c.enumerated_in_this_dataset} / ${c.reported_total_strikes} (${Math.round(c.coverage_ratio * 100)}%)`;
+      const quantified = `${snap.incidents_with_quantified_capacity} of ${snap.incident_total} events`;
+      await openTools(app, page);
+      await page.getByRole("group", { name: "View" }).getByRole("button", { name: "Briefing & export" }).click();
+      const known = page.locator(".brief-head .brief-known");
+      await expect(known).toContainText(ratio);
+      await expect(known).toContainText(quantified);
+      const zoom = (await page.locator(".maplibregl-ctrl-group").first().boundingBox())!;
+      expect(overlap(zoom, (await known.boundingBox())!), "the zoom buttons sit on the coverage line").toBe(false);
+      // Not an Include option: with the title off the line stays.
+      await app.button("Export options").click();
+      await page.getByRole("checkbox", { name: "Title and headline" }).uncheck();
+      await expect(page.locator(".brief-known-solo")).toContainText(ratio);
+      await expect(page.locator(".brief-known-solo")).toContainText(quantified);
+    });
+  }
 });
 
 // The release of iteration 21 passed every layout cap here and failed three of them on CI, whose

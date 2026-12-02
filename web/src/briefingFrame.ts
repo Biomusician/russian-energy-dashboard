@@ -89,6 +89,11 @@ export function drawBriefingFrame(
   const maxText = W - pad * 2;
 
   // ---- header -------------------------------------------------------------------------
+  // The two honesty ratios sit in the header, under the value, whatever the Include switches say:
+  // the ribbon that carries them on the page is hidden in Briefing Mode (AN-04).
+  const knownFont = `${Math.round(14 * s)}px ${SANS}`;
+  c.font = knownFont;
+  const knownLines = wrap(c, ctx0.knownNote, maxText);
   let headerBottom = 0;
   if (options.title) {
     const titleFont = `600 ${Math.round(34 * s)}px ${SANS}`;
@@ -96,7 +101,9 @@ export function drawBriefingFrame(
     const valueFont = `600 ${Math.round(40 * s)}px ${MONO}`;
     const dateFont = `${Math.round(15 * s)}px ${SANS}`;
 
-    const hBand = Math.round(112 * s);
+    const knownTop = Math.round(118 * s);
+    const knownStep = Math.round(19 * s);
+    const hBand = knownTop + (knownLines.length - 1) * knownStep + Math.round(14 * s);
     band(c, 0, 0, W, hBand);
 
     c.textBaseline = "alphabetic";
@@ -129,6 +136,9 @@ export function drawBriefingFrame(
       c.fillText(`as of ${fmtDate(ctx0.asOf)}`, W - pad, ry);
     }
     c.textAlign = "left";
+    c.font = knownFont;
+    c.fillStyle = INK;
+    knownLines.forEach((ln, i) => c.fillText(ln, pad, knownTop + i * knownStep));
     headerBottom = hBand;
   } else {
     // "Title off" means the reader wants a clean picture, not an undatable one. Without this,
@@ -140,11 +150,19 @@ export function drawBriefingFrame(
         + `(data as of ${fmtDate(ctx0.asOf)})`
       : `${ctx0.metricLabel} — as of ${fmtDate(ctx0.asOf)}`;
     c.font = smallFont;
-    const hBand = Math.round(30 * s);
-    band(c, 0, 0, Math.min(W, c.measureText(text).width + pad * 2), hBand);
+    const textW = c.measureText(text).width;
+    c.font = knownFont;
+    const knownW = Math.max(0, ...knownLines.map((ln) => c.measureText(ln).width));
+    const knownStep = Math.round(18 * s);
+    const hBand = Math.round(30 * s) + knownLines.length * knownStep;
+    band(c, 0, 0, Math.min(W, Math.max(textW, knownW) + pad * 2), hBand);
     c.textBaseline = "alphabetic";
+    c.font = smallFont;
     c.fillStyle = DIM;
     c.fillText(text, pad, Math.round(20 * s));
+    c.font = knownFont;
+    c.fillStyle = INK;
+    knownLines.forEach((ln, i) => c.fillText(ln, pad, Math.round(20 * s) + (i + 1) * knownStep));
     headerBottom = hBand;
   }
 

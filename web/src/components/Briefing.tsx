@@ -10,7 +10,7 @@
  *  image leaves behind.
  */
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { BriefingContext, BriefingOptions } from "../briefing";
 import { briefingFilename } from "../briefing";
 import { fmtDate } from "../data";
@@ -29,17 +29,41 @@ export default function Briefing({
   lastResult: string | null;
 }) {
   const [panelOpen, setPanelOpen] = useState(false);
+  // The map's zoom buttons sit under the frame's top-left text. That text used to be two short
+  // lines and a fixed offset cleared it; the coverage line (AN-04) wraps differently at every width
+  // and font, so its measured bottom moves the buttons instead (theatre.css reads the variable).
+  const knownRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    const el = knownRef.current;
+    const root = document.documentElement;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const update = () => {
+      const b = el.getBoundingClientRect();
+      const top = el.closest(".briefing-frame")?.getBoundingClientRect().top ?? 0;
+      if (b.height > 0) root.style.setProperty("--brief-known-bottom", `${Math.ceil(b.bottom - top + 8)}px`);
+      else root.style.removeProperty("--brief-known-bottom");
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => { ro.disconnect(); root.style.removeProperty("--brief-known-bottom"); };
+  }, [options.title]);
 
   return (
     <>
       {/* The presentation frame. This is what the export captures, so everything a detached
           reader needs is here rather than in the surrounding application. */}
       <div className="briefing-frame" aria-hidden={false}>
+        {/* AN-04: the two honesty ratios travel beside the value, as on the ribbon, which is in
+            neither the exported image nor a printout. Not an Include option: with the title off
+            they stay, on their own. */}
+        {!options.title && <p ref={knownRef} className="brief-known brief-known-solo">{ctx.knownNote}</p>}
         {options.title && (
           <header className="brief-head">
             <div>
               <h1>{ctx.title}</h1>
               <p className="brief-metric">{ctx.metricLabel}</p>
+              <p ref={knownRef} className="brief-known">{ctx.knownNote}</p>
             </div>
             <div className="brief-dates">
               {ctx.metricValue && <span className="brief-value">{ctx.metricValue}</span>}
