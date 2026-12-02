@@ -3508,7 +3508,7 @@ ITER23_THEATRE_MUTATIONS = [
                                                'first_seen[eid] = ({"status": "first_served", "served_from": e["served_from"], "sha": e["sha"]}'))],
      "backfill_fixture_holds_when_history_is_rebuilt_from_git"),
     ("H-M3: the history-concept call site compares as_of with itself",
-     [(RUN, _text('args.as_of, dt.date.today().isoformat(), build_mode=args.mode)', 'args.as_of, args.as_of, build_mode=args.mode)'))],
+     [(RUN, _text('args.as_of, wikirev.build_today(), build_mode=args.mode)', 'args.as_of, args.as_of, build_mode=args.mode)'))],
      "labelled_a_reconstruction_at_the_call_site"),
     ("H-M4: the ribbon never treats its payload as reconstructed",
      [("web/src/components/Ribbon.tsx", _text('const payloadReconstructed = (bundle.snapshot.history_concept?.mode ?? "current_build") !== "current_build";',
@@ -4372,6 +4372,17 @@ ITER24_MUTATIONS = [
      [("web/src/absence.ts", _text("  if (!atLatest || value !== 0 || !basis) return null;",
                                    "  if (value !== 0 || !basis) return null;"))],
      "a_regions_zero_reason_is_given_only_at_the_publication_date"),
+    # Studies follow-up (fix/24-studies-followup).
+    ("I24-24: two strike dates with no comma between them go unflagged",
+     [("pipeline/fetch_wikipedia.py", _text("        if len(runs) > 1:\n", "        if False:\n"))],
+     "two_dates_with_no_comma_between_them or the_unseparated_fragment_reaches_parser_warnings"),
+    ("I24-25: calibration packets are written over a run folder that holds a key or labels",
+     [("scripts/eci_calibration.py", _text("    if taken:\n", "    if False:\n"))],
+     "packets_refuse_a_run_folder_that_holds"),
+    ("I24-26: calibration compare reads the default folder whatever run folder it is given",
+     [("scripts/eci_calibration.py", _text("def cmd_compare(args):\n    out = run_dir(args)\n",
+                                           "def cmd_compare(args):\n    out = OUT\n"))],
+     "compare_reads_and_writes_only_the_run_folder"),
 ]
 MUTATIONS += ITER24_MUTATIONS
 TEST_FILES += ("tests/test_iteration24.py",)

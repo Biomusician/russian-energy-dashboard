@@ -1,7 +1,12 @@
 """Calibrate Evidence Confidence v2 against blind reviewer labels.
 
-    .venv\\Scripts\\python.exe scripts\\eci_calibration.py packets [--target 60] [--seed 22]
-    .venv\\Scripts\\python.exe scripts\\eci_calibration.py compare
+    .venv\\Scripts\\python.exe scripts\\eci_calibration.py packets [--target 60] [--seed 22] [--run-dir DIR]
+    .venv\\Scripts\\python.exe scripts\\eci_calibration.py compare [--run-dir DIR]
+
+Each run has its own folder (`--run-dir`; default `data/candidates/eci_calibration/`, which holds
+run 1). `packets` refuses a folder that already holds a key or labels, and `compare` reads and
+writes only the folder it is given, so a new run can neither replace an earlier run's key nor
+re-score its labels.
 
 WHY. The model's thresholds (High >= 78, and so on) are a claim about how a careful reader would
 sort records by what their cited sources support. That claim is checked by asking reviewers to
@@ -236,13 +241,37 @@ INSTRUCTIONS = (
     "Do not open key.json, another reviewer's labels, the method file or the served records.")
 
 
+def run_dir(args):
+    """The run folder a command works in. Read at call time, so the default follows OUT."""
+    return Path(args.run_dir) if args.run_dir else OUT
+
+
+def recorded_run(directory):
+    """What in `directory` belongs to a run already under way: its key and any reviewer labels.
+
+    Run 1 (19 November 2026) lives in the default folder. Writing new packets there replaced its
+    key, and `compare` then scored run 1's labels against a key they were never written for.
+    """
+    directory = Path(directory)
+    found = sorted(p.name for p in directory.glob("labels_*.json"))
+    if (directory / "key.json").exists():
+        found.insert(0, "key.json")
+    return found
+
+
 def cmd_packets(args):
+    out = run_dir(args)
+    taken = recorded_run(out)
+    if taken:
+        print(f"REFUSED: {out} already holds a run ({', '.join(taken)}). Packets are never written over "
+              "a key or labels; give a new folder with --run-dir.")
+        return 1
     packets, key, drawn = build_packets(args.target, args.seed)
-    _write(OUT / "packets.json", {"instructions": INSTRUCTIONS, "labels": list(LABELS), "packets": packets})
-    _write(OUT / "key.json", {"seed": args.seed, "target": args.target, "sample": drawn,
+    _write(out / "packets.json", {"instructions": INSTRUCTIONS, "labels": list(LABELS), "packets": packets})
+    _write(out / "key.json", {"seed": args.seed, "target": args.target, "sample": drawn,
                               "method_version": evidence_confidence.METHOD["version"], "packets": key})
-    print(f"{len(packets)} blind packets -> {OUT / 'packets.json'}")
-    print(f"key (reviewers do not open it) -> {OUT / 'key.json'}")
+    print(f"{len(packets)} blind packets -> {out / 'packets.json'}")
+    print(f"key (reviewers do not open it) -> {out / 'key.json'}")
     print(json.dumps(drawn, indent=2))
     if len(packets) < args.target:
         print(f"NOTE: only {len(packets)} assessed records exist; {args.target} were asked for. "
@@ -389,23 +418,27 @@ def result_block(result, key_doc, run_on):
 
 
 def cmd_compare(args):
-    key = _read(OUT / "key.json")
-    labels, reasons, problems = load_labels(OUT, key["packets"])
+    out = run_dir(args)
+    if not (out / "key.json").is_file():
+        print(f"no key.json in {out}; nothing to compare")
+        return 1
+    key = _read(out / "key.json")
+    labels, reasons, problems = load_labels(out, key["packets"])
     for p in problems:
         print("REFUSED", p)
     if not labels:
-        print(f"no labels_<name>.json in {OUT}; nothing to compare")
+        print(f"no labels_<name>.json in {out}; nothing to compare")
         return 1
     result = compare(key["packets"], labels, reasons)
     result["method_version"] = key.get("method_version")
     result["refused_labels"] = problems
-    _write(OUT / "comparison.json", result)
-    _write(OUT / "calibration_result.json", result_block(result, key, dt.date.today().isoformat()))
+    _write(out / "comparison.json", result)
+    _write(out / "calibration_result.json", result_block(result, key, dt.date.today().isoformat()))
     text = markdown(result)
-    with open(OUT / "comparison.md", "w", encoding="utf-8", newline="\n") as fh:
+    with open(out / "comparison.md", "w", encoding="utf-8", newline="\n") as fh:
         fh.write(text)
     print(text)
-    print(f"compact result to paste into docs/EVIDENCE_CONFIDENCE_V2.md -> {OUT / 'calibration_result.json'}")
+    print(f"compact result to paste into docs/EVIDENCE_CONFIDENCE_V2.md -> {out / 'calibration_result.json'}")
     return 0
 
 
@@ -415,8 +448,13 @@ def main(argv=None):
     p = sub.add_parser("packets", help="write blind packets and their key to the local queue")
     p.add_argument("--target", type=int, default=TARGET, help="how many packets to draw")
     p.add_argument("--seed", type=int, default=22)
+    p.add_argument("--run-dir", default=None,
+                   help="run folder to write packets.json and key.json into (default: the local queue "
+                        "folder); refused if it already holds a key or labels")
     p.set_defaults(run=cmd_packets)
     c = sub.add_parser("compare", help="agreement of reviewer labels with the model and each other")
+    c.add_argument("--run-dir", default=None,
+                   help="run folder whose key and labels to compare (default: the local queue folder)")
     c.set_defaults(run=cmd_compare)
     args = ap.parse_args(argv)
     return args.run(args) or 0
