@@ -6559,6 +6559,7 @@ def _test_functions_and_their_marks():
     return out
 
 
+@pytest.mark.repo_hygiene
 def test_no_prose_lint_can_freeze_the_daily_publication():
     """A test that lints this repository's prose must not be able to stop the data updating.
 
@@ -6574,6 +6575,7 @@ def test_no_prose_lint_can_freeze_the_daily_publication():
         f"@pytest.mark.repo_hygiene, which refresh.yml deselects and ci.yml still runs.")
 
 
+@pytest.mark.repo_hygiene
 def test_the_partition_is_actually_applied_by_the_refresh_workflow():
     """Marking the tests achieves nothing if the workflow does not deselect them."""
     wf = (ROOT / ".github" / "workflows" / "refresh.yml").read_text(encoding="utf-8")
@@ -6587,6 +6589,7 @@ def test_the_partition_is_actually_applied_by_the_refresh_workflow():
         "ci.yml must run the WHOLE suite — it is where a prose failure is supposed to be loud")
 
 
+@pytest.mark.repo_hygiene
 def test_the_marker_is_registered_so_a_typo_is_not_silently_ignored():
     """An unregistered mark is a no-op pytest merely warns about.
 
@@ -6607,24 +6610,14 @@ def test_every_marked_test_really_does_read_the_repository():
     The marker's meaning is "this asserts about the repository, not about the payload". A test
     carrying it that touches no repository prose is either mismarked or is a data test someone
     moved out of the gate, and both are worth noticing.
+
+    Since iteration 24 (TA-02) this reads the classifier every test file is judged by, which
+    follows helpers and constants to the files a test reads; a token list over the test's own body
+    could not see a script loaded through a helper, so the two directions disagreed.
     """
-    import ast
-    source = Path(__file__).read_text(encoding="utf-8")
-    lines = source.splitlines(keepends=True)
-    suspicious = []
-    for node in ast.parse(source).body:
-        if not (isinstance(node, ast.FunctionDef) and node.name.startswith("test_")):
-            continue
-        decorators = "".join("".join(lines[d.lineno - 1:d.end_lineno])
-                             for d in node.decorator_list)
-        if "repo_hygiene" not in decorators:
-            continue
-        body = "".join(lines[node.lineno - 1:node.end_lineno])
-        names = {n.id for n in ast.walk(node) if isinstance(n, ast.Name)}
-        reads_repo = bool(names & PROSE_LINT_HELPERS) or any(
-            tok in body for tok in (".md", ".ts", ".tsx", "web/src", 'web" / "src', "docs"))
-        if not reads_repo:
-            suspicious.append(node.name)
+    from tests.test_iteration24_testarch import classify_tests
+    suspicious = [r["name"] for r in classify_tests()
+                  if r["file"] == "test_pipeline.py" and r["marked"] and not r["repo"]]
     assert not suspicious, (
         f"these tests are marked repo_hygiene but do not appear to read the repository, so they "
         f"have been removed from the publication gate without reason: {suspicious}")
@@ -7056,6 +7049,7 @@ def test_the_build_refuses_a_country_claiming_a_score_it_does_not_have():
         B.validate("xx", doc, [], set())
 
 
+@pytest.mark.repo_hygiene
 def test_the_import_gate_holds_what_it_should():
     imp = _import_gate()
     ok = {"US-TX"}
@@ -7200,6 +7194,7 @@ def test_shipped_country_text_has_no_dependency_or_sub_region_placement():
             assert not hit, (e["event_id"], hit)
 
 
+@pytest.mark.repo_hygiene
 def test_the_scope_scan_catches_the_red_team_strings_and_not_ordinary_ones():
     imp = _import_gate()
     caught = ["45.1234, 34.5678", "lat 45.12 lon 34.56", "https://maps.google.com/?q=45.1,34.2",
@@ -7216,6 +7211,7 @@ def test_the_scope_scan_catches_the_red_team_strings_and_not_ordinary_ones():
     assert [s for s in passed if imp.SCOPE_SCAN.search(s)] == []
 
 
+@pytest.mark.repo_hygiene
 def test_review_edits_fail_loudly_when_they_stop_matching():
     imp = _import_gate()
     edits = [{"event_id": "x-1", "field": "summary", "replace": ["gone text", "y"], "reason": "r"}]
@@ -7496,6 +7492,7 @@ def test_the_published_research_log_is_counts_only_and_says_where_it_stopped():
             assert s["last_checked"], (sid, s)
 
 
+@pytest.mark.repo_hygiene
 def test_the_review_block_says_how_a_record_was_reviewed():
     """A grandfathered record keeps its own single-review date and process; a dual-reviewed one
     says so, with its reviewer's date and disposition. Neither borrows the other's wording."""
@@ -7641,6 +7638,7 @@ def test_an_active_campaign_withholds_facility_status():
     assert storm["publication"] is None
 
 
+@pytest.mark.repo_hygiene
 def test_the_import_gate_writes_the_withheld_marker_for_campaign_records():
     imp = _import_gate()
     r = {"candidate_id": "x-2026-04-01-a", "geography_precision": "country", "admin1_code": None,
@@ -8103,6 +8101,7 @@ def test_the_committed_payload_is_a_current_mode_build():
         "current_evidence_reconstruction"
 
 
+@pytest.mark.repo_hygiene
 def test_a_blind_review_packet_carries_no_earlier_conclusion():
     """Iteration 17: a reviewer who reads the researcher's disposition first tends to confirm it.
     blind() is the one place that decides what a reviewer sees; it must drop every field that
@@ -8282,6 +8281,7 @@ def test_the_study_override_is_refused_in_a_current_build():
     assert r.returncode != 0 and "study override" in r.stderr
 
 
+@pytest.mark.repo_hygiene
 def test_a_blind_reviewed_record_needs_every_role_to_accept():
     """Iteration 17 (REVIEW_GOVERNANCE §7): no majority vote. Two accepts and one hold is a hold,
     and the published block carries each role's verdict but never its reasoning."""
@@ -8508,6 +8508,7 @@ def test_a_reconstruction_knows_only_what_was_served_by_its_date():
     assert len(h["entries"]) == 2          # the input is not mutated
 
 
+@pytest.mark.repo_hygiene
 def test_archive_extraction_refuses_bad_days_and_non_empty_targets(tmp_path):
     import importlib.util
     spec = importlib.util.spec_from_file_location("xp", ROOT / "scripts" / "extract_published.py")
@@ -8584,6 +8585,7 @@ def test_an_episode_cannot_merge_two_named_hazards_or_rest_on_one_members_source
     assert "different hazards" in str(e.value) and "only one member" in str(e.value)
 
 
+@pytest.mark.repo_hygiene
 def test_the_review_outcome_rule_has_no_majority_and_never_guesses_acceptance():
     """Lane G: merge_reviews.outcome had no test, and relied on an assert that python -O strips."""
     import importlib.util

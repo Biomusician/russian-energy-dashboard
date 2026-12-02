@@ -4,14 +4,249 @@ Each test here guards a way the suite could go green while the thing it protects
 repository-only test that can freeze the daily publication, a served file no test compares, and a
 skip that fires exactly when the payload regresses.
 """
-import ast
 import re
+import sys
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 TESTS = ROOT / "tests"
+
+
+# ---------------------------------------------------------------------- TA-02
+#
+# refresh.yml commits the day's data only if `pytest -m "not repo_hygiene and not needs_raw_cache"`
+# passes. A test that reads only this repository's own text (frontend source, scripts, docs,
+# workflows, the mutation campaign) and never the payload cannot find anything wrong with the data,
+# yet unmarked it can freeze publication: the two mutation-anchor tests did exactly that at a2def35.
+# test_no_prose_lint_can_freeze_the_daily_publication looks only at test_pipeline.py and five
+# helper names. This classifies every test in tests/ by what it reads.
+
+# A string literal naming repository text that is not the payload.
+REPO_TEXT = re.compile(
+    r"web/src|^src$|\.tsx?$|\.css$|\.html$|\.md$|\.ya?ml$|\.github|^docs$|^docs/|/docs/|^e2e$|e2e/|"
+    r"mutation_campaign|package(-lock)?\.json$|pyproject\.toml$|^scripts$|^scripts/|^workflows$|"
+    r"^test_\*\.py$")
+# A string literal naming the payload, in either tree, or the curated and methodology files the
+# build reads: a test of those is a test of what is published.
+PAYLOAD_TEXT = re.compile(r"processed|public/data|^public$|curated|^methodology$|^methodology/")
+# Names that are the payload's location without a literal in this file (pipeline.config.PROCESSED,
+# outputs.processed()).
+PAYLOAD_NAMES = {"PROCESSED", "PROCESSED_DIR", "WEB_DATA", "processed", "CURATED", "SYSTEMS_CURATED"}
+
+
+def _refresh_scripts():
+    """Scripts the daily refresh runs. A test of one of them is about publication, so naming it
+    does not make a test repository-only."""
+    wf = (ROOT / ".github" / "workflows" / "refresh.yml").read_text(encoding="utf-8")
+    return set(re.findall(r"scripts/(\w+)\.py", wf))
+
+
+def _strings_and_refs(node, skip_docstring):
+    """String literals and referenced names under `node`, leaving out the prose about the test:
+    its docstring, assertion messages and skip reasons are not files it reads."""
+    import ast
+    ignored = set()
+    body = getattr(node, "body", None)
+    if skip_docstring and body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant):
+        ignored.add(id(body[0].value))
+    for sub in ast.walk(node):
+        if isinstance(sub, ast.Assert) and sub.msg is not None:
+            ignored |= {id(n) for n in ast.walk(sub.msg)}
+        if isinstance(sub, ast.keyword) and sub.arg in ("reason", "msg"):
+            ignored |= {id(n) for n in ast.walk(sub.value)}
+        if isinstance(sub, ast.Call) and getattr(sub.func, "attr", "") in ("skip", "fail", "xfail"):
+            ignored |= {id(n) for a in sub.args for n in ast.walk(a)}
+    strings, refs, imports = set(), set(), {}
+    for sub in ast.walk(node):
+        if id(sub) in ignored:
+            continue
+        if isinstance(sub, ast.Constant) and isinstance(sub.value, str):
+            strings.add(sub.value)
+        elif isinstance(sub, ast.Name):
+            refs.add(sub.id)
+        elif isinstance(sub, ast.Attribute):
+            refs.add(sub.attr)
+            if isinstance(sub.value, ast.Name):
+                refs.add(f"{sub.value.id}.{sub.attr}")
+        elif isinstance(sub, ast.ImportFrom) and (sub.module or "").startswith("tests"):
+            for a in sub.names:
+                if sub.module == "tests":
+                    imports[a.asname or a.name] = (a.name, None)
+                else:
+                    imports[a.asname or a.name] = (sub.module.split(".")[-1], a.name)
+    return strings, refs, imports
+
+
+def _module_index():
+    """Per test module: its module-level definitions (functions and assigned names), each with its
+    strings and references, and the names it imports from other test modules."""
+    import ast
+    index = {}
+    for path in sorted(TESTS.glob("test_*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        defs, imports, tests, pytestmark = {}, {}, [], ""
+        for node in tree.body:
+            if isinstance(node, ast.FunctionDef):
+                strings, refs, imp = _strings_and_refs(node, skip_docstring=True)
+                if re.search(r"Path\(__file__\)\.read_text", ast.unparse(node)):
+                    strings.add("__file__")             # reads its own test file's source
+                defs[node.name] = (strings, refs)
+                imports.update(imp)
+                if node.name.startswith("test_"):
+                    tests.append(node)
+            elif isinstance(node, (ast.Assign, ast.AnnAssign)):
+                targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+                strings, refs, _ = _strings_and_refs(node, skip_docstring=False)
+                refs.discard("__file__")                # ROOT = Path(__file__)...: a location, not a read
+                for t in targets:
+                    for name in [n.id for n in ast.walk(t) if isinstance(n, ast.Name)]:
+                        defs[name] = (strings, refs)
+                        if name == "pytestmark":
+                            pytestmark = ast.unparse(node.value)
+            elif isinstance(node, ast.ImportFrom):
+                imports.update(_strings_and_refs(node, skip_docstring=False)[2])
+        index[path.stem] = {"defs": defs, "imports": imports, "tests": tests, "pytestmark": pytestmark,
+                            "source": path.read_text(encoding="utf-8").splitlines(keepends=True)}
+    return index
+
+
+def _closure_strings(index, module, strings, refs):
+    """Every string a test can reach through module-level helpers and constants, its own module's
+    and those it imports from other test modules."""
+    seen, out, todo = set(), set(strings), [(module, r) for r in refs]
+    while todo:
+        mod, ref = todo.pop()
+        if (mod, ref) in seen or mod not in index:
+            continue
+        seen.add((mod, ref))
+        if ref in PAYLOAD_NAMES:
+            out.add("<processed>")
+        entry = index[mod]
+        if "." in ref:                                  # T.helper, where T is an imported test module
+            alias, attr = ref.split(".", 1)
+            target = entry["imports"].get(alias)
+            if target and target[1] is None:
+                todo.append((target[0], attr))
+            continue
+        if ref in entry["defs"]:
+            s, r = entry["defs"][ref]
+            out |= s
+            todo += [(mod, x) for x in r]
+        elif ref in entry["imports"] and entry["imports"][ref][1] is not None:
+            todo.append(entry["imports"][ref])
+    return out
+
+
+def classify_tests():
+    """Every top-level test in tests/, with whether it reads repository text, the payload, or both,
+    whether it is marked repo_hygiene, and whether it needs the frontend bundler."""
+    index = _module_index()
+    refresh = _refresh_scripts()
+    script_stems = {p.stem for p in (ROOT / "scripts").glob("*.py")}
+    out = []
+    for module, entry in index.items():
+        for node in entry["tests"]:
+            lines = entry["source"]
+            decorators = "".join("".join(lines[d.lineno - 1:d.end_lineno]) for d in node.decorator_list)
+            strings, refs = entry["defs"][node.name]
+            reach = _closure_strings(index, module, strings, refs)
+            repo = {s for s in reach if (REPO_TEXT.search(s) and not s.startswith(("http://", "https://")))
+                    or s == "__file__"}
+            if repo and repo <= {"scripts"} | {s for s in repo if s.startswith("scripts/")}:
+                named = {stem for stem in script_stems if any(stem in s for s in reach)}
+                if named and named <= refresh:
+                    repo = set()                         # tests a script the refresh itself runs
+            out.append({
+                "file": f"{module}.py", "name": node.name, "repo": bool(repo), "repo_tokens": repo,
+                "payload": any(PAYLOAD_TEXT.search(s) for s in reach),
+                "marked": "repo_hygiene" in decorators or "repo_hygiene" in entry["pytestmark"],
+                "bundler": "needs_bundler" in decorators,
+            })
+    return out
+
+
+# Unmarked tests the classifier calls repository-only, each with the reason it is not.
+NOT_REPOSITORY_ONLY = {
+    "test_pipeline.py::test_complete_means_every_declared_lane_was_executed":
+        "'docs/x.md' is a synthetic argument to the coverage function; the test reads no document",
+}
+# Marked tests the classifier cannot see reading the repository, each with the reason the mark holds.
+MARKED_WITHOUT_A_VISIBLE_READ = {
+    "test_run_checks.py::test_the_ci_step_parser_reads_blocks_and_actions":
+        "a unit test of the ci.yml parser the drift test uses; the module is tooling, marked as a whole",
+}
+
+
+def _key(r):
+    return f"{r['file']}::{r['name']}"
+
+
+@pytest.mark.repo_hygiene
+def test_no_unmarked_test_reads_only_the_repository():
+    """A test that reads this repository's own text and never the payload must carry repo_hygiene,
+    or the daily refresh waits on it. Tests behind needs_bundler are exempt: they skip wherever
+    node_modules is absent, and the refresh runner never installs it (asserted below)."""
+    results = classify_tests()
+    assert len(results) > 1000, "the classifier found almost no tests"
+    offenders = [_key(r) for r in results
+                 if r["repo"] and not r["payload"] and not r["marked"] and not r["bundler"]
+                 and _key(r) not in NOT_REPOSITORY_ONLY]
+    assert offenders == [], (
+        f"{len(offenders)} tests read only repository text (frontend source, scripts, docs, workflows) "
+        f"but are not marked repo_hygiene, so a non-data edit can freeze the daily publication: "
+        f"{offenders[:15]}. Add @pytest.mark.repo_hygiene, or list the test in NOT_REPOSITORY_ONLY "
+        f"with the reason.")
+    refresh = (ROOT / ".github" / "workflows" / "refresh.yml").read_text(encoding="utf-8")
+    assert "npm ci" not in refresh and "npm install" not in refresh, (
+        "the refresh now installs node_modules, so needs_bundler tests run there: drop their exemption")
+    stale = [k for k in NOT_REPOSITORY_ONLY if k not in {_key(r) for r in results}]
+    assert stale == [], f"allow-list entries for tests that no longer exist: {stale}"
+
+
+@pytest.mark.repo_hygiene
+def test_every_marked_test_reads_the_repository_in_any_file():
+    """The other direction, across tests/ (it was checked in test_pipeline.py only): a marked test
+    that reads no repository text is a data test moved out of the publication gate."""
+    results = classify_tests()
+    suspicious = [_key(r) for r in results if r["marked"] and not r["repo"]
+                  and _key(r) not in MARKED_WITHOUT_A_VISIBLE_READ]
+    assert suspicious == [], (
+        f"marked repo_hygiene but reading no repository text, so removed from the publication gate "
+        f"without a reason: {suspicious}")
+
+
+def test_the_classifier_tells_a_source_lint_from_a_payload_test(tmp_path, monkeypatch):
+    """The two lints above are only as good as classify_tests; pin what it decides."""
+    sample = tmp_path / "tests"
+    sample.mkdir()
+    (sample / "test_sample.py").write_text(
+        "import pytest\nfrom pathlib import Path\n"
+        "ROOT = Path(__file__).resolve().parent.parent\n"
+        "SRC = ROOT / 'web' / 'src'\nOUT = ROOT / 'data' / 'processed'\n"
+        "def _load():\n    return (ROOT / 'scripts' / 'mutation_campaign.py').read_text()\n"
+        "def test_reads_source():\n    assert (SRC / 'App.tsx').exists()\n"
+        "def test_reads_campaign_through_a_helper():\n    assert _load()\n"
+        "def test_reads_payload_and_source():\n    assert (OUT / 'x.json').exists() and (SRC / 'a.ts').exists()\n"
+        "def test_message_is_not_a_read():\n    assert 1, 'see docs/METHODOLOGY.md'\n"
+        "@pytest.mark.repo_hygiene\ndef test_marked():\n    assert (SRC / 'App.tsx').exists()\n",
+        encoding="utf-8")
+    (tmp_path / ".github" / "workflows").mkdir(parents=True)
+    (tmp_path / ".github" / "workflows" / "refresh.yml").write_text("run: python scripts/verify_staged.py\n",
+                                                                     encoding="utf-8")
+    (tmp_path / "scripts").mkdir()
+    here = sys.modules[__name__]
+    monkeypatch.setattr(here, "TESTS", sample)
+    monkeypatch.setattr(here, "ROOT", tmp_path)
+    got = {r["name"]: (r["repo"], r["payload"], r["marked"]) for r in classify_tests()}
+    assert got == {
+        "test_reads_source": (True, False, False),
+        "test_reads_campaign_through_a_helper": (True, False, False),
+        "test_reads_payload_and_source": (True, True, False),
+        "test_message_is_not_a_read": (False, False, False),
+        "test_marked": (True, False, True),
+    }
 
 
 # ---------------------------------------------------------------------- TA-05

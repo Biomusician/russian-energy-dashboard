@@ -254,6 +254,7 @@ def test_served_copy_carries_no_retracted_or_false_statement():
     assert not any("not yet grouped" in w for w in threshold["known_weaknesses"]), "C14: episodes are grouped"
 
 
+@pytest.mark.repo_hygiene
 def test_methodology_doc_quotes_no_live_figure_it_cannot_keep():
     """ESDI-12 / C14. METHODOLOGY.md quoted 127 events and ~42% coverage six iterations after
     both changed. Live figures belong in CURRENT_STATE.md."""
@@ -263,6 +264,7 @@ def test_methodology_doc_quotes_no_live_figure_it_cannot_keep():
     assert "broadly consistent with reported" not in text
 
 
+@pytest.mark.repo_hygiene
 def test_country_page_describes_the_theatre_method_correctly():
     """F7. The theatre's sector weights are a judgement, not shares of monitored capacity, and
     its decay is evidence-driven, not a fixed half-life."""
@@ -475,6 +477,7 @@ def _strip_comments(text):
     return re.sub(r"(?m)//.*$", "", text)
 
 
+@pytest.mark.repo_hygiene
 def test_no_reader_text_says_the_dashboard_learned_of_an_event():
     """XL-12. Comparison.tsx said events were "Counted by when the dashboard LEARNED of each
     event"; a first-served date is when the dashboard served a record, not when anyone learned of
@@ -557,6 +560,7 @@ def _px(css, selector_line):
     return float(m.group(1))
 
 
+@pytest.mark.repo_hygiene
 def test_f4_ratios_at_headline_weight():
     """F-4: CLAUDE.md puts the coverage ratios at the headline's visual weight. They were 19 px
     regular beside a 40 px semibold index."""

@@ -239,6 +239,7 @@ def test_the_panel_keeps_the_manifest_order(tmp_path_factory, served):
             assert (r.get("tag") == gulf["label"]) == (r["systemId"] in gulf["members"]), r
 
 
+@pytest.mark.repo_hygiene
 def test_the_home_never_sorts_its_systems_and_has_no_picker_or_start_here():
     for name in ("GlobalHome.tsx", "HomeStage.tsx", "SystemPanel.tsx"):
         code = _code(name)
@@ -284,6 +285,7 @@ def test_the_default_map_colours_only_what_one_click_does(tmp_path_factory):
     assert "matchExpr={UNIT_EXPR}" in world and "dissolve" in world
 
 
+@pytest.mark.repo_hygiene
 def test_every_new_map_mark_is_a_highlight_layer_so_an_export_drops_it():
     simple = (GLOBAL / "SimpleMap.tsx").read_text(encoding="utf-8")
     listed = json.loads(re.search(r"export const HIGHLIGHT_LAYERS = (\[[^\]]*\]);", simple).group(1))
@@ -401,6 +403,7 @@ def test_no_source_file_writes_a_sel_parameter():
 
 
 
+@pytest.mark.repo_hygiene
 def test_the_home_loads_no_national_figures_until_the_reader_asks():
     """The default map shows no figure, so the 165 KB national-figures file waits for the
     national-energy mode or a part that shows figures (measured: 624 KB of data on load before)."""

@@ -1533,6 +1533,7 @@ def test_an_unknown_verdict_or_an_unusable_patch_refuses_the_record(tmp_path):
     assert "is not one of" in reasons(report, FRA) and "no sources[s9]" in reasons(report, POL)
 
 
+@pytest.mark.repo_hygiene
 def test_set_path_addresses_sources_by_ref_and_lists_by_index():
     r = {"sources": [{"ref": "s1", "supports": []}, {"ref": "s2", "supports": []}], "attribution": {"status": "UNKNOWN"},
          "civilian_service_impact": [{"affected": {"value": 1}}]}
@@ -1578,6 +1579,7 @@ def test_an_attack_record_is_abstracted_and_given_a_keyed_id(tmp_path):
     assert set(curated_records(paths)) == {rid}
 
 
+@pytest.mark.repo_hygiene
 def test_the_keyed_id_is_not_a_plain_hash_of_the_queue_id():
     import hashlib
     c = _attack_candidate()
@@ -1724,6 +1726,7 @@ def test_a_country_record_held_after_its_impact_twin_was_imported_stops_the_coun
     assert curated_records(paths) == {} and C.impact_layer_stale(date=DAY1, ctx=ctx(), key=KEY, **paths) == []
 
 
+@pytest.mark.repo_hygiene
 def test_the_country_import_checks_the_impact_layer_after_every_run():
     src = (ROOT / "scripts" / "import_candidates.py").read_text(encoding="utf-8")
     main = src[src.index('if __name__ == "__main__":'):]
@@ -1891,6 +1894,7 @@ def test_a_lanes_hyphenated_sector_in_an_id_is_written_as_the_vocabulary_writes_
     assert set(curated_records(paths)) == {USA} and report["renamed"] == {f"na/{lane_id}": USA}
 
 
+@pytest.mark.repo_hygiene
 def test_a_hold_is_classified_from_its_reasons_not_from_the_names_of_the_review_roles():
     roles = {"disposition": "corrected", "roles": {"evidence": "accept", "safety": "accept_with_correction", "taxonomy": "accept"}}
     strict = _country_row("us-x", reason="Strict reading (iteration 20). Held: [C5-EXTENT] the source states extent, not a customer count.",
@@ -1993,6 +1997,7 @@ def test_the_import_never_writes_a_review_or_a_stamp_the_lane_supplied(tmp_path)
     assert got["first_published"] is None and got["review"]["reviewed_at"] == "2026-11-19"
 
 
+@pytest.mark.repo_hygiene
 def test_the_real_queue_is_never_committed_and_never_read_by_the_build():
     ignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
     assert "data/candidates/*" in ignore
@@ -2592,6 +2597,7 @@ def test_stamp_first_published_fills_nulls_only_and_is_idempotent(tmp_path):
     assert G.gate(_json(d / "events.json"), _json(d / "regional_context.json"), lg, ctx()) == []
 
 
+@pytest.mark.repo_hygiene
 @pytest.mark.parametrize("bad", ["2026-13-01", "20261120", "tomorrow", "2026-11-1", "", "2026-02-30"])
 def test_stamp_first_published_refuses_a_malformed_date(tmp_path, bad):
     d, _, _ = _stamp_dir(tmp_path)
@@ -2601,6 +2607,7 @@ def test_stamp_first_published_refuses_a_malformed_date(tmp_path, bad):
     assert (d / "events.json").read_bytes() == before
 
 
+@pytest.mark.repo_hygiene
 def test_stamp_first_published_refuses_to_go_backwards(tmp_path):
     d, _, _ = _stamp_dir(tmp_path)
     before = [(d / n).read_bytes() for n in ("events.json", "regional_context.json")]
@@ -2986,6 +2993,7 @@ def test_the_import_refuses_a_planned_end_date(tmp_path):
 # Each test below was written for a mutation that left every earlier test green
 # (scripts/mutation_campaign.py, TESTARCH22_MUTATIONS).
 
+@pytest.mark.repo_hygiene
 def test_stamp_first_published_reads_the_newest_date_across_both_files(tmp_path):
     """A release cannot first serve a record before an earlier release served a context entry either."""
     d, _, _ = _stamp_dir(tmp_path)

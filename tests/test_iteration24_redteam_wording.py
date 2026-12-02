@@ -53,6 +53,7 @@ def test_rt03_the_served_field_note_is_the_pipelines():
     assert served == G.FIELD_NOTES["attempts"]
 
 
+@pytest.mark.repo_hygiene
 def test_rt03_the_atlas_does_not_print_the_field_note_under_the_section_note():
     """The section note (ATTEMPTS_SECTION_NOTE) and the field note said the same thing one under the
     other. The field note stays in the payload as the field's dictionary entry."""

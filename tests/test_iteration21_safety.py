@@ -54,6 +54,7 @@ def _attack(eid):
             "sources": [{"url": "https://example.org/a/123456", "publisher": "P"}]}
 
 
+@pytest.mark.repo_hygiene
 def test_an_opaque_id_cannot_be_matched_by_hashing_guessed_facility_names():
     imp = _load("import_candidates")
     r = {"candidate_id": "kw-2026-03-12-example-refinery-strike", "date": "2026-03-12", "asset_class": "refinery"}
@@ -66,6 +67,7 @@ def test_an_opaque_id_cannot_be_matched_by_hashing_guessed_facility_names():
     assert imp.opaque_id("kw", r, key=b"another key") != oid, "the token depends on the secret"
 
 
+@pytest.mark.repo_hygiene
 @pytest.mark.parametrize("lane_id", ["kw-2026-03-12-refinery-attack-1", "kw-2026-03-12-refinery-attack-2",
                                      "kw-2026-03-12-refinery-attack-dup20"])
 def test_a_lanes_own_numbering_never_becomes_the_published_id(lane_id):
@@ -82,6 +84,7 @@ def test_the_build_refuses_an_attack_id_whose_token_is_not_the_keyed_hash(token)
     assert B.precision_problems("kw", KW, [_attack("kw-2026-03-12-refinery-attack-3f9a2c")]) == []
 
 
+@pytest.mark.repo_hygiene
 def test_the_opaque_id_key_is_local_and_never_committed():
     imp = _load("import_candidates")
     rel = imp.OPAQUE_KEY.relative_to(ROOT).as_posix()

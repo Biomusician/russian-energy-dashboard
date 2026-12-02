@@ -140,6 +140,7 @@ def test_a_solar_hijri_month_keeps_month_precision_with_its_gregorian_range():
     assert "month precision" in n["conversion_basis"]
 
 
+@pytest.mark.repo_hygiene
 def test_the_import_holds_a_month_it_cannot_place():
     ic = _load("import_candidates")
     r = {"date": "2025-07", "date_precision": "month", "date_calendar": "solar_hijri", "source_date_text": "مرداد ۱۴۰۴"}
@@ -182,6 +183,7 @@ def test_month_dates_survive_late_citation_and_ordering():
     assert sorted(["2026-04-05", "2026-04", "2026-03-30"]) == ["2026-03-30", "2026-04", "2026-04-05"]
 
 
+@pytest.mark.repo_hygiene
 def test_no_event_or_episode_date_is_formatted_through_the_browser_date_parser():
     for rel in ("CountryView.tsx", "GlobalPanels.tsx", "GroupView.tsx"):
         src = (ROOT / "web" / "src" / "global" / rel).read_text(encoding="utf-8")
@@ -284,6 +286,7 @@ def test_a_nameplate_is_marked_as_the_facility_size_not_the_loss():
     assert us["us-2022-06-08-freeport-lng-explosion"]["capacity_affected"]["measure"] == "facility_size"
 
 
+@pytest.mark.repo_hygiene
 def test_nothing_sums_capacity_figures():
     # Nothing downstream may total these until the methodology says how (§26).
     for p in list((ROOT / "pipeline").glob("*.py")) + list((ROOT / "web" / "src").rglob("*.ts*")):
@@ -377,6 +380,7 @@ def test_every_strict_hold_is_on_file_with_its_tag():
             assert all(x["suggested_disposition"] == "held" and TAG.search(x["disposition_reason"]) for x in held), cc
 
 
+@pytest.mark.repo_hygiene
 def test_no_public_document_of_this_iteration_names_a_held_attack_record():
     # The documents written for iteration 20 name a held attack record by country and year only.
     for p in (ROOT / "docs").glob("*_20.md"):
@@ -552,6 +556,7 @@ def test_an_attack_record_of_a_class_the_country_has_one_site_of_is_refused():
     assert any("not an asset class" in p for p in B.precision_problems("qa", _single_site_doc({"gas_thing": {"basis": "b"}}), []))
 
 
+@pytest.mark.repo_hygiene
 def test_the_import_gate_holds_an_attack_record_of_a_single_site_class():
     imp = _load("import_candidates")
     policy = {"kinetic": "country", "reason": "r", "single_site_classes": {"refinery": {"basis": "one refinery"}}}
@@ -581,6 +586,7 @@ def test_every_declared_single_site_class_is_a_class_with_a_basis():
 
 # --- §10 canonical citation addresses -----------------------------------------------------------
 
+@pytest.mark.repo_hygiene
 def test_a_citation_is_published_at_the_address_a_reader_lands_on(monkeypatch):
     imp = _load("import_candidates")
     monkeypatch.setattr(imp, "FINAL_ADDRESSES", {"https://ex.org/?p=12": "https://ex.org/2026/03/power-cut-in-city"})
@@ -593,6 +599,7 @@ def test_a_citation_is_published_at_the_address_a_reader_lands_on(monkeypatch):
     assert imp.canonical_url(None) is None
 
 
+@pytest.mark.repo_hygiene
 def test_a_citation_is_judged_by_where_it_lands(monkeypatch):
     imp = _load("import_candidates")
     monkeypatch.setattr(imp, "FINAL_ADDRESSES", {"https://ex.org/node/2636397": "https://ex.org/news/drone-attack-on-laffan"})
@@ -606,6 +613,7 @@ def test_a_citation_is_judged_by_where_it_lands(monkeypatch):
     assert not imp.opaque_unresolved("https://ex.org/news/power-cut-2026")
 
 
+@pytest.mark.repo_hygiene
 def test_a_redirect_is_classed_as_article_listing_or_refusal():
     lc = _load("check_source_links")
     assert lc.classify_redirect("u", "https://ex.org/cdn-cgi/challenge?x=1") == "challenge"
@@ -817,6 +825,7 @@ def test_the_nahwa_enclave_is_drawn_once():
     assert not geo.point_in_geometry(*pt, feats["OM-MU"]["geometry"])
 
 
+@pytest.mark.repo_hygiene
 def test_the_review_refuses_a_unit_that_never_takes_records_in_any_code_field():
     imp = _load("import_candidates")
     pol = {"no_event_units": ["BH-16"]}
@@ -828,6 +837,7 @@ def test_the_review_refuses_a_unit_that_never_takes_records_in_any_code_field():
         assert why and "never used for events" in why, (r, why)
 
 
+@pytest.mark.repo_hygiene
 def test_an_original_headline_must_be_in_its_language_script():
     imp = _load("import_candidates")
     assert imp.title_matches_language("انقطاع الكهرباء في عدة مناطق", "ar")
@@ -860,6 +870,7 @@ def test_an_abstracted_attack_record_refuses_either_headline_and_method_text():
     assert any("how the attack was carried out" in p for p in B.precision_problems("kw", _KW, [told]))
 
 
+@pytest.mark.repo_hygiene
 def test_a_lane_written_id_is_never_kept_even_in_the_strict_form():
     imp = _load("import_candidates")
     r = {"date": "2026-03-12", "asset_class": "refinery"}
@@ -924,6 +935,7 @@ def test_the_status_rule_reads_the_hazard_name_and_the_publisher(field, value):
         assert "current status" in _policy_errors(e)
 
 
+@pytest.mark.repo_hygiene
 def test_the_gate_reads_the_capacity_note_and_short_arabic_names():
     imp = _load("import_candidates")
     words = {B.fold("دبي")}
@@ -1020,12 +1032,14 @@ def test_no_served_campaign_record_carries_a_headline_or_a_stale_source_count():
 
 # --- §110 mutation harness ----------------------------------------------------------------------
 
+@pytest.mark.repo_hygiene
 def test_the_mutation_harness_validates_anchors_before_running():
     mc = _load("mutation_campaign")
     assert mc.invalid_anchors() == []
     assert "tests/test_iteration20.py" in mc.TEST_FILES
 
 
+@pytest.mark.repo_hygiene
 def test_the_mutation_harness_classifies_every_outcome():
     mc = _load("mutation_campaign")
     assert mc.classify(1, "1 failed, 3 passed in 1.2s") == "caught"
@@ -1035,6 +1049,7 @@ def test_the_mutation_harness_classifies_every_outcome():
     assert mc.classify(1, "1 error in 0.5s") == "errored"
 
 
+@pytest.mark.repo_hygiene
 def test_the_mutation_campaign_is_at_least_175_meaningful_mutants():
     mc = _load("mutation_campaign")
     names = [n for n, _, _ in mc.MUTATIONS]

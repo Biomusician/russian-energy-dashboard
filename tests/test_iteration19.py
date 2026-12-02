@@ -361,6 +361,7 @@ def _candidate(**kw):
 POLICY = {"kinetic": "country", "reason": "r"}
 
 
+@pytest.mark.repo_hygiene
 def test_the_import_gate_gives_a_kinetic_record_an_id_that_names_nothing():
     imp = _load("import_candidates")
     r = _candidate(candidate_id="kw-2026-03-12-example-refinery-strike")
@@ -373,12 +374,14 @@ def test_the_import_gate_gives_a_kinetic_record_an_id_that_names_nothing():
     assert imp.opaque_id("kw", _candidate(), key=b"test-key") != "kw-2026-03-12-refinery-attack-1"
 
 
+@pytest.mark.repo_hygiene
 def test_the_import_gate_holds_a_record_that_names_its_facility_in_text():
     imp = _load("import_candidates")
     r = _candidate(summary="Example Refinery was reported attacked.")
     assert "names the facility" in imp.review("kw", r, {"KW-AH"}, policy=POLICY)
 
 
+@pytest.mark.repo_hygiene
 def test_the_import_gate_refuses_a_misread_calendar():
     imp = _load("import_candidates")
     assert "not a Gregorian date" in imp.date_problem(_candidate(date="1404-03-25"))
@@ -388,6 +391,7 @@ def test_the_import_gate_refuses_a_misread_calendar():
     assert "no source text" in imp.date_problem({**r, "source_date_text": None})
 
 
+@pytest.mark.repo_hygiene
 def test_kinetic_country_policy_is_by_cause():
     imp = _load("import_candidates")
     assert imp.kinetic_country_policy(POLICY, {"cause": "sabotage"})
@@ -647,6 +651,7 @@ def test_a_named_physical_cause_is_left_to_review(rec):
     assert B.not_a_physical_event(rec) is None
 
 
+@pytest.mark.repo_hygiene
 def test_the_import_gate_holds_a_production_cut_and_a_nuclear_site_record():
     imp = _load("import_candidates")
     cut = _candidate(cause="unknown", summary="Output was lowered under the OPEC+ agreement on production cuts.",
@@ -688,6 +693,7 @@ def _full_candidate(**kw):
     return {**base, **kw}
 
 
+@pytest.mark.repo_hygiene
 def test_the_import_gate_downgrades_an_attack_record_to_the_country():
     """Whatever the lane wrote. The record that leaves the gate has no region, no facility, no
     operator, no headline, and an id that names nothing."""
@@ -700,6 +706,7 @@ def test_the_import_gate_downgrades_an_attack_record_to_the_country():
     assert B.precision_problems("kw", {"geography": {"precision_policy": POLICY}}, [ev]) == []
 
 
+@pytest.mark.repo_hygiene
 def test_the_import_gate_leaves_an_accident_in_its_region_with_its_headline():
     imp = _load("import_candidates")
     ev = imp.to_event("kw", _full_candidate(candidate_id="kw-2024-08-01-fire", date="2024-08-01", cause="technical"), policy=POLICY)
@@ -707,6 +714,7 @@ def test_the_import_gate_leaves_an_accident_in_its_region_with_its_headline():
     assert ev["sources"][0]["title_original"] == "خبر" and ev["sources"][0]["title_en"] == "News"
 
 
+@pytest.mark.repo_hygiene
 def test_a_microstate_record_is_the_countrys_whatever_its_cause():
     imp = _load("import_candidates")
     policy = {"kinetic": "country", "other": "country", "reason": "r"}
@@ -716,6 +724,7 @@ def test_a_microstate_record_is_the_countrys_whatever_its_cause():
     assert ev["facility_name"] == "Example Refinery", "the attack rule strips the facility; the microstate rule does not"
 
 
+@pytest.mark.repo_hygiene
 def test_a_status_bearing_headline_is_never_published():
     imp = _load("import_candidates")
     src = {"url": "https://example.org/a", "publisher": "P", "date": "2024-08-02", "language": "ar",
@@ -731,6 +740,7 @@ def test_a_status_bearing_headline_is_never_published():
     assert "title_original" not in imp._source(en, with_titles=True), "an English headline is the publisher's, not shown"
 
 
+@pytest.mark.repo_hygiene
 def test_a_citation_address_with_route_wording_is_dropped_at_the_gate():
     imp = _load("import_candidates")
     r = _full_candidate(candidate_id="kw-2024-08-01-fire", date="2024-08-01", cause="technical")
@@ -741,6 +751,7 @@ def test_a_citation_address_with_route_wording_is_dropped_at_the_gate():
     assert ev["review"]["source_count"] == 1
 
 
+@pytest.mark.repo_hygiene
 def test_a_citation_address_that_names_the_struck_facility_is_not_published():
     """The record has no facility. Its citation list must not hand it back."""
     imp = _load("import_candidates")
@@ -759,6 +770,7 @@ def test_a_citation_address_that_names_the_struck_facility_is_not_published():
     assert imp.review("kw", r, {"KW-AH"}, policy=POLICY) is None or "citations" not in imp.review("kw", r, {"KW-AH"}, policy=POLICY)
 
 
+@pytest.mark.repo_hygiene
 def test_generic_words_and_the_countrys_own_name_do_not_count_as_naming_a_facility():
     imp = _load("import_candidates")
     r = {"facility_name": "Kuwait National Petroleum Company refinery", "facility_name_local": None, "admin1_name": None}
@@ -767,6 +779,7 @@ def test_generic_words_and_the_countrys_own_name_do_not_count_as_naming_a_facili
     assert imp.name_tokens({"facility_name": "Ras Laffan Industrial City"}) == {"laffan"}
 
 
+@pytest.mark.repo_hygiene
 @pytest.mark.parametrize("title", ["Attack on the country's largest refinery", "Key gas hub hit", "هجوم على أكبر مصفاة",
                                    "حمله به بزرگ‌ترین پالایشگاه", "The only LNG terminal is hit"])
 def test_a_headline_that_weighs_a_facility_is_not_shown(title):
@@ -776,6 +789,7 @@ def test_a_headline_that_weighs_a_facility_is_not_shown(title):
     assert "title_original" not in imp._source(src, with_titles=True)
 
 
+@pytest.mark.repo_hygiene
 def test_two_lanes_reporting_one_event_keep_the_fuller_record(tmp_path, monkeypatch):
     """A lane that only points at another lane's record must not replace it in the queue: the
     first merge of this pass dropped an accepted record behind a 'duplicate' pointer."""
@@ -807,6 +821,7 @@ def test_no_recent_list_states_a_number_of_systems():
         assert not re.search(r"\b(five|six|seven|eight|twelve|\d+)\b", scope), scope
 
 
+@pytest.mark.repo_hygiene
 def test_an_address_naming_any_region_the_operator_or_the_method_is_not_published():
     """Found by the blind safety review: the only token from one facility's name was a single word,
     so an address under a regional section of a news site, one naming the operator and one saying
@@ -897,6 +912,7 @@ def test_review_edits_of_a_system_under_the_campaign_policy_keep_the_result_and_
     assert seen, "no edit was checked"
 
 
+@pytest.mark.repo_hygiene
 def test_collapsing_review_edits_is_a_label_and_the_final_text():
     ar = _load("apply_reviews")
     assert ar._who(["Blind review, role(s) B: B: removes 'with load at about 12,400 MW'"]) == "Blind review, role(s) B"
@@ -908,6 +924,7 @@ def test_collapsing_review_edits_is_a_label_and_the_final_text():
         ["Blind review, role(s) C: z", "Lead ruling: q"])
 
 
+@pytest.mark.repo_hygiene
 def test_a_short_link_is_not_a_citation_for_a_record_published_without_its_place():
     """`/?p=500001` passed the address rule because it has no words; the address it redirects to
     carries the headline."""
@@ -921,6 +938,7 @@ def test_a_short_link_is_not_a_citation_for_a_record_published_without_its_place
     assert "address" in (imp.review("kw", r, {"KW-AH"}, policy=POLICY) or "")
 
 
+@pytest.mark.repo_hygiene
 def test_a_headline_is_shown_with_its_gloss_or_not_at_all():
     imp = _load("import_candidates")
     s = {"url": "https://example.org/a", "publisher": "P", "language": "ar",
@@ -978,6 +996,7 @@ def test_the_committed_and_served_campaign_bases_name_no_unit_class_tally_or_day
         assert B.campaign_text_problems(doc, words) == [], cc
 
 
+@pytest.mark.repo_hygiene
 def test_the_gate_publishes_an_iteration_19_record_only_with_three_confirmations():
     """Confirmation of the final text was a step of the procedure that the gate never checked."""
     imp = _load("import_candidates")
@@ -1003,6 +1022,7 @@ def test_the_gate_publishes_an_iteration_19_record_only_with_three_confirmations
     assert imp.review("kw", r, {"KW-AH"}, policy=POLICY) is None
 
 
+@pytest.mark.repo_hygiene
 def test_a_unit_goes_by_every_name_the_gate_should_read_for():
     """Natural Earth says 'Dubay' and 'Al-Basrah'. An address that says Dubai or Basra named the
     place and passed."""
@@ -1032,6 +1052,7 @@ def test_a_unit_where_no_record_can_be_placed_serves_no_count():
     assert bh and all(f["properties"]["recorded_events"] is None for f in bh)
 
 
+@pytest.mark.repo_hygiene
 def test_the_gate_refuses_a_recovery_status_outside_the_vocabulary():
     """A lane wrote 'RESEARCHED'. It passed three reviews and stopped the whole build."""
     imp = _load("import_candidates")
@@ -1046,6 +1067,7 @@ def test_the_gate_refuses_a_recovery_status_outside_the_vocabulary():
     assert "go together" not in (imp.review("kw", r, {"KW-AH"}, policy=POLICY) or "")
 
 
+@pytest.mark.repo_hygiene
 def test_a_lane_note_publishes_fixed_sentences_and_none_of_the_researchers_prose():
     """Lane notes are unreviewed prose. The first versions were a list of strikes by date and
     class; two word-list filters then let paraphrase through ('a contained fire at an oil-industry
@@ -1122,6 +1144,7 @@ def test_no_served_note_states_a_number_of_country_systems():
     assert f"the {len(gulf['systems'])} Gulf systems" in gulf["statement"]
 
 
+@pytest.mark.repo_hygiene
 def test_a_qualified_language_entry_does_not_count_as_a_language_run():
     w = _load("write_gulf_pass")
     entries = [{"execution": "partial", "source_window": "no_census_exists", "covered_through": None,
@@ -1139,6 +1162,7 @@ def _body(**kw):
     return {**base, **kw}
 
 
+@pytest.mark.repo_hygiene
 def test_the_pass_writer_never_calls_a_lane_complete_that_missed_a_language_or_a_query():
     w = _load("write_gulf_pass")
     assert w.honest(_body(), False)["execution"] == "declared_search_complete"
@@ -1162,6 +1186,7 @@ def test_a_lane_run_in_fewer_languages_than_required_cannot_be_complete(required
     assert any("required languages" in p for p in B.lane_problems(lane, ["2022-01-01", "2026-11-11"]))
 
 
+@pytest.mark.repo_hygiene
 def test_the_pass_writer_publishes_no_name_and_no_status_from_a_lane_note():
     """Once a filter took names and status sentences out of the note. Now none of the note is
     published, so neither can be."""
@@ -1174,6 +1199,7 @@ def test_the_pass_writer_publishes_no_name_and_no_status_from_a_lane_note():
 
 # --- frontend contracts read from source -----------------------------------------------------------
 
+@pytest.mark.repo_hygiene
 def test_views_are_keyed_on_their_route_so_one_country_never_shows_anothers_data():
     root = (ROOT / "web" / "src" / "Root.tsx").read_text(encoding="utf-8")
     assert "<CountryView key={route.id} id={route.id} />" in root
@@ -1182,6 +1208,7 @@ def test_views_are_keyed_on_their_route_so_one_country_never_shows_anothers_data
     assert "system.system_id !== entry.id" in manifest, "a payload for another system is refused at load"
 
 
+@pytest.mark.repo_hygiene
 def test_the_frontend_holds_no_list_of_gulf_countries():
     """The manifest says which systems and groups exist. A country list in a component would go
     stale the day a system is added, and silently."""
@@ -1194,6 +1221,7 @@ def test_the_frontend_holds_no_list_of_gulf_countries():
             assert name not in text, (path.name, name)
 
 
+@pytest.mark.repo_hygiene
 def test_the_gulf_view_states_what_it_is_not_and_never_says_zero_disruptions():
     text = (ROOT / "web" / "src" / "global" / "GroupView.tsx").read_text(encoding="utf-8")
     assert "No qualifying records in the current reviewed corpus" in text
@@ -1259,6 +1287,7 @@ def _draft():
 DEC = {"date": "2026-11-11", "precision_policy": {"kinetic": "country", "reason": "r"}}
 
 
+@pytest.mark.repo_hygiene
 def test_onboarding_writes_the_leads_policy_and_a_preview_maturity():
     ob = _load("onboard_system")
     doc, prof = ob.assemble("kw", *_draft(), DEC, {"KW-AH", "KW-JA"})
@@ -1266,6 +1295,7 @@ def test_onboarding_writes_the_leads_policy_and_a_preview_maturity():
     assert doc["maturity"] == "research_preview" and len(prof["metrics"]) == 1
 
 
+@pytest.mark.repo_hygiene
 @pytest.mark.parametrize("mutate,needle", [
     (lambda d, p, dec: d["geography"].update(units_expected=3), "Natural Earth draws 2"),
     (lambda d, p, dec: d["geography"]["rulings"].append({"code": "KW-ZZ", "status": "note", "note": "n"}), "not a drawn unit"),
@@ -1569,6 +1599,7 @@ def test_every_served_attack_record_since_its_campaign_began_withholds_status(si
 
 # ---- RED TODAY: each of these fails on the repository as it stands. See the report. ---------------
 
+@pytest.mark.repo_hygiene
 def test_every_mutation_in_the_campaign_still_has_its_anchor():
     """A mutation whose anchor text has drifted raises inside the campaign and stops it: every
     mutation after it is never run, and the count it prints is never printed."""

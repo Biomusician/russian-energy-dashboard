@@ -184,6 +184,7 @@ def _script():
     return m
 
 
+@pytest.mark.repo_hygiene
 def test_unit_conversion_and_no_fallback_to_another_year():
     s = _script()
     series = {"INTL.7-1-XXX-MT.A": {"data": [["2023", 900000.0], ["2024", 465000.0]]},
@@ -197,6 +198,7 @@ def test_unit_conversion_and_no_fallback_to_another_year():
     assert newer["oil_production"] == {"year": 2025, "value": 3.0}
 
 
+@pytest.mark.repo_hygiene
 @pytest.mark.parametrize("prod,cons,want", [
     (120, 100, "net_producer"), (80, 100, "net_consumer"), (100, 100, "about_balanced"),
     (None, 100, None), (0, 0, None), (5, 0, "net_producer"),

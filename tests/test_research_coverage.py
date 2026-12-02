@@ -118,6 +118,7 @@ def _done(lane):
             and set(lane.get("languages_required") or []) <= set(lane.get("languages_executed") or []))
 
 
+@pytest.mark.repo_hygiene
 @needs_node
 def test_blocked_and_stopped_lanes_are_never_complete(tmp_path):
     lanes = [
@@ -137,6 +138,7 @@ def test_blocked_and_stopped_lanes_are_never_complete(tmp_path):
                              "partially_searched", "not_started", "declared_query_set_run"]
 
 
+@pytest.mark.repo_hygiene
 @needs_node
 def test_a_lane_missing_a_language_is_shown_missing_and_never_complete(tmp_path):
     lanes = [
@@ -212,6 +214,7 @@ def test_campaign_systems_render_no_count_from_the_research_outcome(tmp_path):
         assert any(any(ch.isdigit() for ch in t) for t in out["systems"][free[0]]["outcomes"])
 
 
+@pytest.mark.repo_hygiene
 def test_research_coverage_is_kept_apart_from_source_health():
     """The tab answers one question, how far the search got. The citation block it carries is
     headed as source health and says it is not research coverage; the lane logic never reads the
@@ -234,6 +237,7 @@ def test_research_coverage_is_kept_apart_from_source_health():
         assert token not in css and token not in text, token
 
 
+@pytest.mark.repo_hygiene
 def test_the_tab_mounts_the_explorer():
     view = (ROOT / "web" / "src" / "global" / "CountryView.tsx").read_text(encoding="utf-8")
     assert '{tab === "research" && <ResearchCoverage bundle={bundle} />}' in view

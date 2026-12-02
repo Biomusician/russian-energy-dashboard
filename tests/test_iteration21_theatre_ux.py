@@ -143,6 +143,7 @@ def test_manifest_carries_the_theatre_status_delay_from_the_snapshot_policy():
     assert B._theatre_status_delay({"esdi": 1.0, "as_of": "2026-11-13"}) is None
 
 
+@pytest.mark.repo_hygiene
 def test_theatre_recovery_labels_carry_no_operating_status_wording():
     """A first-time reader took these for a list of facilities down now (iteration 21)."""
     text = _src("components/tabs.tsx") + _src("components/Ribbon.tsx") + _src("palette.ts")

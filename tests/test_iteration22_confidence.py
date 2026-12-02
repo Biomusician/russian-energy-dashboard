@@ -930,6 +930,7 @@ def _record(i, sources):
             "evidence_confidence": {"category": "HIGH", "score": 99}, "review": {"disposition": "confirmed"}}
 
 
+@pytest.mark.repo_hygiene
 def test_a_blind_packet_never_carries_the_result_the_record_id_or_a_source_address():
     cal = _script("eci_calibration")
     rows = []
@@ -957,6 +958,7 @@ def test_a_blind_packet_never_carries_the_result_the_record_id_or_a_source_addre
     assert cal.packet_id(22, "country_event", "a") != cal.packet_id(23, "country_event", "a")
 
 
+@pytest.mark.repo_hygiene
 def test_cohens_kappa_and_within_one_agreement_are_computed_as_defined():
     cal = _script("eci_calibration")
     a = {f"p{i}": lab for i, lab in enumerate(["HIGH"] * 5 + ["LIMITED"] * 5)}
@@ -973,6 +975,7 @@ def test_cohens_kappa_and_within_one_agreement_are_computed_as_defined():
     assert got["confusion"]["HIGH"]["LIMITED"] == 1 and got["confusion"]["LIMITED"]["HIGH"] == 1
 
 
+@pytest.mark.repo_hygiene
 def test_compare_lists_the_packets_where_two_reviewers_agree_and_the_model_differs():
     cal = _script("eci_calibration")
     model = lambda cat: {"category": cat, "score": 50, "components": {}}  # noqa: E731
@@ -992,6 +995,7 @@ def test_compare_lists_the_packets_where_two_reviewers_agree_and_the_model_diffe
     assert "p2" in cal.markdown(out)
 
 
+@pytest.mark.repo_hygiene
 def test_a_label_outside_the_vocabulary_or_for_an_unknown_packet_is_refused(tmp_path):
     cal = _script("eci_calibration")
     (tmp_path / "labels_ana.json").write_text(json.dumps(
@@ -1020,6 +1024,7 @@ def _labels(folder, name, labels):
         json.dumps({p: {"label": lab, "reason": "r"} for p, lab in labels.items()}), encoding="utf-8")
 
 
+@pytest.mark.repo_hygiene
 def test_packets_go_to_the_run_folder_given_and_nowhere_else(tmp_path, monkeypatch):
     cal, default = _calibration_with_folders(tmp_path, monkeypatch)
     run2 = tmp_path / "run2"
@@ -1029,6 +1034,7 @@ def test_packets_go_to_the_run_folder_given_and_nowhere_else(tmp_path, monkeypat
     assert not default.exists(), "the default run folder was written"
 
 
+@pytest.mark.repo_hygiene
 def test_packets_refuse_a_run_folder_that_holds_a_key_or_labels(tmp_path, monkeypatch):
     """Run 1 sits in the default folder: new packets there replaced its key, and `compare` then
     scored run 1's agent labels against a key they were never written for."""
@@ -1052,6 +1058,7 @@ def test_packets_refuse_a_run_folder_that_holds_a_key_or_labels(tmp_path, monkey
     assert cal.main(["packets", "--target", "2", "--run-dir", str(stale)]) == 0
 
 
+@pytest.mark.repo_hygiene
 def test_compare_reads_and_writes_only_the_run_folder_it_is_given(tmp_path, monkeypatch):
     cal, default = _calibration_with_folders(tmp_path, monkeypatch)
     run2 = tmp_path / "run2"
@@ -1077,6 +1084,7 @@ def test_compare_reads_and_writes_only_the_run_folder_it_is_given(tmp_path, monk
 
 # --- the theatre shadow study (scripts/confidence_shadow_study.py) --------------------------------------------
 
+@pytest.mark.repo_hygiene
 def test_the_shadow_study_reads_theatre_citations_conservatively():
     study = _script("confidence_shadow_study")
     assert study.CANDIDATE_WEIGHTS == {"HIGH": 1.0, "MODERATE": 0.75, "LIMITED": 0.45, "PRELIMINARY": 0.2}
@@ -1098,6 +1106,7 @@ def test_the_shadow_study_reads_theatre_citations_conservatively():
     assert study.shadow(dict(strike, conflicting_reports=True))["category"] == "DISPUTED"
 
 
+@pytest.mark.repo_hygiene
 def test_the_shadow_study_substitutes_weights_only_for_one_call_and_restores_them(monkeypatch):
     study = _script("confidence_shadow_study")
     before = copy.deepcopy(build_index.SCORING["confidence_weights"])
@@ -1124,6 +1133,7 @@ def test_the_shadow_study_substitutes_weights_only_for_one_call_and_restores_the
     assert seen["weights"] == before and seen["labels"] == ["confirmed"]
 
 
+@pytest.mark.repo_hygiene
 def test_the_shadow_study_and_the_calibration_tool_write_no_payload():
     for name in ("confidence_shadow_study", "eci_calibration"):
         text = (ROOT / "scripts" / f"{name}.py").read_text(encoding="utf-8")

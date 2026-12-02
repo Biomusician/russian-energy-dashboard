@@ -445,6 +445,7 @@ def test_d8_a_source_that_disputes_a_claim_never_backs_it():
     assert assess(reports + [both])["components"]["directness"]["tier"] == "independent"
 
 
+@pytest.mark.repo_hygiene
 def test_no_shadow_weight_for_an_incident_off_the_scale_exceeds_the_lowest_mapped_category():
     from tests.test_iteration22_confidence import _script
     study = _script("confidence_shadow_study")
@@ -655,6 +656,7 @@ def _cal():
     return _script("eci_calibration")
 
 
+@pytest.mark.repo_hygiene
 def test_the_reviewer_is_given_the_question_and_neutral_labels_not_the_models_rubric():
     cal = _cal()
     text = cal.INSTRUCTIONS.lower()
@@ -683,6 +685,7 @@ def _rows(n, model_category):
     return rows
 
 
+@pytest.mark.repo_hygiene
 def test_the_calibration_sample_is_never_drawn_by_the_models_own_category():
     cal = _cal()
     assert cal.TARGET >= 60
@@ -698,6 +701,7 @@ def test_the_calibration_sample_is_never_drawn_by_the_models_own_category():
     assert sorted(r[2] for r in some) == [f"r{i:03d}" for i in range(4, 10)]
 
 
+@pytest.mark.repo_hygiene
 def test_the_source_profile_reads_the_typed_fields_only():
     cal = _cal()
     press = {"sources": [src("media")]}
@@ -729,6 +733,7 @@ def test_the_calibration_draws_on_imported_impact_records_when_the_corpus_is_the
     assert [r[2] for r in cal.impact_candidates(tmp_path / "queue", imported={"imp-1"})] == ["imp-2"]
 
 
+@pytest.mark.repo_hygiene
 def test_compare_writes_a_result_that_names_no_record():
     cal = _cal()
     model = lambda cat: {"category": cat, "score": 50, "components": {}}                              # noqa: E731

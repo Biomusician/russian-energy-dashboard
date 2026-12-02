@@ -55,6 +55,7 @@ def _http_error(monkeypatch, code, headers=None, body=b""):
 
 # --- classification ---------------------------------------------------------------------------------
 
+@pytest.mark.repo_hygiene
 def test_link_health_blocked_is_never_dead(monkeypatch):
     for code in (401, 402, 403, 406, 429, 451):
         assert _http_error(monkeypatch, code)["state"] == "blocked", code
@@ -66,6 +67,7 @@ def test_link_health_blocked_is_never_dead(monkeypatch):
     assert _http_error(monkeypatch, 503)["state"] == "error"
 
 
+@pytest.mark.repo_hygiene
 def test_link_health_a_checker_failure_is_never_dead():
     for reason in (TimeoutError(), socket.timeout(), ssl.SSLError("bad handshake"), ValueError("x"), "odd reason",
                    socket.gaierror(11002, "temporary failure"), socket.gaierror(-3, "try again")):
@@ -76,6 +78,7 @@ def test_link_health_a_checker_failure_is_never_dead():
     assert LC.transport_failure(socket.gaierror(11001, "no such host"))["state"] == "error"
 
 
+@pytest.mark.repo_hygiene
 def test_link_health_dns_not_found_is_dead_only_after_a_second_lookup():
     not_found = {"state": "error", "http": None, "dns_not_found": True}
     waits = []
@@ -91,6 +94,7 @@ def test_link_health_dns_not_found_is_dead_only_after_a_second_lookup():
     assert r["state"] == "blocked" and len(asked) == 1, "a refusal is never asked twice"
 
 
+@pytest.mark.repo_hygiene
 def test_link_health_removal_is_read_from_the_title_and_description_only():
     assert LC.removal_notice("<html><title>x</title></html>", "Page not found | Example News")
     assert LC.removal_notice("<html></html>", "404 - Example")
@@ -103,6 +107,7 @@ def test_link_health_removal_is_read_from_the_title_and_description_only():
 
 # --- traffic -----------------------------------------------------------------------------------------
 
+@pytest.mark.repo_hygiene
 def test_link_health_one_request_per_url_a_pause_per_host_no_retry_after_refusal_and_a_cap():
     asked, waits = [], []
 
@@ -122,6 +127,7 @@ def test_link_health_one_request_per_url_a_pause_per_host_no_retry_after_refusal
     assert sum(r["state"] == "unchecked" for r in res.values()) >= 3
 
 
+@pytest.mark.repo_hygiene
 def test_link_health_user_agent_names_the_project_and_nothing_personal():
     assert "EnergyDisruptionMonitor" in LC.UA
     assert "@" not in LC.UA and "://" not in LC.UA
@@ -129,6 +135,7 @@ def test_link_health_user_agent_names_the_project_and_nothing_personal():
 
 # --- redirects ---------------------------------------------------------------------------------------
 
+@pytest.mark.repo_hygiene
 def test_link_health_impact_redirect_to_a_home_page_is_not_dead():
     def results():
         return {"https://n.example/story-about-a-thing": {"state": "redirected", "redirect": True,
@@ -145,6 +152,7 @@ def test_link_health_impact_redirect_to_a_home_page_is_not_dead():
     assert countries["https://n.example/story-about-a-thing"]["state"] == "dead"
 
 
+@pytest.mark.repo_hygiene
 def test_link_health_country_file_carries_only_its_five_states():
     res = {"https://a.example/1": {"state": "deleted"}, "https://a.example/2": {"state": "unchecked"},
            "https://a.example/3": {"state": "blocked"}}
@@ -154,6 +162,7 @@ def test_link_health_country_file_carries_only_its_five_states():
 
 # --- the public file -------------------------------------------------------------------------------
 
+@pytest.mark.repo_hygiene
 def test_link_health_public_file_holds_published_citations_and_known_states_only(tmp_path):
     citations = LC.impact_citations(GI.FIXTURE_DIR)
     published = [c[3] for c in citations]
@@ -204,6 +213,7 @@ def _hits(items, results):
     return LC.safety_hits(cites, results, _lists())
 
 
+@pytest.mark.repo_hygiene
 def test_link_health_safety_scan_reads_the_final_address():
     gulf = _record("imp-synthetic-irn", "IRN")
     final = "https://news.example/region/synthabad-synthoil-restarted-after-drone-strike"
@@ -216,6 +226,7 @@ def test_link_health_safety_scan_reads_the_final_address():
     assert "drone" not in text and "restarted" not in text and "news.example" not in text
 
 
+@pytest.mark.repo_hygiene
 def test_link_health_safety_scan_covers_abstracted_gulf_and_context_but_not_others():
     final = "https://news.example/x/power-plant-drone-attack-restored"
     abstracted = _record("imp-2025-01-01-usa-electricity-attack-abcdef", "USA", policy="country_abstracted")
@@ -231,6 +242,7 @@ def test_link_health_safety_scan_covers_abstracted_gulf_and_context_but_not_othe
     assert {("ctx-2026-01-01-synthetic", "route"), ("ctx-2026-01-01-synthetic", "status")} <= by
 
 
+@pytest.mark.repo_hygiene
 def test_link_health_an_unread_short_link_on_a_sensitive_record_is_a_hit():
     gulf = _record("imp-synthetic-irn", "IRN")
     assert {h["kind"] for h in _hits([gulf], {gulf["sources"][0]["url"]: {"state": "blocked"}})} == {"unresolved"}
@@ -238,6 +250,7 @@ def test_link_health_an_unread_short_link_on_a_sensitive_record_is_a_hit():
     assert _hits([gulf], read) == []
 
 
+@pytest.mark.repo_hygiene
 @pytest.mark.skipif(not (RAW / "ne_10m_admin_1.geojson").exists(), reason="Natural Earth cache not present")
 def test_link_health_safety_lists_are_the_pipelines_own():
     from pipeline import systems

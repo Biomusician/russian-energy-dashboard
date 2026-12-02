@@ -316,6 +316,7 @@ def test_the_home_bundle_never_carries_the_help_text(tmp_path):
     assert 'lazy(() => import("./global/help/HelpPage"))' in root
 
 
+@pytest.mark.repo_hygiene
 def test_f2_help_never_claims_more_than_the_layers_publish():
     """Final methodology red team F-2. Help's "never published" list promised no place finer than a
     first-level region and no attack-method detail anywhere, while theatre records name facilities
