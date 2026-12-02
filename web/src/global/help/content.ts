@@ -307,6 +307,7 @@ export const HELP_SECTIONS: HelpSection[] = [
       { kind: "list", items: [
         "A record added now may describe an event long ago. A historical record found by research is not an event today. The date shown is when the event happened.",
         "Strengthened evidence is not a new event. Only what is known about it changed.",
+        "A correction is not new evidence. When a correction moves a record's evidence category, the change says the category was recalculated after the correction.",
         "An attribution update is not a new attack. What changed is who is reported to attribute it, and how firmly.",
         "A rule change is not an improvement or a deterioration. It can change what is shown with nothing changing in the world.",
         "A fall in the index from time decay alone is not repair. No input changed; modelled impairment aged.",

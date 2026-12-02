@@ -110,6 +110,13 @@ export function impactItemText(it: WhatsNewImpactItem, category: string): string
     else if (it.timing === "new_event") s += " — new event";
     // null is "pending its first release": no date to give, and nothing is written in its place.
     if (it.timing && it.timing !== "unknown" && isFirstPublishedDay(it.first_published)) s += `; first published ${recordDate(it.first_published)}`;
+  } else if (category === "impact_record_corrected") {
+    // Labels only, and none on a country-abstracted record (the file carries none there).
+    s += it.fields?.length ? ` — corrected: ${it.fields.join(", ")}` : " — corrected";
+    // A category moved by a correction is not evidence found or read (iteration 24, M-04).
+    if (it.recalculated && it.from && it.to) {
+      s += `; evidence confidence recalculated after the correction: ${statusWord(it.from)} → ${statusWord(it.to)}`;
+    }
   } else if (it.from && it.to) {
     const what = category === "attribution_updated" ? "attribution"
       : category === "ai_status_updated" ? "AI involvement" : "evidence confidence";

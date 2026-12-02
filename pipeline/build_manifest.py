@@ -27,10 +27,23 @@ build therefore passes `extracted`: a digest of what it parsed out of those page
 still count toward `missing_inputs`. `basis` records which way the group was hashed, and two
 fingerprints made different ways are not comparable (`compare`), so the switch itself is never
 reported as a change.
+
+THE SCORING CODE IS AN INPUT TOO (iteration 24, M-09). A change to how decay or facility weighting
+is computed moves every number exactly as a change to `scoring.json` does, but no file above holds
+it, so a code-only change was served as "No input to this build changed ... the same methodology.
+Only the evaluation date moved". The `scoring_code` group fingerprints the modules the index is
+computed by: `pipeline/build_index.py` and every pipeline module it imports, followed through their
+own imports, so a new scoring module is covered without anyone remembering to list it. Each module
+is hashed by its syntax tree with docstrings dropped, so a comment or docstring edit is not a
+methodology change; the tree's shape belongs to the Python version, which is therefore part of the
+group's `basis`. The first build with this group, or with another Python, is not comparable with
+the build before it (`compare`), so the switch is never reported as a methodology change.
 """
 
+import ast
 import hashlib
 import json
+import sys
 from pathlib import Path
 
 from pipeline.config import SCHEMA_VERSION
@@ -138,6 +151,66 @@ def extract_digest(*parts):
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
 
+# The scoring path starts here; everything it imports from `pipeline` is followed (scoring_modules).
+SCORING_CODE_ROOTS = ("pipeline/build_index.py",)
+CODE_BASIS = f"ast-v1-py{sys.version_info[0]}.{sys.version_info[1]}"
+
+
+def _pipeline_imports(tree):
+    """The `pipeline.*` modules one parsed module imports, anywhere in it (a function-level
+    import counts: build_index imports explain, lifecycle and history that way)."""
+    out = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            if node.module == "pipeline":
+                out.update(f"pipeline.{a.name}" for a in node.names)
+            elif node.module.startswith("pipeline."):
+                out.add(node.module)
+        elif isinstance(node, ast.Import):
+            out.update(a.name for a in node.names if a.name.startswith("pipeline."))
+    return out
+
+
+def scoring_modules(root):
+    """Every module on the scoring path, as repository-relative paths, sorted."""
+    seen, todo = set(), list(SCORING_CODE_ROOTS)
+    while todo:
+        rel = todo.pop()
+        if rel in seen or not (root / rel).is_file():
+            continue
+        seen.add(rel)
+        tree = ast.parse((root / rel).read_text(encoding="utf-8"))
+        for name in _pipeline_imports(tree):
+            todo.append(name.replace(".", "/") + ".py")
+    return sorted(seen)
+
+
+def _strip_docstrings(tree):
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            body = node.body
+            if body and isinstance(body[0], ast.Expr) and isinstance(getattr(body[0], "value", None), ast.Constant) \
+                    and isinstance(body[0].value.value, str):
+                node.body = body[1:] or [ast.Pass()]
+    return tree
+
+
+def _hash_code(path):
+    """A module's code without its comments and docstrings. Line numbers are not part of the
+    dump, so moving code around without changing it is not a change either."""
+    tree = _strip_docstrings(ast.parse(Path(path).read_text(encoding="utf-8")))
+    return hashlib.sha256(ast.dump(tree).encode("utf-8")).hexdigest()
+
+
+def _code_fingerprint(root):
+    h = hashlib.sha256()
+    modules = scoring_modules(root)
+    for rel in modules:
+        h.update(rel.encode("utf-8"))
+        h.update(_hash_code(root / rel).encode("ascii"))
+    return h.hexdigest()[:16], len(modules)
+
+
 def fingerprint(root, extracted=None):
     """Per-group input fingerprints for one build, plus what was missing when it ran.
 
@@ -184,6 +257,8 @@ def fingerprint(root, extracted=None):
         groups[group] = h.hexdigest()[:16]
         groups[group + "_files"] = present
 
+    groups["scoring_code"], groups["scoring_code_files"] = _code_fingerprint(root)
+    basis["scoring_code"] = CODE_BASIS
     groups["schema_version"] = SCHEMA_VERSION
     out = {
         "groups": {k: v for k, v in groups.items() if not k.endswith("_files")},
@@ -217,7 +292,8 @@ def compare(prev, curr):
     Returns (changed_groups, comparable). `comparable` is False when either side carries no
     fingerprint — an older payload predates this file, and reporting "nothing changed" for it
     would be an assertion we cannot support. It is also False when a group was hashed one way in
-    one build and another way in the other (`basis`): the hashes then differ whatever happened.
+    one build and another way in the other (`basis`): the hashes then differ whatever happened;
+    and when one build fingerprints a group the other does not (the first `scoring_code` build).
     """
     if not prev or not curr:
         return [], False
@@ -226,5 +302,9 @@ def compare(prev, curr):
     pg = (prev or {}).get("groups") or {}
     cg = (curr or {}).get("groups") or {}
     if not pg or not cg:
+        return [], False
+    # A group one build has and the other lacks was added (or retired) in between: the build
+    # without it says nothing about it either way, so its "change" is unknown, not a change.
+    if set(pg) != set(cg):
         return [], False
     return sorted(k for k in set(pg) | set(cg) if pg.get(k) != cg.get(k)), True

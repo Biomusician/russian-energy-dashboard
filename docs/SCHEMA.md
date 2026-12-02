@@ -720,6 +720,34 @@ state may be null until it is fetched.
   iteration 23), `new_event` or `unknown`. A layer with no predecessor is one change with
   `first_release: true` and one sentence, never a list of its records; a regional context published
   for the first time in the same build is its own `regional_context_updated` sentence beside it.
+- **Iteration 24 red team.** Seventeen causes: `impact_record_corrected` (after
+  `ai_status_updated`) reports a correction to an existing impact record. Its item adds
+  `fields?` (labels only: date, place, record kind, sector, cause, wording, effect, civilian service
+  impact, attribution details, AI-involvement details, dispute, sources, source grouping, episode
+  grouping, inclusion basis; never on a `country_abstracted` record, where the label would hint at
+  what was corrected) and, when the correction moved the evidence category with no address added
+  or removed and none newly opened, `from`, `to` and `recalculated: true`; such a move is no longer
+  `evidence_strengthened`/`evidence_weakened`. A country record's `sources` correction now compares
+  each citation's `(url, date, source_role)`, not the address alone. A change to
+  `geography.precision_policy` whose only difference is its `reason` is a `build_only` note
+  ("reworded"), not a methodology change. The theatre ledger adds `source_replaced` (an address
+  removed and another added on one record; `urls`, `removed_urls`), `source_removed` and
+  `scoring_code_changed` (nature `methodology`; it makes the transition non-separable). The
+  snapshot's `build_inputs` gains the group `scoring_code`: a hash of `pipeline/build_index.py` and
+  every pipeline module it imports, followed transitively, each by its syntax tree without comments
+  or docstrings, with `basis.scoring_code` = `ast-v1-py<major>.<minor>`. Two fingerprints whose
+  `basis` differ, or whose group names differ, are not comparable (`build_manifest.compare`), so the
+  first build carrying the group, or built on another Python, claims neither a methodology change
+  nor time decay only. Fix round: a country citation is compared on every field except
+  `link_check` and `opened` (so a corrected publisher, language or title is a `sources`
+  correction). The theatre ledger adds `source_revised` (an address kept, its date, publisher,
+  title or type corrected; `urls`, `fields` = the names of the details that moved, never their
+  values); reordering and link checks are not corrections. Because the code group also hashes the
+  explanation text (`explain.py`) and helpers, `scoring_code_changed` carries
+  `rescales_sector: false`, its detail and the non-separable reason say whether the measurement
+  changed is not established, the Inspector lists it under its own heading ("The code behind the
+  index changed"), and the `methodology` category's meaning says a code change alone does not
+  establish a measurement change.
 - **Three "historical" rules, side by side (iteration 23, XL-03).** Each layer tells a backfill from
   a new event by its own rule, and they are not the same rule. Unifying them would change what each
   panel calls historical, which is a methodology decision, so they are documented, not merged:

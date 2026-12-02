@@ -355,7 +355,9 @@ def test_every_ledger_category_has_a_panel_category():
                               "methodology", "data_correction", "national_context", "recovery_evidence",
                               # Iteration 22: the impact layer's own kinds of change.
                               "impact_record_added", "evidence_strengthened", "evidence_weakened",
-                              "attribution_updated", "ai_status_updated", "regional_context_updated",
+                              "attribution_updated", "ai_status_updated",
+                              # Iteration 24 (M-04): a correction to an impact record.
+                              "impact_record_corrected", "regional_context_updated",
                               "decay_only", "build_only")
 
 
@@ -494,11 +496,26 @@ def test_a_non_current_build_publishes_an_unavailable_panel_not_an_empty_one():
     assert d["unavailable_reason"]
 
 
+def expected_category_ids(snapshot):
+    """The category list a served panel must carry, given the snapshot it was built beside.
+
+    The iteration-24 red-team change added `impact_record_corrected` and, in the same commit, the
+    `scoring_code` input group, which every build since records in the snapshot's `build_inputs`.
+    A payload without the group was built by the code before the change and is held to the exact
+    list of its day; a payload with it was built after, whatever its date, and is held to the full
+    list. The allowance therefore ends at the first rebuild, never later."""
+    if "scoring_code" not in ((snapshot.get("build_inputs") or {}).get("groups") or {}):
+        return [i for i in W.CATEGORY_IDS if i != "impact_record_corrected"]
+    return list(W.CATEGORY_IDS)
+
+
 @pytest.mark.skipif(not SERVED.exists(), reason="no built payload")
 def test_the_served_panel_holds_the_same_refusals():
     d = json.loads(SERVED.read_text(encoding="utf-8"))
     assert d["schema_version"] == W.SCHEMA_VERSION
-    assert [c["id"] for c in d["categories"]] == list(W.CATEGORY_IDS)
+    # Exact either way, and every check below runs on both (see expected_category_ids).
+    snapshot = json.loads((WEB / "snapshot.json").read_text(encoding="utf-8"))
+    assert [c["id"] for c in d["categories"]] == expected_category_ids(snapshot)
     _assert_no_counts(d)
     ids = [s["id"] for s in systems.SYSTEMS]
     listed = [r["system_id"] for r in d["systems"]]

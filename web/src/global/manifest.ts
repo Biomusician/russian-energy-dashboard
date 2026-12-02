@@ -1005,6 +1005,11 @@ export interface WhatsNewImpactItem {
   /** For a changed evidence category, attribution status or AI status. */
   from?: string;
   to?: string;
+  /** A corrected record (iteration 24): what the correction concerned, by label. Absent on a
+   *  country-abstracted record, where the label itself would hint at what was corrected. */
+  fields?: string[];
+  /** The evidence category moved because of the correction, not because evidence was found. */
+  recalculated?: boolean;
 }
 
 export interface WhatsNewImpactChange {
@@ -1067,7 +1072,8 @@ export function whatsNewShapeProblems(d: unknown): string[] {
     && (c.event_dates === undefined || c.event_dates === null || strs(c.event_dates))
     && (c.link === undefined || obj(c.link));
   const impactChange = (c: unknown) => obj(c) && typeof c.category === "string" && known.has(c.category) && strs(c.notes)
-    && (c.items === undefined || (Array.isArray(c.items) && c.items.every((it) => obj(it) && typeof it.key === "string")));
+    && (c.items === undefined || (Array.isArray(c.items) && c.items.every((it) => obj(it) && typeof it.key === "string"
+        && (it.fields === undefined || strs(it.fields)))));
   if (d.impact_layer !== undefined && d.impact_layer !== null
       && !(Array.isArray(d.impact_layer) && d.impact_layer.every(impactChange))) out.push("impact_layer is malformed");
   if (!Array.isArray(d.global) || !d.global.every(change)) out.push("global is malformed");

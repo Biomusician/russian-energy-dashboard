@@ -81,7 +81,7 @@ describe("panel wording", () => {
     const row = { system_id: "ru", name: "R", kind: "theatre", changes: [],
       index: { label: "Monitored-Area ESDI", before: 6.8, after: 6.69, separable: false } };
     // Levels and movement at the headline's one decimal (the decay does not support a second; UX-01).
-    expect(indexText(row)).toBe("Monitored-Area ESDI 6.8 to 6.7 (−0.1). The method changed too, so the movement cannot be split between data and method.");
+    expect(indexText(row)).toBe("Monitored-Area ESDI 6.8 to 6.7 (−0.1). The method changed too, or the code that computes it did, so the movement cannot be split between data and method.");
     expect(indexText({ ...row, index: { ...row.index, separable: true } })).toBe("Monitored-Area ESDI 6.8 to 6.7 (−0.1).");
     // Unchanged is decided on the movement, and the level is printed like the headline.
     expect(indexText({ ...row, index: { ...row.index, before: 6.69 } })).toBe("Monitored-Area ESDI unchanged at 6.7.");
@@ -169,5 +169,28 @@ describe("impact layer wording (iteration 22)", () => {
     expect(impactSummary({ ...c, all_backfill: false, all_new_events: false })).toMatch(/each row says which/);
     expect(impactSummary({ ...c, first_release: true, notes: ["First release of the impact layer."] })).toBe("");
     expect(impactSummary({ category: "attribution_updated", notes: [] })).toBe("");
+  });
+
+  // Iteration 24 red team (M-04): corrections to an impact record were never reported, and a
+  // category moved by a correction read "evidence confidence: Moderate → High" (evidence found).
+  it("says a corrected record was corrected, by label only, and that its category was recalculated", () => {
+    expect(impactItemText({ ...item, fields: ["effect", "wording"] }, "impact_record_corrected"))
+      .toBe("12 Dec 2023 · Ukraine · fuel supply — corrected: effect, wording");
+    // A country-abstracted record carries no labels: the line says no more than "corrected".
+    expect(impactItemText(item, "impact_record_corrected")).toBe("12 Dec 2023 · Ukraine · fuel supply — corrected");
+    expect(impactItemText({ ...item, fields: ["source grouping"], from: "MODERATE", to: "HIGH", recalculated: true },
+      "impact_record_corrected"))
+      .toBe("12 Dec 2023 · Ukraine · fuel supply — corrected: source grouping; evidence confidence recalculated "
+        + "after the correction: Moderate → High");
+  });
+
+  it("refuses a corrected row whose labels are not text", () => {
+    const d = minimal();
+    d.categories.push({ id: "impact_record_corrected", label: "Impact records corrected", meaning: "m" });
+    d.impact_layer = [{ category: "impact_record_corrected", notes: [], items: [{ ...item, fields: ["wording"] }] }];
+    expect(whatsNewShapeProblems(d)).toEqual([]);
+    const bad = JSON.parse(JSON.stringify(d));
+    bad.impact_layer[0].items[0].fields = [3];
+    expect(whatsNewShapeProblems(bad)).toContain("impact_layer is malformed");
   });
 });
