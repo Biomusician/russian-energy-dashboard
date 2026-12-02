@@ -165,6 +165,33 @@ export function readStructure(path: string): number[][] | null {
   return existsSync(path) ? JSON.parse(readFileSync(path, "utf-8")) : null;
 }
 
+/** The theatre header's height cap: under a third of the screen (0.31), plus the two lines the
+ *  iteration-24 red team requires on a phone's first screen whenever the build serves them, each
+ *  bounded on its own. AN-01: the change chip's qualifier, which sends the chip to a row of its own
+ *  under the date. AN-03: the share of the headline resting on events after the benchmark's window,
+ *  a row under the two ratios. At 390 px those two cost about 60 px, and the header had about 10 px
+ *  to spare, so hiding them was the only way to keep 0.31; the fix round found that hiding them
+ *  is the defect. Everything else in the header still answers to 0.31. On a wider screen neither
+ *  takes a row, and the allowance is 0. */
+export async function headerCap(page: Page, viewportHeight: number): Promise<number> {
+  const extra = await page.evaluate(() => {
+    const narrow = innerWidth <= 640;
+    const shown = (s: string) => {
+      const e = document.querySelector<HTMLElement>(s);
+      return e && e.getClientRects().length ? e.getBoundingClientRect().height : 0;
+    };
+    return {
+      chip: narrow && shown(".build-delta .bd-qualifier") ? shown(".build-delta") : 0,
+      share: narrow ? shown(".known-unbenchmarked") : 0,
+    };
+  });
+  // Three lines each at most, in any font: a longer one is a layout fault, not an allowance.
+  expect(extra.chip, "the change chip takes more than three lines").toBeLessThanOrEqual(50);
+  expect(extra.share, "the unbenchmarked share takes more than three lines").toBeLessThanOrEqual(50);
+  // The row gaps those rows bring with them (theatre.css, phones: .hl-date 6 px, .known-block 2 px).
+  return viewportHeight * 0.31 + (extra.chip ? extra.chip + 6 : 0) + (extra.share ? extra.share + 2 : 0);
+}
+
 export const test = base.extend<{ app: App }>({
   app: async ({ page }, use) => {
     const app = new App(page);

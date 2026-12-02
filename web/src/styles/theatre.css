@@ -354,14 +354,26 @@ html[data-briefing="on"] .map-legend { top: 72px; right: 12px; left: auto; botto
   /* On a phone the two ratios keep their numbers and names at equal weight; the explanatory
      line moves to the tooltip and to Methodology's summary, so the map keeps the screen. */
   .known-label { display: none; }
-  /* A third figure has no room beside the two ratios at 390 px without wrapping them, and the
-     header has no row to spare (iteration 24 red team, AN-03). On a phone it is said in the
-     Methodology summary's coverage line instead, as the ratios' explanatory lines are; and the
-     change chip's qualifier is said in the ledger it opens. */
-  .known-unbenchmarked, .build-delta .bd-qualifier { display: none; }
+  /* The share of the headline resting on events after the benchmark's window (AN-03) is not an
+     explanatory line: hidden here, the phone's first screen showed the 38% ratio alone beside a
+     headline that rests 95% on later, unbenchmarked events (AN-03 fix round). It takes a row of its
+     own under the two ratios, figure then sentence, the sentence dating the window and the newest
+     event; the sentence says what the eyebrow would. */
+  .known-block { flex-wrap: wrap; row-gap: 2px; }
+  /* Centred, not baseline-aligned: baseline alignment drops the figure below the sentence's first
+     line and the row grows by about 6 px, which a phone briefing's caveats cannot spare. */
+  .known-unbenchmarked { order: 3; flex: 1 1 100%; flex-direction: row; align-items: center; gap: 8px; }
+  .known-unbenchmarked .eyebrow { display: none; }
+  .known-unbenchmarked .known-num { flex: none; }
+  .known-unbenchmarked .known-label { display: block; }
+  /* The change chip's qualifier (AN-01) is shown here too, wrapping inside the chip: hidden, the
+     chip read "−0.1 since last build · 47 changes" with nothing saying none of them enters the
+     index (AN-01 fix round). */
+  .theatre-ribbon .build-delta { white-space: normal; text-align: left; line-height: 1.3; }
   .hl-block .eyebrow { letter-spacing: 0.1em; }
-  /* The date and the change since the last build share the first full-width row; the peak, with
-     its qualifier and date (UX-07: both used to be hidden here), has the second. The peak is a
+  /* The date and the change since the last build share the first full-width row (when the chip
+     carries its AN-01 qualifier it takes a row of its own under the date); the peak, with
+     its qualifier and date (UX-07: both used to be hidden here), has the last. The peak is a
      one-line target under 24 px tall, so the rows are 6 px apart: a 24 px circle on it then reaches
      no other control (WCAG 2.5.8's spacing rule). */
   .hl-date { font-size: 10.5px; row-gap: 6px; }
@@ -460,6 +472,12 @@ html[data-briefing="on"] .map-legend { top: 72px; right: 12px; left: auto; botto
   html[data-briefing="on"] .legend-toggle,
   html[data-briefing="on"] .map-legend .legend-detail { display: none; }
   html[data-briefing="on"] .brief-foot { padding-top: 14px; }
+  /* The header grew by the chip's qualifier and the unbenchmarked share (iteration 24 red team,
+     AN-01 and AN-03 fix round), and the caveats then reached the legend. The sector row is working
+     detail like the map's other controls, so Briefing drops its toggle (and the row, if it was
+     open); the two honesty lines stay. */
+  html[data-briefing="on"] .ribbon-more-toggle,
+  html[data-briefing="on"] .theatre-ribbon.show-sectors .ribbon-scroll { display: none; }
 }
 
 /* Iteration 21 (a11y): the region search had no focus ring, only a faint border change. */

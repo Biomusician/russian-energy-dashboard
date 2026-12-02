@@ -1,4 +1,4 @@
-import { test, expect } from "./fixtures";
+import { test, expect, headerCap } from "./fixtures";
 
 /**
  * Phone, keyboard and screen-reader regressions (iteration 21, mobile + accessibility pass).
@@ -122,7 +122,7 @@ test.describe("phone width: 44 px touch targets", () => {
     expect(heights.length).toBeGreaterThanOrEqual(5);
     for (const h of heights) expect(h).toBeGreaterThanOrEqual(23.5);
     const header = (await page.locator(".theatre-ribbon").boundingBox())!;
-    expect(header.height).toBeLessThan(PHONE.height * 0.31);
+    expect(header.height).toBeLessThan(await headerCap(page, PHONE.height));
   });
 
   test("inline disclosures reach the 24 px AA minimum", async ({ page }) => {

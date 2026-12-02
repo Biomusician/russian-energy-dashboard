@@ -223,7 +223,7 @@ export default function Ribbon({
               <span className="known-num num">
                 {Math.round(coverage.headline_after_window.share * 100)}%
               </span>
-              <span className="known-label">{unbenchmarkedShort(coverage.newest_event_date)}</span>
+              <span className="known-label">{unbenchmarkedShort(coverage.headline_after_window.window_end, coverage.newest_event_date)}</span>
             </div>
           )}
           <div className="known-item">

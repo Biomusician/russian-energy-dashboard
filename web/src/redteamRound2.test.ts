@@ -84,9 +84,11 @@ describe("the unbenchmarked share is worded from served figures (AN-03)", () => 
       .toBe("of today's index rests on events after 30 Jun 2026, the benchmark's end, where recording is not benchmarked; newest recorded event 10 Oct 2026.");
     expect(unbenchmarkedLabel(h, null)).not.toContain("newest");
   });
-  it("the ribbon's short form keeps the newest event date", () => {
-    expect(unbenchmarkedShort("2026-10-10")).toContain("newest event 10 Oct 2026");
-    expect(unbenchmarkedShort(null)).not.toContain("newest");
+  it("the ribbon's short form names the window's end and keeps the newest event date", () => {
+    // A phone hides the coverage ratio's own line, so this is where the first screen dates the window.
+    expect(unbenchmarkedShort("2026-06-30", "2026-10-10"))
+      .toBe("of today's index rests on events after 30 Jun 2026, where recording is not benchmarked; newest event 10 Oct 2026.");
+    expect(unbenchmarkedShort("2026-06-30", null)).not.toContain("newest");
   });
   it("the tooltip gives the points and says what cannot be told apart", () => {
     const t = unbenchmarkedTitle(h, "2026-10-10");

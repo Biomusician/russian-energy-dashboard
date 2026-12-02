@@ -46,9 +46,11 @@ export function unbenchmarkedLabel(h: { share: number; window_end: string }, new
     + `recording is not benchmarked${newest ? `; newest recorded event ${fmtDate(newest)}` : ""}.`;
 }
 
-/** The ribbon's short form, under the figure; the full sentence is its tooltip. */
-export function unbenchmarkedShort(newest: string | null | undefined): string {
-  return `of today's index rests on events after the benchmark's end, where recording is not benchmarked`
+/** The ribbon's short form, under the figure; the full sentence is its tooltip. It names the
+ *  window's end date: a phone hides the coverage ratio's own line, which is the only other place
+ *  the first screen gives that date (AN-03 fix round). */
+export function unbenchmarkedShort(windowEnd: string, newest: string | null | undefined): string {
+  return `of today's index rests on events after ${fmtDate(windowEnd)}, where recording is not benchmarked`
     + `${newest ? `; newest event ${fmtDate(newest)}` : ""}.`;
 }
 
@@ -80,9 +82,9 @@ export function buildDeltaCount(bc: DeltaLedger): string {
   return n === 0 ? "no changes" : `${n} change${n === 1 ? "" : "s"}`;
 }
 
-/** The qualifier the chip adds when the index moved and no change can move it, or "". A phone
- *  hides it in the chip (the header has no row to spare) and keeps it in the chip's accessible
- *  name and in the ledger the chip opens, where the same sentence is shown. */
+/** The qualifier the chip adds when the index moved and no change can move it, or "". Shown at
+ *  every width: hidden on a phone, the chip read "−0.1 since last build · 47 changes" again, the
+ *  exact text AN-01 flagged (fix round). */
 export function buildDeltaQualifier(bc: DeltaLedger): string {
   const moved = bc.esdi_delta != null && bc.esdi_delta !== 0;
   return !bc.time_progression_only && bc.change_count > 0 && moved && bc.changes_enter_index === false

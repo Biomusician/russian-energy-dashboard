@@ -1,4 +1,4 @@
-import { test, expect, type App } from "./fixtures";
+import { test, expect, headerCap, type App } from "./fixtures";
 import type { Page } from "@playwright/test";
 
 /**
@@ -103,15 +103,13 @@ test.describe("the headline and what it means", () => {
       await expect(known).toContainText(`${snap.incidents_with_quantified_capacity} of ${snap.incident_total}`);
       const sizes = await known.locator(".known-num").evaluateAll((els) => els.map((e) => getComputedStyle(e).fontSize));
       // Iteration 24 red team (AN-03): a third figure, the share of today's headline resting on
-      // events after the benchmark's window, stands at the ratios' weight. A phone has no room
-      // for it beside them; there the Methodology summary says it.
+      // events after the benchmark's window, stands at the ratios' weight, at every width (a
+      // phone gives it a row of its own; the fix round found it hidden there).
       const after = snap.coverage.headline_after_window;
       expect(sizes.length).toBe(after ? 3 : 2);
       expect(new Set(sizes).size, "the ratios are at different weights").toBe(1);
       if (after) {
-        const third = known.locator(".known-unbenchmarked .known-num");
-        if (w > 640) await expect(third).toHaveText(`${Math.round(after.share * 100)}%`);
-        else await expect(third).toBeHidden();
+        await expect(known.locator(".known-unbenchmarked .known-num")).toHaveText(`${Math.round(after.share * 100)}%`);
       }
       // F-4: the ratios stand at the headline's weight: same typeface and weight, at least 2/3 its size.
       const head = await page.locator(".theatre-ribbon .esdi-value").evaluate((e) => {
@@ -132,8 +130,9 @@ test.describe("the headline and what it means", () => {
       });
       expect(m.clipped, "an element in the header scrolls or clips sideways").toEqual([]);
       expect(m.page).toBeLessThanOrEqual(1);
-      // The map keeps the screen: the header stays well under a third of the viewport.
-      expect(m.height).toBeLessThan(h * 0.31);
+      // The map keeps the screen: the header stays well under a third of the viewport, plus on a
+      // phone the two lines the red team requires there (fixtures.ts, headerCap).
+      expect(m.height).toBeLessThan(await headerCap(page, h));
     });
   }
 
@@ -285,7 +284,7 @@ test.describe("the layout holds in a wide fallback font", () => {
       await app.open();
       await page.addStyleTag({ content: WIDE_FONT });
       const height = await page.evaluate(() => document.querySelector(".theatre-ribbon")!.getBoundingClientRect().height);
-      expect(height).toBeLessThan(h * 0.31);
+      expect(height).toBeLessThan(await headerCap(page, h));
     });
   }
 
@@ -521,7 +520,7 @@ test.describe("the headline's qualifiers reach a phone (UX-07)", () => {
       await expect(peak).toHaveText(/^weekly peak \(reconstructed\) \d+\.\d \(\d{1,2} \w{3} \d{4}\)$/);
       within(await peak.boundingBox(), PHONE.width, PHONE.height);
       const height = await page.evaluate(() => document.querySelector(".theatre-ribbon")!.getBoundingClientRect().height);
-      expect(height).toBeLessThan(PHONE.height * 0.31);
+      expect(height).toBeLessThan(await headerCap(page, PHONE.height));
     });
   }
 
@@ -548,6 +547,81 @@ test.describe("the headline's qualifiers reach a phone (UX-07)", () => {
     await value.click();
     await expect(note).toBeHidden();
   });
+});
+
+/** The served ledger and coverage the AN-01 and AN-03 findings describe, staged over whatever this
+ *  build serves: 47 citation corrections beside a moved index, and a headline resting 95% on events
+ *  after the benchmark's window. The committed payload may predate those fields. */
+async function stageAn01An03(page: Page) {
+  await page.route("**/data/snapshot.json", async (r) => {
+    const res = await r.fetch();
+    const j = await res.json();
+    j.coverage = {
+      ...j.coverage,
+      headline_after_window: { share: 0.95, window_end: "2026-06-30", index_points_after: 4.68,
+        index_points_within: 0.23, index_points_unmatched: 0 },
+      newest_event_date: "2026-10-10",
+    };
+    await r.fulfill({ response: res, json: j });
+  });
+  await page.route("**/data/build_changes.json", async (r) => {
+    const res = await r.fetch();
+    const j = await res.json();
+    Object.assign(j, { time_progression_only: false, change_count: 47, esdi_before: 5.0, esdi_after: 4.92,
+      esdi_delta: -0.08, changes_enter_index: false });
+    await r.fulfill({ response: res, json: j });
+  });
+}
+
+test.describe("a phone's first screen says what the desktop's does (iteration 24 red team, AN-01 and AN-03 fix round)", () => {
+  for (const wide of [false, true]) {
+    test(`390 px${wide ? " in a wide font" : ""}: the chip says the changes do not enter the index, the unbenchmarked share is on screen, and the header stays under its cap`, async ({ app, page }) => {
+      await page.setViewportSize(PHONE);
+      await stageAn01An03(page);
+      await app.open();
+      if (wide) await page.addStyleTag({ content: WIDE_FONT });
+      // AN-01: the visible chip, not only its accessible name, says none of the changes enters the
+      // index and the movement is not separated from time decay.
+      const chip = page.locator(".build-delta");
+      await expect(chip).toBeVisible();
+      const chipText = (await chip.innerText()).toLowerCase();
+      expect(chipText).toContain("47 changes");
+      expect(chipText).toContain("none entering the index");
+      expect(chipText).toContain("not separated from time decay");
+      await expect(chip.locator(".bd-qualifier")).toBeVisible();
+      within(await chip.boundingBox(), PHONE.width, PHONE.height);
+      // AN-03: the share, the window's end and the newest event are on the first screen, the share
+      // at the coverage ratios' weight.
+      const known = page.getByRole("region", { name: "How much is known" });
+      const third = known.locator(".known-unbenchmarked");
+      await expect(third.locator(".known-num")).toBeVisible();
+      await expect(third.locator(".known-num")).toHaveText("95%");
+      const label = third.locator(".known-label");
+      await expect(label).toBeVisible();
+      await expect(label).toContainText("after 30 Jun 2026");
+      await expect(label).toContainText("not benchmarked");
+      await expect(label).toContainText("newest event 10 Oct 2026");
+      within(await third.boundingBox(), PHONE.width, PHONE.height);
+      const sizes = await known.locator(".known-num").evaluateAll((els) => els.map((e) => getComputedStyle(e).fontSize));
+      expect(new Set(sizes).size, "the share is at another weight than the ratios").toBe(1);
+      // Both ratios keep their figures.
+      await expect(known.locator(".known-num").first()).toBeVisible();
+      await expect(known.locator(".known-num").last()).toBeVisible();
+      const m = await page.evaluate(() => {
+        const r = document.querySelector(".theatre-ribbon") as HTMLElement;
+        const clipped = [...r.querySelectorAll<HTMLElement>("*")].filter((e) =>
+          e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== "visible"
+          && e.tagName !== "SELECT" && e.clientWidth > 1).map((e) => e.className);
+        return { clipped, height: r.getBoundingClientRect().height, page: document.documentElement.scrollWidth - innerWidth };
+      });
+      expect(m.clipped, "an element in the header scrolls or clips sideways").toEqual([]);
+      expect(m.page).toBeLessThanOrEqual(1);
+      // Both lines are on screen here, so the cap carries both allowances; each is bounded there.
+      const cap = await headerCap(page, PHONE.height);
+      expect(cap).toBeGreaterThan(PHONE.height * 0.31);
+      expect(m.height).toBeLessThan(cap);
+    });
+  }
 });
 
 test.describe("an index movement is not coloured as good or bad news (UX-09)", () => {
