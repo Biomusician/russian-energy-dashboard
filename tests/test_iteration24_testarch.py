@@ -48,6 +48,14 @@ def _tree(root):
     return {p.relative_to(root).as_posix(): p for p in root.rglob("*") if p.is_file()}
 
 
+def test_the_committed_payload_is_present():
+    """ci.yml's "the payload must be present, or the suite skipped most of itself" step, mirrored
+    into the gate's pytest step (TA-10). About 136 tests skip when their artifact is missing, so a
+    checkout without the committed payload would otherwise report green. Never skips."""
+    assert (PROCESSED / "snapshot.json").is_file(), "data/processed/snapshot.json is missing"
+    assert (SERVED / "snapshot.json").is_file(), "web/public/data/snapshot.json is missing"
+
+
 @pytest.mark.skipif(not (PROCESSED / "snapshot.json").exists(), reason="no built payload")
 def test_the_served_tree_is_the_built_tree_byte_for_byte():
     """The scope-boundary walks (no coordinate, no range-to-target field, no out-of-scope key) read

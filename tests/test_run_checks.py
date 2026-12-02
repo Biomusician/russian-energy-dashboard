@@ -137,6 +137,85 @@ def test_the_gate_runs_what_ci_runs():
     assert gate.env_for_steps()["EDM_REQUIRE_BUNDLER"] == "1"
 
 
+# The reverse direction. Every step ci.yml takes is either mirrored by a gate step (named here) or
+# is CI-only, with the reason the gate does not need it. A new ci.yml step is in neither until
+# someone decides which, so it cannot pass unmirrored (TA-10).
+CI_MIRRORED = {
+    "python -m pytest": "pytest",
+    "npm run typecheck": "typecheck",
+    "npm run test": "vitest",
+    "npm run build": "build",
+    "npm run e2e": "e2e",
+    # ci.yml's "the payload must be present" block. The gate's pytest step runs
+    # tests/test_iteration24_testarch.py::test_the_committed_payload_is_present, which asserts it.
+    "test -f data/processed/snapshot.json; test -f web/public/data/snapshot.json": "pytest",
+}
+CI_ONLY = {
+    "npm ci": "installs node_modules on a fresh runner; the gate uses the checkout's installed tree",
+    "pip install pytest": "installs pytest on a fresh runner; the gate runs the project's .venv",
+    "npx playwright install --with-deps chromium": "installs the browser on a fresh runner; the gate "
+                                                    "uses the one Playwright already installed here",
+    "actions/checkout@v4": "the gate runs in the checkout it is started from",
+    "actions/setup-python@v5": "the gate runs the project's .venv Python",
+    "actions/setup-node@v4": "the gate finds node in tools/node (scripts/gate.py find_node)",
+    "actions/upload-artifact@v4": "keeps a failed run's report; the gate writes web/.gate-logs instead",
+}
+
+
+def _ci_steps(text):
+    """Each `run:` command (a block joined with '; ') and each `uses:` action in a workflow."""
+    lines, out, i = text.splitlines(), [], 0
+    while i < len(lines):
+        m = re.match(r"^(\s*)(?:- )?(run|uses): ?(.*)$", lines[i])
+        i += 1
+        if not m:
+            continue
+        indent, kind, value = len(m.group(1)), m.group(2), m.group(3).strip()
+        if kind == "run" and value in ("|", ">"):
+            block = []
+            while i < len(lines) and (not lines[i].strip() or len(lines[i]) - len(lines[i].lstrip()) > indent):
+                if lines[i].strip() and not lines[i].strip().startswith("#"):
+                    block.append(lines[i].strip())
+                i += 1
+            value = "; ".join(block)
+        out.append(value)
+    return out
+
+
+def test_every_ci_step_is_mirrored_by_the_gate_or_declared_ci_only():
+    """test_the_gate_runs_what_ci_runs checks that four named commands are still in ci.yml; nothing
+    checked the reverse, so ci.yml's payload-presence step had no gate counterpart and a new CI step
+    would have passed unmirrored (TA-10)."""
+    ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    steps = _ci_steps(ci)
+    assert len(steps) > 10, "the workflow parse found almost nothing"
+    gate_steps = {s["name"] for s in gate.steps_for("node")}
+    unmatched = []
+    for step in steps:
+        key = "npm run e2e" if step.startswith("npm run e2e") else step
+        if key in CI_ONLY:
+            continue
+        if key not in CI_MIRRORED:
+            unmatched.append(step)
+            continue
+        assert CI_MIRRORED[key] in gate_steps, f"{step!r} is mirrored by a gate step that no longer exists"
+    assert unmatched == [], (
+        f"ci.yml runs {unmatched} with no gate counterpart. Add a gate step and name it in "
+        f"CI_MIRRORED, or add it to CI_ONLY with the reason the gate does not need it.")
+    # Neither list may name a step ci.yml stopped taking: an allow-list entry outlives its reason.
+    seen = {("npm run e2e" if s.startswith("npm run e2e") else s) for s in steps}
+    assert set(CI_MIRRORED) | set(CI_ONLY) <= seen, sorted(set(CI_MIRRORED) | set(CI_ONLY) - seen)
+    presence = (ROOT / "tests" / "test_iteration24_testarch.py").read_text(encoding="utf-8")
+    assert "def test_the_committed_payload_is_present(" in presence
+
+
+def test_the_ci_step_parser_reads_blocks_and_actions():
+    text = ("    steps:\n      - uses: actions/checkout@v4\n        with:\n          ref: x\n"
+            "      - name: a\n        run: |\n          test -f a\n          # note\n          test -f b\n\n"
+            "      - name: b\n        run: npm ci\n")
+    assert _ci_steps(text) == ["actions/checkout@v4", "test -f a; test -f b", "npm ci"]
+
+
 def test_pytest_in_the_gate_keeps_the_projects_addopts():
     """The scratchpad gate this replaced passed -o addopts="", which drops --strict-markers."""
     argv = gate.steps_for("node")[0]["argv"]
