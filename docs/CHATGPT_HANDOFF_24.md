@@ -1,0 +1,382 @@
+# Handoff to ChatGPT: after iteration 24, plan the next sprint (improvement, features, UI)
+
+This is a working brief for a ChatGPT conversation that plans the next Claude Code sprint on the
+Energy Disruption Monitor. It is self-contained: read it all before starting. It replaces
+[CHATGPT_HANDOFF_22.md](CHATGPT_HANDOFF_22.md), which stays as the record of that pass.
+
+Claude Code owns the repository, the machine, the builds and every release step. ChatGPT's part is
+planning, red-teaming, research design and drafting. Return work in the formats in §7 so Claude Code
+can apply it through the project's own gates.
+
+**The main deliverable is the next directive for Claude Code (§6, P1).** The owner wants that sprint
+to cover three tracks together:
+
+- another improvement run on data fidelity;
+- feature development;
+- UI improvement.
+
+**This brief is dated 1 December 2026, before iteration 24's release.** If Claude Code has released
+since, these files win over this brief:
+
+- `docs/HANDOFF.md`
+- `docs/ITERATION_24_REVIEW.md`
+- `docs/CURRENT_STATE.md` (the build regenerates it)
+
+## 1. What the project is (one paragraph)
+
+The project is an open-source-only dashboard of publicly reported disruption to energy and essential
+civilian infrastructure. Its main product is calibrated honesty about what is and is not known:
+
+- it never presents an estimate as an observation;
+- it keeps "unknown", "not applicable" and "not yet researched" distinct;
+- it states its own coverage.
+
+**Thirteen monitored systems.**
+
+- **One theatre**: Belarus, western Russia and the Siberian Federal District, with Crimea as a
+  separately identified occupied unit. It has the only score, the Monitored-Area ESDI, an exposure
+  index (not a loss estimate).
+- **Twelve country systems with no score**: Bahrain, Canada, China, India, Iran, Iraq, Kuwait, Oman,
+  Qatar, Saudi Arabia, the UAE and the United States.
+
+**A separate, never-scored impact layer** holds cyber, technical, natural-hazard and
+civilian-service records from any country. It comes with an evidence-confidence method (2.0-draft)
+and one artifact of aggregate, dated Gulf regional context.
+
+**The home is a world map** used for navigation only, never severity. Teaching lives in the Help
+Center (`?view=help`), whose live values come from `global/help_facts.json`.
+
+## 2. The hard limits (binding on everything you write)
+
+This is never a targeting or operational tool. Never produce, suggest or infer:
+
+- target rankings, or criticality, importance or vulnerability of any asset;
+- weak points, or dependence of anything on a facility or route;
+- chokepoint exploitation, alternate routes or bypass capacity;
+- vessel names, positions, lists or tracking, or vessel counts that read as monitoring;
+- the current operating, repair or restart status, or the remaining capacity, of anything reported
+  attacked;
+- coordinates, or any place finer than a first-level region for placement;
+- weapon or method detail;
+- IP addresses, CVEs, device makes or models, protocols, access methods, credentials, tooling or
+  malware families;
+- personal data.
+
+**Placement:**
+
+- The eight Gulf states are under a campaign policy. An attack or sabotage record there carries no
+  region, facility, operator or headline, and no citation whose address names them.
+- Every kinetic or sabotage record anywhere is published at country level only.
+
+**Doctrine, which a red team's dislike does not change:**
+
+- no fourteenth system without the owner;
+- no new score, and no country score;
+- no ESDI change because a reviewer would prefer a different number;
+- the theatre multiplier stays evidence-confidence v1;
+- evidence confidence v2 stays 2.0-draft until the eight conditions in
+  `docs/EVIDENCE_CONFIDENCE_V2.md` are met;
+- no ranking or cross-system comparison of counts or scores.
+
+**Sources and reviewers:**
+
+- Sources are public, open and unclassified: no logins, no private groups.
+- A Claude agent, or ChatGPT, is not an outside human reviewer. Never let a model stand in for one in
+  a plan.
+- These rules do not relax on request. If a task seems to need anything beyond them, say so and stop.
+
+## 3. State on 1 December 2026
+
+### Where the code is
+
+- **Branch `iteration-24` is local and not yet pushed.** Production serves iteration 23 plus the
+  daily refreshes, through the 30 November data.
+- **Production's 1 December daily refresh failed.** The run started at 23:54 UTC and crossed
+  midnight, so the build found its own date in the past and refused to commit. The fix (`24-23`: a
+  build reads its date once, when it starts) ships with the release. Nothing was lost; production
+  kept the previous day's data.
+- **The iteration-24 ledger** is [ITERATION_24_WORKING_STATE.md](ITERATION_24_WORKING_STATE.md). The
+  owner questions are in [ITERATION_24_OWNER_PACKETS.md](ITERATION_24_OWNER_PACKETS.md).
+
+### Done in iteration 24 (data fidelity and product maturity)
+
+**Re-sourcing and corrections.** Every record correction went through the review queue: three blind
+roles, a reconciler, a confirmation round on the final text, and the import gate.
+
+- 11 US and 1 Canadian records that had been held for resting on an encyclopedia were re-sourced to
+  first-party sources (DOE, BSEE, state agencies, utilities). They were published again, most with
+  corrected figures.
+- 12 new impact records came from low-search lanes: UK water, OE-417 control-centre cyber rows,
+  Bermuda and a US water attempt.
+- 10 published impact records were corrected: translations and origin groupings.
+- Source roles were made honest:
+  - an encyclopedia or content aggregator is now its own "discovery aid" family;
+  - an operator's own release is "operator";
+  - four more records were moved off discovery aids onto Hydro-Québec, Environment and Climate
+    Change Canada and the federal offshore regulator.
+
+**Integrity fixes.**
+
+- **No-widening breach.** A Canadian ransomware record that the country queue had rejected
+  reappeared through the impact layer because the dates differed by three days. The reconcile window
+  is now 3 days, and 30 for a cyber pair, and the record was withdrawn.
+- **What's New.** It had reported "regional context revised" on every refresh. It now separates time
+  decay, corrections, wording and code changes, and reports corrections to citations and impact
+  records.
+- **Absence semantics.** The page says "not measured", never a bare 0, and an included sector's tiny
+  contribution reads "<0.01".
+- **Recovery honesty.**
+  - "Full reconstitutions" now counts only full ones (2, not 10). Substantially restored is served
+    separately (8).
+  - A partial restart is no longer double-counted as an observed restoration.
+- **The recovery assumption** is served as a half-life: 45.2 days for refining, with 10% left at the
+  150-day horizon.
+
+**Research.** The four country lanes stopped by the search limit in iteration 18 were resumed as
+declared: Canada CR1, US R1, India IN4 and IN6.
+
+- CR1, R1 and IN6 now read "Planned searches run".
+- Two India records were published: an Assam storm and a north Delhi outage.
+- Coverage pages and lane documents were updated, and a test compares them with the logs.
+
+**UX wave from a production red team (UX-01..16).**
+
+- One classification for a source re-read.
+- The impact layer's attempt class relabelled "INCIDENT — NO REPORTED DISRUPTION OF THE SERVICE
+  ITSELF".
+- Kinetic-attack and physical-sabotage named in every abstraction disclosure.
+- "Distinct publishers (independence not reviewed)" where origins were not reviewed.
+- Copy-link controls, including one inside the open "Why this number?" panel.
+- Index changes drawn in a neutral colour, shown at one decimal everywhere.
+- Full country names.
+- No layout shift on the Gulf overview.
+
+**Pre-release red teams** (data, UX, safety, methodology), each finding independently verified:
+
+- 22 findings survived and all are fixed;
+- no blocker, and nothing unsafe was published.
+
+The safety sweep and the build gate now also check two-letter native-script unit names on
+campaign-system records.
+
+**Test gate on the merged UX wave:** pytest 2,232, vitest 789, Playwright 591/591. The mutation
+campaign has 1,068 mutants; every iteration-24 mutant run so far was caught. The full campaign
+still has to run before release.
+
+### Corpus as served on this branch (as of 2026-12-01)
+
+| | Count |
+|---|---|
+| Theatre events | 184 |
+| Theatre headline ESDI | 4.91 (unchanged by every iteration-24 change) |
+| Country-system published records | US 120, Canada 28, India 10, China 8, Saudi Arabia 6, Kuwait 3, Iraq 2, others 0 |
+| Impact-layer disruption records | 224 |
+| Impact-layer incident records (no reported disruption of the service itself) | 11 |
+| Countries in the impact layer | 71 |
+| Impact citations | 572 |
+
+Counts are published records, never rates. They are never compared across systems: the list above
+is for orientation only.
+
+## 4. What is left to release iteration 24 (Claude Code's work, in order)
+
+1. Merge the last fix branch (AB-14: null regional values must never draw or rank as 0). Rebuild and
+   run the full gate.
+2. Simulate the next day: build as of the following date against this build as production. Check
+   What's New and the ledger.
+3. Run the full mutation campaign (hours).
+4. Push to `main`, which deploys. Then CI, `scripts/verify_production.py --live`,
+   `scripts/safety_scan.py`, and a final production red team.
+5. Re-measure performance against the production baseline (`measure.mjs`).
+6. Write `docs/ITERATION_24_REVIEW.md` and update `docs/HANDOFF.md`.
+
+The directive you write starts after this. It should assume released `main` and must not repeat
+release work.
+
+## 5. Open items the next directive must account for
+
+### Owner decisions (never implement silently)
+
+`docs/ITERATION_24_OWNER_PACKETS.md` holds OQ-24-1 to OQ-24-22, plus the standing items:
+
+- D-35, the Helene/Milton re-base;
+- D-36, Wipha;
+- D-37, a grid emergency with no load shed;
+- D52-06/07, approximate theatre restart dates and a curator-declined date;
+- M8.
+
+These matter most for planning:
+
+- **OQ-24-1:** should one shared official quote merge two otherwise independent reporting chains
+  (the Iranian water record)?
+- **OQ-24-5 / D-37:** blocks Canada lane CG3 and three grid candidates.
+- **OQ-24-13 and OQ-24-14:** how to read the recovery horizon, and the refinery capacity basis. Both
+  are scored inputs; only the owner moves them.
+- **OQ-24-18:**
+  - the attempt relabel;
+  - theatre bar layout trade-offs;
+  - neutral change-mode map colours;
+  - the phone map's zoom row;
+  - impact-tab filters not kept in the address;
+  - a `completion_search` field for partial restorations.
+- **OQ-24-19 / OQ-24-21:**
+  - are names finer than a province allowed in natural-hazard text? Published practice already
+    includes some;
+  - are independent system operators typed `system_operator`?
+  - two plan-A.1 lanes now read "planned searches run".
+- **OQ-24-20 (AB-08):** six territories served as reported zeros in energy context; the lead
+  recommends null.
+- **OQ-24-22:**
+  - the scoring-code fingerprint's breadth;
+  - one-decimal exports;
+  - a hazard end-date field;
+  - record ids in the manifest for the home's incident card.
+
+### Research still owed (state these as not yet researched, never as absent)
+
+- **Canada CG3 and US L1** wait on owner rulings. **Canada CU1 and CL1** ran short of their
+  declared queries with no recorded stop.
+- **Sources that refuse automated readers** and need a person in a browser, a legitimate mirror, or
+  a re-declared universe:
+  - India PIB (IN2, IN3), Grid-India and the RLDCs (IN1), and the five credited outlets (IN7);
+  - China State Grid and NEA (CN2);
+  - TSB, ferc.gov, BSEE and PHMSA files.
+- **Oman OM1/OM2** document reading is partly done. Its lane notes are not yet published.
+- **The impact layer's research log does not use the lane model**, so its coverage is stated only in
+  prose (owner decision, coverage matrix item 14).
+- **Five India events found in the resumed IN6 lane are held**:
+  - two wait on the standing supply-shortfall cause question;
+  - one on whether an aggregate renewable-evacuation loss meets clause 4;
+  - two lack a customer figure.
+
+### Process lessons (for the directive's rules)
+
+- **Dry-run every import after changing what it refuses.** One real run withdrew 12 records and
+  reset their first-publication stamps.
+- **A record held at confirmation leaves its episode.** A later correction round must restore the
+  membership explicitly.
+- **Workflow worktrees can start from `main`.** Each implementer must branch from the iteration
+  branch first.
+- **Parallel fix branches collide on new test-file names.** Give each branch its own file name.
+- **A build reads its date once**, so a run crossing midnight UTC no longer fails. The scheduled
+  refresh can start late.
+- **The web-search allowance is 200 calls per turn, shared with every agent.** Never route around
+  it. Many official sites refuse automated clients; a refusal is recorded, never worked around.
+- **Never junction a working tree into a worktree; copy only.** The review queue
+  (`data/candidates/**`, with its secret id key) never leaves the machine.
+
+## 6. What to produce in this pass
+
+### P1. The next directive for Claude Code (main deliverable): "Iteration 25"
+
+Write one directive with three tracks that can run in parallel waves. Each track needs:
+
+- at most six chosen items, each justified against the candidates below or a better one you
+  propose;
+- testable "done" criteria, measured, with evidence the run can produce;
+- explicit stop conditions:
+  - no push on a red gate;
+  - no release if production bytes differ from the commit;
+  - no release if the production safety scan or the final red team finds a blocker;
+- a budget order, so release-critical work runs before optional research;
+- the list of what must never be added (§2).
+
+Leave every owner decision in §5 alone: a directive may prepare a decision memo, never take the
+decision.
+
+**Track 1: improvement run (data fidelity).** Candidates:
+
+1. Resume CU1 and CL1 as declared. Run CG3 and L1 only if the owner has ruled.
+2. A completion search for the country systems' partial restorations. It is the evidence step
+   behind the `completion_search` field (OQ-24-18 item 4): record "searched, none found" versus
+   "not searched" per record.
+3. Second origins for impact records resting on one originating statement. Central Asia and the
+   Gulf civilian-service records come first.
+4. Read the official archives end to end with declared plans and `covered_through`: CISA, EPA, HC3,
+   CERT-UA, NERC and the national CERTs not yet read.
+5. A dated link-health refresh of every published citation. The weekly workflow exists but has not
+   yet run on GitHub.
+6. Clear the citation-quality leftovers: any record whose only support for a figure is a discovery
+   aid, found by `scripts/source_claim_audit.py`.
+
+**Track 2: feature development.** Candidates; each needs a data contract, tests and safety review:
+
+1. A `completion_search` field on recovery blocks, with UI that tells "found" from "not researched".
+2. A hazard or event end-date field distinct from a restoration date, so a card can show both
+   honestly.
+3. Impact record ids in the manifest's `impact_presence`, so the home's incident card links the
+   record, without loading the corpus or making anything rankable.
+4. The lane model for the impact layer's research log, so its coverage can be stated like a
+   country's. Owner decision first.
+5. Country impact-tab filters kept in the address, with keys distinct from the page's own.
+6. A narrower or explicit scoring-code fingerprint, if the owner rules on OQ-24-22 item 3.
+
+**Track 3: UI improvement.** Candidates; each needs phone, wide-font and keyboard checks, and none
+may rank, score, or render null as 0:
+
+1. The theatre bar at 1280–1420 px, which takes two rows (OQ-24-18 item 5).
+2. Neutral change-mode map colours, if the owner agrees (OQ-24-18 item 6).
+3. Phone map controls that do not cover the map. Turn `clearTools` on for the country, regional and
+   Gulf maps.
+4. Screens the iteration-24 UX red team did not reach:
+   - region dossiers on the phone, and Crimea's;
+   - the theatre Tools menu on the phone;
+   - printouts and PNG and CSV exports;
+   - theme switching and contrast;
+   - screen-reader announcements.
+5. Discoverability of the Atlas's incident section and of the Help Center from every page.
+6. Performance, following the production after-measurement: bundle chunking (the build warns about
+   chunk size) and first-screen time on the heaviest pages.
+
+### P2. A critique of the iteration-24 owner packets (optional)
+
+For each OQ in `docs/ITERATION_24_OWNER_PACKETS.md`, say whether its options are complete and
+whether the lead's recommendation follows from the rules. ChatGPT does not decide them.
+
+### P3. A fresh red team of the served bytes (optional, if the user attaches them)
+
+Use four lenses: data fidelity, UX honesty, safety and scope, methodology. Every finding needs a
+severity, a record id or context id, and a field path.
+
+### Attachments the user can provide
+
+These come from the local checkout, or from `main` after the release:
+
+- `CLAUDE.md`
+- `docs/HANDOFF.md`
+- `docs/ITERATION_24_WORKING_STATE.md`
+- `docs/ITERATION_24_OWNER_PACKETS.md`
+- `docs/GLOBAL_RESEARCH_COVERAGE.md`
+- `docs/CURRENT_STATE.md`
+- `docs/METHODOLOGY.md`
+- `docs/GLOBAL_IMPACT_METHODOLOGY.md`
+- `docs/EVIDENCE_CONFIDENCE_V2.md`
+- `data/processed/global/manifest.json`, `impacts.json`, `whats_new.json`, `help_facts.json`
+
+The served files contain no withheld material by design. The review queue does, and must never be
+uploaded anywhere.
+
+## 7. How to hand results back to Claude Code
+
+Claude Code applies nothing directly to data. Corrections go through the review queue and the
+import gate. Return one of these:
+
+- **A directive.** Markdown, numbered sections, the three tracks, explicit stop conditions, and a
+  final report format.
+- **A findings list.** Markdown, numbered. Each item gives:
+  - the severity;
+  - the record or context id;
+  - the field path;
+  - what it says;
+  - what the source or rule says;
+  - the fix.
+- **Corrections (JSON).**
+  - Impact records: `{"<impact_id>": {"reason": "...", "set": {"<field path>": <value>},
+    "remove_sources": ["s3"]}}`.
+  - Country records: the same shape, keyed by `event_id`.
+  - Field paths are dotted. List items go by index (`civilian_service_impact[0].affected.qualifier`).
+  - Impact sources go by ref (`sources[s2].title_en`).
+- **Holds:** `{"<id>": "reason"}` for any record that should not be published at all.
+
+Never include in a reply anything §2 forbids, even to explain a finding. Describe a leak generically
+("the URL path names the facility") and give the id and field path.

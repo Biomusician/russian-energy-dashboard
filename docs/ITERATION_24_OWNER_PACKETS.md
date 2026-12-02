@@ -319,6 +319,38 @@ not been carried into any committed document.
    - a Rajasthan storm's aggregate renewable-evacuation loss: whether clause 4 can be met by an
      aggregate across unnamed plants.
 
+### OQ-24-22 — from the pre-release red-team fix wave (24-21)
+
+Each item below is implemented as described. The owner can reverse any of them; none moves the index.
+
+1. **Two evidence counts in the history series changed.** `history_series.json`'s
+   `reconstitutions_to_date` falls from 3 to 2 and `recovery_evidence_to_date` from 25 to 23. A
+   fully reconstituted record's earlier partial-restart row is no longer counted as a
+   reconstitution (M-01), and a partial restart is no longer also counted as an observed
+   restoration (M-02). Every index array in the file is byte-identical.
+2. **Index movements are shown at one decimal everywhere**, including the briefing export and the
+   Comparison workspace, which used to keep two decimals so small moves stayed visible. A movement
+   is the difference of the two printed one-decimal levels, so a raw −0.02 from 4.96 to 4.94 reads
+   −0.1. The ribbon, What's New, the dossier and the map hover now agree.
+3. **The scoring-code fingerprint is broad.** It hashes `build_index.py` and every pipeline module
+   it imports (config, explain, history, lifecycle, recovery, refinery_registry, util). A
+   wording-only edit to `explain.py` therefore reads as "the code that computes the index changed",
+   and that day's index movement is not attributed to time decay. The lead preferred an honest
+   false positive to a hand-narrowed list that could let a real scoring change read as decay.
+4. **The first published ledger after the release will be long.** It lists about 46 theatre
+   `source_revised` rows. These are source-type corrections from 24-10 (SR-02) that the old ledger
+   never reported.
+5. **The home's incident-only card** (Belarus, Singapore) opens the Atlas with its incident
+   section open, not the single record. Linking the record would need record ids in the manifest's
+   `impact_presence`, a shape change the home tests pin.
+6. **Partial restorations no longer show a closed date span.** The header shows the onset and the
+   partial restoration. For one Canadian thunderstorm record, `date_end` (2 July) may be the storm's
+   last day rather than the restoration's (3 July). Showing a hazard's own end would need a curated
+   field that says which date it is.
+7. **Impact evidence moves from a method revision alone** (no record or source change) are still
+   filed as evidence strengthened or weakened. The impact layer does not read the evidence
+   method's version. Should such moves become a methodology note?
+
 ## C. Standing owner-only items (unchanged this iteration; triage priority)
 
 High:
