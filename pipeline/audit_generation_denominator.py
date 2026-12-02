@@ -110,7 +110,7 @@ def run():
 def sweep():
     """The same sensitivity across EVERY timestep, nationally and regionally.
 
-    Today's aggregate is one point in a 245-step series. If generation disruption was materially
+    Today's aggregate is one point in a long series (one step per build date). If generation disruption was materially
     larger at some point in 2022-2026 than it is now, the "analytically inert" conclusion holds
     for today and fails for that period — so the claim is only worth making after the whole
     series has been checked.
@@ -180,7 +180,7 @@ def sweep():
             break
 
     log("")
-    log("full-series sweep — 245 national steps, 80 regions, per scenario")
+    log(f"full-series sweep — {len(nat['dates'])} national steps, {len(reg['regions'])} regions, per scenario")
     log("  scenario                              max |dESDI| national (date)     max regional (region, date)")
     for name in factors:
         nd, ndate = nat_scen[name]

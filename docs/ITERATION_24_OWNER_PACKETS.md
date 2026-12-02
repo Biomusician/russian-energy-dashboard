@@ -369,7 +369,9 @@ The re-run audit checked four WRI rows against sources. All four are wrong in th
 Correcting them barely touches the national figure (−274 MW) and cannot move today's two-decimal
 headline. It does change Moscow Oblast: its regional generation denominator is inflated by 79%, so
 its published regional intensity is understated by a factor of 1.79 (0.29 should have been 0.52 on
-2026-08-31).
+2026-08-31). The 1.79 factor and the 0.52 value are the study's own computation. The engineer who
+corrected the audit doc could not reproduce them from the committed tools, so treat them as a study
+estimate until the correction is replayed.
 
 - **Decision 1.** Should the rows be corrected through a curated vendor-override layer? The layer
   would exclude, re-region or split rows by `gppd_idnr`, each with a source and a reason. Because
