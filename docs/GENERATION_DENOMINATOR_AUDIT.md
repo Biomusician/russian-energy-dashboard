@@ -96,7 +96,8 @@ peak of Moscow Oblast's series in `index_regional.json`, not the national one.)*
 - Like-for-like factors (GEM ÷ WRI, same footprint) are 1.0631 and 0.9029. With those, the worst
   movement is **0.0135** (operating basis) and **0.0245** (less retired), not 0.0287 and 0.0266.
   Both still fall on 2025-07-26 in RU-ROS.
-- The module is unchanged. Whether future runs use like-for-like factors is OQ-24-23, decision 2.
+- The module is unchanged. Whether future sensitivity runs use like-for-like factors is an owner
+  decision, not yet taken (see "Vendor-row errors" below).
 
 ## Regional exposure — the largest effect, and the one nearly missed
 
@@ -186,9 +187,17 @@ vendor file:
 - a "CHP-23" row that is four plants;
 - a "Surgut GRES-2" row that is two plants.
 
-They are **not applied**. Correcting a denominator is an owner decision: OQ-24-23 in
-[ITERATION_24_OWNER_PACKETS.md](ITERATION_24_OWNER_PACKETS.md). The figures above are on the
-uncorrected rows.
+They are **not applied**, and the figures above are on the uncorrected rows. Correcting a
+denominator is an owner decision, and two are open:
+
+1. whether to correct these rows through a curated vendor-override layer (exclude, re-region or
+   split by `gppd_idnr`, each with a source and a reason), which as a denominator change needs a
+   frozen replay with both bases published;
+2. whether future sensitivity runs use the like-for-like factors above instead of whole-country
+   GEM figures.
+
+The owner packet for both is OQ-24-23, filed with the iteration-24 owner packets
+([ITERATION_24_OWNER_PACKETS.md](ITERATION_24_OWNER_PACKETS.md)).
 
 ## Recommendation
 

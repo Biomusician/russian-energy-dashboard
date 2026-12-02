@@ -675,6 +675,24 @@ def test_two_dates_with_no_comma_between_them_are_flagged_not_reassigned():
     assert unseparated == [("x", ["2026-06-18", "2026-09-20"], 4)]
 
 
+def test_the_flagged_citation_count_is_what_each_incident_carries():
+    """The warning says each date "was given all N" citations, so N is counted after a reused named
+    ref collapses to one source and after an unreadable ref is dropped -- not the raw ref count."""
+    from pipeline import fetch_wikipedia as FW
+    from pipeline import wikitext as W
+    cell = ('{{dts|2026-06-18|format=dmy}}<ref name="a">[https://a.example/1 A]</ref>'
+            '<ref>no link here</ref>'
+            '{{dts|2026-09-20|format=dmy}}<ref name="a"/>')
+    protected, spans = W.protect(cell)
+    named_refs = FW.build_named_refs(cell)
+    unreadable, unseparated = [], []
+    incs = FW._incidents_for("x", "X", "refinery", "RU-MOW", protected, spans, named_refs,
+                             unreadable, unseparated)
+    assert {i["date"]: len(i["sources"]) for i in incs} == {"2026-06-18": 1, "2026-09-20": 1}
+    assert len(unreadable) == 1
+    assert unseparated == [("x", ["2026-06-18", "2026-09-20"], 1)]
+
+
 def test_a_list_under_one_citation_a_series_and_a_normal_cell_are_not_flagged():
     from pipeline import fetch_wikipedia as FW
     from pipeline import wikitext as W
@@ -697,6 +715,17 @@ def test_a_list_under_one_citation_a_series_and_a_normal_cell_are_not_flagged():
         unseparated = []
         assert FW._incidents_for("x", "X", "refinery", "RU-SAM", protected, spans, {}, [], unseparated)
         assert unseparated == [], cell
+
+
+def test_the_generation_audit_states_its_open_owner_decisions_itself():
+    """The audit points at owner packet OQ-24-23, which is filed separately from this document; a
+    reader must still learn from the audit alone which decisions are open and that none is applied."""
+    text = (ROOT / "docs" / "GENERATION_DENOMINATOR_AUDIT.md").read_text(encoding="utf-8")
+    section = text[text.index("## Vendor-row errors"):text.index("## Recommendation")]
+    assert "**not applied**" in section
+    assert "vendor-override layer" in section
+    assert "like-for-like factors" in section
+    assert "decision 2" not in text, "a bare packet decision number reads as nothing without the packet"
 
 
 def test_the_unseparated_fragment_reaches_parser_warnings_with_facility_and_dates(monkeypatch):

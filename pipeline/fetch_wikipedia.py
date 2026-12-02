@@ -356,7 +356,8 @@ def _incidents_for(asset_id, name, asset_class, region, date_src, spans, named_r
     between the dates probably belong to the first, but that is a guess about column-free
     markup, and the project's rule for malformed source material is to flag it, not guess. So
     the attribution is left exactly as it was and the fragment is reported through
-    `unseparated` as (asset_id, [first date of each run], citation count) for parser_warnings.
+    `unseparated` as (asset_id, [first date of each run], number of distinct readable citations
+    each date was given) for parser_warnings.
     """
     out = []
     unreadable = unreadable if unreadable is not None else []
@@ -364,8 +365,6 @@ def _incidents_for(asset_id, name, asset_class, region, date_src, spans, named_r
     seen_episode_first = set()
     for fragment in _realign_fragments(_split_fragments(date_src), spans):
         runs = _dated_runs_between_citations(fragment, spans)
-        if len(runs) > 1:
-            unseparated.append((asset_id, runs, len(W.refs_in(fragment, spans))))
         restored = W.restore(fragment, spans)
         citations = []
         seen_urls = set()
@@ -385,6 +384,10 @@ def _incidents_for(asset_id, name, asset_class, region, date_src, spans, named_r
                 continue
             seen_urls.add(cite["url"])
             citations.append(cite)
+        # Counted after de-duplication and after unreadable refs are dropped, so the warning's
+        # "each was given all N" is what each incident actually carries, not the raw ref count.
+        if len(runs) > 1:
+            unseparated.append((asset_id, runs, len(citations)))
         # group -> ordered list of (iso, precision)
         episodes = {}
         for iso, precision, grp in parse_dates_grouped(W.clean_cell(restored, keep_templates=("dts",))):

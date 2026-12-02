@@ -4383,6 +4383,10 @@ ITER24_MUTATIONS = [
      [("scripts/eci_calibration.py", _text("def cmd_compare(args):\n    out = run_dir(args)\n",
                                            "def cmd_compare(args):\n    out = OUT\n"))],
      "compare_reads_and_writes_only_the_run_folder"),
+    ("I24-27: the unseparated-dates warning counts raw refs, not the citations each date carries",
+     [("pipeline/fetch_wikipedia.py", _text("            unseparated.append((asset_id, runs, len(citations)))\n",
+                                            "            unseparated.append((asset_id, runs, len(W.refs_in(fragment, spans))))\n"))],
+     "the_flagged_citation_count_is_what_each_incident_carries"),
 ]
 MUTATIONS += ITER24_MUTATIONS
 TEST_FILES += ("tests/test_iteration24.py",)
