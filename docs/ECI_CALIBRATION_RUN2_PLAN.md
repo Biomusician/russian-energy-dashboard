@@ -15,6 +15,12 @@ before anyone labels anything.
 
 ## 1. Population
 
+> **Note (iteration 24, 2026-12-01).** The population figures in this section are from the plan's
+> writing and are not current: on 2026-12-01 the imported corpus
+> (`data/curated/global_impacts/events.json`) holds 235 records, not 245. They are regenerated from
+> the corpus at freeze time and recorded in the run's `key.json`. The figures below are not used.
+> The bar (§3) is unchanged.
+
 - **Imported, reviewed impact records only**: `data/curated/global_impacts/events.json`. At this
   plan's writing that is 245 records, every one with `origins.basis: "reviewed"`, so the
   origins-not-reviewed cap is not what the run measures.
@@ -127,15 +133,20 @@ where it guards an invariant, a mutant):
    category; a bootstrap 95% interval for each kappa (resampling packets), because 80 packets give a
    wide interval.
 7. **Packet content the model reads and reviewers cannot see.** The model reads each source's
-   `disputes`, the record's `dispute`, declared `relays`, `formal_account` and the review block;
-   packets carry none of them. Add, in neutral words: which claim a source disputes, the record's
-   dispute statement, "relays source N" as a packet-local index, and "formal account" where marked.
-   The packet-fields test is updated to the new list; source addresses stay out.
+   `disputes`, the record's `dispute`, each source's `origin`, `formal_account` and the review block.
+   Packets carry none of them, except a wire named in `origin`. The corpus marks a relay with a
+   shared `origin` value, not with `relays`: no imported source carries `relays`. Add, in neutral
+   words: which claim a source disputes, the record's dispute statement, "same origin as source N"
+   as a packet-local index, and "formal account" where marked. The packet-fields test is updated
+   to the new list; source addresses stay out. *(Corrected in iteration 24, 2026-12-01: this item
+   named "declared `relays`".)*
 8. **Measurement profile.** `source_profile` gains the measurement-organisation profile; the packet
    names the role in plain words; `compare` reports those packets separately and computes the
    model's category under each option in the memo, in memory.
 9. **Run identity.** `key.json` and the result block carry the run number, so run 2 never overwrites
-   run 1's record.
+   run 1's record. *(Iteration 24, 2026-12-01: part done. `packets` and `compare` take
+   `--run-dir`, and `packets` refuses a folder that already holds a key or labels. The run number
+   in `key.json` and the result block is still to do.)*
 
 ## 7. Reviewer instructions (plain language; no model rubric)
 

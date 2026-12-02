@@ -4,8 +4,23 @@
 corrected denominator to be produced as a *sensitivity*, not deployed. Reproduce with:
 
 ```bash
-.venv\Scripts\python.exe -m pipeline.audit_generation_denominator
+.venv\Scripts\python.exe -X utf8 -m pipeline.audit_generation_denominator
 ```
+
+> **Corrected in iteration 24 (2026-12-01).** An iteration-24 study found statements here that were
+> already wrong when this document was committed (2026-08-30/31). The module above was re-run on
+> 2026-12-01 against the current payload, and its functions were run against the payload as
+> committed with this document (`17de6ff`, as of 2026-08-31). Both give the same history. Only
+> statements reproduced that way are corrected, each marked in place:
+>
+> - the sweep's worst date and region (2025-07-26 and RU-ROS, not 2025-11-29 and RU-MOS);
+> - the national generation peak (0.97 %, not 0.44 %);
+> - Moscow Oblast as the largest regional effect (Rostov Oblast's is larger; it was not
+>   mentioned);
+> - "generation data 2019" (WRI reports no generation for any Russian row);
+> - the GEM scenarios mix bases (see "Basis mismatch" under the sweep).
+>
+> No published number changes.
 
 ## The question, correctly framed
 
@@ -19,7 +34,7 @@ That conclusion is wrong in *both* directions, and the reason is temporal.
 | | |
 |---|---|
 | WRI's newest Russian commissioning year | **2018** |
-| WRI's newest generation data | 2019 |
+| WRI generation data for Russian rows | **none reported**: `generation_gwh_2013`–`2019` empty on all 545; WRI's own *estimates* cover 2013–2017 (corrected in iteration 24; this row read "newest generation data 2019") |
 | WRI `year_of_capacity_data` for Russian rows | **empty on all 545** |
 | WRI last data-touching commit | 2022-01-26 (AUS/IND/USA/GBR only) |
 | WRI retirement field | **does not exist** |
@@ -33,7 +48,11 @@ across the series would assert that a plant retired in 2024 was already gone in 
 **The denominator is not one number that is wrong by 23 GW. It is a census at a date, and the
 index needs the census as it stood at each scoring date.**
 
-## Present-day sensitivity
+## Present-day sensitivity (as of 2026-08-31)
+
+The figures in this section are for the payload of 2026-08-31 (ESDI 17.57). "Today" below means
+that date. Re-run on 2026-12-01 (ESDI 4.91): generation 0.02 % on the same 219,992 MW, about
+44 MW disrupted, and a maximum movement of ±0.0047, which cannot change the two-decimal headline.
 
 The generation sector score is a capacity share (disrupted ÷ installed), so it is exactly
 inversely proportional to the denominator and each scenario is one multiplication. The composite
@@ -48,26 +67,50 @@ headline is published to two decimal places, so **the denominator can change it 
 
 ## Full-history sweep
 
-Today is one step in a 245-step national series and 80 regional series. Sweeping every timestep
-under each scenario (`sweep()` in the audit script):
+Today is one step in a 245-step national series and 80 regional series (258 steps on
+2026-12-01). Sweeping every timestep under each scenario (`sweep()` in the audit script):
 
 | Scenario | Max \|ΔESDI\| national | Date | Max \|ΔESDI\| regional | Region |
 |---|---:|---|---:|---|
-| GEM Aug-2026 operating basis | **0.0287** | 2025-11-29 | 0.0287 | RU-MOS |
-| WRI less GEM-retired | 0.0267 | 2025-11-29 | 0.0267 | RU-MOS |
-| Denominator halved (bound) | 0.2282 | 2025-11-29 | 0.2282 | RU-MOS |
-| Sector deleted (absolute bound) | 0.2282 | 2025-11-29 | 0.2282 | RU-MOS |
+| GEM Aug-2026 operating basis | **0.0287** | 2025-07-26 | 0.0287 | RU-ROS |
+| WRI less GEM-retired | 0.0266 | 2025-07-26 | 0.0266 | RU-ROS |
+| Denominator halved (bound) | 0.2282 | 2025-07-26 | 0.2282 | RU-ROS |
+| Sector deleted (absolute bound) | 0.2282 | 2025-07-26 | 0.2282 | RU-ROS |
+
+*Corrected in iteration 24 (2026-12-01).* The table gave every worst case at 2025-11-29 in RU-MOS,
+and 0.0267 for the second row. `sweep()` returns 2025-07-26 and RU-ROS for every scenario, and
+0.0266, on both the 2026-08-31 payload and the 2026-12-01 one.
 
 **Regional ordering first changes on 2025-07-26.** National generation disruption peaked at
-0.44 % around 2025-11-29 — six times today's level.
+**0.97 % on 2025-07-26**, about fourteen times the 0.07 % of 2026-08-31. *(Corrected in iteration
+24: this read "0.44 % around 2025-11-29 — six times today's level". 0.44 % on 2025-11-29 is the
+peak of Moscow Oblast's series in `index_regional.json`, not the national one.)*
+
+**Basis mismatch** (*added in iteration 24, 2026-12-01*). The two GEM scenarios apply
+**whole-country** Russia + Belarus figures to an **AOI-only** denominator:
+
+- GEM operating 251,687 MW and GEM retired 22,991 MW are both whole-country figures. They match
+  WRI's whole-country Russia + Belarus total of 236,755 MW (228,220 + 8,535).
+- `electric_generation_mw` is 219,992 MW, the area of interest only.
+- So the module scales the denominator by 1.1441 and 0.8955.
+- Like-for-like factors (GEM ÷ WRI, same footprint) are 1.0631 and 0.9029. With those, the worst
+  movement is **0.0135** (operating basis) and **0.0245** (less retired), not 0.0287 and 0.0266.
+  Both still fall on 2025-07-26 in RU-ROS.
+- The module is unchanged. Whether future runs use like-for-like factors is OQ-24-23, decision 2.
 
 ## Regional exposure — the largest effect, and the one nearly missed
 
-**Moscow Oblast (RU-MOS) publishes `regional_intensity.electric_generation = 0.29` against an
-`installed_mw` of 14,589 — a WRI-derived regional denominator.** Its regional composite is
-100 % generation-driven (`covered_sectors: ["electric_generation"]`), so it moves with the
-denominator roughly one-for-one: about ±12 % under the realistic scenarios, an order of magnitude
-more than the national headline.
+**Rostov Oblast (RU-ROS) published `regional_intensity.sectors.electric_generation = 1.33`
+against an `installed_mw` of 8,154 on 2026-08-31. Moscow Oblast (RU-MOS) published 0.29 against
+14,589.** Both are WRI-derived regional denominators. Both regional composites are 100 %
+generation-driven (`covered_sectors: ["electric_generation"]`), so they move with the denominator
+roughly one-for-one: about ±12 % under the realistic scenarios as coded. On like-for-like factors
+(above) it is about −6 % and +11 %. Either way it is an order of magnitude more than the national
+headline. On 2026-12-01 the two read 0.46 and 0.0.
+
+*Corrected in iteration 24 (2026-12-01).* This paragraph named Moscow Oblast as the largest regional
+effect and did not mention Rostov Oblast. In the 2026-08-31 payload, Rostov carried the larger
+intensity, and it is the region in every row of the sweep.
 
 **78 regions publish `installed_mw` from this same 2018 census.** An earlier draft of this
 document asserted that "no region has a non-zero generation intensity"; that was **false** — it
@@ -132,6 +175,20 @@ human-in-the-loop acquisition the pipeline importer already models. With that fi
 3. Replay the frozen 2026-08-28 regression build on that basis and publish **both** series.
 
 Until then the honest position is the one stated above: a dated census, its vintage disclosed.
+
+## Vendor-row errors (iteration 24, 2026-12-01)
+
+The iteration-24 study checked four WRI rows against sources and found all four wrong in the
+vendor file:
+
+- a duplicate Smolensk TPP-2 row placed in Rostov;
+- Moscow's CHP-21 placed in the wrong region;
+- a "CHP-23" row that is four plants;
+- a "Surgut GRES-2" row that is two plants.
+
+They are **not applied**. Correcting a denominator is an owner decision: OQ-24-23 in
+[ITERATION_24_OWNER_PACKETS.md](ITERATION_24_OWNER_PACKETS.md). The figures above are on the
+uncorrected rows.
 
 ## Recommendation
 

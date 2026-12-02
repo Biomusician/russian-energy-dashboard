@@ -8,9 +8,9 @@ denominator; the point is to size the error, not to fix it silently.
 THE FRAMING THAT MATTERS. The obvious reading of the iteration-9 finding is "WRI carries ~23 GW
 that GEM says is retired, so subtract 23 GW". That reading is wrong in both directions:
 
-  - WRI's Russian fleet tops out at commissioning year 2018 with generation data ending 2019, and
-    its `year_of_capacity_data` column is empty for every Russian row. So it also MISSES everything
-    commissioned 2019-2026.
+  - WRI's Russian fleet tops out at commissioning year 2018, reports no generation for any Russian
+    row (only WRI's own estimates, 2013-2017), and its `year_of_capacity_data` column is empty for
+    every Russian row. So it also MISSES everything commissioned 2019-2026.
   - GEM's operating status is an AUGUST 2026 observation. Applying it across a 2022-2026 index
     series would assert that a plant retired in 2024 was already gone in 2022.
 
