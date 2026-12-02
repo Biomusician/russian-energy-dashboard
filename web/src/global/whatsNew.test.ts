@@ -81,7 +81,7 @@ describe("panel wording", () => {
     const row = { system_id: "ru", name: "R", kind: "theatre", changes: [],
       index: { label: "Monitored-Area ESDI", before: 6.8, after: 6.69, separable: false } };
     // Levels and movement at the headline's one decimal (the decay does not support a second; UX-01).
-    expect(indexText(row)).toBe("Monitored-Area ESDI 6.8 to 6.7 (−0.1). The method changed too, so the movement cannot be split between data and method.");
+    expect(indexText(row)).toBe("Monitored-Area ESDI 6.8 to 6.7 (−0.1). The method, or the code that computes it, changed too, so the movement cannot be split between data and method.");
     expect(indexText({ ...row, index: { ...row.index, separable: true } })).toBe("Monitored-Area ESDI 6.8 to 6.7 (−0.1).");
     // Unchanged is decided on the movement, and the level is printed like the headline.
     expect(indexText({ ...row, index: { ...row.index, before: 6.69 } })).toBe("Monitored-Area ESDI unchanged at 6.7.");
