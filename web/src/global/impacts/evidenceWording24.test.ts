@@ -38,6 +38,18 @@ describe("the attempt label says what the class means (UX-02)", () => {
     expect(kind.definition).toMatch(/Billing, customer, website or other business systems may have been affected/);
   });
 
+  it("no served field note keeps the retired 'attempt' wording, and the list's note uses the label (UX-RT-03)", () => {
+    // Iteration 24 red team: the field note still read "Documented attempts with no reported service
+    // disruption", and the atlas printed it under the section note that had replaced those words.
+    const notes = payload.field_notes ?? {};
+    expect(Object.keys(notes).length).toBeGreaterThan(0);
+    for (const [k, v] of Object.entries(notes)) {
+      expect(v, k).not.toMatch(/Documented attempts|Attempts with no effect|no reported service disruption/i);
+    }
+    expect(notes.attempts).toContain(payload.attempts_label!);
+    expect(notes.attempts).toMatch(/does not mean the attack failed/);
+  });
+
   it("one test for both lists: a disruption includes a degraded delivery function with supply continuing", () => {
     const d = payload.vocabularies.record_kinds.find((k) => k.id === "disruption")!;
     expect(d.definition).toMatch(/even where end-user supply continued/);

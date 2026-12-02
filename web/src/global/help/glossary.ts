@@ -193,8 +193,11 @@ export const GLOSSARY: GlossaryEntry[] = [
   {
     id: "originating-statement",
     term: "Originating statement vs citation",
-    aliases: ["citation", "origin", "source", "wire service", "corroboration", "originating statement", "independent sources", "republication"],
-    plain: "A citation is a link to a report. An originating statement is where the information first came from. Ten articles repeating one news-agency report are ten citations but one originating statement.",
+    // Iteration 24 red team (UX-RT-04): every country card counts "distinct publishers (independence
+    // not reviewed)", and searching "publisher" found nothing.
+    aliases: ["citation", "origin", "source", "wire service", "corroboration", "originating statement", "independent sources", "republication",
+              "publisher", "publishers", "distinct publishers", "independence not reviewed"],
+    plain: "A citation is a link to a report. An originating statement is where the information first came from. Ten articles repeating one news-agency report are ten citations but one originating statement. Where nobody reviewed which sources relay which, the count is of distinct publishers instead, which can overstate independence.",
     see: "evidence-confidence",
   },
   {
