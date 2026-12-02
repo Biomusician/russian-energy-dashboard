@@ -18,7 +18,7 @@
 
 ## Recovery
 - **Observed-restoration episodes (monitored area)**: n = 9
-- **Recovery records / partial restart / substantially restored / fully reconstituted / estimate**: 23 / 13 / not served / 10 / 0
+- **Recovery records / partial restart / substantially restored / fully reconstituted / estimate**: 23 / 13 / not served / not served / 0
 - **Per-class medians (n ≥ 3)**: refining 47.0d
 - **Pooled cross-class median (mixed-infrastructure, not headline)**: 22.0
 

@@ -29,6 +29,16 @@ def _json(name):
     return json.loads((PROCESSED / name).read_text(encoding="utf-8"))
 
 
+def _payload_predates_the_fixes():
+    """True for a payload built before this branch. Keyed on a field the fixes added
+    (recovery_stats.substantially_restored_episodes, M-01), never on the defect's own text: a skip
+    keyed on "handful of facilities" skipped exactly when a regression brought that text back."""
+    return "substantially_restored_episodes" not in _json("snapshot.json")["recovery_stats"]
+
+
+PREDATES = "payload predates the iteration-24 red-team fixes; the lead rebuilds after merging"
+
+
 def _inc(iid, episode=None, cls="refinery", date="2026-01-10"):
     return {"incident_id": iid, "episode_id": episode or iid, "asset_class": cls, "asset_id": f"a-{iid}",
             "date": date, "region_code": "RU-X", "confidence": "confirmed", "cause": "uav_strike",
@@ -80,6 +90,38 @@ def test_served_full_reconstitutions_equal_the_curated_fully_reconstituted_episo
     assert rs["substantially_restored_episodes"] == len(episodes("substantially_restored") - full)
 
 
+def _recovery_line(rs):
+    from pipeline import current_state
+    md = current_state.render({"recovery_stats": rs}, 0)
+    return next(line for line in md.splitlines() if line.startswith("- **Recovery records"))
+
+
+def test_current_state_never_prints_the_old_combined_count_as_fully_reconstituted():
+    """The renderer printed full_reconstitution_episodes under "fully reconstituted" whatever the
+    snapshot. On a payload built before the split, that field is the old combined 10 (2 real), so
+    docs/CURRENT_STATE.md restated the M-01 error. It is "not served" there, as in the frontend."""
+    old = {"recovery_record_count": 23, "partial_restart_episodes": 13, "full_reconstitution_episodes": 10,
+           "estimate_episodes": 0}
+    line = _recovery_line(old)
+    assert line.endswith(": 23 / 13 / not served / not served / 0")
+    assert "10" not in line
+    fixed = dict(old, full_reconstitution_episodes=2, substantially_restored_episodes=8)
+    assert _recovery_line(fixed).endswith(": 23 / 13 / 8 / 2 / 0")
+    # A served zero is a count, never "not served".
+    assert _recovery_line(dict(fixed, full_reconstitution_episodes=0)).endswith(": 23 / 13 / 8 / 0 / 0")
+
+
+def test_the_committed_current_state_doc_states_no_unsplit_full_count():
+    from pipeline import current_state
+    line = next(line for line in current_state.DOC.read_text(encoding="utf-8").splitlines()
+                if line.startswith("- **Recovery records"))
+    rs = _json("snapshot.json")["recovery_stats"]
+    if "substantially_restored_episodes" not in rs:
+        assert line.endswith("/ not served / not served / 0"), line
+    else:
+        assert f"/ {rs['substantially_restored_episodes']} / {rs['full_reconstitution_episodes']} /" in line
+
+
 def test_reconstitutions_to_date_counts_only_the_reconstitution_itself():
     """history.reconstitutions_to_date counted every row of a fully reconstituted record, so its
     earlier partial-restart row dated the reconstitution to the restart and counted it twice."""
@@ -115,8 +157,8 @@ def test_no_served_restoration_row_belongs_to_a_partial_restart():
     events = _json("snapshot.json").get("recovery_events") or []
     stale = [e["episode_id"] for e in events
              if e["evidence_date_kind"] == "observed_restoration" and e["recovery_status"] not in B.RESTORED_STATUSES]
-    if stale and "substantially_restored_episodes" not in _json("snapshot.json")["recovery_stats"]:
-        pytest.skip("payload predates the M-02 fix; the lead rebuilds after merging")
+    if stale and _payload_predates_the_fixes():
+        pytest.skip(PREDATES)
     assert stale == []
     # And no (episode, date-kind) pair twice.
     keys = [(e["episode_id"], e["evidence_date_kind"]) for e in events]
@@ -135,11 +177,35 @@ def test_the_horizon_note_derives_its_reach_from_the_served_counts():
     assert "no facility" in horizon_sensitivity._reach({})
 
 
+class _StubBuilder:
+    """Stands in for build_index in horizon_sensitivity.build: the headline it returns follows the
+    scaled refinery horizon, so the sweep has a real range, without a full build."""
+
+    @staticmethod
+    def build(**_kwargs):
+        return [{"esdi": [round(recovery.FALLBACK["refinery"] / 30, 2)]}]
+
+
+@pytest.mark.parametrize("kinds", [{"modelled": 48}, {"modelled": 40, "observed": 5, "estimated": 3}, {}])
+def test_the_built_horizon_note_states_the_reach_its_counts_give(kinds):
+    """build() itself must put the derived reach in the note. The _reach unit test alone passed
+    when build() went back to the hard-coded "handful of facilities" sentence (fix-round review)."""
+    declared = dict(recovery.FALLBACK)
+    snap = {"recovery_stats": {"evidence_kind_counts": kinds}, "esdi": 4.91, "esdi_excluding_transmission": 3.0}
+    out = horizon_sensitivity.build(_StubBuilder, {}, snap)
+    assert recovery.FALLBACK == declared                  # the sweep restored the model
+    assert horizon_sensitivity._reach(kinds) in out["note"]
+    assert "handful" not in out["note"] and "Almost the whole headline" not in out["note"]
+    assert f"halves every {out['declared_refinery_half_life_days']:g} days" in out["note"]
+    assert out["evidence_kind_counts"] == kinds
+
+
 def test_the_served_horizon_note_matches_its_own_counts():
     sens = _json("snapshot.json")["recovery_horizon_sensitivity"]
-    if "handful of facilities" in sens["note"]:
-        pytest.skip("payload predates the M-06 fix; the lead rebuilds after merging")
+    if _payload_predates_the_fixes():
+        pytest.skip(PREDATES)
     kinds = sens["evidence_kind_counts"]
+    assert "handful of facilities" not in sens["note"]
     assert horizon_sensitivity._reach(kinds) in sens["note"]
     # The half-life sentence is kept.
     assert f"halves every {sens['declared_refinery_half_life_days']:g} days" in sens["note"]
@@ -175,8 +241,9 @@ def test_no_served_lifecycle_episode_contradicts_its_own_half_life_kind():
     lc = _json("recovery_lifecycle.json")
     bad = [e["incident_id"] for e in lc["episodes"]
            if e.get("half_life_kind") and e["scoring_evidence_kind"] != e["half_life_kind"]]
-    if bad and all(e["recovery_status"] is None for e in lc["episodes"] if e["incident_id"] in bad):
-        pytest.skip("payload predates the M-07 fix; the lead rebuilds after merging")
+    # Keyed on the added field, not on recovery_status being null: that null is half the defect.
+    if bad and _payload_predates_the_fixes():
+        pytest.skip(PREDATES)
     assert bad == []
 
 
