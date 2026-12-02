@@ -25,7 +25,9 @@ PY = sys.executable
 COPY_DIRS = ("pipeline", "scripts", "tests", "methodology", "data/curated", "data/processed",
              "web/public/data", "web/src", "docs")
 COPY_FILES = ("pyproject.toml", "web/package.json", "data/raw/ne_10m_admin_1.geojson", "data/raw/ne_50m_admin_0.geojson",
-              "CLAUDE.md", "README.md", ".github/workflows/ci.yml")
+              "CLAUDE.md", "README.md", ".github/workflows/ci.yml",
+              # Read by tests/test_link_health_workflow.py and the iteration-24 partition lints (TA-07).
+              ".github/workflows/refresh.yml", ".github/workflows/link-health.yml")
 
 
 def _text(old, new):
@@ -4471,6 +4473,154 @@ MUTATIONS += ITER24_REDTEAM_WN_MUTATIONS
 TEST_FILES += ("tests/test_iteration24_redteam.py",)
 # The two sibling red-team fix branches' test files (renamed at merge from the same name).
 TEST_FILES += ("tests/test_iteration24_redteam_recovery.py", "tests/test_iteration24_redteam_wording.py")
+
+
+# ---- iteration 24, second red-team wave (TA-07): the guards no mutant selected ------------------------
+# The 24-21 red-team files were in TEST_FILES but no mutant selected a test in them; the 24-19 UX files
+# were not in TEST_FILES at all; AB-14 (24-24) was guarded only in vitest, which the campaign cannot
+# see, and is now bundled with esbuild in tests/test_iteration24_absence_ts.py. One mutant per guard.
+I24RT2_BI = "pipeline/build_index.py"
+I24RT2_HS = "pipeline/horizon_sensitivity.py"
+I24RT2_GI = "pipeline/global_impacts.py"
+I24RT2_SCAN = "scripts/safety_scan.py"
+
+
+def _current_state_full_count_moved(s):
+    """The fully-reconstituted figure on CURRENT_STATE's recovery line, moved off the snapshot's.
+    Matched by shape, not by value: the build rewrites the figures daily."""
+    import re
+    m = re.search(r"(fully reconstituted / estimate\*\*: \d+ / \d+ / \d+ / )(\d+)( / )", s)
+    assert m, "the CURRENT_STATE recovery line has changed shape"
+    return s[:m.start(2)] + str(int(m.group(2)) + 1000) + s[m.end(2):]
+
+
+ITER24_REDTEAM2_MUTATIONS = [
+    # M-01, M-02, M-06, M-07, AB-13 (tests/test_iteration24_redteam_recovery.py)
+    ("I24RT2-M01: a substantially restored episode is counted as a full reconstitution again",
+     [(I24RT2_BI, _text('        if status == "fully_reconstituted":\n            full_episodes.add(episode)\n',
+                        '        if status in RESTORED_STATUSES:\n            full_episodes.add(episode)\n'))],
+     "full_reconstitution_counts_only_fully_reconstituted_episodes"),
+    ("I24RT2-M01b: CURRENT_STATE prints an unsplit combined count as fully reconstituted",
+     [("pipeline/current_state.py", _text('    full = rs.get("full_reconstitution_episodes") if split else "not served"',
+                                          '    full = rs.get("full_reconstitution_episodes")'))],
+     "current_state_never_prints_the_old_combined_count"),
+    ("I24RT2-M01c: the committed CURRENT_STATE states a full-reconstitution count the snapshot does not",
+     [("docs/CURRENT_STATE.md", _current_state_full_count_moved)],
+     "committed_current_state_doc_states_no_unsplit_full_count"),
+    ("I24RT2-M01d: a reconstitution is dated to its earlier partial restart and counted twice",
+     [("pipeline/history.py", _text('                    if r.get("recovery_status") == "fully_reconstituted"\n'
+                                    '                    and r.get("evidence_date_kind") == "observed_restoration"]),',
+                                    '                    if r.get("recovery_status") == "fully_reconstituted"]),'))],
+     "reconstitutions_to_date_counts_only_the_reconstitution_itself"),
+    ("I24RT2-M02: a partial-restart record is emitted as an observed restoration too",
+     [(I24RT2_BI, _text("        restored = status in RESTORED_STATUSES\n", "        restored = True\n"))],
+     "partial_restart_record_is_never_emitted_as_a_restoration"),
+    ("I24RT2-M06a: the horizon note goes back to the fixed 'handful of facilities' sentence",
+     [(I24RT2_HS, _text('f"{_reach(kinds)} Halving and doubling the horizons "',
+                        '"Almost the whole headline rests on it; only a handful of facilities do not. '
+                        'Halving and doubling the horizons "'))],
+     "built_horizon_note_states_the_reach"),
+    ("I24RT2-M06b: a mixed evidence count is described as all modelled",
+     [(I24RT2_HS, _text("    if modelled == total:\n", "    if modelled:\n"))],
+     "horizon_note_derives_its_reach"),
+    ("I24RT2-M07: a record with no dated event is labelled estimated whatever the resolver says",
+     [("pipeline/lifecycle.py", _text('        or recovery.assess(incident.get("asset_class"), record)[1],',
+                                      '        or ("estimated" if record else "modelled"),'))],
+     "record_without_a_dated_event_takes_its_scoring_kind"),
+    ("I24RT2-AB13: Help serves the rounded contribution as the unrounded one",
+     [("pipeline/help_facts.py", _text('"raw_index_points": c.get("raw_index_points") if included else None,',
+                                       '"raw_index_points": c.get("index_points") if included else None,'))],
+     "unrounded_contribution_beside_the_rounded_one"),
+    # RT-03, SAFE-24-02 and the build's two-letter gate (tests/test_iteration24_redteam_wording.py)
+    ("I24RT2-RT03a: the attempts field note goes back to 'Documented attempts with no reported service disruption'",
+     [(I24RT2_GI, _text('    "attempts": "Incidents shown as " + next(',
+                        '    "attempts": "Documented attempts with no reported service disruption, shown as " + next('))],
+     "rt03_attempts_field_note_uses_the_iteration24_label"),
+    ("I24RT2-RT03b: the atlas prints the field note under the section note again",
+     [("web/src/global/impacts/ImpactAtlas.tsx",
+       _text("{ATTEMPTS_SECTION_NOTE}</p>", "{ATTEMPTS_SECTION_NOTE} {impacts.field_notes?.attempts}</p>"))],
+     "rt03_the_atlas_does_not_print_the_field_note"),
+    ("I24RT2-SAFE01: the sweep reads no served unit alias",
+     [(I24RT2_SCAN, _text("                elif ALIAS_PATH.search(path) and 1 < len(s) < 40:",
+                          "                elif False:"))],
+     "safe2402_a_native_script_alias_in_a_temporary_payload"),
+    ("I24RT2-SAFE02: the sweep matches names only as written, not through the build's folding",
+     [(I24RT2_SCAN, _text("    hits.update(G.names_in(text, _folded_phrases(a3, frozenset(regions.get(a3, ())))))\n", ""))],
+     "safe2402_a_native_script_alias_in_a_temporary_payload or safe2402_a_two_letter_native_name_is_reported"),
+    ("I24RT2-SAFE03: the country's own native name is reported as a unit",
+     [(I24RT2_SCAN, _text("        out[a3] = {n for n in names if not re.search(COUNTRY_NAMES, n) and fold(n).strip() not in own}",
+                          "        out[a3] = {n for n in names if not re.search(COUNTRY_NAMES, n)}")),
+      (I24RT2_SCAN, _text("    phrases = set(G.name_phrases(names, exclude=own))", "    phrases = set(G.name_phrases(names))"))],
+     "safe2402_the_countrys_own_name_is_not_a_place_hit"),
+    ("I24RT2-SAFE04: a two-letter Latin alias is matched, so ordinary words read as a place",
+     [(I24RT2_SCAN, _text("        if len(p) == 2 and not re.search(r\"[a-z]\", p) and p not in skip:",
+                          "        if len(p) == 2 and p not in skip:"))],
+     "safe2402_a_two_letter_name_matches_only_a_whole_word"),
+    ("I24RT2-SAFE05: the build's campaign gate keeps its three-letter floor for a native-script name",
+     [(I24RT2_GI, _text("            if (len(p) >= 3 or (len(p) == 2 and not p.isascii())) and p not in skip:",
+                        "            if len(p) >= 3 and p not in skip:"))],
+     "build_gate_checks_a_two_letter_native_unit_name"),
+    # 24-19 area B (tests/test_iteration24_theatre.py): UX-06, UX-07, UX-09, UX-10
+    ("I24RT2-UX10a: the horizon block serves the horizon as its half-life",
+     [(I24RT2_HS, _text('        "declared_refinery_half_life_days": half_life,', '        "declared_refinery_half_life_days": horizon,'))],
+     "ux10_the_horizon_block_serves_the_half_life"),
+    ("I24RT2-UX10b: the served half-life is not the one the decay applies",
+     [("web/public/data/snapshot.json", _text('"declared_refinery_half_life_days":45.2', '"declared_refinery_half_life_days":120'))],
+     "ux10_a_served_half_life_matches"),
+    ("I24RT2-UX10c: searching Help for 'half-life' finds nothing",
+     [("web/src/global/help/glossary.ts", _text('aliases: ["recovery horizon", "horizon", "half-life", "decay",',
+                                                'aliases: ["recovery horizon", "horizon", "decay",'))],
+     "ux10_the_assumption_is_found_by_search"),
+    ("I24RT2-UX10d: reader text calls the horizon a repair time",
+     [("web/src/indexText.ts", _append('\nexport const HORIZON_HINT = "a refinery is modelled to recover in 120 days";\n'))],
+     "ux10_no_reader_text_calls_the_horizon_a_repair_time"),
+    ("I24RT2-UX09: a fall in the index is drawn green again",
+     [("web/src/styles/theatre.css", _append("\n.delta.down { color: var(--green); }\n"))],
+     "ux09_no_index_movement_is_coloured"),
+    ("I24RT2-UX07a: the phone hides the peak's qualifier again",
+     [("web/src/styles/theatre.css", _text("/* ---------- phones ---------- */\n@media (max-width: 640px) {\n",
+                                           "/* ---------- phones ---------- */\n@media (max-width: 640px) {\n"
+                                           "  .peak-long { display: none; }\n"))],
+     "ux07_the_phone_keeps_the_peaks_qualifier"),
+    ("I24RT2-UX07b: the peak explains itself in a tooltip, not in the note it opens",
+     [("web/src/components/Ribbon.tsx", _text('className="peak-btn" aria-expanded={note === "peak"} aria-controls="hl-note"',
+                                              'className="peak-btn" title="weekly reconstruction, not a value the site published"'))],
+     "ux07_the_peak_and_the_assumption_open_as_text"),
+    ("I24RT2-UX06: the theatre bar's copy-link control is inline again",
+     [("web/src/components/TheatreBar.tsx", _text("<CopyLinkButton floating />", "<CopyLinkButton />"))],
+     "ux06_the_theatre_has_copy_view_link"),
+    # 24-19 area C (tests/test_iteration24_ux_area_c.py): UX-16
+    ("I24RT2-UX16a: an abbreviated Natural Earth label is shown as the country's name",
+     [("pipeline/build_systems.py", _text('    if "." in (name or "") and props.get("NAME_LONG"):\n        return props["NAME_LONG"]\n', ""))],
+     "ux16_an_abbreviated_map_label_is_spelled_out"),
+    ("I24RT2-UX16b: the world layer prefers NAME_LONG wholesale",
+     [("pipeline/build_systems.py", _text('    if "." in (name or "") and props.get("NAME_LONG"):', '    if props.get("NAME_LONG"):'))],
+     "ux16_a_full_label_and_a_missing_long_name_are_kept"),
+    ("I24RT2-UX16c: the national-context table keeps a name rule of its own",
+     [("pipeline/global_context.py", _append('\n\ndef _table_name(props):\n    return props.get("NAME_LONG") or props.get("NAME")\n'))],
+     "ux16_the_national_table_has_no_name_rule_of_its_own"),
+    # AB-14 (24-24), bundled with esbuild (tests/test_iteration24_absence_ts.py)
+    ("I24RT2-AB14a: a region with no value is painted the ramp's lowest colour",
+     [("web/src/palette.ts", _text("    NO_VALUE_FILL,\n  ];", "    stops[0][1],\n  ];"))],
+     "ab14_a_region_with_no_value_is_painted"),
+    ("I24RT2-AB14b: a region with no value is ranked",
+     [("web/src/components/tabs.tsx", _text(
+         "  const rows = read\n    .filter((x): x is { r: RegionSnapshot; value: number } => x.value != null && (x.value > 0 || hasEvents(x.r.code)))",
+         "  const rows = read\n    .filter((x): x is { r: RegionSnapshot; value: number } => (x.value ?? 0) > 0 || hasEvents(x.r.code))"))],
+     "ab14_only_a_region_with_a_value_is_ranked"),
+    ("I24RT2-AB14c: the exposure ranking reads no value as 0.0",
+     [("web/src/components/tabs.tsx", _text("    value: (code, c) => indexAt(c.bundle.regional.regions[code]?.esdi, c.step),",
+                                            "    value: (code, c) => indexAt(c.bundle.regional.regions[code]?.esdi, c.step) ?? 0,"))],
+     "ab14_only_a_region_with_a_value_is_ranked"),
+]
+MUTATIONS += ITER24_REDTEAM2_MUTATIONS
+TEST_FILES += ("tests/test_iteration24_theatre.py", "tests/test_iteration24_ux_area_c.py",
+               "tests/test_iteration24_absence_ts.py")
+# The other test files no campaign run could see (TA-07). Each passes in the sandbox; the workflows
+# two of them read are in COPY_FILES.
+TEST_FILES += ("tests/test_data_quality_audit.py", "tests/test_link_health_workflow.py",
+               "tests/test_research_coverage_docs.py", "tests/test_source_claim_audit.py",
+               "tests/test_iteration24_testarch.py")
 
 
 if __name__ == "__main__":

@@ -274,6 +274,54 @@ def test_the_mutation_campaign_keeps_the_projects_addopts_and_names_what_failed(
     assert mc.classify(1, stdout.splitlines()[-1]) == "caught"
 
 
+# ---------------------------------------------------------------------- TA-07
+
+@pytest.mark.repo_hygiene
+def test_every_test_file_is_one_the_mutation_campaign_runs():
+    """Six test files, the 24-19 UX guards among them, were outside TEST_FILES, so no mutant could
+    ever be caught by them (TA-07). A new test file is in the campaign unless listed here."""
+    mc = _campaign()
+    outside = sorted(p.relative_to(ROOT).as_posix() for p in TESTS.glob("test_*.py")
+                     if p.relative_to(ROOT).as_posix() not in mc.TEST_FILES)
+    assert outside == [], f"test files the mutation campaign never runs: {outside}"
+
+
+@pytest.mark.repo_hygiene
+def test_every_iteration24_red_team_guard_is_selected_by_a_mutant():
+    """The 24-21 red-team files were in TEST_FILES, yet no mutant's -k key selected any of their tests,
+    so "every mutant caught" said nothing about M-01, M-06, M-07, AB-13, RT-03 or SAFE-24-02 (TA-07).
+    Each test function in the files below must be selected by at least one mutant's key (a payload
+    test may be selected through the unit test beside it; such tests are listed with the reason)."""
+    import ast
+    from _pytest.mark.expression import Expression
+    mc = _campaign()
+    keys = [Expression.compile(k) for _name, _edits, k in mc.MUTATIONS]
+    payload_only = {
+        "test_served_full_reconstitutions_equal_the_curated_fully_reconstituted_episodes":
+            "reads the committed payload, which a mutant of the code does not rebuild; M01 is guarded by the unit test",
+        "test_no_served_restoration_row_belongs_to_a_partial_restart": "payload; M02's unit test is selected",
+        "test_the_served_horizon_note_matches_its_own_counts": "payload; M06's unit and build tests are selected",
+        "test_a_record_with_a_sourced_estimate_still_reads_estimated": "the unchanged half of M07, not a guard",
+        "test_no_served_lifecycle_episode_contradicts_its_own_half_life_kind": "payload; M07's unit test is selected",
+        "test_rt03_the_served_field_note_is_the_pipelines": "payload; RT03a's unit test is selected",
+    }
+    files = ("test_iteration24_redteam_recovery.py", "test_iteration24_redteam_wording.py",
+             "test_iteration24_theatre.py", "test_iteration24_ux_area_c.py", "test_iteration24_absence_ts.py")
+    unguarded = []
+    for name in files:
+        tree = ast.parse((TESTS / name).read_text(encoding="utf-8"))
+        for node in tree.body:
+            if not (isinstance(node, ast.FunctionDef) and node.name.startswith("test_")):
+                continue
+            if node.name in payload_only:
+                continue
+            if any("skipif" in ast.unparse(d) and "RAW_ADMIN0" in ast.unparse(d) for d in node.decorator_list):
+                continue                      # needs data/raw, which the campaign copies only when present
+            if not any(k.evaluate(lambda s, n=node.name: s.lower() in n.lower()) for k in keys):
+                unguarded.append(f"{name}::{node.name}")
+    assert unguarded == [], f"no mutant selects these guards: {unguarded}"
+
+
 # ---------------------------------------------------------------------- TA-05
 
 @pytest.mark.repo_hygiene
