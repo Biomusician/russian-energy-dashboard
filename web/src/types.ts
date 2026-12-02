@@ -229,7 +229,12 @@ export interface RecoveryStats {
   median_impairment_age_days: number | null;
   impairment_age_sample: number;
   partial_restart_episodes: number;
+  /** Episodes a source reports FULLY reconstituted. Before iteration 24's red-team fix (M-01) this
+   *  also counted substantially restored episodes; such a payload has no field below. */
   full_reconstitution_episodes: number;
+  /** Episodes reported substantially restored and not fully reconstituted (iteration 24, M-01).
+   *  Absent in a payload built before the fix. Read both through recoveryCounts.ts. */
+  substantially_restored_episodes?: number;
   estimate_episodes: number;
   recovery_record_count: number;
   evidence_kind_counts: Record<string, number>;

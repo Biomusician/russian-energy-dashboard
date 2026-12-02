@@ -7,8 +7,8 @@ import type { Asset, Bundle, Incident, PipelineRegistry } from "../types";
 import {
   CLASS_COLOR, ESDI_DELTA_STOPS, SEVERITY_STOPS, zeroIsUnmeasured,
 } from "../palette";
-import { daysBetween, displayName, fmtDelta, fmtNum, loadContextLayer, loadPipelineRegistry, titleCase, windowRef } from "../data";
-import { fmtIndex } from "../indexText";
+import { daysBetween, displayName, fmtNum, loadContextLayer, loadPipelineRegistry, titleCase, windowRef } from "../data";
+import { fmtIndex, fmtIndexDelta } from "../indexText";
 import { ZERO_REASON_LATEST_ONLY, zeroReasonAt } from "../absence";
 import { iconImageId, prewarmIcons } from "../icons";
 import { AssetHoverCard } from "./AssetDetail";
@@ -1462,14 +1462,14 @@ export default function MapPanel({
               <div className="kv" style={{ marginTop: 5 }}>
                 <span className="k">{metricLabel}</span>
                 <span className="v">
-                  {isDelta ? fmtDelta(hover.value) : filters.metric === "esdi" ? fmtIndex(hover.value) : hover.value}
+                  {isDelta ? fmtIndexDelta(hover.value) : filters.metric === "esdi" ? fmtIndex(hover.value) : hover.value}
                 </span>
               </div>
               <div className="kv">
                 <span className="k">Events to date</span>
                 <span className="v">{hover.incidents}</span>
               </div>
-              {/* A region with nothing ever recorded also reads ±0.00 on the delta surface. That
+              {/* A region with nothing ever recorded also reads ±0.0 on the delta surface. That
                   is "no basis to change", not "measured as unchanged" — unknown is not zero. */}
               {isDelta && hover.incidents === 0 && (
                 <div style={{ fontSize: 10, color: "var(--amber)", marginTop: 5, lineHeight: 1.4 }}>

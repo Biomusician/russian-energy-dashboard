@@ -1,11 +1,12 @@
 import { useState } from "react";
 import type { Bundle } from "../types";
-import { fmtDate, fmtDelta, fmtNum } from "../data";
-import { buildDeltaTitle, fmtIndex, horizonSensitivityText } from "../indexText";
+import { fmtDate, fmtNum } from "../data";
+import { buildDeltaTitle, fmtIndex, fmtIndexDelta, fmtIndexMove, horizonSensitivityText } from "../indexText";
 import { assessFreshness } from "../freshness";
 import { HEADLINE_SHARE, HEADLINE_WEIGHTING, TRANSMISSION_CAVEAT, reconstructionLabel } from "../briefing";
 import { severityColor } from "../palette";
 import { noReportMeaning } from "../statusDelay";
+import { countText, fullReconstitutions, reconstitutionTitle } from "../recoveryCounts";
 import type { InspectTarget } from "./Inspector";
 import TheatreBar, { type TheatreTool } from "./TheatreBar";
 import { LearnMore } from "../global/help/LearnMore";
@@ -292,8 +293,11 @@ export default function Ribbon({
                   ? `Median ${rs.median_observed_restoration_days} days across all infrastructure types mixed — not a norm for any one sector. Per-type medians are in the Recovery tab.`
                   : `Fewer than ${rs.min_median_episodes} episodes, too few for a pooled median.`}
               />
-              <RecoveryStat value={rs.full_reconstitution_episodes} color="var(--green)"
-                            label="reconstitution episodes" />
+              {/* Full reconstitution only (iteration 24 red team, M-01): this used to count
+                  substantially restored episodes as well and call all of them reconstitutions. */}
+              <RecoveryStat value={countText(fullReconstitutions(rs))} color="var(--green)"
+                            label="reported fully reconstituted"
+                            title={reconstitutionTitle(rs)} />
             </div>
           </div>
         </div>
@@ -349,8 +353,13 @@ function BuildDelta({
       onClick={() => onExplain({ kind: "build" })}
       title={buildDeltaTitle(bc.previous_build)}
     >
-      {/* Neutral, whichever way it moved (UX-09): theme.css says why. */}
-      <span className="delta-value">{fmtDelta(bc.esdi_delta)}</span>
+      {/* Neutral, whichever way it moved (UX-09): theme.css says why. One decimal, read from the
+          two levels as What's New reads them (UX-RT-06); a build without levels falls back to the
+          movement alone. */}
+      <span className="delta-value">
+        {bc.esdi_before != null && bc.esdi_after != null
+          ? fmtIndexMove(bc.esdi_before, bc.esdi_after) : fmtIndexDelta(bc.esdi_delta)}
+      </span>
       {" "}since last build · {label}
     </button>
   );

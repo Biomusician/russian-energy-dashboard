@@ -46,12 +46,56 @@ export function indexMoveText(label: string, before: number, after: number, sepa
   const d = +(after - before).toFixed(2);
   if (d === 0) return `${label} unchanged at ${fmtNum(after, 1)}.`;
   // Read back from the printed text, so the movement is exactly the difference a reader sees.
-  const printed = (v: number) => Number(fmtNum(v, 1).replace(/,/g, ""));
-  const shown = +(printed(after) - printed(before)).toFixed(1);
+  const shown = +(printedLevel(after) - printedLevel(before)).toFixed(1);
   const base = shown === 0
     ? `${label} ${fmtNum(after, 1)}, ${d > 0 ? "up" : "down"} by less than 0.1 (below the one decimal the index is published to).`
     : `${label} ${fmtNum(before, 1)} to ${fmtNum(after, 1)} (${shown > 0 ? "+" : "−"}${Math.abs(shown).toFixed(1)}).`;
   return separable ? base : `${base} The method changed too, so the movement cannot be split between data and method.`;
+}
+
+/** The headline value as a reader sees it printed, back as a number. */
+function printedLevel(v: number): number {
+  return Number(fmtNum(v, 1).replace(/,/g, ""));
+}
+
+/** An index movement between two values, at the headline's one decimal (iteration 24 red team,
+ *  UX-RT-06). The ribbon's "since last build" chip, the dossier's 90-day change and the comparison
+ *  views printed "−0.08" and "−2.52" beside a headline the Inspector says is published to one
+ *  decimal "because the modelled decay does not support a second". The movement is the difference
+ *  of the two levels as printed, the rule `indexMoveText` uses for What's New, so the ribbon and
+ *  What's New say the same thing for the same pair of builds. A movement too small to change the
+ *  printed level is said in words ("down <0.1"), never rounded away to "±0.0", and only an exact
+ *  zero reads "±0.0". Null either side is a dash: no comparison was made. */
+export function fmtIndexMove(before: number | null | undefined, after: number | null | undefined): string {
+  if (before == null || after == null || Number.isNaN(before) || Number.isNaN(after)) return "—";
+  const d = +(after - before).toFixed(2);
+  if (d === 0) return "±0.0";
+  const shown = +(printedLevel(after) - printedLevel(before)).toFixed(1);
+  if (shown === 0) return `${d > 0 ? "up" : "down"} <0.1`;
+  return `${shown > 0 ? "+" : "−"}${Math.abs(shown).toFixed(1)}`;
+}
+
+/** An index movement when only the movement is known (a region's change on the map), at one
+ *  decimal by the same rules as `fmtIndexMove`. */
+export function fmtIndexDelta(delta: number | null | undefined): string {
+  if (delta == null || Number.isNaN(delta)) return "—";
+  const d = +delta.toFixed(2);
+  if (d === 0) return "±0.0";
+  if (Math.abs(d) < 0.05) return `${d > 0 ? "up" : "down"} <0.1`;
+  return `${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(1)}`;
+}
+
+/** One part of a decomposition (a sector's value or its index points) at the two decimals a
+ *  decomposition uses so its parts visibly add up, except that a real, positive part too small to
+ *  show reads "<0.01", not "0.00" (iteration 24 red team, AB-13). Electric generation is in the
+ *  headline with 0.004 points; the served, rounded 0.0 printed "0.00", which reads as "included,
+ *  contributes nothing". `positive` says the unrounded value is above zero, for a caller that has
+ *  it (raw_index_points) or can tell (a sector value above zero at a weight above zero). The
+ *  number itself is never changed: "<0.01" is how it is printed, not a new value. */
+export function fmtPart(v: number | null | undefined, positive = false): string {
+  if (v == null || Number.isNaN(v)) return "—";
+  if ((positive || v > 0) && Math.abs(v) < 0.005) return "<0.01";
+  return fmtNum(v, 2);
 }
 
 /** The served recovery-horizon sweep, in one sentence for the places the headline is explained

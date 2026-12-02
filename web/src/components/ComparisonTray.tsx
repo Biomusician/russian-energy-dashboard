@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Bundle } from "../types";
-import { fmtDelta, fmtNum, titleCase, windowRef } from "../data";
-import { fmtIndex } from "../indexText";
+import { fmtNum, titleCase, windowRef } from "../data";
+import { fmtIndex, fmtIndexMove } from "../indexText";
 import { severityColor, zeroIsUnmeasured } from "../palette";
 import { zeroReasonAt } from "../absence";
 import { Sparkline } from "./ui";
@@ -31,7 +31,8 @@ export default function ComparisonTray({
     const snap = bundle.snapshot.regions[code];
     const series = bundle.regional.regions[code]?.esdi;
     const esdiNow = series?.[step] ?? 0;
-    const change = series ? esdiNow - (series[refStep] ?? 0) : 0;
+    // One decimal, from the two levels, as every theatre index movement is printed (UX-RT-06).
+    const change = series ? fmtIndexMove(series[refStep] ?? 0, esdiNow) : "—";
     const topSector = snap
       // An uncovered sector is null (no value), never a candidate for the top sector.
       ? Object.entries(snap.sectors).filter((e): e is [string, number] => e[1] != null && e[1] > 0)
@@ -78,7 +79,7 @@ export default function ComparisonTray({
               )}
               <Sparkline values={(series ?? []).slice(0, step + 1)} markIndex={step} width={150} height={30} color={color} ariaLabel={`${snap?.name ?? code} ESDI trajectory`} />
               <div className="compare-kv" title={`Weekly series: compared with ${ref.comparisonDate}, ${ref.actualComparisonDays} days back.`}>
-                <span>90-day change</span><span className="num" style={{ color: "var(--text)" }}>{fmtDelta(change)}</span>
+                <span>90-day change</span><span className="num" style={{ color: "var(--text)" }}>{change}</span>
               </div>
               <div className="compare-kv"><span>Events to date</span><span className="num">{snap?.incident_count ?? 0}</span></div>
               <div className="compare-kv" title="Facilities still in the index with no full-restoration report by the status cut-off: a model count, counted at the publication date. Not facilities known to be down now."><span>Still in the index</span><span className="num">{snap?.unresolved_count ?? 0}</span></div>

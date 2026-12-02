@@ -20,10 +20,12 @@
 import { useEffect, useState } from "react";
 import type { Bundle, HistorySeries, Incident, ProductionHistory, PublishedBuild, ResolvedPoint } from "../types";
 import {
-  asPublishedOn, assetLabel, firstServedBetween, fmtDate, fmtDelta, fmtNum, loadHistorySeries,
+  asPublishedOn, assetLabel, firstServedBetween, fmtDate, loadHistorySeries,
   loadProductionHistory, resolvePoint, titleCase,
 } from "../data";
 import type { InspectTarget } from "./Inspector";
+// Index levels and movements at the headline's one decimal (iteration 24 red team, UX-RT-06).
+import { fmtIndex, fmtIndexMove } from "../indexText";
 import { readerText } from "../global/readerText";
 
 export type CompareMode = "A" | "B" | "delta";
@@ -189,12 +191,12 @@ export default function Comparison({
       <section className="cmp-block">
         <h3>Monitored-area ESDI</h3>
         <div className="cmp-headline">
-          <div><span className="eyebrow">A</span><span className="mono big">{fmtNum(esdiA, 2)}</span></div>
-          <div><span className="eyebrow">B</span><span className="mono big">{fmtNum(esdiB, 2)}</span></div>
+          <div><span className="eyebrow">A</span><span className="mono big">{fmtIndex(esdiA)}</span></div>
+          <div><span className="eyebrow">B</span><span className="mono big">{fmtIndex(esdiB)}</span></div>
           <div>
             <span className="eyebrow">Δ</span>
             {/* Neutral either way (UX-09), as the reading below it says in words. */}
-            <span className="mono big">{fmtDelta(esdiDelta)}</span>
+            <span className="mono big">{fmtIndexMove(esdiA, esdiB)}</span>
           </div>
         </div>
         <p className="cmp-read">{deltaWord(esdiDelta)}.</p>
@@ -220,9 +222,9 @@ export default function Comparison({
               return (
                 <tr key={s}>
                   <td>{bundle.taxonomy.sectors[s] ?? titleCase(s)}</td>
-                  <td className="mono">{fmtNum(a, 2)}</td>
-                  <td className="mono">{fmtNum(b, 2)}</td>
-                  <td className="mono">{fmtDelta(b - a)}</td>
+                  <td className="mono">{fmtIndex(a)}</td>
+                  <td className="mono">{fmtIndex(b)}</td>
+                  <td className="mono">{fmtIndexMove(a, b)}</td>
                 </tr>
               );
             })}
@@ -238,12 +240,12 @@ export default function Comparison({
         <section className="cmp-block">
           <h3>{region.name}</h3>
           <div className="cmp-headline">
-            <div><span className="eyebrow">A</span><span className="mono big">{fmtNum(regionSeries[A.step] ?? 0, 2)}</span></div>
-            <div><span className="eyebrow">B</span><span className="mono big">{fmtNum(regionSeries[B.step] ?? 0, 2)}</span></div>
+            <div><span className="eyebrow">A</span><span className="mono big">{fmtIndex(regionSeries[A.step] ?? 0)}</span></div>
+            <div><span className="eyebrow">B</span><span className="mono big">{fmtIndex(regionSeries[B.step] ?? 0)}</span></div>
             <div>
               <span className="eyebrow">Δ</span>
               <span className="mono big">
-                {fmtDelta((regionSeries[B.step] ?? 0) - (regionSeries[A.step] ?? 0))}
+                {fmtIndexMove(regionSeries[A.step] ?? 0, regionSeries[B.step] ?? 0)}
               </span>
             </div>
           </div>
@@ -378,7 +380,7 @@ function PublishedComparison({ published, a, b, onChange }: {
           <PublishedCell label="B" day={b} build={B} first={first} />
           <div>
             <span className="eyebrow">Δ</span>
-            <span className="mono big">{d == null ? "—" : fmtDelta(d)}</span>
+            <span className="mono big">{d == null ? "—" : fmtIndexMove(A?.esdi, B?.esdi)}</span>
           </div>
         </div>
         <p className="small">A published delta mixes everything that changed between two builds:
@@ -417,7 +419,7 @@ function PublishedCell({ label, day, build, first }: {
   return (
     <div className="published-cell">
       <span className="eyebrow">{label} · as published on {fmtDate(day)}</span>
-      <span className="mono big">{fmtNum(build.esdi, 2)}</span>
+      <span className="mono big">{fmtIndex(build.esdi)}</span>
       <span className="small">analytical date {fmtDate(build.as_of)} · {build.incident_total ?? "—"} events</span>
       <span className="small dim">build {build.sha.slice(0, 7)} served from {fmtDate(build.served_from.slice(0, 10))} ·
         {" "}{LINEAGE_LABEL[build.lineage]}</span>

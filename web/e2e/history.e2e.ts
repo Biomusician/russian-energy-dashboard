@@ -35,9 +35,10 @@ test.describe("as published (concept: as_published)", () => {
     await setDates(page, "2026-10-09", "2026-10-10");
     const cells = page.locator(".published-cell");
     await expect(cells.nth(0)).toContainText("as published on");
-    await expect(cells.nth(0)).toContainText("9.08");
+    // The served 9.08 and 14.40, at the headline's one decimal (iteration 24 red team, UX-RT-06).
+    await expect(cells.nth(0).locator(".mono.big")).toHaveText("9.1");
     await expect(cells.nth(0)).toContainText("176 events");
-    await expect(cells.nth(1)).toContainText("14.40");
+    await expect(cells.nth(1).locator(".mono.big")).toHaveText("14.4");
     await expect(cells.nth(1)).toContainText("184 events");
     // Event date is not knowledge date: events dated weeks or months before October 9 were
     // first served on October 10.

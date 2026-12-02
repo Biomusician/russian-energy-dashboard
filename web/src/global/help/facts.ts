@@ -14,6 +14,10 @@ export interface HelpContribution {
   nominal_weight: number | null;
   effective_weight: number | null;
   index_points: number | null;
+  /** The same two figures before display rounding (iteration 24 red team, AB-13), so a real part
+   *  below display resolution reads "<0.01", not "0.00". Absent in an older facts file. */
+  raw_sector_value?: number | null;
+  raw_index_points?: number | null;
   excluded_reason: string | null;
 }
 
