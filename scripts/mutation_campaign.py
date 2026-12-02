@@ -3508,7 +3508,7 @@ ITER23_THEATRE_MUTATIONS = [
                                                'first_seen[eid] = ({"status": "first_served", "served_from": e["served_from"], "sha": e["sha"]}'))],
      "backfill_fixture_holds_when_history_is_rebuilt_from_git"),
     ("H-M3: the history-concept call site compares as_of with itself",
-     [(RUN, _text('args.as_of, dt.date.today().isoformat(), build_mode=args.mode)', 'args.as_of, args.as_of, build_mode=args.mode)'))],
+     [(RUN, _text('args.as_of, wikirev.build_today(), build_mode=args.mode)', 'args.as_of, args.as_of, build_mode=args.mode)'))],
      "labelled_a_reconstruction_at_the_call_site"),
     ("H-M4: the ribbon never treats its payload as reconstructed",
      [("web/src/components/Ribbon.tsx", _text('const payloadReconstructed = (bundle.snapshot.history_concept?.mode ?? "current_build") !== "current_build";',
