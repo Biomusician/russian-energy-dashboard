@@ -238,6 +238,10 @@ export function GlobalSearch({ compact = false, inputRef, onPreview }: {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
+  // The list closes a moment after the box loses focus (so a click on an option still lands). A
+  // reader back in the box before then must not have the new list closed by the old blur.
+  const closeTimer = useRef<number | undefined>(undefined);
+  const cancelClose = () => { window.clearTimeout(closeTimer.current); closeTimer.current = undefined; };
 
   useEffect(() => {
     let live = true;
@@ -262,6 +266,7 @@ export function GlobalSearch({ compact = false, inputRef, onPreview }: {
   // Every country on the world map (iteration 23) comes from the world geometry, which the home
   // page has already loaded (one request per file); elsewhere it is fetched on that first focus.
   const onFocus = () => {
+    cancelClose();
     if (!world) loadWorld().then((w) => setWorld(indexWorld(w))).catch(() => undefined);
     if (theatre || regionsFailed) return;
     loadTheatreRegions().then(setTheatre).catch(() => setRegionsFailed(true));
@@ -335,9 +340,9 @@ export function GlobalSearch({ compact = false, inputRef, onPreview }: {
           placeholder={compact ? "Search" : "Country, region or term, e.g. Iran, ایران, exposure"}
           value={query}
           onFocus={onFocus}
-          onChange={(e) => { setQuery(e.target.value); setOpen(true); setActive(-1); }}
+          onChange={(e) => { cancelClose(); setQuery(e.target.value); setOpen(true); setActive(-1); }}
           onKeyDown={onKeyDown}
-          onBlur={() => window.setTimeout(() => setOpen(false), 150)}
+          onBlur={() => { cancelClose(); closeTimer.current = window.setTimeout(() => setOpen(false), 150); }}
         />
         <ul id={listId} role="listbox" aria-label="Search results" className="gsearch-list" hidden={!expanded}>
           {expanded && hits.map((h, i) => (
