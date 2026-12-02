@@ -4379,5 +4379,50 @@ MUTATIONS += ITER24_MUTATIONS
 TEST_FILES += ("tests/test_iteration24.py",)
 
 
+# ---- iteration 24 red team: What's New and the build ledger (tests/test_iteration24_redteam.py) ---------
+I24RT_WN = "pipeline/whats_new.py"
+I24RT_DB = "pipeline/diff_builds.py"
+I24RT_BM = "pipeline/build_manifest.py"
+ITER24_REDTEAM_WN_MUTATIONS = [
+    ("I24RT-WN-01: a reworded placement reason is served as a placement-rule change again",
+     [(I24RT_WN, _text("    if _placement_rule(pp) != _placement_rule(cp):", "    if pp != cp:"))],
+     "a_reworded_placement_reason"),
+    ("I24RT-WN-02: a country citation's role or date corrected on the same address goes unreported",
+     [(I24RT_WN, _text('(str(s.get("url")), str(s.get("date")), str(s.get("source_role")))', '(str(s.get("url")),)'))],
+     "a_source_role_or_date_corrected_on_the_same_address"),
+    ("I24RT-WN-03: a replaced theatre citation is served as a new source again",
+     [(I24RT_DB, _text("    if added and removed:\n", "    if False:\n"))],
+     "a_replaced_theatre_citation"),
+    ("I24RT-WN-04: corrections to an impact record are not reported",
+     [(I24RT_WN, _text('    if corrected:\n        items, more = _capped(corrected)\n        out.append({"category": "impact_record_corrected"',
+                       '    if False:\n        items, more = _capped(corrected)\n        out.append({"category": "impact_record_corrected"'))],
+     "a_corrected_impact_record or a_revision_date_alone"),
+    ("I24RT-WN-05: a category moved by a correction alone is filed as evidence strengthened or weakened",
+     [(I24RT_WN, _text("            if corrections[i] is not None and _evidence_read(p[i]) == _evidence_read(c[i]):",
+                       "            if False:"))],
+     "a_category_moved_by_a_correction"),
+    ("I24RT-WN-06: a country-abstracted impact record's correction names the fields it touched",
+     [(I24RT_WN, _text("        if fields and not _abstracted(p[i], c[i]):", "        if fields:"))],
+     "a_country_abstracted_record_is_corrected"),
+    ("I24RT-WN-07: no scoring code is fingerprinted",
+     [(I24RT_BM, _text('    groups["scoring_code"], groups["scoring_code_files"] = _code_fingerprint(root)\n'
+                       '    basis["scoring_code"] = CODE_BASIS\n', ""))],
+     "the_scoring_code_group_follows or a_code_change_moves_the_fingerprint"),
+    ("I24RT-WN-08: a moved scoring-code fingerprint leaves the attribution separable",
+     [(I24RT_DB, _text("methodology_moved = bool(methodology) or any(g in changed_groups for g in MEASUREMENT_GROUPS)",
+                       'methodology_moved = bool(methodology) or "methodology" in changed_groups'))],
+     "a_code_only_change_is_a_methodology_change"),
+    ("I24RT-WN-09: a group one build lacks is reported as changed (the first code-fingerprint build)",
+     [(I24RT_BM, _text("    if set(pg) != set(cg):\n        return [], False\n", ""))],
+     "the_first_build_with_a_code_fingerprint"),
+    ("I24RT-WN-10: a docstring edit moves the scoring-code fingerprint",
+     [(I24RT_BM, _text('    tree = _strip_docstrings(ast.parse(Path(path).read_text(encoding="utf-8")))',
+                       '    tree = ast.parse(Path(path).read_text(encoding="utf-8"))'))],
+     "a_code_change_moves_the_fingerprint"),
+]
+MUTATIONS += ITER24_REDTEAM_WN_MUTATIONS
+TEST_FILES += ("tests/test_iteration24_redteam.py",)
+
+
 if __name__ == "__main__":
     main()

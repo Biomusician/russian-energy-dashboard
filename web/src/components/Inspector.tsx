@@ -1088,7 +1088,9 @@ function BuildLedgerView({
 function ChangeRow({
   c, onDrill,
 }: { c: BuildChange; onDrill: (t: InspectTarget) => void }) {
-  const drillable = c.category.startsWith("incident") || c.category === "source_added";
+  // A source row is about one event record ("source_refresh" is about the source register).
+  const drillable = c.category.startsWith("incident")
+    || c.category === "source_added" || c.category === "source_replaced" || c.category === "source_removed";
   const go = () => {
     if (drillable) onDrill({ kind: "incident", incidentId: c.id });
     else if (c.asset_id) onDrill({ kind: "facility", assetId: c.asset_id });

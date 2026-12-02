@@ -93,6 +93,12 @@ CATEGORIES = (
      "is who is reported to attribute it, and how firmly."),
     ("ai_status_updated", "AI-involvement status updated",
      "What sources say about AI in an existing impact record changed. Not a new incident."),
+    # Iteration 24 (M-04): corrections to an impact record were not reported at all.
+    ("impact_record_corrected", "Impact records corrected",
+     "A published impact record's date, place, sector, wording, effect, civilian-service figures, attribution "
+     "or AI-involvement details, or sources were corrected. Not a new incident and not new evidence: where a "
+     "correction moved the record's evidence-confidence category, the row says the category was recalculated "
+     "after the correction."),
     ("regional_context_updated", "Regional context updated",
      "Dated, sourced statements in the Gulf and Strait of Hormuz context were added or revised. Context "
      "only: never a disruption record, never part of an index."),
@@ -100,7 +106,8 @@ CATEGORIES = (
      "No input changed. The evaluation date moved and modelled impairment aged. This is not evidence that "
      "anything was repaired."),
     ("build_only", "Build-only change",
-     "The site was rebuilt. No published record, rule or context changed."),
+     "The site was rebuilt, or wording on it changed. What this entry describes changed no published "
+     "record, rule or context."),
 )
 CATEGORY_IDS = tuple(c[0] for c in CATEGORIES)
 
@@ -111,6 +118,8 @@ THEATRE_CATEGORY = {
     "incident_removed": "records_withdrawn",
     "incident_revised": "data_correction",
     "source_added": "data_correction",
+    "source_replaced": "data_correction",
+    "source_removed": "data_correction",
     "asset_added": "data_correction",
     "asset_capacity_revised": "data_correction",
     "asset_inventory_changed": "data_correction",
@@ -122,6 +131,7 @@ THEATRE_CATEGORY = {
     "denominator_changed": "methodology",
     "denominator_inputs_changed": "methodology",
     "methodology_changed": "methodology",
+    "scoring_code_changed": "methodology",
     "coverage_changed": "research_coverage",
     # A curated file, or a parsed source table, changed (iteration 24, UX-01). It used to be
     # "build-only", because the incident fingerprint then hashed whole Wikipedia responses and
@@ -136,13 +146,16 @@ THEATRE_CATEGORY = {
 # An input row adds nothing beside a published change of its own kind: the added or corrected
 # record is the change, and the edited file is how it arrived.
 EXPLAINED_BY = {
-    "incident_corpus_changed": {"incident_added", "incident_removed", "incident_revised", "source_added"},
+    "incident_corpus_changed": {"incident_added", "incident_removed", "incident_revised", "source_added",
+                                "source_replaced", "source_removed"},
     "recovery_corpus_changed": {"recovery_evidence_added", "recovery_status_changed",
                                 "recovery_withheld_campaign_policy"},
 }
 THEATRE_NOTE = {
     "incident_revised": "Published event records were corrected.",
     "source_added": "Sources were added to published event records.",
+    "source_replaced": "A cited source address on published event records was replaced by another.",
+    "source_removed": "A cited source was removed from published event records.",
     "asset_added": "Facilities were added to the infrastructure inventory.",
     "asset_capacity_revised": "Facility capacities in the inventory were revised.",
     "asset_inventory_changed": "The infrastructure inventory was edited.",
@@ -154,6 +167,8 @@ THEATRE_NOTE = {
     "denominator_changed": "A capacity denominator of the index changed.",
     "denominator_inputs_changed": "The inputs to a capacity denominator changed.",
     "methodology_changed": "The scoring method or the campaign classification changed.",
+    "scoring_code_changed": ("The code that computes the index changed. Whether the measurement itself changed "
+                             "is not established, so the index movement is not attributed."),
     "coverage_changed": "The benchmark of how much reported activity the record covers changed.",
     "incident_corpus_changed": "The curated incident file, or what the build reads from its source tables, was edited.",
     "recovery_corpus_changed": "The curated recovery or effect files were edited.",
@@ -256,8 +271,12 @@ def _capped(rows):
     return [r[0] for r in rows[:ITEM_CAP]], len(rows) > ITEM_CAP
 
 
-def _source_urls(e):
-    return sorted({s.get("url") for s in e.get("sources") or [] if s.get("url")})
+def _source_keys(e):
+    """What a record's citations say, per address: the address, the source's date and its role.
+    Comparing addresses alone missed a role or date corrected on an unchanged address (iteration
+    24, DF-03), although "sources were corrected" is what a data correction says."""
+    return sorted({(str(s.get("url")), str(s.get("date")), str(s.get("source_role")))
+                   for s in e.get("sources") or [] if isinstance(s, dict) and s.get("url")})
 
 
 def _record_changes(prev_events, curr_events, previous_as_of, is_restricted, labels):
@@ -297,7 +316,7 @@ def _record_changes(prev_events, curr_events, previous_as_of, is_restricted, lab
     for i in sorted(p.keys() & c.keys()):
         a, b = p[i], c[i]
         fields = sorted({FIELD_LABEL[f] for f in FIELD_LABEL if a.get(f) != b.get(f)}
-                        | ({"sources"} if _source_urls(a) != _source_urls(b) else set()))
+                        | ({"sources"} if _source_keys(a) != _source_keys(b) else set()))
         ra, rb = a.get("recovery") or {}, b.get("recovery") or {}
         rec_moved = any(ra.get(k) != rb.get(k) for k in ("research_status", "kind", "date"))
         if is_restricted:
@@ -329,9 +348,21 @@ def _pass_key(x):
     return (x.get("date"), x.get("by"), x.get("kind"))
 
 
+PLACEMENT_REWORDED = ("The explanation of where records are placed was reworded; the placement rule itself "
+                      "did not change.")
+
+
+def _placement_rule(policy):
+    """A system's placement rule without the prose that explains it: the free-text `reason` can be
+    reworded while every record is placed exactly as before."""
+    if not isinstance(policy, dict):
+        return policy
+    return {k: v for k, v in policy.items() if k != "reason"}
+
+
 def _system_level_changes(prev_sys, curr_sys, is_restricted=False):
     """Research, link-health, rule and context changes read from the system document."""
-    notes = {k: [] for k in ("research_coverage", "link_health", "methodology", "national_context")}
+    notes = {k: [] for k in ("research_coverage", "link_health", "methodology", "national_context", "build_only")}
     old_passes = {_pass_key(x) for x in (prev_sys.get("research_log") or {}).get("passes") or []}
     for x in (curr_sys.get("research_log") or {}).get("passes") or []:
         if _pass_key(x) not in old_passes:
@@ -385,8 +416,13 @@ def _system_level_changes(prev_sys, curr_sys, is_restricted=False):
             "The attack-campaign publication rule now applies here." if applied(curr_sys)
             else "The attack-campaign publication rule no longer applies here.")
     pg, cg = prev_sys.get("geography") or {}, curr_sys.get("geography") or {}
-    if pg.get("precision_policy") != cg.get("precision_policy"):
+    pp, cp = pg.get("precision_policy"), cg.get("precision_policy")
+    if _placement_rule(pp) != _placement_rule(cp):
         notes["methodology"].append("The rule for where records are placed changed.")
+    elif pp != cp:
+        # Only the prose that explains the rule moved (iteration 24, UX-RT-02): Iran's and Iraq's
+        # explanations were reworded with the rule unchanged, and were served as a rule change.
+        notes["build_only"].append(PLACEMENT_REWORDED)
     if pg.get("rulings") != cg.get("rulings"):
         notes["methodology"].append("A boundary ruling was revised.")
     if prev_sys.get("reporting_environment") != curr_sys.get("reporting_environment"):
@@ -566,9 +602,10 @@ def global_changes(prev, curr):
 #
 # Read from the two served artifacts of GLOBAL_IMPACT_METHODOLOGY §11 as published, in the previous
 # build and in this one: `global/impacts.json` (records[].impact_id, .date, .first_published,
-# .evidence_confidence.category, .attribution.status, .ai_involvement.status) and
-# `global/regional_context.json` (entries[].id). Nothing here reads a candidate queue, and nothing
-# says how many records anyone is holding.
+# .evidence_confidence.category, .attribution.status, .ai_involvement.status, and since iteration 24
+# the content fields a correction moves, reported by label only) and `global/regional_context.json`
+# (entries[].id). Nothing here reads a candidate queue, and nothing says how many records anyone is
+# holding.
 
 # A record whose event is more than this many days older than its first publication was found by
 # research after the fact: a backfill, not a new event.
@@ -656,6 +693,65 @@ def _context_content(entry):
     return out
 
 
+# What a correction to an impact record concerned, by the label a reader sees (iteration 24, M-04).
+# Fields the build derives or stamps (evidence_confidence, first_published, last_revised, review,
+# research_pass, system_id, publication_policy) are not corrections in themselves. origin_count is
+# derived too, but from how the sources' origins are grouped, which the served sources do not carry:
+# its move is the only trace of a corrected grouping.
+IMPACT_FIELD_LABEL = {
+    "date": "date", "date_precision": "date", "date_end": "date",
+    "country_a3": "place", "country_name": "place", "countries": "place", "countries_a3": "place",
+    "admin1": "place", "geographic_precision": "place", "theatre": "place",
+    "record_kind": "record kind",
+    "domain": "sector", "sector": "sector", "technology": "sector",
+    "cause_family": "cause", "contributing_factors": "cause", "cyber_mechanism": "cause",
+    "digital_category": "cause",
+    "summary": "wording", "effect": "effect", "effect_specificity": "effect",
+    "civilian_service_impact": "civilian service impact",
+    "attribution": "attribution details", "ai_involvement": "AI-involvement details",
+    "dispute": "dispute", "sources": "sources", "origin_count": "source grouping",
+    "episode_id": "episode grouping", "episode_basis": "episode grouping",
+    "inclusion_basis": "inclusion basis",
+}
+# Labels that say no more than a strengthened or weakened row already says about the same record.
+_EVIDENCE_LABELS = ("sources", "source grouping")
+
+
+def _impact_value(r, field):
+    """One field of an impact record as a correction would move it: a status is reported as its
+    own kind of change, and a link check is about the address, not the record."""
+    v = r.get(field)
+    if field in ("attribution", "ai_involvement") and isinstance(v, dict):
+        return {k: x for k, x in v.items() if k != "status"}
+    if field == "sources" and isinstance(v, list):
+        rows = [{k: x for k, x in s.items() if k != "link_check"} if isinstance(s, dict) else s for s in v]
+        return sorted(rows, key=lambda s: json.dumps(s, sort_keys=True, ensure_ascii=False, default=str))
+    return v
+
+
+def _impact_corrections(a, b):
+    """The labels of what was corrected on one record, [] when only its revision date moved, or
+    None when it was not corrected."""
+    fields = sorted({IMPACT_FIELD_LABEL[f] for f in IMPACT_FIELD_LABEL if _impact_value(a, f) != _impact_value(b, f)})
+    if fields or (b.get("last_revised") and a.get("last_revised") != b.get("last_revised")):
+        return fields
+    return None
+
+
+def _evidence_read(r):
+    """The evidence a record cites as far as finding and reading it go: each address, and whether
+    it was opened. A category that moved with this unchanged was moved by a correction."""
+    return sorted({(str(s.get("url")), s.get("opened") is True)
+                   for s in r.get("sources") or [] if isinstance(s, dict) and s.get("url")})
+
+
+def _abstracted(*records):
+    """A country-abstracted record (every kinetic or sabotage record) shows no more than the layer
+    publishes for it. Which fields a correction touched is not said there: on an attack record
+    "effect" or "civilian service impact" is a hint at what the correction concerned."""
+    return any(r.get("publication_policy") == "country_abstracted" for r in records)
+
+
 def impact_changes(prev, curr):
     """Changes to the impact layer between two published states, or None when this build has none.
 
@@ -689,24 +785,58 @@ def impact_changes(prev, curr):
             "One or more impact records shown before are not shown now: withdrawn, or held while a review is repeated."],
             "aggregated": True})
 
-    stronger, weaker = [], []
+    corrections = {i: _impact_corrections(p[i], c[i]) for i in p.keys() & c.keys()}
+    stronger, weaker, recalculated = [], [], {}
     for i, a, b in _moved(p, c, ("evidence_confidence", "category")):
         if a in EVIDENCE_ORDER and b in EVIDENCE_ORDER:
+            if corrections[i] is not None and _evidence_read(p[i]) == _evidence_read(c[i]):
+                # No source was found or read: a correction moved the category (iteration 24, M-04).
+                # "Evidence strengthened" would say more or better evidence was found.
+                recalculated[i] = (a, b)
+                continue
             (stronger if EVIDENCE_ORDER.index(b) > EVIDENCE_ORDER.index(a) else weaker).append(
                 (_impact_item(c[i], **{"from": a, "to": b}), i))
     for cat, rows in (("evidence_strengthened", stronger), ("evidence_weakened", weaker)):
         if rows:
             items, more = _capped(rows)
             out.append({"category": cat, "items": items, "more": more, "notes": []})
-    for cat, path, note in (
+    status_moved = {}
+    for cat, path, note, label in (
             ("attribution_updated", ("attribution", "status"),
-             "The attribution of an existing record was updated. Not a new incident."),
+             "The attribution of an existing record was updated. Not a new incident.", "attribution details"),
             ("ai_status_updated", ("ai_involvement", "status"),
-             "The AI-involvement status of an existing record was updated. Not a new incident.")):
-        rows = [(_impact_item(c[i], **{"from": a, "to": b}), i) for i, a, b in _moved(p, c, path)]
+             "The AI-involvement status of an existing record was updated. Not a new incident.",
+             "AI-involvement details")):
+        moved = _moved(p, c, path)
+        for i, _a, _b in moved:
+            status_moved.setdefault(i, set()).add(label)
+        rows = [(_impact_item(c[i], **{"from": a, "to": b}), i) for i, a, b in moved]
         if rows:
             items, more = _capped(rows)
             out.append({"category": cat, "items": items, "more": more, "notes": [note]})
+
+    evidence_rows = {i for _, i in stronger + weaker}
+    corrected = []
+    for i in sorted(corrections):
+        fields = corrections[i]
+        if fields is None:
+            continue
+        # What a row above already says about this record is not said again as a correction, and a
+        # revision date that moved with it adds nothing either.
+        said = set(_EVIDENCE_LABELS if i in evidence_rows else ()) | status_moved.get(i, set())
+        fields = [f for f in fields if f not in said]
+        if not fields and i not in recalculated and (i in evidence_rows or i in status_moved):
+            continue
+        extra = {}
+        if fields and not _abstracted(p[i], c[i]):
+            extra["fields"] = fields
+        if i in recalculated:
+            extra.update({"from": recalculated[i][0], "to": recalculated[i][1], "recalculated": True})
+        corrected.append((_impact_item(c[i], **extra), i))
+    if corrected:
+        items, more = _capped(corrected)
+        out.append({"category": "impact_record_corrected", "items": items, "more": more,
+                    "notes": ["Existing records were corrected. Not a new incident."]})
 
     if cur_ctx is not None:
         entries = lambda doc: {e["id"]: e for e in (doc or {}).get("entries") or [] if isinstance(e, dict) and e.get("id")}  # noqa: E731

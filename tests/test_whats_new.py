@@ -355,7 +355,9 @@ def test_every_ledger_category_has_a_panel_category():
                               "methodology", "data_correction", "national_context", "recovery_evidence",
                               # Iteration 22: the impact layer's own kinds of change.
                               "impact_record_added", "evidence_strengthened", "evidence_weakened",
-                              "attribution_updated", "ai_status_updated", "regional_context_updated",
+                              "attribution_updated", "ai_status_updated",
+                              # Iteration 24 (M-04): a correction to an impact record.
+                              "impact_record_corrected", "regional_context_updated",
                               "decay_only", "build_only")
 
 
@@ -498,7 +500,13 @@ def test_a_non_current_build_publishes_an_unavailable_panel_not_an_empty_one():
 def test_the_served_panel_holds_the_same_refusals():
     d = json.loads(SERVED.read_text(encoding="utf-8"))
     assert d["schema_version"] == W.SCHEMA_VERSION
-    assert [c["id"] for c in d["categories"]] == list(W.CATEGORY_IDS)
+    served_ids = [c["id"] for c in d["categories"]]
+    if "impact_record_corrected" in served_ids:
+        assert served_ids == list(W.CATEGORY_IDS)
+    else:
+        # A panel built before the impact-correction category (iteration 24, M-04) is held to the
+        # exact list of its day, and to every check below; the rebuilt one to the full list.
+        assert served_ids == [i for i in W.CATEGORY_IDS if i != "impact_record_corrected"]
     _assert_no_counts(d)
     ids = [s["id"] for s in systems.SYSTEMS]
     listed = [r["system_id"] for r in d["systems"]]

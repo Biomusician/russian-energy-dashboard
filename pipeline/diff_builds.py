@@ -58,6 +58,9 @@ CATEGORIES = {
     "incident_removed": "data",
     "incident_revised": "data",
     "source_added": "data",
+    # An address swapped for another on the same record, and an address dropped (iteration 24).
+    "source_replaced": "data",
+    "source_removed": "data",
     "recovery_evidence_added": "world",
     # Evidence an active-campaign policy no longer shows (iteration 17). One aggregate row, never
     # per facility: naming the facility would say whose status is current enough to withhold.
@@ -67,6 +70,9 @@ CATEGORIES = {
     "asset_capacity_revised": "data",
     "denominator_changed": "methodology",
     "methodology_changed": "methodology",
+    # The code the index is computed by moved (iteration 24, M-09): a methodology change that no
+    # scoring.json edit shows.
+    "scoring_code_changed": "methodology",
     "coverage_changed": "data",
     # Fingerprint-derived: these catch changes the emitted payloads cannot reveal on their own.
     "asset_inventory_changed": "data",
@@ -98,7 +104,11 @@ GROUP_CATEGORY = {
     "methodology": "methodology_changed",
     "pipeline_registry": "pipeline_registry_changed",
     "source_snapshots": "source_refresh",
+    "scoring_code": "scoring_code_changed",
 }
+
+# Groups whose movement changes the measurement itself, so no exact attribution survives it.
+MEASUREMENT_GROUPS = ("methodology", "scoring_code")
 
 # What a moved fingerprint group says, where "the X inputs changed" would say more than is known.
 # The incident group is hashed by what the build parsed from its live pages (build_manifest), so
@@ -108,6 +118,8 @@ GROUP_DETAIL = {
     "incident_corpus": ("the curated incident file, or what the build parsed from its source tables, "
                         "changed between these builds"),
     "recovery_corpus": "the curated recovery or effect files changed between these builds",
+    "scoring_code": ("the code the index is computed by changed between these builds (comments and "
+                     "docstrings aside)"),
 }
 
 
@@ -231,11 +243,10 @@ def _incident_changes(prev, curr, previous_as_of):
                 "detail": "; ".join(f"{f}: {a.get(f)!r} -> {b.get(f)!r}" for f in fields),
                 "fields": fields,
             })
-        old_urls = {s.get("url") for s in (a.get("sources") or [])}
-        new_urls = [s for s in (b.get("sources") or []) if s.get("url") not in old_urls]
-        if new_urls:
+        row = _source_change(a, b)
+        if row:
             out.append({
-                "category": "source_added",
+                **row,
                 "nature": "data",
                 "record_class": "correction",
                 "id": iid,
@@ -243,11 +254,34 @@ def _incident_changes(prev, curr, previous_as_of):
                 "label": f"{b.get('asset_name') or b.get('asset_id')}",
                 "effective_date": b.get("date"),
                 "date": b.get("date"),
-                "detail": f"{len(new_urls)} new source(s): " +
-                          ", ".join(s.get("url", "") for s in new_urls[:3]),
-                "urls": [s.get("url") for s in new_urls],
             })
     return out
+
+
+def _source_change(a, b):
+    """How one record's cited addresses moved: added, removed, or replaced.
+
+    An address removed and another added on the same record is a replacement, not new evidence
+    (iteration 24, DF-03): Urengoy's home-page citation swapped for the article it meant was served
+    as "1 new source(s)". A removal alone used to be silent."""
+    old = [s.get("url") for s in (a.get("sources") or []) if s.get("url")]
+    new = [s.get("url") for s in (b.get("sources") or []) if s.get("url")]
+    added = [u for u in new if u not in set(old)]
+    removed = [u for u in old if u not in set(new)]
+    if added and removed:
+        return {"category": "source_replaced",
+                "detail": (f"{len(removed)} source address(es) replaced by {len(added)}: "
+                           + ", ".join(added[:3])),
+                "urls": added, "removed_urls": removed}
+    if added:
+        return {"category": "source_added",
+                "detail": f"{len(added)} new source(s): " + ", ".join(added[:3]),
+                "urls": added}
+    if removed:
+        return {"category": "source_removed",
+                "detail": f"{len(removed)} source(s) no longer cited: " + ", ".join(removed[:3]),
+                "removed_urls": removed}
+    return None
 
 
 def _recovery_changes(prev_snap, curr_snap, previous_as_of):
@@ -432,7 +466,7 @@ def _fingerprint_changes(prev_snap, curr_snap):
             "date": None,
             "effective_date": None,
             "detail": GROUP_DETAIL.get(group, f"the {group.replace('_', ' ')} inputs changed between these builds"),
-            "rescales_sector": group in ("methodology", "denominator_inputs"),
+            "rescales_sector": group in MEASUREMENT_GROUPS + ("denominator_inputs",),
         })
     return out, True, changed
 
@@ -613,7 +647,7 @@ def diff(prev_snap, curr_snap, prev_incidents, curr_incidents, prev_assets, curr
     # A methodology change makes the whole transition non-separable (addendum §5): telling data
     # effects from measurement effects would need a replay of the old scoring code, which this
     # pipeline cannot execute. Saying so beats a decomposition with no basis.
-    methodology_moved = bool(methodology) or "methodology" in changed_groups
+    methodology_moved = bool(methodology) or any(g in changed_groups for g in MEASUREMENT_GROUPS)
     separable = not methodology_moved
 
     by_nature = {n: sum(1 for c in changes if c["nature"] == n) for n in NATURES}
@@ -673,7 +707,9 @@ def diff(prev_snap, curr_snap, prev_incidents, curr_incidents, prev_assets, curr
         "attribution_separable": separable,
         "non_separable_reason": (
             None if separable else
-            "The methodology changed between these builds. Separating what moved because the "
+            ("The methodology changed between these builds. " if bool(methodology) or "methodology" in changed_groups
+             else "The code that computes the index changed between these builds. ") +
+            "Separating what moved because the "
             "world changed from what moved because the measurement changed would require "
             "replaying the previous build's scoring code against both datasets, which this "
             "pipeline cannot do. Score movement is therefore NOT fully separable from data "

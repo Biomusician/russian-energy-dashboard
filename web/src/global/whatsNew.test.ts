@@ -170,4 +170,27 @@ describe("impact layer wording (iteration 22)", () => {
     expect(impactSummary({ ...c, first_release: true, notes: ["First release of the impact layer."] })).toBe("");
     expect(impactSummary({ category: "attribution_updated", notes: [] })).toBe("");
   });
+
+  // Iteration 24 red team (M-04): corrections to an impact record were never reported, and a
+  // category moved by a correction read "evidence confidence: Moderate → High" (evidence found).
+  it("says a corrected record was corrected, by label only, and that its category was recalculated", () => {
+    expect(impactItemText({ ...item, fields: ["effect", "wording"] }, "impact_record_corrected"))
+      .toBe("12 Dec 2023 · Ukraine · fuel supply — corrected: effect, wording");
+    // A country-abstracted record carries no labels: the line says no more than "corrected".
+    expect(impactItemText(item, "impact_record_corrected")).toBe("12 Dec 2023 · Ukraine · fuel supply — corrected");
+    expect(impactItemText({ ...item, fields: ["source grouping"], from: "MODERATE", to: "HIGH", recalculated: true },
+      "impact_record_corrected"))
+      .toBe("12 Dec 2023 · Ukraine · fuel supply — corrected: source grouping; evidence confidence recalculated "
+        + "after the correction: Moderate → High");
+  });
+
+  it("refuses a corrected row whose labels are not text", () => {
+    const d = minimal();
+    d.categories.push({ id: "impact_record_corrected", label: "Impact records corrected", meaning: "m" });
+    d.impact_layer = [{ category: "impact_record_corrected", notes: [], items: [{ ...item, fields: ["wording"] }] }];
+    expect(whatsNewShapeProblems(d)).toEqual([]);
+    const bad = JSON.parse(JSON.stringify(d));
+    bad.impact_layer[0].items[0].fields = [3];
+    expect(whatsNewShapeProblems(bad)).toContain("impact_layer is malformed");
+  });
 });
