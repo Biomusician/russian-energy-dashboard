@@ -42,8 +42,10 @@ export function regionSelectionLabel(
   const cmp = o.comparison;
   if (cmp?.mode === "delta") {
     const move = fmtIndexMove(indexAt(series, cmp.stepA), indexAt(series, cmp.stepB));
+    // The dash the map's hover prints, and the reason. "No movement" read as "unchanged": a
+    // missing value taken for a stable index, the misreading AB-14 forbids.
     return move === "—"
-      ? `${region.name} · B − A: no movement, an index value is missing at Date A or Date B`
+      ? `${region.name} · B − A — (no change is stated: no index value exists at Date A or Date B)`
       : `${region.name} · B − A ${move}`;
   }
   const shown = cmp ? (cmp.mode === "A" ? cmp.stepA : cmp.stepB) : o.step;
@@ -106,6 +108,11 @@ export interface BriefingContext {
    *  outlives the page it came from, so the warning has to travel with the pixels — and it is
    *  never droppable by an Include toggle, for the same reason the caveat is not. */
   stalenessNote: string | null;
+  /** The date the event circles count to, set only when the frame's own date does not say it: a
+   *  two-date comparison sets the shading's date, while the circles stay on the timeline's date. */
+  haloDate: string | null;
+  /** The sentence that says so. Never droppable by a toggle: the circles are in every capture. */
+  haloNote: string | null;
   scopeNote: string;
   crimeaNote: string | null;
   sourceFooter: string;
@@ -342,6 +349,34 @@ function filterNote(
   return `FILTERED VIEW — showing ${parts.join("; ")}. This is a subset, not the whole corpus.`;
 }
 
+/** The date the event circles count to, and the sentence saying so, when the frame's own date
+ *  does not. The circles are counted to the timeline's date (App's `visibleIncidents` and
+ *  `haloByRegion`), whatever a comparison does to the shading. A frame of Date A is dated Date A,
+ *  so without this a year of later events read as recorded by Date A; a B − A frame states a
+ *  span, and the circles are not the events inside it. Briefing frame only (overlay and PNG):
+ *  the live page shows the timeline's date beside the map. */
+export function haloDateNote(
+  mapCmp: MapComparison | null,
+  shownDate: string | null,
+  timelineDate: string,
+  activityWindow: string | undefined,
+): { haloDate: string | null; haloNote: string | null } {
+  if (!mapCmp || (mapCmp.mode !== "delta" && shownDate === timelineDate)) {
+    return { haloDate: null, haloNote: null };
+  }
+  const days = activityWindow === "30d" ? 30 : activityWindow === "90d" ? 90 : null;
+  const counted = days
+    ? `the events recorded in the ${days} days to ${fmtDate(timelineDate)}`
+    : `every recorded event to ${fmtDate(timelineDate)}`;
+  const shading = mapCmp.mode === "delta" || !shownDate
+    ? "the shading is the change between Date A and Date B"
+    : `the shading is Date ${mapCmp.mode} (${fmtDate(shownDate)})`;
+  return {
+    haloDate: timelineDate,
+    haloNote: `EVENT CIRCLES ARE ON THE TIMELINE'S DATE — they count ${counted}, while ${shading}.`,
+  };
+}
+
 export function buildBriefingContext(args: {
   bundle: Bundle;
   step: number;
@@ -407,6 +442,9 @@ export function buildBriefingContext(args: {
   const isLive = currentDate === asOf;
   // A B − A frame describes a span, so it states no single analytical date; its label names both.
   const analyticalDate = cmpSpan || isLive ? null : currentDate;
+  // The circles stay on the timeline's date (`args.currentDate`) while the comparison moves the
+  // shading's, so the frame states theirs wherever the two differ.
+  const halo = haloDateNote(mapCmp, cmpSpan ? null : currentDate, args.currentDate, args.activityWindow);
 
   let metricValue: string | null = null;
   if (mapCmp) {
@@ -514,6 +552,8 @@ export function buildBriefingContext(args: {
     // `args.now` is the export date, which is exactly the clock to measure build age by.
     stalenessNote: assessFreshnessOn(
       asOf, bundle.snapshot.publication_freshness, args.now).banner,
+    haloDate: halo.haloDate,
+    haloNote: halo.haloNote,
     scopeNote: SCOPE_NOTE,
     crimeaNote: crimeaInScope ? CRIMEA_NOTE : null,
     sourceFooter: SOURCE_FOOTER,

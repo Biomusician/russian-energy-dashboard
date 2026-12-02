@@ -123,6 +123,9 @@ test.describe("analytical panels", () => {
     const caveat = frame.locator(".brief-caveat").last();
     await expect(caveat).toContainText("capacity AT disrupted sites");
     await expect(caveat).not.toContainText("Not necessarily observed physical damage");
+    // The event circles stay on the timeline's date while the frame is dated Date A: say so.
+    await expect(frame.locator(".brief-halo-date")).toContainText("EVENT CIRCLES ARE ON THE TIMELINE'S DATE");
+    await expect(frame.locator(".brief-halo-date")).toContainText(`the shading is Date A (${aDate})`);
     // The file is still a real image with the frame drawn into it.
     const [download] = await Promise.all([page.waitForEvent("download"), app.button(/download png/i).click()]);
     expect(readBytes((await download.path())!).subarray(1, 4).toString("ascii")).toBe("PNG");
@@ -135,6 +138,7 @@ test.describe("analytical panels", () => {
     const delta = (await frame.locator(".brief-compare > div").nth(2).locator("strong").innerText()).trim();
     await expect(frame.locator(".brief-value")).toHaveText(delta);
     await expect(frame.locator(".brief-caveat").last()).toContainText("Not necessarily observed physical damage");
+    await expect(frame.locator(".brief-halo-date")).toContainText("the shading is the change between Date A and Date B");
   });
 
   test("Recovery lifecycle opens and lists episodes", async ({ app, page }) => {

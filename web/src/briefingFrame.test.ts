@@ -77,6 +77,8 @@ const CTX: BriefingContext = {
     + "loss. Transmission disruption burden is an event-burden proxy, not percent of grid offline.",
   stalenessNote: null,
   filterNote: null,
+  haloDate: null,
+  haloNote: null,
   scopeNote: "Monitored area: Belarus, western Russia and the Siberian Federal District, plus "
     + "occupied Crimea. Aggregated to administrative region.",
   crimeaNote: "Crimea is internationally recognised as part of Ukraine and is shown separately; "
@@ -388,6 +390,32 @@ describe("a two-date comparison's image describes the surface the map draws (ite
     expect(d).toContain("Not necessarily observed physical damage or repair");
     expect(d).not.toContain("capacity AT disrupted sites");
     expect(d).toContain("index rose");
+  });
+
+  it("dates the event circles where the frame's own date is not theirs", () => {
+    // The circles are counted to the timeline's date (1 Dec 2026); the frame is dated Date A. The
+    // image read "reconstruction for 2025-11-29" over circles holding a year of later events.
+    const a = image("esdi", "A");
+    expect(a.drawn).toContain("CURRENT-EVIDENCE RECONSTRUCTION FOR 2025-11-29");
+    expect(a.drawn).toContain("EVENT CIRCLES ARE ON THE TIMELINE'S DATE");
+    expect(a.drawn).toContain("1 Dec 2026");
+    expect(a.drawn).toContain(`${HALO_KEY} · to 1 Dec 2026`);
+    // In the footer, with the caveat, where no Include toggle removes it.
+    const note = a.texts.find((t) => t.text.startsWith("EVENT CIRCLES"))!;
+    expect(note.y).toBeGreaterThan(a.h / 2);
+    const bare = draw(buildBriefingContext({
+      bundle, step: 2, currentDate: "2026-12-01", metricId: "esdi", selectedRegion: null, selectionLabel: null,
+      pipelinesVisible: false, history, compare: { a: "2025-11-29", b: "2026-12-01", mode: "A" },
+      pointA: point(0), pointB: point(2), episode: null, now: "2026-12-01",
+    }), { title: false, selectionLabel: false, scopeNote: false, legend: false, sourceFooter: false, comparisonSummary: false });
+    expect(bare.drawn).toContain("EVENT CIRCLES ARE ON THE TIMELINE'S DATE");
+
+    expect(image("esdi", "delta").drawn).toContain("EVENT CIRCLES ARE ON THE TIMELINE'S DATE");
+    // Date B is the timeline's date here: the frame's date is the circles' date, so no note.
+    const b = image("esdi", "B").drawn;
+    expect(b).not.toContain("EVENT CIRCLES");
+    expect(b).not.toContain(`${HALO_KEY} · to`);
+    expect(b).toContain(HALO_KEY);
   });
 });
 

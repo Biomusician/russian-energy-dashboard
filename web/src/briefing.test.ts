@@ -317,8 +317,59 @@ describe("the selected region's label follows the map's surface (iteration 24)",
   it("is the movement on B − A, printed as the map's hover prints it", () => {
     expect(at({ stepA: 0, stepB: 1, mode: "delta" })).toBe("Krasnodar Krai · B − A −0.2");
     const gap = regionSelectionLabel(region, [null, 2.9], { step: 1, lastStep: 1, comparison: { stepA: 0, stepB: 1, mode: "delta" } });
-    expect(gap).toContain("no movement");
-    expect(gap).not.toMatch(/0\.0/);
+    // The map's hover prints a dash for this region; the label says why. "No movement" read as
+    // "unchanged", a missing value taken for a stable index (AB-14).
+    expect(gap).toBe("Krasnodar Krai · B − A — (no change is stated: no index value exists at Date A or Date B)");
+    expect(gap).not.toMatch(/no movement|unchanged|±0|0\.0/);
+  });
+});
+
+describe("the event circles' date travels with a comparison's frame (iteration 24)", () => {
+  // The circles are counted to the timeline's date whatever a comparison does to the shading. A
+  // frame of Date A is dated Date A, so a year of later events read as recorded by Date A.
+  const pointA = { requested_date: "2025-08-30", resolved_series_date: "2025-08-30", step: 0, exact: true };
+  const pointB = { requested_date: "2026-09-03", resolved_series_date: "2026-09-03", step: 1, exact: true };
+  const cmp = (mode: "A" | "B" | "delta", over: Record<string, unknown> = {}) => ctx({
+    compare: { a: "2025-08-30", b: "2026-09-03", mode }, pointA, pointB, history, ...over,
+  });
+
+  it("Date A with the timeline on the live date: the circles' date is stated", () => {
+    const c = cmp("A");
+    expect(c.analyticalDate).toBe("2025-08-30");
+    expect(c.haloDate).toBe("2026-09-03");
+    expect(c.haloNote).toBe("EVENT CIRCLES ARE ON THE TIMELINE'S DATE — they count every recorded "
+      + "event to 3 Sep 2026, while the shading is Date A (30 Aug 2025).");
+  });
+
+  it("names the activity window when the circles count one", () => {
+    expect(cmp("A", { activityWindow: "30d" }).haloNote)
+      .toContain("the events recorded in the 30 days to 3 Sep 2026");
+    expect(cmp("A", { activityWindow: "90d" }).haloNote)
+      .toContain("the events recorded in the 90 days to 3 Sep 2026");
+  });
+
+  it("B − A always states it: the circles are not the events between the two dates", () => {
+    const c = cmp("delta");
+    expect(c.haloDate).toBe("2026-09-03");
+    expect(c.haloNote).toContain("every recorded event to 3 Sep 2026");
+    expect(c.haloNote).toContain("the shading is the change between Date A and Date B");
+  });
+
+  it("is silent where the shading and the circles share a date", () => {
+    // Date B on the timeline's own date, no comparison, and an as-published comparison (the map
+    // keeps the Choropleth choice, so the frame is dated to the timeline like the circles).
+    expect(cmp("B").haloNote).toBeNull();
+    expect(cmp("B").haloDate).toBeNull();
+    expect(ctx().haloNote).toBeNull();
+    expect(ctx({ currentDate: "2026-08-27", step: 0 }).haloNote).toBeNull();
+    expect(cmp("A", { compare: { a: "2025-08-30", b: "2026-09-03", mode: "A", history: "published" } }).haloNote)
+      .toBeNull();
+  });
+
+  it("states it for Date B when the timeline is elsewhere", () => {
+    const c = cmp("B", { step: 0, currentDate: "2026-08-27" });
+    expect(c.haloDate).toBe("2026-08-27");
+    expect(c.haloNote).toContain("every recorded event to 27 Aug 2026, while the shading is Date B (3 Sep 2026)");
   });
 });
 
