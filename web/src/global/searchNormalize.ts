@@ -9,7 +9,10 @@
  *  - Arabic short vowels and hamza/madda carried as combining marks, dropped the same way, so
  *    أ إ آ all reach ا;
  *  - letter variants that differ between Arabic and Persian keyboards: ی/ى → ي, ک → ك, ة/ۀ/ە/ھ → ه,
- *    ٱ → ا, ؤ → و, ئ → ي;
+ *    ٱ → ا, ؤ → و, ئ → ي; and the Kurdish letters a reader without that keyboard types plainly:
+ *    ێ → ي, ۆ → و, ڕ → ر, ڵ → ل (iteration 24, the same fold as the gate's, pipeline/build_systems.py);
+ *  - Cyrillic: ё, й, ї and ў lose their marks with the Latin diacritics; Ukrainian and Belarusian
+ *    і, є and ґ read as и, е and г, so "Мінск" finds "Минск" and "Белгород" finds "Бєлгород";
  *  - tatweel (the stretching stroke), zero-width joiners and direction marks, removed;
  *  - Arabic-Indic and Persian digits → 0-9;
  *  - punctuation and symbols → a space, so "Russia, Belarus & Crimea" = "russia belarus crimea".
@@ -30,7 +33,14 @@ const LETTER_FOLD: Record<string, string> = {
   "أ": "ا", // أ → ا
   "إ": "ا", // إ → ا
   "ؤ": "و", // waw with hamza ؤ → و
+  "ێ": "ي", // Kurdish yeh with small v ێ → ي
+  "ۆ": "و", // Kurdish waw with small v ۆ → و
+  "ڕ": "ر", // Kurdish reh with small v below ڕ → ر
+  "ڵ": "ل", // Kurdish lam with small v ڵ → ل
 };
+
+// Ukrainian and Belarusian letters folded to the Russian letter a reader on another keyboard types.
+const CYRILLIC_FOLD: Record<string, string> = { "і": "и", "є": "е", "ґ": "г" };
 
 // Tatweel, ZWNJ, ZWJ, ZWSP, LRM, RLM, ALM, BOM.
 const REMOVE = /[ـ​‌‍‎‏؜﻿]/g;
@@ -46,7 +56,7 @@ function foldDigit(ch: string): string {
 export function normalizeForSearch(text: string): string {
   let s = text.normalize("NFKD").replace(/\p{M}/gu, "").replace(REMOVE, "");
   s = s.replace(/[؀-ۿ]/g, (ch) => LETTER_FOLD[ch] ?? foldDigit(ch));
-  s = s.toLowerCase();
+  s = s.toLowerCase().replace(/[ієґ]/g, (ch) => CYRILLIC_FOLD[ch] ?? ch);
   // Every punctuation mark or symbol separates words; the standalone hamza ء carries no letter.
   s = s.replace(/[\p{P}\p{S}ء]/gu, " ");
   return s.replace(/\s+/g, " ").trim();

@@ -18,7 +18,117 @@
       "SA-05": "Al-Qassim",
       "SA-06": "Ha'il",
       "SA-14": "Asir"
-    }
+    },
+    "unit_aliases": {
+      "SA-01": [
+        "Ar Riyad",
+        "Riyadh Province",
+        "Riyadh Region",
+        "الرياض",
+        "منطقة الرياض"
+      ],
+      "SA-02": [
+        "Mecca",
+        "Makka",
+        "Makkah al-Mukarramah",
+        "Mecca Province",
+        "مكة المكرمة",
+        "مكة"
+      ],
+      "SA-03": [
+        "Medina",
+        "Madinah",
+        "Al-Madinah",
+        "Medina Province",
+        "المدينة المنورة"
+      ],
+      "SA-04": [
+        "Eastern Province",
+        "Eastern Region",
+        "Sharqiyah",
+        "Al-Sharqiyah",
+        "Ash-Sharqiyah",
+        "المنطقة الشرقية"
+      ],
+      "SA-05": [
+        "Qassim",
+        "Al Quassim",
+        "Qaseem",
+        "Al-Qaseem",
+        "القصيم"
+      ],
+      "SA-06": [
+        "Hail",
+        "Hail Province",
+        "حائل"
+      ],
+      "SA-07": [
+        "Tabouk",
+        "تبوك"
+      ],
+      "SA-08": [
+        "Northern Borders",
+        "Northern Frontier",
+        "Northern Borders Province",
+        "الحدود الشمالية"
+      ],
+      "SA-09": [
+        "Jazan",
+        "Jazan Province",
+        "Gizan",
+        "جازان",
+        "جيزان"
+      ],
+      "SA-10": [
+        "Najran Province",
+        "نجران"
+      ],
+      "SA-11": [
+        "Baha",
+        "Al-Baha",
+        "الباحة"
+      ],
+      "SA-12": [
+        "Jouf",
+        "Al-Jouf",
+        "Al Jouf",
+        "الجوف"
+      ],
+      "SA-14": [
+        "Aseer",
+        "Asir Province",
+        "عسير"
+      ]
+    },
+    "gate_aliases": {
+      "SA-02": [
+        "Rabigh",
+        "رابغ",
+        "Jeddah",
+        "Jiddah",
+        "جدة"
+      ],
+      "SA-03": [
+        "Yanbu",
+        "Yanbu al-Bahr",
+        "ينبع"
+      ],
+      "SA-04": [
+        "Abqaiq",
+        "Buqayq",
+        "بقيق",
+        "Ras Tanura",
+        "Ras Tannurah",
+        "رأس تنورة",
+        "Jubail",
+        "الجبيل",
+        "Dhahran",
+        "الظهران",
+        "Dammam",
+        "الدمام"
+      ]
+    },
+    "gate_aliases_note": "gate_aliases: names of places inside a unit other than the unit itself and its capital (towns, ports, islands, industrial areas, terminals, refinery, LNG and gas-processing sites, fields). Read by the import gate when it checks citation addresses; never served (release closure round 3, NS-2). unit_aliases, which are served and join the site search, hold only the unit's own name in other spellings and scripts and the name of its capital."
   },
   "sectors": [
     {

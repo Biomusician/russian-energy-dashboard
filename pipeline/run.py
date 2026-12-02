@@ -794,7 +794,8 @@ def main():
         coverage["newest_event_date"] = newest_event_date(in_aoi, snapshot.get("as_of"))
     snapshot["coverage"] = coverage
     snapshot["coverage_matrix"] = coverage_matrix
-    snapshot["parser_warnings"] = wiki_warnings
+    # Asset-name warnings join after the live-input digest above: they describe OSM, not Wikipedia.
+    snapshot["parser_warnings"] = wiki_warnings + build_assets.homoglyph_warnings(assets, lines)
     snapshot["schema_version"] = SCHEMA_VERSION
     snapshot["build_time"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
 

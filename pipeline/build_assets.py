@@ -18,6 +18,7 @@ fuzzy name, because a wrong merge silently reassigns capacity and damage.
 """
 
 import collections
+import re
 import csv
 
 from pipeline import geo
@@ -170,6 +171,31 @@ def build_osm_lines(index, elements, asset_class):
         )
     log(f"assets: {len(features)} {asset_class} lines in AOI")
     return features, counts
+
+
+# Latin letters that look like Cyrillic ones. OSM names occasionally carry one inside a Cyrillic word
+# ("Pжев" for Ржев, "ПC" for ПС), which looks right and does not match the real spelling. The name is
+# kept as the source writes it and the build says so in parser_warnings (iteration 24, ML-10);
+# guessing the intended letter is not this build's call.
+LATIN_LOOKALIKES = frozenset("ABCEHKMOPTXaceopxyIi")
+
+
+def homoglyph_warnings(points, lines):
+    """One parser warning per served OSM asset name with a Latin look-alike letter inside a Cyrillic
+    word. A word that mixes in any other Latin letter ("По SUти") is a real mixed-script name, not
+    this error."""
+    named = [(a.get("asset_id"), a.get("name")) for a in points if str(a.get("asset_id") or "").startswith("osm-")]
+    named += [(f"OSM line {f['properties'].get('osm_id')}", f["properties"].get("name")) for f in lines]
+    out = []
+    for ident, name in named:
+        for word in re.findall(r"[^\W\d_]+", name or ""):
+            latin = [ch for ch in word if ch.isascii()]
+            if latin and len(latin) < len(word) and all("\u0400" <= ch <= "\u04ff" or ch in LATIN_LOOKALIKES for ch in word):
+                out.append(f"asset names: {ident} is named {name!r}, with the Latin letter(s) {''.join(latin)!r} "
+                           f"inside the Cyrillic word {word!r}; published as the source writes it, so the name does "
+                           "not match its Cyrillic spelling")
+                break
+    return out
 
 
 def _simplify_line(points, tolerance):
