@@ -51,14 +51,26 @@ function componentDetail(id: (typeof COMPONENT_ORDER)[number], value: EvidenceCo
   if (id === "effect") return c.effect.specificity ? lowerLabel("effect_specificity", c.effect.specificity) : "no direct or independent source for the effect";
   // Not earned is not "no" (F13): a source not recorded as opened may have been opened, an undated
   // source is not a late one, and with no first-party source or press report nothing was counted.
-  if (c.directness.tier !== "direct" && c.directness.tier !== "independent") return "not counted: no first-party source or press report";
-  if (id === "opened") return c.opened.points > 0 ? "yes" : "not recorded as opened";
+  if (c.directness?.tier !== "direct" && c.directness?.tier !== "independent") return "not counted: no first-party source or press report";
+  // The method scores these 0 because nothing is recorded (`assess` in
+  // pipeline/evidence_confidence.py: "not recorded" earns nothing; docs/EVIDENCE_CONFIDENCE_V2.md
+  // §2), so the 0 beside them is the method's own score, not a measured "no". The words say so
+  // (iteration 24, next to AB-14).
+  if (id === "opened") return c.opened.points > 0 ? "yes" : "not recorded as opened: scores 0 because it is not recorded, not because it was not opened";
   const dated = c.contemporaneous.dated;
   if (dated === "at_the_time") return "yes, reported at the time";
   if (dated === "later_formal_account") return "yes, a dated formal account published later";
   if (dated === "outside_window") return "no: the cited sources are dated outside the window";
-  if (dated === "not_recorded") return "not recorded: no cited source carries a date";
-  return c.contemporaneous.points > 0 ? "yes" : "not recorded";
+  if (dated === "not_recorded") return "not recorded: no cited source carries a date, so it scores 0";
+  return c.contemporaneous.points > 0 ? "yes" : "not recorded: scores 0 because it is not recorded";
+}
+
+/** A component's points as the method served them. A component the record does not carry, or
+ *  one with null points (a not-assessed record's), was not scored: the method does not score a
+ *  missing component as 0 (§2, "the score and every component are null, not zero"). It used to
+ *  print "0" beside "not recorded". */
+export function componentPointsText(component: { points?: number | null } | null | undefined): string {
+  return component?.points == null ? "not scored" : String(component.points);
 }
 
 /** The reasons, the components and the caveats. Shared by the chip's disclosure and the inspector.
@@ -82,12 +94,12 @@ export function ConfidenceBreakdown({ value, method, failed = false }: { value: 
           <tbody>
             {COMPONENT_ORDER.map((id) => {
               const m = method?.components.find((x) => x.id === id);
-              const points = value.components[id]?.points ?? 0;
+              const component = value.components[id];
               return (
                 <tr key={id}>
                   <th scope="row">{m?.label ?? id.replace(/_/g, " ")}{m ? <span className="dim"> (up to {m.max} points)</span> : null}</th>
-                  <td>{value.components[id] ? componentDetail(id, value, method) : "not recorded"}</td>
-                  <td className="mono">{points}</td>
+                  <td>{component ? componentDetail(id, value, method) : "not recorded"}</td>
+                  <td className="mono">{componentPointsText(component)}</td>
                 </tr>
               );
             })}
