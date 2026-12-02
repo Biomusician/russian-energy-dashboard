@@ -13,7 +13,7 @@
 - **Oil-strike benchmark coverage**: 38.0% (116 enumerated oil-sector strikes dated to 2026-06-30 / 305 reported; 37 more recorded after the benchmark's last period, outside the ratio)
 - **Total events across all sectors**: 184
 - **Events stating capacity removed (MW or Mt/yr)**: 0 of 184
-- **Events with a reported effect shown, not scored**: 14
+- **Events with a reported effect shown, not scored**: 36
 - **Generation denominator**: 219992 MW
 
 ## Recovery
@@ -36,7 +36,7 @@
 
 ## Strategic effects (source-backed, observational)
 - **National/macro datapoints**: 8
-- **Per-incident effects**: 14 across 14 incidents
+- **Per-incident effects**: 38 across 36 incidents
 
 ## Tests
 - **Python test functions** (`tests/test_pipeline.py`): 488 (pytest reports more cases — some functions are parametrized)

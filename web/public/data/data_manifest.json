@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "build_time": "2026-12-02T03:52:49+00:00",
+  "build_time": "2026-12-02T04:08:31+00:00",
   "files": [
     {
       "name": "assets.json",
@@ -74,7 +74,7 @@
     },
     {
       "name": "snapshot.json",
-      "bytes": 288605,
+      "bytes": 304651,
       "optional": false
     },
     {
