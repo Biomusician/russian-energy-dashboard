@@ -43,7 +43,26 @@ the complete mutation campaign (1,186 of 1,186 caught) passed on the release's c
 release failed** (two Briefing-layout browser checks on CI's font, review §33), and the production
 red team found an older served no-widening breach (RT24-P2, review §34). A **post-release hotfix**
 on `main` the same morning (review §34, "Post-release hotfix") fixed both, with RT24-P3, P4, P6 and
-P7, and rebuilt the payload on `main`. Read
+P7, and rebuilt the payload on `main`. **The hotfix was not pushed**: the lead's push was refused
+by the session's permission classifier, so pushing it is the owner's step (below).
+
+**The 3 December scheduled refresh failed** (run 47039881843, on `08c65e3`) on
+`test_processed_output_is_deterministic`, so it made no data commit and production still serves the
+2 December payload. Overpass answered 502 during the build, which therefore used a stale cache; the
+test's rebuild in a copy retried the fetch after Overpass had recovered, and read different inputs.
+The test was measuring the network. Fixed on local `main` (`1be913a`): the test's rebuilds run with
+`EDM_FETCH_CACHE_ONLY=1` and read exactly the cached bytes the build read. Until it is pushed, any
+refresh whose build hits a failed fetch that recovers within minutes fails the same way.
+
+**To release what is on local `main`** (the owner's step):
+1. `git fetch`. If `origin/main` has moved, merge it, rerun `python -m pipeline.run` and commit the
+   payload as "data: ...", so the build is on `main`.
+2. Run `scripts\gate.py`.
+3. `git push origin main`.
+4. Run `scripts\verify_production.py --live` after the deploy reports success; it now also fails a
+   development-mode payload or an unstamped impact item.
+
+Read
 [ITERATION_24_REVIEW.md](ITERATION_24_REVIEW.md) (release figures and checks in §26 and §29–§34),
 the ledger [ITERATION_24_WORKING_STATE.md](ITERATION_24_WORKING_STATE.md) and
 [ITERATION_24_OWNER_PACKETS.md](ITERATION_24_OWNER_PACKETS.md). Nothing was ruled on the owner's
