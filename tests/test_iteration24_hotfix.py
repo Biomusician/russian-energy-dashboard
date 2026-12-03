@@ -313,3 +313,35 @@ def test_help_quotes_the_horizon_to_half_life_factor_scoring_json_uses():
     # And the factor is the one that leaves "only the small residual" at the horizon.
     assert math.isclose(recovery["horizon_to_halflife_factor"], math.log2(1 / recovery["reconstitution_residual"]),
                         abs_tol=5e-5)
+
+
+# --------------------------------------------------------------------------
+# The 3 December 2026 refresh: the determinism test's rebuild refetched what the build could not
+# --------------------------------------------------------------------------
+
+def test_a_cache_only_fetch_reads_a_stale_cache_and_never_the_network(tmp_path, monkeypatch):
+    from pipeline import util
+
+    def no_network(*a, **k):
+        raise AssertionError("a cache-only build reached the network")
+
+    monkeypatch.setattr(util, "RAW", tmp_path)
+    monkeypatch.setattr(util.urllib.request, "urlopen", no_network)
+    stale = tmp_path / "osm_layer.json"
+    stale.write_bytes(b'{"from": "the build under test"}')
+    import os
+    old = os.path.getmtime(stale) - 1000 * 3600
+    os.utime(stale, (old, old))
+
+    monkeypatch.setenv("EDM_FETCH_CACHE_ONLY", "1")
+    assert util.fetch("https://example.invalid/x", "osm_layer.json", max_age_hours=24) == \
+        b'{"from": "the build under test"}'
+    with pytest.raises(RuntimeError, match="cache-only"):
+        util.fetch("https://example.invalid/y", "never_cached.json")
+
+
+def test_the_determinism_rebuilds_fetch_nothing():
+    src = (ROOT / "tests" / "test_pipeline.py").read_text(encoding="utf-8")
+    body = src.split("def test_processed_output_is_deterministic", 1)[1].split("\ndef ", 1)[0]
+    assert 'EDM_FETCH_CACHE_ONLY="1"' in body
+    assert "env=cache_only)" in body and "env=cache_only if i == 2 else None)" in body

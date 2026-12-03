@@ -8,6 +8,7 @@ exception raised. tests/test_encoding.py enforces this.
 
 import csv
 import json
+import os
 import sys
 import time
 import urllib.error
@@ -75,9 +76,20 @@ def fetch(url, cache_name, max_age_hours=24, data=None, content_type=None):
 
     The cache is what makes this pipeline re-runnable without hammering Overpass or
     Wikipedia. Set max_age_hours=0 to force a refresh.
+
+    With EDM_FETCH_CACHE_ONLY=1 nothing is fetched: the cache is read whatever its age, and a
+    missing cache is an error. The determinism test rebuilds this way. A failed fetch leaves its
+    stale cache stale, so a rebuild that was allowed to fetch would retry it, and on the day the
+    upstream recovers it would build from different inputs: the 3 December 2026 refresh failed
+    on exactly that (Overpass 502s, then a successful refetch in the test's rebuild).
     """
     RAW.mkdir(parents=True, exist_ok=True)
     cache_path = RAW / cache_name
+    if os.environ.get("EDM_FETCH_CACHE_ONLY") == "1":
+        if cache_path.exists():
+            log(f"  cache only {cache_name}")
+            return cache_path.read_bytes()
+        raise RuntimeError(f"cache-only build and no cache for {cache_name}")
     if cache_path.exists() and max_age_hours > 0:
         age_hours = (time.time() - cache_path.stat().st_mtime) / 3600
         if age_hours < max_age_hours:

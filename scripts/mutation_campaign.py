@@ -5024,6 +5024,14 @@ ITER24_HOTFIX_MUTATIONS = [
     ("I24H-13: a briefing frame taller than its map runs off the screen instead of scrolling",
      [(I24RT3_CSS, _text("grid-template-rows: auto auto minmax(var(--brief-min-map, 340px), 1fr) auto;", ""))],
      "rt24_the_briefing_buttons_leave_the_attribution"),
+    # The 3 December refresh: a rebuild that may fetch is not a test of determinism.
+    ("I24H-14: a cache-only fetch still reaches the network",
+     [("pipeline/util.py", _text('    if os.environ.get("EDM_FETCH_CACHE_ONLY") == "1":\n', "    if False:\n"))],
+     "cache_only_fetch_reads_a_stale_cache"),
+    ("I24H-15: the determinism test's rebuild may fetch again",
+     [("tests/test_pipeline.py", _text("cwd=work, check=True, capture_output=True, env=cache_only)",
+                                       "cwd=work, check=True, capture_output=True)"))],
+     "determinism_rebuilds_fetch_nothing"),
 ]
 MUTATIONS += ITER24_HOTFIX_MUTATIONS
 TEST_FILES += ("tests/test_iteration24_hotfix.py",)

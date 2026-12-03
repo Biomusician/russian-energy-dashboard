@@ -1277,21 +1277,28 @@ def test_processed_output_is_deterministic():
         shutil.copytree(ROOT, work, symlinks=True, ignore=shutil.ignore_patterns(
             ".git", ".venv", "node_modules", "dist", "tools", "__pycache__", ".pytest_cache"))
         import datetime as _dt
+        # The rebuild reads exactly the cached inputs the build under test read, and fetches
+        # nothing (util.fetch). Otherwise a fetch that failed in the build (served from a stale
+        # cache) is retried here, and a recovered upstream gives this rebuild different inputs:
+        # the 3 December 2026 refresh failed on that, with no change in the code's determinism.
+        cache_only = dict(os.environ, EDM_FETCH_CACHE_ONLY="1")
         if as_of == _dt.date.today().isoformat():
             subprocess.run([sys.executable, "-m", "pipeline.run", "--as-of", as_of],
-                           cwd=work, check=True, capture_output=True)
+                           cwd=work, check=True, capture_output=True, env=cache_only)
             out = work / "data" / "processed"
         else:
             # Since iteration 17 a past date is a RECONSTRUCTION and may not be built into
             # data/processed. A reconstruction pins its Wikipedia inputs to that date's revision,
             # so it is not comparable with the committed current build: build it twice and
             # require the two to agree byte for byte, which is what determinism means.
+            # The first build may fetch the pinned revisions; the second reads what it cached.
             outs = []
             for i in (1, 2):
                 o = Path(tmp) / f"recon{i}"
                 subprocess.run([sys.executable, "-m", "pipeline.run", "--mode", "reconstruction",
                                 "--as-of", as_of, "--output-root", str(o)],
-                               cwd=work, check=True, capture_output=True)
+                               cwd=work, check=True, capture_output=True,
+                               env=cache_only if i == 2 else None)
                 outs.append(o)
             before = {n: (outs[0] / n).read_text(encoding="utf-8") for n in watched}
             out = outs[1]
