@@ -52,3 +52,6 @@ web/redteam/
 
 # Local scratch: logs, patch scripts, commit messages (never committed).
 .logs/
+
+# Agent worktrees (copies of the repository; an untracked entry marks every local build dirty).
+.claude/worktrees/
