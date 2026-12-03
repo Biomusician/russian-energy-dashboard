@@ -12,10 +12,11 @@ held-facility detail, reviewer rationale and agent rosters live in `data/candida
 
 | | |
 |---|---|
-| Branch | `iteration-24`, from `run/01-durable-checks` (`dd970cf`), which is `origin/main` `1136acb` plus run 1 (the gate and checks in the repo). Run 1 is not merged to `main`; this branch carries it |
+| Branch | `iteration-24`, from `run/01-durable-checks` (`dd970cf`), which is `origin/main` `1136acb` plus run 1 (the gate and checks in the repo). Run 1 was not on `main` at the start; this branch carried it, and the release's fast-forward to `08c65e3` put it there |
 | origin/main at start | `1136acb` (daily refresh 2026-11-30, ESDI 4.99, 184 events) |
 | Production at start | `1136acb`, verified 2026-11-30 with `scripts/verify_production.py --live`: 72/72 data files, 31/31 index and assets identical, 5/5 private paths 404 |
 | Moving main | Daily refresh commits land on `main`; do not merge them during feature work. Before release: fetch, merge, COMMIT the merge, then rebuild (iteration-23 lesson, review §27) |
+| Released | `08c65e3`, pushed to `main` as a fast-forward from `1136acb` (no merge needed); deployed 2026-12-03 00:48 UTC. The payload was built on `iteration-24`, so production reads as a development copy until the first refresh on `main` (RT24-P3, review §31) |
 | Worktrees | 28 stale `.claude/worktrees/agent-*` from iterations 21–23 exist; untouched (not this campaign's; may hold work) |
 
 ## Commands
@@ -207,8 +208,8 @@ UX baseline: pending (wave 1b).
 ## Pending (in priority order)
 
 Status on 2 December 2026: items 1 to 4 are done (merges `0c216c9`, `828e70b`, the effect pass
-`24-29` and the second red-team round `24-30a`, `24-30b`, `24-31` with the `fix/24-rt2-*` merges);
-item 5, the release, is what remains (Next exact action).
+`24-29` and the second red-team round `24-30a`, `24-30b`, `24-31` with the `fix/24-rt2-*` merges).
+Item 5, the release, is done: `08c65e3`, deployed 3 December 00:48 UTC (Next exact action).
 
 1. AB-14's adjacent items, in review:
    - three global-layer `?? 0` coercions (NationalContext, the context mix share, the
@@ -290,6 +291,31 @@ A record held at the confirmation round leaves its episode (`apply_reviews --con
 
 ## Tests run
 
+- 2026-12-03 (UTC), the release, `08c65e3`:
+  - CI run 47006246365 on the push: **FAILURE**. `python` (bundler required) 2,429 passed / 78
+    skipped; `frontend` (typecheck, vitest 940, build) passed; e2e shard 1 333 passed / 3 skipped;
+    e2e shard 2 273 passed / 2 failed: `theatre-ux.e2e.ts:304` at 700x900 and at 1024x768 in the wide
+    font, "the footer caveats sit on the legend", the same on retry (CI-24-1, review §33).
+  - `scripts/verify_production.py 08c65e3`: data 72/72 identical, index and assets 32/32
+    identical, private 5/5 return 404, VERIFY PASS (`.logs/verify-prod.log`). GitHub deployment
+    8242926002 (Production) `success` at 00:48:28 UTC.
+  - `scripts/safety_scan.py` on the served bytes: 25 hits, 0 blockers; adjudicated by id in review
+    §34 (`.logs/safety-scan.log`).
+  - Production red team (RT24-P1..P7) and QA smoke test (16 page loads, 0 console errors, 0
+    failed requests); performance after-measurement, 108 loads (review §26; local
+    `.logs/i24-prod/`).
+- 2026-12-02: next-day simulation (fresh clone, `main` at `08c65e3`, raw cache copied, clock shim
+  2026-12-03): `pipeline.run` exit 0; ESDI 4.83 (as of 2026-12-02) → 4.75 (as of 2026-12-03), 184
+  events both days; the refresh's Test step exit 0; `ci_data_changed` exit 0 (change);
+  `staging_paths` and `verify_staged` pass; commit made, tree clean. A same-day rerun after the bot
+  commit reports a change again (review §32).
+- 2026-12-02: quick gate PASS on `08c65e3`, after the docs merge: pytest 2,505 passed / 2 skipped;
+  typecheck; vitest 940 (`.logs/gate-quick.log`).
+- 2026-12-02: complete mutation campaign on `b860564`: 1,186 attempted, 1,186 caught, 0 survived,
+  0 invalid anchors, 0 errored, 0 baselines not green (`.logs/mutation-full.log`).
+- 2026-12-02: FULL GATE PASS on `b860564`, the release's code: pytest 2,505 passed / 2 skipped;
+  typecheck; vitest 940; build-tsc; build; Playwright 611/611 (17m13s); 23m54s in all
+  (`.logs/gate-full.log`).
 - 2026-12-02: FULL GATE PASS run after `2f59696` (main checkout, `.logs/gate-full.log`, finished
   07:48 UTC): pytest 2,505 passed / 2 skipped; typecheck; vitest 940; build-tsc; build; Playwright
   611/611 (17.7 min); 25m17s in all.
@@ -337,8 +363,24 @@ A record held at the confirmation round leaves its episode (`apply_reviews --con
 
 ## Next exact action
 
-Status on 2 December 2026: steps 1 to 3 are done; step 5's documents are written and merged
-(`f3edcdb`), with review §26 and §29–§34 left for the release; step 4 is next.
+**Done.** Iteration 24 is released. Every step below is complete; the evidence:
+
+- Step 4, the release. `origin/main` had not moved (`1136acb`, an ancestor, checked by a fetch
+  immediately before the push), so no merge was made. Release `08c65e3` (`b860564`, the search blur
+  fix cherry-picked from `14f1a90`, plus the merge of `docs/24-release-3`) was pushed to `main` as a
+  fast-forward `1136acb..08c65e3`. Next-day simulation, full gate, complete mutation campaign, CI,
+  `verify_production`, safety sweep, production red team, QA and performance after-measurement:
+  see Tests run (2026-12-02 and 2026-12-03) and review §26, §29 to §34.
+- Step 5. The review's release sections are filled and its in-progress marker removed; the three
+  `current-iteration` markers read 24; HANDOFF says released (branch `docs/24-release-final`).
+- Step 6. `docs/CHATGPT_HANDOFF_24.md` §3–§4 say released.
+
+Open after the release, not part of this ledger's work (review §37): CI-24-1 (CI red on two
+Briefing checks), RT24-P2 (an older served no-widening breach), RT24-P3 and RT24-P4 (development-copy
+label, null first-publication stamps), and observing the first scheduled refresh on the released
+code.
+
+The plan as it stood before the release:
 
 1. Merge the AB-14 adjacent branch and the studies follow-up branch after review.
 2. Finish the study correction candidates:

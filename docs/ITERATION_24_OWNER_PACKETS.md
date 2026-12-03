@@ -715,6 +715,33 @@ owner may revisit:
 - **Lead recommendation:** keep as built. Every gate is stricter than before this iteration, and each
   short form above is a common word in ordinary Arabic.
 
+### OQ-24-37 — the third impact record withdrawn by the class-aware reconcile (post-release hotfix)
+
+The hotfix (review §34) widened the reconcile's class match and ran it over the whole served corpus.
+Besides the two Iran records the red team found, it matched a third Iran impact record, served since
+20 November, against a record held in a country queue. The implementer who found it read its
+sources and judged it a different event, and proposed a `reconcile_distinct` ruling with a reason
+(kept, gitignored, with the lead's queues). The lead did not write the ruling and the record was
+withdrawn: under the no-widening rule a doubtful match is resolved by not publishing.
+- **Options:** (a) keep it withdrawn; (b) the owner reads both records and, if they are different
+  events, the lead writes the ruling and the next import restores it.
+- **Lead recommendation:** (a) until someone other than the implementer reads the pair. Restoring a
+  record is cheap; un-publishing one is not.
+
+### OQ-24-38 — Briefing layout choices made in the hotfix
+
+To keep every caveat readable on CI's wider font, Briefing now:
+- hides the header's one-line gloss and the weekly-peak row at every width (phones already did);
+- hides the sector toggle from 641 to 1499 px;
+- scrolls the page where the map is shorter than the frame needs (for example 800x600, 1280x593,
+  and stale builds at 1366x657), instead of covering a caveat or hiding the legend;
+- puts the map attribution beside or above the Briefing buttons, which covered it before.
+
+The alternative to scrolling is hiding the frame's on-screen coverage line on short screens, as a
+phone already does; the exported PNG is unaffected either way.
+- **Lead recommendation:** keep as built. The coverage line is the dashboard's own statement of what
+  it does not know, and scrolling keeps it.
+
 ## C. Standing owner-only items (unchanged this iteration; triage priority)
 
 High:

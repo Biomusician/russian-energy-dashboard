@@ -16,7 +16,7 @@ to cover three tracks together:
 - UI improvement.
 
 **This brief is dated 1 December 2026, before iteration 24's release; §3 and §4 were refreshed
-on 2 December.** If Claude Code has released since, these files win over this brief:
+after the release (3 December 2026, UTC).** Where they differ from this brief, these files win:
 
 - `docs/HANDOFF.md`
 - `docs/ITERATION_24_REVIEW.md`
@@ -85,14 +85,24 @@ This is never a targeting or operational tool. Never produce, suggest or infer:
   a plan.
 - These rules do not relax on request. If a task seems to need anything beyond them, say so and stop.
 
-## 3. State on 2 December 2026 (refreshed; first written 1 December)
+## 3. State after the iteration-24 release (3 December 2026 UTC; first written 1 December)
 
 ### Where the code is
 
-- **Branch `iteration-24` is local and not yet pushed.** The release candidate is `2f59696` plus the
-  release documents (`docs/ITERATION_24_REVIEW.md`, with its release sections still to fill), merged
-  as `f3edcdb`. As of the ledger, production serves iteration 23 plus the daily refreshes through
-  the 30 November data.
+- **Iteration 24 is released.** `08c65e3` was pushed to `main` as a fast-forward from `1136acb` (no
+  merge was needed) and deployed at 00:48 UTC on 3 December; production serves it byte for byte
+  (72/72 data files, 32/32 index and asset files, private paths 404). The completed release
+  documents and a post-release hotfix followed on `main` the same morning (review §34).
+- **Fixed by the post-release hotfix** (review §34; do not repeat): the Briefing layout checks that
+  failed on CI's font (CI-24-1); an older served no-widening breach, now closed by a class-aware
+  reconcile over the whole served corpus, which withdrew three Iran impact records (RT24-P2); the
+  development-copy label (RT24-P3, a `main` build); the missing `first_published` stamps and What's
+  New's claim about them (RT24-P4); Help's hand-typed factor pinned by a test (RT24-P6); the
+  unknown-system title (RT24-P7). `scripts/verify_production.py` now also fails a
+  development-mode or unstamped payload.
+- **Still open:** RT24-P5 (a record correction, through review); serving Help's factor through
+  `help_facts.json`; CI's Python job skipping 78 tests against 30 on 30 November; owner questions
+  OQ-24-37 (the third withdrawn record) and OQ-24-38 (Briefing layout choices).
 - **Country measures, a change of direction under way on other branches.** On 2 December the owner
   asked for indices to be built outside the theatre. A provisional design
   (`docs/ITERATION_25_COUNTRY_INDICES_DESIGN.md` on branch `design/25-country-indices`) and
@@ -103,13 +113,13 @@ This is never a targeting or operational tool. Never produce, suggest or infer:
   for any Gulf system; no kinetic, sabotage or cyber record in any numerator. §2's "no country
   score" stands until the owner ratifies. A directive should treat this work as in progress on its
   own branches, not re-plan it, and never extend it to a Gulf system or to any ranking.
-- **Full gate PASS on 2 December**, run after `2f59696`: pytest 2,505 passed and 2 skipped;
-  typecheck; vitest 940; build; Playwright 611/611. The complete mutation campaign (1,186 mutants)
-  has not yet run on the release tree; every subset added this iteration was run and caught.
+- **Full gate PASS on the release's code** (`b860564`, 2 December): pytest 2,505 passed and 2
+  skipped; typecheck; vitest 940; build; Playwright 611/611. The complete mutation campaign: 1,186
+  of 1,186 caught, 0 survived, 0 invalid anchors.
 - **Production's 1 December daily refresh failed.** The run started at 23:54 UTC and crossed
   midnight, so the build found its own date in the past and refused to commit. The fix (`24-23`: a
-  build reads its date once, when it starts) ships with the release. Nothing was lost; production
-  kept the previous day's data.
+  build reads its date once, when it starts) shipped with the release. Nothing was lost; production
+  kept the 30 November data until the release.
 - **Where to read it.** The review is [ITERATION_24_REVIEW.md](ITERATION_24_REVIEW.md) (the
   before/after data table is its §2, the studies table is under §16, the UI table is §19). The
   ledger is [ITERATION_24_WORKING_STATE.md](ITERATION_24_WORKING_STATE.md). The owner questions are
@@ -151,8 +161,8 @@ cited addresses were link-checked for the first time.
 
 - **No-widening breach.** A Canadian ransomware record that the country queue had rejected
   reappeared through the impact layer because the dates differed by three days. The reconcile window
-  is now 3 days, and 30 for a cyber pair, and the record was withdrawn on the branch. Production
-  (`1136acb`) still serves it until the release deploys.
+  is now 3 days, and 30 for a cyber pair, and the record was withdrawn. Production stopped serving
+  it with the release (`08c65e3`).
 - **What's New.** It had reported "regional context revised" on every refresh. It now separates time
   decay, corrections, wording and code changes, and reports corrections to citations and impact
   records.
@@ -205,7 +215,7 @@ records, and method and status words in Russian, Ukrainian and Belarusian; repos
 marked so the daily refresh cannot be frozen by them; the served tree must equal the built tree byte
 for byte.
 
-### Corpus as served on this branch (as of 2026-12-02)
+### Corpus as served in production at `08c65e3` (as of 2026-12-02)
 
 | | Count |
 |---|---|
@@ -238,23 +248,36 @@ directive must not plan by one country's count against another's.
   OQ-24-36 (what the stricter place
   gates over- and under-read).
 
-## 4. What is left to release iteration 24 (Claude Code's work, in order)
+## 4. The iteration-24 release (done; Claude Code's work)
 
-1. Fetch and merge `origin/main`, commit the merge, then rebuild (a rebuild with the merge
-   uncommitted reads as diverged histories).
-2. Simulate the next day on `main`: build as of the following date against this build as
-   production. Check What's New and the ledger (the first ledger lists about 46 source-type
-   corrections the old ledger never reported).
-3. Run the full gate and the complete mutation campaign (hours) on the release tree.
-4. Push to `main` with the owner's go, which deploys. Then CI, `scripts/verify_production.py
-   --live`, `scripts/safety_scan.py`, and a final production red team.
-5. Re-measure performance against the production baseline of 1 December (`measure.mjs`).
-6. Fill `docs/ITERATION_24_REVIEW.md` §26 and §29–§34, remove its in-progress marker, move the three
-   `current-iteration` markers to 24, and update `docs/HANDOFF.md`.
+Every step is done. What each found (review §26, §29–§34):
 
-The release ships `iteration-24` alone; the iteration-25 country-measure branches (§3) are not in
-it. The directive you write starts after this. It should assume released `main` and must not repeat
-release work.
+1. **Moving main.** `origin/main` had not moved from `1136acb`, an ancestor of the release, so no
+   merge was made; the release was pushed as a fast-forward `1136acb..08c65e3`. The payload was
+   built on the release branch, not `main`, which is why production reads as a development copy
+   until the next refresh (§3).
+2. **Next-day simulation** on a fresh clone of `main` at `08c65e3` with a clock shim for 3
+   December: the build, the refresh's tests, the change detector, staging and the commit all passed;
+   the headline moved by one day of time decay (4.83 as of 2 December to 4.75 as of 3 December, 184
+   events both days). A manual same-day rerun after the bot's commit makes one more commit, because
+   production history records the bot's own commit as presumed served; it does not block the daily
+   refresh and is recorded, not fixed.
+3. **Full gate** on the release's code passed (numbers in §3); **mutation campaign** 1,186 of 1,186
+   caught.
+4. **Pushed and deployed** (GitHub deployment `success`, 00:48 UTC, 3 December). **CI failed** on
+   two Briefing-layout browser checks (§3). `verify_production.py`: 72/72 data, 32/32 index and
+   assets, 5/5 private paths 404. `safety_scan.py`: 25 hits, 0 blockers, each accepted by id in
+   review §34 (two newly listed false positives). The production red team found no leak of
+   withheld detail; its findings are RT24-P1..P7 (§3 has the four that matter most).
+5. **Performance** against the 1 December production baseline: the Gulf overview's layout shift is
+   gone in production (CLS 0.773 to 0.000 at 1440 px), at the cost of 89 to 172 ms later
+   readiness; other routes are within noise once the CDN is warm.
+6. **Documents.** The review's release sections are filled, the in-progress marker is removed, the
+   three `current-iteration` markers read 24, and HANDOFF says released.
+
+The release shipped `iteration-24` alone; the iteration-25 country-measure branches (§3) are not in
+it. The directive you write starts after this. It should assume released `main`, must not repeat
+release work, and should put the open items in §3 ahead of new work.
 
 ## 5. Open items the next directive must account for
 

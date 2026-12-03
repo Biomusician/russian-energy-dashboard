@@ -1,6 +1,6 @@
 # Energy Disruption Monitor — project instructions
 
-<!-- current-iteration: 23 -->
+<!-- current-iteration: 24 -->
 
 Project-level rules. These override `~/.claude/CLAUDE.md` where they conflict.
 

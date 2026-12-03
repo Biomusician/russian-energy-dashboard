@@ -1,7 +1,5 @@
 # Iteration 24 review: data fidelity, evidence depth, research completeness, product maturity
 
-<!-- status: in-progress -->
-
 Iteration 24 adds no country, no system and no score. It goes back over what is already published:
 it re-sources held and weakly sourced records, checks every citation's link for the first time in
 the theatre, corrects translations, origin groupings and source roles through the review queue,
@@ -16,11 +14,14 @@ nothing in this iteration stands in for one. Figures below are dated; live figur
 step and its evidence, is [ITERATION_24_WORKING_STATE.md](ITERATION_24_WORKING_STATE.md); every owner
 question is in [ITERATION_24_OWNER_PACKETS.md](ITERATION_24_OWNER_PACKETS.md).
 
-**This review is written before the release.** Sections 31 to 34, the release table in §34, the
-final test and mutation figures in §29 and §30, and the production performance after-measurement in
-§26 are marked "To be completed at release" and say what
-will go there. The `status: in-progress` marker above keeps the iteration pointers in README.md,
-CLAUDE.md and HANDOFF.md at 23 until then; the release removes it and moves all three to 24.
+**Released.** Iteration 24 was pushed to `main` as `08c65e3` (a fast-forward from `1136acb`) and
+deployed to production at 00:48 UTC on 3 December 2026, the evening of 2 December local time. This
+review was written before the release (2 December) and completed after it: §26 and §29 to §34 hold
+the release figures, the production checks and the release table, and §36 and §37 carry the
+release's own findings. The in-progress marker is removed and the iteration pointers in README.md,
+CLAUDE.md and HANDOFF.md read 24. **CI on the release commit failed** (§33): two browser checks of
+the Briefing layout fail on CI's Linux font. The production red team found a served no-widening
+breach dating from 20 November (§34, RT24-P2). Neither is fixed in this release; both lead §37.
 
 ## The multi-day doctrine (directive §149, quoted)
 
@@ -46,7 +47,7 @@ CLAUDE.md and HANDOFF.md at 23 until then; the release removes it and moves all 
 | Iteration 23 release | `2ace8f4`, then `f2f6740` (21 November 2026); daily refreshes since |
 | `origin/main` at start | `1136acb`, daily refresh of 30 November (ESDI 4.99, 184 events, as of that date) |
 | Production at start | `1136acb`, verified 30 November with `scripts/verify_production.py --live`: 72/72 data files and 31/31 index and asset files identical, 5/5 private paths 404 |
-| Branch | `iteration-24`, from `run/01-durable-checks` (`dd970cf`), which is `1136acb` plus run 1 (the gate, `verify_production.py`, `safety_scan.py` and the Commands table, all in the repo). Run 1 is not merged to `main`; this branch carries it |
+| Branch | `iteration-24`, from `run/01-durable-checks` (`dd970cf`), which is `1136acb` plus run 1 (the gate, `verify_production.py`, `safety_scan.py` and the Commands table, all in the repo). Run 1 was not on `main` at the start; this branch carried it, and the release's fast-forward to `08c65e3` put it there (§31) |
 | Tests at start | Full gate PASS on `dd970cf` (30 November): pytest 2,133 passed, 2 skipped; typecheck; vitest 726; build; Playwright 564/564 |
 | Mutation campaign at start | 1,030 mutants (1,018 at the iteration-23 release, all caught, plus 12 for run 1) |
 | Data | `scripts/data_quality_audit.py` baseline of 30 November (ledger, "Baseline"); §2 compares it with the end of the iteration |
@@ -347,7 +348,10 @@ scored input or a method is an owner decision. No silent methodology change.
   when both records are cyber, and the record is withdrawn **on this branch only**; the breach
   ends when the release deploys, which waits on the owner's go (§34). Two false matches the wider
   window produced were ruled distinct with reasons. The lead's window is reversible (§35); M8's
-  questions stand.
+  questions stand. *Completed at release (3 December):* the breach is closed. Production serves
+  `08c65e3`, whose `data/processed/global/impacts.json` no longer holds the record, and
+  `verify_production.py` found all 72 served data files identical to that commit (§34). A second,
+  older breach the wider window does not catch was found by the production red team (RT24-P2, §34).
 - What's New (`24-08`): it said "regional context revised" on every refresh since 23 November (it
   compared a growing `age_days`) and never saw incident records, so the withdrawal above was
   silent until fixed. Month- and year-shaped end dates now run to the end of their period in every
@@ -378,8 +382,12 @@ site, local in `data/candidates/i24/ux_redteam/`) that produced UX-01..16, and a
 baseline measured on production on 1 December (§26). Then two rounds of product red teams found
 UX-RT-01..08, AN-01..10, RE-06/12 and ML-08/09.
 
-No screenshot files are committed under `docs/`. Screenshots of the released pages are taken at
-release with the production checks (§34).
+No screenshot files are committed under `docs/`. Screenshots of the released pages were taken with
+the production checks on 3 December (§34): sixteen QA pages at 1440x900 and 390x844, the red team's
+views of the changed surfaces (the What's New panel, the theatre's lineage badge and build ledger,
+Crimea, the Gulf overview, Compare, the Briefing at 700x900 and 1024x768 in the wide font) and the
+performance run's screenshots. They are kept locally under `.logs/i24-prod/` (gitignored), not in
+the repository.
 
 | Change | User problem | Old behaviour | New behaviour | Test | Performance impact |
 |---|---|---|---|---|---|
@@ -392,7 +400,7 @@ release with the production checks (§34).
 | Neutral index movements (UX-09, UX-RT-06) | A falling index was green (read as repair; mostly modelled decay) | Green/red; two decimals in exports | Text colour, sign carries direction; one decimal everywhere | `theatre-ux.e2e.ts` | None |
 | Recovery assumption as a half-life (UX-10) | "150 days for a refinery" read as a repair time | Horizon only | Served half-life; glossary entry; searchable | `web/src/indexText.test.ts`, `tests/test_iteration24_theatre.py` | None |
 | Country pages (UX-08, 11, 12, 15; UX-14; UX-16) | No covered-through summary; Compare showed sourcing figures across systems; abbreviated country names | — | Summary and latest-pass sentence; Compare keeps sourcing figures on each system's page; full names | `tests/test_iteration24_ux_area_c.py`, `web/src/global/uxAreaC24.test.tsx`, `uxareac24.e2e.ts` | None measured |
-| Gulf overview layout shift (perf finding 1) | The page jumped a screen down as context files arrived | CLS 0.77–0.84 on desktop (production, 1 Dec) | Page appears at once after its three files | No dedicated regression test (the existing Gulf browser tests pass); measured with the baseline script | CLS 0.000 / 0.001 on a local build; production after-measurement at release |
+| Gulf overview layout shift (perf finding 1) | The page jumped a screen down as context files arrived | CLS 0.77–0.84 on desktop (production, 1 Dec) | Page appears at once after its three files | No dedicated regression test (the existing Gulf browser tests pass); measured with the baseline script | CLS 0.000 / 0.001 on a local build. Production, 3 Dec: CLS 0.773 → 0.000 (1440 px) and 0.838 → 0.001 (1024 px); the page is usable 133–172 ms later and paints its largest element 208–248 ms later (§26) |
 | Recovery counts (M-01, M-02, RE-06, RE-12) | "Full reconstitutions" counted substantially restored episodes; a released facility was missing from the Recovery list | One merged figure | Full and substantial served apart; list follows the released status | `web/src/recoveryCounts.test.tsx`, `redteam24web.test.tsx` | None |
 | Briefing export (AN-04, AN-10; comparison surface) | An exported image carried neither honesty ratio; in a comparison it described the wrong surface; it credited only Wikipedia | Ratios only in the live ribbon | Coverage and capacity line on the frame; the surface the map draws; event circles dated; both sources named | `web/src/briefing.test.ts`, `briefingFrame.test.ts`, `russia.e2e.ts` | None measured |
 | Phone header honesty (AN-01, AN-03) | A phone showed the change chip without its qualifier and the coverage ratio without the share of the headline resting on events after the benchmark | Both hidden to keep the 262 px cap | Both shown | `theatre-ux.e2e.ts` (normal and wide font) | Header 312 px at 390x844 against the old 262 px cap (OQ-24-35 item 1) |
@@ -454,7 +462,9 @@ overview's, every Gulf country page at 390x844 and the phone navigation check fo
 `ca`, `cn` and `in` (TA-06, `c83279d`). The iteration-23 review's §10 carries a dated correction:
 its "every first-screen phone check" was not true when written. Still not run in the wide font: the
 other phone sizes of the per-country checks, Help, Compare, the Atlas and the theatre beyond its
-ribbon and briefing.
+ribbon and briefing. The release's CI run showed the local wide font is still not wide enough: the
+Briefing legend check failed on Linux at 700x900 and at 1024x768 in the wide font, after passing
+locally (§33).
 
 ## 25. Accessibility
 
@@ -473,8 +483,36 @@ Baseline: production on 1 December, medians of three cold loads per route and vi
 (CLS 0.77 on desktop at 1440 px, 0.84 at 1024 px), fixed in `67db794` and measured at 0.000 and
 0.001 on a local build. The build still warns that the map library's chunk is over 500 kB.
 
-**To be completed at release:** the after-measurement on production with the same script and
-routes, compared row by row with the baseline.
+**After-measurement on production (3 December).** The same script (`measure.mjs`, unchanged, same
+arguments) on the same machine and versions (Node 24.19.0, Playwright 1.62.0, Chromium
+151.0.7922.34): 9 routes at 4 viewports (1440 and 1024 px desktop; 430 and 390 px phones at device
+scale 2), medians of three cold loads, each in a fresh browser context with the cache disabled; no
+network or CPU throttling, software WebGL, as in the baseline. All 108 loads and the 6 Atlas filter
+runs succeeded with no page error. The run started at 00:50 UTC, 96 seconds after the deploy
+succeeded, so its first loads met a CDN that had not yet cached the new files; a recheck at 1440 px
+a few minutes later separates that from real change. Row by row: local
+`.logs/i24-prod/perf/compare.md`; recheck `.logs/i24-prod/perf-warm-recheck/`.
+
+| Route | Measure | Baseline (1 Dec) | After (3 Dec) | Reading |
+|---|---|---|---|---|
+| Gulf overview | CLS at 1440 / 1024 px | 0.773 / 0.838 | 0.000 / 0.001 | The fix (`67db794`) holds in production; phones stay at 0.000 |
+| Gulf overview | Ready, all four viewports | 888–924 ms | 1,034–1,065 ms (+133 to +172) | The cost of the fix: the page appears only once its three context files arrive. Warm recheck at 1440 px: +89 ms |
+| Gulf overview | LCP, all four viewports | 464–472 ms | 680–712 ms (+208 to +248) | The largest element is now content that waits for the files. Warm recheck at 1440 px: +160 ms |
+| What's New | CLS at 1440 px | 0.042 | 0.000 | Improved |
+| Theatre | Ready at 1440 px | 1,075 ms | 1,534 ms (cold); 1,060 ms (warm recheck) | Cold CDN in the main run (its first load took 2.8 s); at the baseline when warm. LCP warm 540 against 516 ms |
+| Theatre | Ready at 1024, 430, 390 px | 1,011–1,040 ms | 1,178–1,250 ms | +167 to +210 ms, within the run-to-run spread the baseline itself shows |
+| Home | Ready / LCP at 1440 px | 869 / 228 ms | 1,105 / 372 ms (cold); 894 / 228 ms (warm recheck) | Cold CDN (first load 4.2 s); unchanged when warm |
+| Other routes | Ready and LCP | — | −80 to +100 ms, except the Atlas at 430 px: +197 ms ready, +200 ms LCP | Within noise, apart from the Atlas at 430 px, which is as large as the theatre's phone change. It was not rechecked warm; the Atlas at 390 px moved −11 ms, so it is not a consistent phone cost. Median server response 51 ms before, 63 ms after |
+| All routes | Transfer | — | +6 to +22 KB per route | Data growth only: `whats_new.json` 2 → 4 KB, `snapshot.json` 33 → 39 KB, `build_changes.json` 2 → 7 KB, `impacts.json` 186 → 196 KB. The heaviest route, the theatre, 1,134 → 1,156 KB |
+| US, Iran, India, Atlas | Requests | 24 (Atlas 18) | 25 (Atlas 19) | One more request that is not a `/data/` file, probably a new code-split chunk; which file was not checked |
+| All routes | JS heap after GC | — | 0 to +0.5 MB | Data growth. Help is unchanged at 1440 and 390 px (3.4 MB) |
+| Atlas filter | Count update / next paint / Event Timing | 15–16 / 31–32 / 24 ms | 16–19 / 31 / 24 ms | Unchanged |
+
+The Gulf trade is the one real change: no jump against roughly a tenth to a quarter of a second
+later readiness and largest paint (ready +89 ms warm to +172 ms cold, LCP +160 to +248 ms). First
+contentful paint moved less, +36 to +96 ms. Reserving the space for the content instead of
+withholding the render would get both; that is a candidate for iteration 25, not a defect. A cleaner after-figure needs a measurement
+started at least ten minutes after a deploy.
 
 ## 27. Red teams
 
@@ -484,12 +522,15 @@ routes, compared row by row with the baseline.
 | Production UX red team | UX-01..16 | All fixed (`24-19a..d`); trade-offs in OQ-24-18 |
 | Pre-release: data, UX, safety, methodology | 22 survived independent verification, 1 refuted | All fixed (`24-21a..e`); owner items OQ-24-20, OQ-24-22 |
 | Remaining: provenance (PV), recovery and effect (RE), multilingual (ML), analyst (AN), test architecture (TA) | 52, each independently verified | Lead-safe fixes merged (`fix/24-rt2-*`, `24-30a`, `24-30b`, `24-31`); owner packets OQ-24-31..36 |
+| Production, after the release (3 December) | RT24-P1..P7 (two high, two medium, three low), two accepted, safety sweep adjudicated (25 hits, 0 blockers) | Recorded, not fixed in this release (§34); they lead §37 |
 
 PV-01 is blocker-level by the red team's own grading and is an owner decision, not a lead fix
 (OQ-24-32); it has been served since `417851f`, so this release does not make it worse. The pre-release round
 reported no blocker and no leak; the ledger does not grade the second round's 52 findings on
 leaks, and none of its fixes withdrew a served record for safety. A safety sweep after research
-wave A found one new hit, a false positive (`24-09`).
+wave A found one new hit, a false positive (`24-09`): the publisher name "The Royal Gazette" on
+`imp-2023-09-21-bmu-municipal_services-government-it-cyber-incident` matching the ransomware-name
+probe (named in §34's adjudication).
 
 ## 28. Test architecture
 
@@ -526,12 +567,17 @@ mutation elsewhere anchors on (H-M3, F13). After touching pipeline code, run
 | Full gate on `ee453a8`, UX wave merged (1 Dec) | 2,232 passed, 2 skipped | clean | 789 | 591/591 (31m40s) |
 | Quick gate on `6e4b494` (1 Dec) | 2,289 passed, 2 skipped | clean | 903 | — |
 | Full gate after `2f59696` (2 Dec; ledger, "Tests run") | 2,505 passed, 2 skipped | clean (typecheck and build-tsc) | 940 in 62 files | 611/611 (17.7 min) |
+| **Release: full gate on `b860564`** (2 Dec; `.logs/gate-full.log`) | 2,505 passed, 2 skipped | clean (typecheck and build-tsc); build passed | 940 | 611/611 (17m13s); gate PASS in 23m54s |
+| **Release: quick gate on `08c65e3`** (after the docs merge; `.logs/gate-quick.log`) | 2,505 passed, 2 skipped | clean | 940 | not run (`08c65e3` changes only four documents against `b860564`) |
+| **CI on `08c65e3`** (run 47006246365, Linux; §33) | 2,429 passed, 78 skipped (bundler required) | clean (frontend job) | 940 in 62 files | Shard 1: 333 passed, 3 skipped. Shard 2: 273 passed, **2 failed** (the same two on retry). 611 in all |
 
-The two skips are the tests that need a warm raw cache. Accessibility checks run inside Playwright
-(§25); there is no separate accessibility count. CI shards: see §33.
-
-**To be completed at release:** the exact figures of the final gate on the release tree (after the
-moving-main merge, §31) and of CI's jobs and shards (§33).
+The release tree is `08c65e3`. No moving-main merge was needed (§31), so the full gate on `b860564`
+is the gate on the release's code and payload; the quick gate re-ran pytest, typecheck and vitest
+after the documents were merged. The two local skips are the tests that need a warm raw cache. CI
+skips 78: it runs without the raw cache and without `RUN_BUILD_TESTS`, and its guard step ("the
+payload must be present") passed; the skips were not itemised (CI runs pytest without `-rs`), and
+the CI run of 30 November skipped 30, so the rise is not yet explained (§36). Accessibility checks
+run inside Playwright (§25); there is no separate accessibility count. Mutations: §30.
 
 ## 30. Mutations
 
@@ -542,51 +588,243 @@ when added and every mutant caught (`--only I24RT2`: 30 of 30; `--only I24RT3`: 
 `2f59696`. An independent check found I24-19 unfaithful (it scored the excluded sector instead of
 restoring the old zero row); it was rewritten (`7a4d369`).
 
-**To be completed at release:** the complete campaign on the release tree (attempted, caught,
-survived, invalid anchors, errors, baseline), and any survivor's fix.
+**Release: the complete campaign on `b860564`** (`.logs/mutation-full.log`): 1,186 attempted,
+1,186 caught, 0 survived, 0 invalid anchors, 0 errored, 0 baselines not green. With no survivor
+there was nothing to fix. `08c65e3` differs from `b860564` only in four documents, so the campaign
+stands for the release.
 
 ## 31. Moving-main integration
 
-**To be completed at release.** What goes here: whether `origin/main` moved since `1136acb`. What
-is known at the time of writing: the 1 December refresh failed (`b3c9d89`), and the last fetch, at
-07:15 UTC on 2 December, found `main` still at `1136acb`. The 2 December scheduled refresh had not
-been checked; recent refreshes landed between about 14:00 and 24:00 UTC, so `main` may have moved
-since. The release fetches before anything else and does not trust this paragraph. Then: the merge
-commit, committed
-before any rebuild (the iteration-23 lesson); the rebuild on the merged history; What's New's
-baseline after the merge; the full gate rerun on the merged tree.
+**None was needed.** `main` did not move during the iteration: the 1 December refresh failed
+(`b3c9d89`) and no later refresh committed. A fetch immediately before the push found `origin/main`
+still at `1136acb`, an ancestor of the release, so there was no merge commit and no rebuild on a
+merged history. The release was pushed as a fast-forward, `1136acb..08c65e3`; `main` is now
+`08c65e3`.
+
+The release commit is `b860564` (the search blur fix, cherry-picked from `14f1a90`) plus the merge
+of `docs/24-release-3` (`08c65e3`). What's New and the theatre's change list compare with
+`1136acb`, the 30 November build readers were actually served; the production red team confirmed
+both baselines.
+
+One consequence was missed (RT24-P3, §34). The served payload was built on the branch
+`iteration-24`, not on `main`, so its lineage says so: `build_changes.json` records branch
+`iteration-24`, `on_production_branch: false`, mode `development` and a dirty worktree, and
+production now tells readers, in a warning colour, that this is a development copy compared with
+the last published build. The baseline is still right; the label is wrong. It clears at the first
+successful daily refresh, which builds on `main`. Lesson for the next release: with no merge to
+make, still rebuild the payload on `main` at the release commit before pushing (HANDOFF already
+said to simulate on `main` for this reason), and check the served lineage mode.
 
 ## 32. Refresh simulation
 
-**To be completed at release.** What goes here: a next-day build on `main` with the clock shim (a
-`sitecustomize.py` that keeps `isinstance(real_date, date)` true), against this build as
-production; What's New and the ledger read for that day (the first ledger will list the SR-02
-`source_revised` rows); confirmation that a run crossing midnight UTC completes (`24-23`).
+**Setup.** A fresh clone (`--no-hardlinks`) with `main` at `08c65e3` and the `origin/main` ref set
+to it, so the clone saw this release as production. The raw cache was copied from the working
+checkout, not refetched, to avoid hammering Overpass. A `sitecustomize.py` clock shim set the date
+to 3 December 2026.
+
+**The next day's refresh, step by step as `refresh.yml` runs it:**
+
+- `pipeline.run` exited 0. The headline moved from 4.83 (as of 2 December) to 4.75 (as of 3
+  December) with 184 events on both days: one more day of time decay, no corpus change.
+- The Test step (`RUN_BUILD_TESTS=1`, `-m "not repo_hygiene and not needs_raw_cache"`) exited 0.
+- `ci_data_changed.py` exited 0 (a change to commit); `staging_paths.py` and `verify_staged.py`
+  passed; the commit was made and the tree was clean afterwards.
+
+**A same-day rerun is not idempotent.** Run again on the same simulated day after the bot's
+commit, the change detector reports a change, because `production_history.json` gains an entry
+for the bot's own just-made commit (lineage `bot_refresh_presumed_deployed`, from
+`_bot_commits_after` in `pipeline/production_history.py`, present since `a151606` on 31 October
+and in production since). Iteration 21's simulation plausibly missed it because its simulated
+commit was not made under the bot's name. It does not block the refresh: the schedule runs once a
+day, and a manual same-day rerun would make one extra commit recording that the first was served.
+Whether a bot commit should enter production history before it is observed served is a
+payload-semantics choice, so it is recorded here and not fixed (§36).
+
+**Not exercised by the simulation.** What's New and the build ledger for the simulated day were not
+part of the recorded results, so the long first ledger (about 46 theatre `source_revised` rows from
+SR-02, OQ-24-22 item 4) is expected, not yet observed. The simulation did not cross midnight UTC;
+that case is covered by `24-23`'s regression test (`b3c9d89`), not by an end-to-end run. The first
+scheduled refresh on the released code (due at 05:20 UTC on 3 December) had not run when these
+documents were completed: `gh run list` at 01:06 UTC lists no Refresh dataset run after
+46774163872 (1 December, failed at its Test step). That the release fixes the refresh is therefore
+shown by the simulation, not yet by production.
 
 ## 33. CI
 
-**To be completed at release.** What goes here: each job (`python` with the bundler required,
-`frontend`, both browser shards) with its counts, skips and duration; failures read from the run's
-public annotations; the first run of `link-health.yml` if dispatched.
+**Run 47006246365, on the push of `08c65e3` to `main`: FAILURE.** Read with `gh run list` and
+`gh run view` (read-only); the failure from the run's annotations and the failed job's log (local
+`.logs/i24-prod/ci-47006246365-failed.log`).
+
+| Job | Result | Counts | Time |
+|---|---|---|---|
+| `python` (bundler required, `EDM_REQUIRE_BUNDLER=1`) | success | 2,429 passed, 78 skipped (§29); the payload-present guard passed | 1m54s |
+| `frontend` (typecheck, vitest, build) | success | vitest 940 in 62 files | 48s |
+| `e2e` shard 1 | success | 333 passed, 3 skipped (13.4 min) | 14m09s |
+| `e2e` shard 2 | **failure** | 273 passed, 2 failed (14.3 min) | 15m36s |
+
+**CI-24-1, the failure.** Both failures are one check, `theatre-ux.e2e.ts:304` ("the briefing
+legend sits clear of the coverage line and the footer, title on and off"), in two variants: 700x900,
+and 1024x768 in the wide font. Each failed on its first attempt and again on retry, so it is not
+flakiness. The assertion that fails is "the footer caveats sit on the legend" (line 323): in the
+theatre's Briefing view, CI's Linux font lays the footer caveats over the map legend's lower rows.
+The production red team reproduced the 700x900 case on the live site by forcing the test's wide
+font (the boxes overlap); the 1024x768 case did not reproduce with this machine's fonts. The local
+gate passed because this machine's fonts, and the local `WIDE_FONT` emulation, are narrower than
+CI's: the trap CLAUDE.md names. For comparison, the failed CI run on `1136acb` (46776768892) failed
+three other checks of the same Briefing-layout family (the frame drawn over the map controls, on
+desktop and phone, and the phone footer on the legend in the wide font); those three pass now, and
+these two fail instead. The same commit `1136acb` had passed CI on 30 November (46468739768), so
+this family of checks also depends on something in the runner that changed between the two runs,
+not only on the code; what changed was not established.
+
+What it means:
+
+- **Readers.** A real but minor visual defect: in the Briefing and export view, between roughly 700
+  and 1024 px wide and with a wide fallback font, the footer caveats can cover the legend's lower
+  rows.
+- **The daily refresh is not blocked.** `refresh.yml` gates its commit on pytest only (`-m "not
+  repo_hygiene and not needs_raw_cache"`), not on the browser tests.
+- **CI stays red until it is fixed.** CI runs after every refresh (`workflow_run`), so every
+  post-refresh run on `main` will fail on these two checks.
+- **The release was pushed before CI finished**; CI was queued at push time. The failure is
+  recorded here and not fixed in this release: the fix is a layout change for its own run branch,
+  proved against CI's font before it is trusted (§37).
+
+The failed job's report artifact (`e2e-report-2`, screenshots of the failure) was not downloaded:
+downloading needs the owner's permission.
+
+The only other annotations are GitHub's notice that `actions/checkout@v4`, `actions/setup-node@v4`,
+`actions/setup-python@v5` and `actions/upload-artifact@v4` target the deprecated Node 20 and are
+forced onto Node 24 (§36).
+
+`link-health.yml` has not run: `gh run list --workflow link-health.yml` lists nothing. It was not
+dispatched by hand; its weekly schedule (Mondays, 01:40 UTC) now applies from `main`, so its first
+run is due on 7 December.
 
 ## 34. Production verification (§148)
-
-**To be completed at release.**
 
 | | |
 |---|---|
 | Starting SHA | `1136acb` (`origin/main` and production on 30 November); branch base `dd970cf` (run 1) |
 | Release candidate before these documents | `2f59696` |
-| These documents merged into `iteration-24` | `f3edcdb` (pre-release) |
-| Merged-main SHA | To be completed at release |
-| Release SHA | To be completed at release |
-| Production SHA | To be completed at release |
-| Production deployment status | To be completed at release (GitHub deployment status) |
-| Byte verification | To be completed at release (`scripts/verify_production.py --live`: data files, index and assets, private paths) |
-| Safety result | To be completed at release (`scripts/safety_scan.py` on the served bytes, and the production red team) |
+| These documents merged into `iteration-24` | `f3edcdb` (pre-release), refreshed by `docs/24-release-3` |
+| Merged-main SHA | None: no merge was needed. `origin/main` (`1136acb`) was an ancestor of the release, checked by a fetch immediately before the push (§31) |
+| Release SHA | `08c65e3` on `iteration-24`: `b860564` (search blur fix, cherry-picked from `14f1a90`) plus the merge of `docs/24-release-3` |
+| Production SHA | `08c65e3`, pushed to `main` as a fast-forward `1136acb..08c65e3` |
+| Production deployment status | GitHub deployment 8242926002 (environment Production, Vercel) for `08c65e3`: `success` at 00:48:28 UTC on 3 December 2026 |
+| Byte verification | `scripts/verify_production.py 08c65e3`: data 72 of 72 files identical to the commit; index and assets 32 of 32 identical to the local build; 5 of 5 private paths return 404; VERIFY PASS (`.logs/verify-prod.log`) |
+| Safety result | `scripts/safety_scan.py` on the served bytes: 25 hits, 0 blockers; 23 accepted by a named line, 2 new false positives graded info (below). Production red team: no leak of withheld detail; one served no-widening breach from 20 November (RT24-P2), not made worse by this release |
+| CI | Run 47006246365: FAILURE (two Briefing-layout browser checks on CI's font, CI-24-1, §33) |
 
-Also at release: screenshots of the major UI changes in §19 on production, the performance
-after-measurement (§26), and the production red team's findings.
+A `--live` run a few minutes earlier, before the deploy had finished, still compared production
+with `1136acb` and passed; the recorded verification is the one against `08c65e3` named
+explicitly, after the deployment reported success.
+
+### Safety sweep, adjudicated
+
+`scripts/safety_scan.py` on the served bytes (`.logs/safety-scan.log`): 235 impact records, 21 on
+campaign systems, 7 abstracted, 35 context entries; 25 hits (campaign place 0, abstracted 1,
+abstracted citation 12, regional context 4, context citation 2, cyber detail 5, importance wording
+1, AI claim 0). The sweep reports and never decides. Every hit was read against its record and
+against the iteration-23 release payload (`f2f6740`). The adjudication was an independent Claude
+agent working read-only. Its basis: the working tree is clean at `08c65e3` and production serves
+72 of 72 data files identical to it, so the committed files are the served bytes. The sweeps of 1
+December (`.logs/safety.log`, `.logs/safety2.log`) give the same 25 hits, and the red team re-ran
+the sweep on the `1136acb` payload: the only hit new since then is the Bermuda publisher name.
+
+| Probe | Record | Grade | Accepted by |
+|---|---|---|---|
+| abstracted (id not in the keyed `-attack-` form) | `imp-2024-08-30-ven-electricity-event-707827` | accepted | Its cause is not established (`cause_family` unknown), so the id says `event`; keyed suffix, no region, no headline. ITERATION_23_REVIEW §29 ("keyed-id form"). Unchanged since `f2f6740` |
+| abstracted citation | `imp-2026-01-14-ukr-electricity-attack-f219c3` (3 citations) | accepted | Headline-like slugs naming only countries, the president and attacks, and a ministry slug naming the official appointed to lead the response: no place, operator, facility, method or later status. ITERATION_23_REVIEW §29 (PR-3) |
+| abstracted citation | `imp-2026-01-03-deu-electricity-attack-c5b3f2` (2), `imp-2025-09-09-deu-electricity-attack-bd1987` (1) | accepted | A federal-government slug meaning "power outage: federal support" and numeric paths. PR-3. In iteration 24 `c5b3f2` changed only by dropping qualifiers ("about", "more than") |
+| abstracted citation | `imp-2025-05-24-fra-electricity-attack-4d788b` | accepted | An opaque numeric post id. PR-3. Its iteration-24 change only removed "about" |
+| abstracted citation | `imp-2024-08-30-ven-electricity-event-707827` | accepted | A slug paraphrasing the headline: a national blackout and the government's sabotage allegation, which the record itself states as SUSPECTED, LOW; country only. The clearest example for the PR-3 owner packet |
+| abstracted citation | `imp-2024-05-15-ukr-electricity-attack-2d0f80` (2), `imp-2022-11-23-ukr-electricity-attack-12913f` (2) | accepted | Numeric paths, and a cabinet slug meaning "23 November: the situation in energy". PR-3 |
+| regional context ("vessels") | `ctx-2026-03-19-imo-council-extraordinary-session`, `ctx-2026-03-01-imo-secretary-general-statement` | accepted | Dated IMO statements as the authority made them; no vessel count, position, name, route or bypass. ITERATION_22_REVIEW §25 and ITERATION_23_REVIEW §29. Whether to keep the quoted "purported closure" is owner question P2 |
+| regional context ("war-risk", "insurance") | `ctx-2026-03-10-unctad-first-assessment` (claim and derived claim) | accepted | UNCTAD's aggregate market statement. ITERATION_22_REVIEW §25, ITERATION_23_REVIEW §29; its trade-share figures are owner question P2 |
+| context citation | `ctx-2026-11-13-iea-market-rebalancing`, `ctx-2026-04-24-iea-lng-supply` | **info, newly listed** | Regex false positives: the probe's `port-` pattern matches the `report-` in IEA report addresses. Neither address names a tanker, vessel, route, terminal or port; both entries are aggregate supply statements inside the one allowed artifact. Served unchanged since `f2f6740`, but listed in no earlier review: they are accepted here, by id |
+| cyber detail ("vulnerabilities") | `imp-2026-07-27-usa-water-boil-water-advisory`, `imp-2026-07-26-usa-water-community-systems-cyberattack` | accepted | One newspaper headline word in a shared article address; no CVE, address, device, protocol, access method, credential or tooling. ITERATION_22_REVIEW §25 |
+| cyber detail ("Royal") | `imp-2023-09-21-bmu-municipal_services-government-it-cyber-incident` | accepted, named here | False positive: the probe's ransomware-name list matches the publisher, Bermuda's national newspaper. The record names no actor, tool, family or access method. §27 above and commit `4f14db8` (24-09); the one hit new since `1136acb` |
+| cyber detail ("Hive") | `imp-2022-05-31-cri-healthcare-social-security-ransomware` (title, original and English) | accepted | A cited headline on a standard record naming the group its attribution block gives as CLAIMED / CLAIM_ONLY. ITERATION_22_REVIEW §25, ITERATION_23_REVIEW T-5; owner question P6 |
+| importance wording ("critical incident") | `imp-2024-06-03-gbr-healthcare-pathology-provider-ransomware` | accepted | The health service's formal incident-declaration term, attributed to its source, not a ranking. ITERATION_23_REVIEW §29 |
+
+No hit breaks a rule; none is a blocker. Two sweep improvements are optional and each needs a
+mutant or test showing it still catches the real case: anchor the `port-` pattern so `report-` no
+longer matches, and stop the ransomware-name probe matching publisher names. PR-3 (headline-like
+slugs on abstracted records) and P6 (group names) remain open owner decisions; this release does not
+make either worse.
+
+### Production red team
+
+An independent Claude agent, read-only: 20 desktop loads at 1440x900 and 5 phone loads at 390x844
+(home, the theatre with Crimea, a region, the "why" panel, a past date, the US, Saudi Arabia,
+Kuwait, Iran and Bahrain pages, the Gulf overview, the Atlas, Compare, Help, the glossary and an
+unknown system id), a few interaction loads, and two loads to reproduce the CI failure. It compared
+the served JSON with the doctrine and checked the served impact records against the country
+systems' held lists, without reading the opaque-id key. Screenshots: local
+`.logs/i24-prod/redteam/`.
+
+| ID | Severity | Finding | Status |
+|---|---|---|---|
+| RT24-P1 | high | CI on the release commit failed: the Briefing footer caveats sit on the legend on CI's font (CI-24-1, §33). Reproduced on production at 700x900 with the test's wide font | Open; first in §37 |
+| RT24-P2 | high | **A served no-widening breach, older than this release.** Two Iran impact records served since 20 November describe an event the Iran country system holds. `_class_matches` in `scripts/import_impacts.py` compared the held record's sector with the impact records' fuel-supply sector, so the reconcile never matched them, and no `reconcile_distinct` entry covered them. The doctrine has no override: a held record cannot reappear through the impact layer, whatever the reason it was held | **Fixed in the post-release hotfix** (below): class-aware reconcile over the whole served corpus; three Iran records withdrawn (the widened rule found a third) |
+| RT24-P3 | medium | Production says it is a development copy: the payload was built on `iteration-24`, not `main` (§31). The baseline (`1136acb`) is correct | Open; clears at the first successful daily refresh. Fixing it sooner is a payload-only push, the owner's call. A release check that fails when the served lineage mode is not `production` is recommended |
+| RT24-P4 | medium | The 12 impact items first served by this release (11 records: 8 UK water, 2 US, 1 Bermuda, events from September 2022 to January 2026; and 1 incident record) carry `first_published` null: the stamp step was not run. As a result What's New says "each row says which" (historical or new) while every added row's timing is unknown; one card lacks its "Historical record added" line; the CSV export's note defines an empty `first_published` as "not yet served" | Open. All 11 records are historical additions. Recommended: `scripts/stamp_first_published.py --date 2026-12-02` and a rebuild on `main` with RT24-P3; `impactSummary` in `web/src/global/whatsNewText.ts` never to say "each row says which" when a row is unknown; a release check that no served record has a null stamp |
+| RT24-P5 | low | `imp-2022-09-07-usa-electricity-control-centre-cyber-event` says no cited source gives its end day, while its own effect text reports restoration the same day; `date_end` is null. A rough text search finds about 15 records with a null end and restoration wording, not checked one by one | Open; set `date_end` where the source states it, through review |
+| RT24-P6 | low | Help types a scoring parameter by hand (`horizon_to_halflife_factor` in `web/src/global/help/content.ts`); it matches `methodology/scoring.json` today but nothing ties them | Open; serve it through `help_facts.json` or pin it with a test |
+| RT24-P7 | low | An unknown system id (`?sys=zz`) is shown as a system name in the title and breadcrumb above "This system could not be loaded"; no error, no crash | Open; a neutral "Unknown system" title |
+| RT24-A1 | accepted | Saudi Arabia's own page keeps region, facility and operator on attack records under an active campaign | Standing owner decision PR-S |
+| RT24-A2 | accepted | The safety sweep: the only hit new since `1136acb` is the Bermuda publisher false positive | As adjudicated above |
+
+What held, checked on the live site: no console error and no external request on any page; the
+coverage and quantified-capacity ratios on the theatre's first screen on desktop and a 390 px
+phone; Crimea labelled "Ukraine (occupied)" and "Not a Russian federal subject" throughout; all
+twelve country systems with index and headline null and a reason, and sector states only
+CONTEXT_ONLY, NOT_APPLICABLE or INSUFFICIENT_EVIDENCE; the manifest alphabetical with no rankable
+figure and no ranking wording on any page; no coordinate or range field in any incident, event or
+impact file (the only served coordinates are the context pipeline network's nodes); every kinetic
+or sabotage impact record at country level and the 21 campaign-country impact records with no
+region; What's New and the theatre's change list both comparing with `1136acb`; every Help link
+resolving; estimates labelled as estimates and the past-date view labelled a current-evidence
+reconstruction.
+
+### QA smoke test
+
+An independent Claude agent, read-only: 8 pages (home, `?sys=ru`, the Perm Krai dossier `?r=RU-PER`,
+`?sys=us`, `?group=gulf`, `?view=impacts`, `?view=help`, `?compare=us,ca,sa`) at 1440x900 and at
+390x844 (device scale 2, touch), one cold load each. Every page returned 200 and reached its ready
+state, with 0 console errors or warnings, 0 page errors, 0 responses of 400 or above, 0 failed
+requests and no horizontal overflow. Every served data file that carries an `as_of` says
+2026-12-02; the pages read "Built 2 Dec 2026". Five screenshots were viewed and render correctly
+(local `.logs/i24-prod/qa/`). Performance: §26.
+
+**No finding of this release's checks leaked withheld detail.** The release's open defects were
+CI-24-1 / RT24-P1 (a layout check red on CI), RT24-P2 (an older served breach), and RT24-P3 and P4
+(lineage label and first-publication stamps). All four, with RT24-P6 and P7, were fixed by the
+hotfix below.
+
+### Post-release hotfix (3 December)
+
+Two implementers on `fix/24h-data` and `fix/24h-web` from `08c65e3`, integrated as
+`run/24-hotfix-1`; full gate PASS; an independent adversarial review (FAIL: one high, two low,
+one medium, one pre-existing); a fix round; full gate PASS again (pytest 2,520 passed and 3
+skipped, the real-corpus reconcile guard running rather than skipping; vitest 941; e2e 637 of
+637). Squashed onto `main` as `497519f`, then rebuilt on `main` so the payload's lineage mode is
+`production`.
+
+| ID | Fix |
+|---|---|
+| RT24-P2 | `scripts/import_impacts.py` matches a class where its loss reaches users (`CLASS_REACHES`: gas and oil pipelines, oil and LNG terminals, gas processing and upstream production also match `fuel_supply`; a thermal plant matches `district_energy`; the refinery stays matched through its technology). Every run reconciles the whole served corpus, not only new candidates; `served_stale()` and `import_impacts.py --check` fail on any served record the import would withdraw, and the real-corpus guard now runs in a git worktree of the lead's checkout. Under the widened rule three Iran impact records matched held country records: all three were withdrawn, with their uncited link states (224 records and 11 attempts served before, 221 and 11 after). The first implementer judged the third a different event and proposed a `reconcile_distinct` ruling; the lead did not write it, because withdrawal is the fail-closed outcome. Whether to restore it under a ruling is OQ-24-37. `--check` on the lead's real queues: every served record passes |
+| RT24-P4 | `scripts/stamp_first_published.py --date 2026-12-02` for the 11 records and 1 attempt first served by `08c65e3`. `impactSummary` says "each row says which" only when every row can. A production-mode payload with a null stamp fails a `repo_hygiene` test, deliberately outside the refresh gate: a missed stamp is a labelling fault and must never withhold a day's data |
+| RT24-P3 | `scripts/verify_production.py` gains `check_release`: the served lineage mode must be `production`, and no served impact item may carry a null stamp (counts only). Against `08c65e3` it failed exactly as the red team found |
+| RT24-P6 | A test pins Help's 3.3219 to `horizon_to_halflife_factor` and that factor to log2(1 / `reconstitution_residual`). Help still types the number; serving it through `help_facts.json` remains open |
+| RT24-P7 | An id the manifest does not list is titled "Unknown system", with no subtitle, and is never named |
+| CI-24-1 / RT24-P1 | The local `WIDE_FONT` now widens the monospace stack too (CI's DejaVu Sans Mono is 0.6 em, Consolas 0.55), which reproduces both CI failures here. In Briefing the legend's top follows the header text in its own column; it drops its detail rows before it covers a caveat; the attribution sits beside or above the Briefing buttons, which covered it at every size before; where the map is shorter than the frame needs, the page scrolls. The header gloss and weekly-peak row are hidden in Briefing at every width, and the sector toggle from 641 to 1499 px (OQ-24-38). The e2e matrix covers 390 to 1600 px wide and 593 to 1080 px tall, both fonts, title on and off, stale builds, and samples with `elementFromPoint` that nothing covers the attribution, caveat or source line |
+
+Not changed by the hotfix: RT24-P5 (a record correction, through review); the Analyze view's
+change chip running one line into empty space between 640 and 1500 px; the briefing frame's
+footer running onto the timeline below about 700 px tall. The release evidence for the hotfix
+(CI, `verify_production`, safety sweep) is in [HANDOFF](HANDOFF.md) and the final report.
 
 ## 35. Owner decisions
 
@@ -632,7 +870,11 @@ ranking, comparison event circles), OQ-24-35 (phone header height; phone Briefin
 sector toggle, the header gloss, the weekly peak row with its UX-07 qualifier and date, and the
 zoom buttons; the briefing's coverage line at 640 px; the map's attribution strip; comparison
 labels), OQ-24-36 (place-gate
-over- and under-reading).
+over- and under-reading), OQ-24-38 (the hotfix's Briefing layout: hidden gloss and peak row,
+toggle hidden from 641 to 1499 px, scrolling on short screens).
+
+**A withdrawal the owner may reverse:** OQ-24-37 (the third Iran impact record the class-aware
+reconcile withdrew; restorable by a `reconcile_distinct` ruling).
 
 **Lead calls the owner may reverse:** D-35 and the Helene re-imports (three records return to held
 with one queue edit each); the full-reconstitution count served apart from substantial
@@ -645,13 +887,35 @@ chooses an `encyclopedia` role) and the `operator` typing of Hydro-Québec's and
 stays), M13 and D-I22-4 (an outside human labeller), M15, P1–P6, I22-USTERR, D-17/18/27, I21-1,
 ADJ-1..4 and the rest of the register's owner-only and researchable items (packets §C and §D).
 
+**Raised by the release (3 December), not yet packets:** whether to push a payload-only rebuild on
+`main` now to clear the development-copy label and stamp the new records (RT24-P3, RT24-P4) or let
+the daily refresh clear the label; the lead's ruling on the two Iran impact records that match a
+held country record (RT24-P2); whether a bot commit should enter production history before it is
+observed served (the same-day rerun finding, §32); permission to download CI's failure report
+artifact (§33).
+
 ## 36. Remaining limitations
 
 - Every reviewer is a Claude agent; no outside human reviewed the corpus, the corrections or the
   methodology. Evidence Confidence stays `2.0-draft` and the theatre multiplier stays v1.
-- Until the release deploys, production keeps serving everything this iteration corrected on the
-  branch, including the XL-01 no-widening breach: the Canadian ransomware record the country queue
-  rejected is still in production's impact data at `1136acb` (§17).
+- *Completed at release:* the XL-01 breach ended when `08c65e3` deployed (§17). An older one
+  (RT24-P2, served since 20 November) ended with the post-release hotfix (§34): the reconcile is
+  class-aware and covers the whole served corpus. It rests on the class map in `CLASS_REACHES`; a
+  class pairing nobody has listed would still slip past it.
+- CI-24-1 (§33) was fixed by the hotfix against a local font that copies CI's character widths, not
+  against CI's font itself; the hotfix's own CI run is the proof. The same commit `1136acb` passed
+  CI on 30 November and failed on 2 December, so the runner also moved, for a reason not
+  established.
+- In Briefing, short screens (for example 800x600, 1280x593) now scroll rather than cover a caveat
+  or hide the legend; the header gloss and weekly-peak row are hidden there at every width
+  (OQ-24-38).
+- The first scheduled refresh on the released code had not run when this review was completed; the
+  fix for the failed 1 December refresh is shown by the next-day simulation, not yet by production
+  (§32). A manual same-day rerun after a bot commit makes one extra commit (§32).
+- CI's Python job skipped 78 tests against 30 on 30 November; the skips were not itemised (§29).
+- RT24-P5: a same-day restoration without `date_end` (and about 15 similar records unchecked).
+  RT24-P6 is pinned by a test, not served: Help still types the factor.
+- The Gulf overview no longer jumps, but becomes usable 89 to 172 ms later (§26).
 - OQ-24-32 (a theatre strike and recovery its citation does not support) and OQ-24-33 (two
   restarts filed against the documented rule) ship as served before this iteration, pending the
   owner; their replays are in the packets.
@@ -669,11 +933,25 @@ ADJ-1..4 and the rest of the register's owner-only and researchable items (packe
 - Real screen readers, real touch hardware, Firefox and Safari were not tested; several phone
   sizes and pages do not run in the wide font (§24).
 - The phone theatre header is taller (OQ-24-35); the map library's chunk is over 500 kB.
-- `actions/checkout` and `actions/setup-node` are still on v4 (the Node 20 deprecation notice of
-  iteration 23).
+- `actions/checkout`, `actions/setup-node` and `actions/upload-artifact` are still on v4 and
+  `actions/setup-python` on v5 (the Node 20 deprecation notice of iteration 23, repeated on the
+  release's CI run).
 - Saudi Arabia keeps region and facility on attack records under an active campaign (PR-S).
 
 ## 37. Recommended iteration 25
+
+**Release follow-ups first, each on its own run branch (none needs a new rule):**
+
+- Confirm the first scheduled refresh on the hotfixed code succeeded (`gh run list --workflow
+  refresh.yml --limit 1`) and that its CI run is green; `scripts/verify_production.py --live`
+  passes its release check.
+- *Done in the post-release hotfix (§34):* CI-24-1 / RT24-P1, RT24-P2, RT24-P3, RT24-P4, RT24-P6
+  (as a test), RT24-P7.
+- Itemise CI's Python skips (`-rs`) and explain the rise from 30 to 78.
+- RT24-P5, serving Help's factor through `help_facts.json`, and the two optional sweep fixes
+  (§34), as small runs.
+
+**Then the iteration's own work:**
 
 1. Owner decisions on the scored-input packets first: OQ-24-32, OQ-24-33, OQ-24-34, then D-36,
    OQ-24-17 and OQ-24-14; then the method packets that block a field (OQ-24-28, OQ-24-29).
