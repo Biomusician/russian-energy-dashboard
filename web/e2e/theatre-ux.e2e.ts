@@ -37,6 +37,75 @@ function shareable(url: string): Record<string, string> {
   return p;
 }
 
+/** Set the reader's clock to the day the committed payload was built, plus `daysAfter`. Call before
+ *  `app.open`. A build more than a day old leads the briefing footer with a staleness notice (and the
+ *  page with a banner), and CI tests whatever payload is committed on whatever day it runs: the
+ *  1136acb run failed only because the daily refresh had missed a day. The layout tests below test
+ *  a build on its own day; the stale footer has a test of its own. */
+async function clockAt(page: Page, daysAfter = 0) {
+  const snap = await (await page.request.get("/data/snapshot.json")).json();
+  const d = new Date(`${snap.as_of}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + daysAfter);
+  await page.clock.setFixedTime(d);
+}
+
+/** Whether any rendered line of `sel`'s text lies under the briefing legend. Not the element's box:
+ *  a paragraph's box spans its whole 72ch column, so a legend beside a short last line overlaps the
+ *  box and covers no character. */
+async function legendOnText(page: Page, sel: string) {
+  return page.evaluate((s) => {
+    const el = document.querySelector(s);
+    const lg = document.querySelector(".map-legend");
+    if (!el || !lg) return false;
+    const l = lg.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return Array.from(range.getClientRects()).some((q) => q.width > 0 && q.x < l.x + l.width && l.x < q.x + q.width
+      && q.y < l.y + l.height && l.y < q.y + q.height);
+  }, sel);
+}
+
+/** What draws on top of an element, sampled across its box: [] when nothing does. toBeVisible()
+ *  ignores what covers an element, which is how the briefing buttons sat on the map attribution
+ *  through a green suite (iteration 24 post-release). Hit-testing skips `pointer-events: none`, which
+ *  the whole briefing frame has, so it is switched on for the sample; the frame's own box has no
+ *  background and is not a cover. `text` picks the element of `sel` whose text contains it. */
+async function coveredBy(page: Page, sel: string, text = "") {
+  return page.evaluate(([s, t]) => {
+    const el = Array.from(document.querySelectorAll(s)).find((e) => (e.textContent ?? "").includes(t));
+    if (!el) return ["(absent)"];
+    const style = document.createElement("style");
+    style.textContent = "* { pointer-events: auto !important; }";
+    document.head.appendChild(style);
+    const r = el.getBoundingClientRect();
+    const out = new Set<string>();
+    for (const fx of [0.03, 0.25, 0.5, 0.75, 0.97]) {
+      for (const fy of [0.3, 0.7]) {
+        const x = r.x + r.width * fx;
+        const y = r.y + r.height * fy;
+        if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) { out.add("(off-screen)"); continue; }
+        const hit = document.elementFromPoint(x, y);
+        if (hit && !el.contains(hit) && !hit.classList.contains("briefing-frame")) out.add(String(hit.className).split(" ")[0] || hit.tagName);
+      }
+    }
+    style.remove();
+    return [...out];
+  }, [sel, text] as const);
+}
+
+// The attribution as MapLibre draws it: the (i) button on a narrow map, the text strip otherwise.
+const ATTRIB = ".maplibregl-ctrl-attrib.maplibregl-compact, .maplibregl-ctrl-attrib-inner";
+
+/** Where the screen is shorter than the briefing frame needs, the page scrolls (Briefing.tsx,
+ *  fitMap); bring the frame's foot into view as a presenter would. A no-op where it fits. */
+async function showBriefingFoot(page: Page) {
+  await page.evaluate(() => {
+    if (document.documentElement.getAttribute("data-brief-fit") !== "scroll") return;
+    const b = document.querySelector(".briefing-frame")!.getBoundingClientRect();
+    window.scrollTo(0, b.bottom + window.scrollY - window.innerHeight);
+  });
+}
+
 async function openTools(app: App, page: Page) {
   const toggle = page.locator(".tb-tools-toggle");
   if (await toggle.isVisible()) await toggle.click();
@@ -245,6 +314,7 @@ test.describe("the view switch: Analyze · Map focus · Briefing", () => {
   for (const [name, size] of SIZES) {
     test(`${name}: in briefing the frame is not drawn over map controls, the legend or the scrubber`, async ({ app, page }) => {
       await page.setViewportSize(size);
+      await clockAt(page);
       await app.open();
       const snap = await payload(page, "snapshot.json");
       await openTools(app, page);
@@ -255,7 +325,9 @@ test.describe("the view switch: Analyze · Map focus · Briefing", () => {
       await expect(page.locator(".drawer-toggles").first()).toBeHidden();
       // The frame shows the scope note, so the map's duplicate is hidden — but every caveat stays.
       await expect(page.locator(".map-scope-note")).toBeHidden();
-      await expect(page.locator(".brief-caveat").first()).toContainText("not measured capacity loss");
+      // Not the first caveat: a build more than a day old leads the footer with its staleness
+      // notice, and this check failed on CI whenever the daily refresh had missed a day (1136acb).
+      await expect(page.locator(".brief-caveat").filter({ hasText: "not measured capacity loss" })).toBeVisible();
       await expect(page.locator(".brief-foot")).toContainText("Crimea is internationally recognised");
       const legend = (await page.locator(".map-legend").boundingBox())!;
       const foot = (await page.locator(".brief-foot").boundingBox())!;
@@ -300,28 +372,97 @@ test.describe("the view switch: Analyze · Map focus · Briefing", () => {
   // The legend sat at a fixed 72 px at the top right; the coverage line runs to 72ch from the left,
   // and between about 640 and 820 px (font-dependent) the legend covered its end: the after-window
   // count and capacity quantified, the clause no Include switch may drop. 1600 is the control.
-  for (const [w, h, wide] of [[700, 900, false], [768, 1024, true], [1024, 768, true], [1600, 900, false]] as const) {
-    test(`${w}x${h}${wide ? ", wide font" : ""}: the briefing legend sits clear of the coverage line and the footer, title on and off`, async ({ app, page }) => {
+  // The iteration-24 release then failed on CI at 700x900 (CI's own font is the wide one) and at
+  // 1024x768 in the wide font: the footer caveats sat on the legend. Each size now runs in both
+  // fonts, from a phone to the widest desktop, and the legend must still be there: stepping aside
+  // is its last resort for a map with no room left, never the way a common size passes.
+  // The post-release red team then found it stepped aside at the commonest laptop viewports, all
+  // shorter than any size here (1366x657, 1536x730, 1280x593), and at 800x600 the footer ran off the
+  // screen under the buttons, which also sat on the map attribution at every size. Those sizes are
+  // here now, the page may scroll where the frame needs more map than the screen has, and nothing
+  // may draw on the attribution or the caveat.
+  const BRIEF_SIZES = [[390, 844], [641, 900], [700, 900], [768, 1024], [800, 600], [820, 900], [1024, 768],
+    [1280, 593], [1280, 800], [1366, 657], [1536, 730], [1600, 900]] as const;
+  for (const [w, h] of BRIEF_SIZES) {
+    for (const wide of [false, true]) {
+      test(`${w}x${h}${wide ? ", wide font" : ""}: the briefing legend sits clear of the coverage line and the footer, title on and off`, async ({ app, page }) => {
+        await page.setViewportSize({ width: w, height: h });
+        await clockAt(page);
+        await app.open();
+        if (wide) await page.addStyleTag({ content: WIDE_FONT });
+        await openTools(app, page);
+        await page.getByRole("group", { name: "View" }).getByRole("button", { name: "Briefing & export" }).click();
+        const legend = page.locator(".map-legend");
+        const foot = page.locator(".brief-foot");
+        for (const sel of [".brief-head .brief-known", ".brief-known-solo"]) {
+          if (sel === ".brief-known-solo") {
+            await app.button("Export options").click();
+            await page.getByRole("checkbox", { name: "Title and headline" }).uncheck();
+            await app.button("Export options").click();
+          }
+          await expect(legend).toBeVisible();
+          // On a phone the coverage line is hidden by design (the ribbon right above shows both ratios).
+          if (w > 640) {
+            const known = page.locator(sel);
+            await expect(known).toBeVisible();
+            // The variable is set from a ResizeObserver, a frame after the line lays out. Its text, not
+            // its box: the legend may sit beside a short last line, under the headline value.
+            await expect.poll(async () => legendOnText(page, sel), { message: `the legend sits on ${sel}` }).toBe(false);
+          }
+          await expect.poll(async () => overlap((await legend.boundingBox())!, (await foot.boundingBox())!),
+            { message: "the footer caveats sit on the legend" }).toBe(false);
+          // Nothing the frame must carry gave way to make room.
+          await showBriefingFoot(page);
+          await expect(foot.locator(".brief-caveat").filter({ hasText: "not measured capacity loss" })).toBeVisible();
+          await expect(foot).toContainText("Crimea is internationally recognised");
+          await expect(foot.locator(".brief-sources")).toBeVisible();
+          await expect(page.locator(".maplibregl-ctrl-attrib")).toBeVisible();
+          const f = (await foot.boundingBox())!;
+          expect(f.y + f.height, "the footer runs off the screen").toBeLessThanOrEqual(h + 1);
+          const frame = (await page.locator(".briefing-frame").boundingBox())!;
+          expect(frame.height, "the frame is taller than the screen").toBeLessThanOrEqual(h);
+          // Visible is not uncovered: the buttons sat on the attribution at every size, and on the
+          // caveat at 800x600, while toBeVisible() passed.
+          await expect.poll(async () => coveredBy(page, ATTRIB), { message: "something draws on the map attribution" }).toEqual([]);
+          await expect.poll(async () => coveredBy(page, ".brief-caveat", "not measured capacity loss"),
+            { message: "something draws on the caveat" }).toEqual([]);
+          await expect.poll(async () => coveredBy(page, ".brief-sources"), { message: "something draws on the source line" }).toEqual([]);
+          // Briefing trims the header's gloss and peak row; the change chip, one long line, then ran
+          // through the ratios' text beside it until it was allowed to wrap.
+          const chip = await page.locator(".theatre-ribbon .build-delta").boundingBox();
+          if (chip) expect(overlap(chip, (await page.locator(".theatre-ribbon .known-block").boundingBox())!),
+            "the change chip runs into the coverage ratios").toBe(false);
+        }
+      });
+    }
+  }
+
+  // A build three days old: the page gains its NOT CURRENT banner and the footer leads with the
+  // same notice, two lines more at 1024 px. Where that leaves too little map for the legend's colour
+  // scale, the page scrolls (it used to make the legend step aside): the legend stays, never under
+  // the caveats, and nothing in the footer gives way to it.
+  for (const [w, h] of [[390, 844], [700, 900], [1024, 768], [1366, 657]] as const) {
+    test(`${w}x${h}, wide font, a stale build: the footer leads with the notice and the legend never sits on it`, async ({ app, page }) => {
       await page.setViewportSize({ width: w, height: h });
+      await clockAt(page, 3);
       await app.open();
-      if (wide) await page.addStyleTag({ content: WIDE_FONT });
+      await page.addStyleTag({ content: WIDE_FONT });
       await openTools(app, page);
       await page.getByRole("group", { name: "View" }).getByRole("button", { name: "Briefing & export" }).click();
+      const foot = page.locator(".brief-foot");
+      await expect(foot.locator(".brief-caveat").first()).toContainText("NOT CURRENT");
       const legend = page.locator(".map-legend");
-      for (const sel of [".brief-head .brief-known", ".brief-known-solo"]) {
-        if (sel === ".brief-known-solo") {
-          await app.button("Export options").click();
-          await page.getByRole("checkbox", { name: "Title and headline" }).uncheck();
-          await app.button("Export options").click();
-        }
-        const known = page.locator(sel);
-        await expect(known).toBeVisible();
-        // The variable is set from a ResizeObserver, a frame after the line lays out.
-        await expect.poll(async () => overlap((await legend.boundingBox())!, (await known.boundingBox())!),
-          { message: `the legend sits on ${sel}` }).toBe(false);
-        const foot = (await page.locator(".brief-foot").boundingBox())!;
-        expect(overlap((await legend.boundingBox())!, foot), "the footer caveats sit on the legend").toBe(false);
-      }
+      await expect.poll(async () => {
+        const l = await legend.boundingBox();
+        return l === null ? "stepped aside" : overlap(l, (await foot.boundingBox())!) ? "on the caveats" : "clear";
+      }, { message: "the footer caveats sit on the legend, or the legend stepped aside" }).toBe("clear");
+      await showBriefingFoot(page);
+      await expect(foot.locator(".brief-caveat").filter({ hasText: "not measured capacity loss" })).toBeVisible();
+      await expect(foot.locator(".brief-sources")).toBeVisible();
+      await expect.poll(async () => coveredBy(page, ".brief-caveat", "NOT CURRENT"),
+        { message: "something draws on the staleness notice" }).toEqual([]);
+      await expect.poll(async () => coveredBy(page, ".brief-caveat", "not measured capacity loss"),
+        { message: "something draws on the caveat" }).toEqual([]);
     });
   }
 });
@@ -330,7 +471,12 @@ test.describe("the view switch: Analyze · Map focus · Briefing", () => {
 // Linux runner has none of the stack's fonts and falls back to a wider one (DejaVu Sans). Verdana
 // has DejaVu's widths and is on Windows; where it is absent the rule falls back to the system sans,
 // which on Linux is DejaVu itself. Either way the header is measured in a wide font.
-const WIDE_FONT = ":root { --sans: Verdana, 'DejaVu Sans', sans-serif !important; }";
+// The monospace stack falls back too, to DejaVu Sans Mono, whose characters are 0.6 em wide against
+// Consolas's 0.55: the header's figures and eyebrows grew by 21 px at 1024x768, enough to put the
+// footer caveats on the legend on CI and nowhere here (iteration-24 release). Courier New has DejaVu
+// Sans Mono's advance and is on Windows, so the mono stack is widened the same way.
+const WIDE_FONT = ":root { --sans: Verdana, 'DejaVu Sans', sans-serif !important;"
+  + " --mono: 'DejaVu Sans Mono', 'Courier New', monospace !important; }";
 
 test.describe("the layout holds in a wide fallback font", () => {
   for (const [w, h] of [[1024, 768], [390, 844]] as const) {
@@ -345,6 +491,7 @@ test.describe("the layout holds in a wide fallback font", () => {
 
   test("phone briefing keeps the footer caveats off the legend", async ({ app, page }) => {
     await page.setViewportSize(PHONE);
+    await clockAt(page);
     await app.open();
     await page.addStyleTag({ content: WIDE_FONT });
     await openTools(app, page);

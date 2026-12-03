@@ -518,9 +518,12 @@ def test_an01_a_phone_briefing_drops_the_sector_toggle():
 
 @pytest.mark.repo_hygiene
 def test_an04_the_briefing_zoom_buttons_and_legend_clear_the_measured_coverage_line():
-    """theatre-ux.e2e.ts, desktop: the zoom buttons and the legend sit under the frame's measured
-    coverage line (--brief-known-bottom, set by Briefing.tsx). The zoom rule repeats the drawer-toggle
-    offset rule's `:has()` selector to outrank it; without it the buttons sat on the frame's title."""
+    """theatre-ux.e2e.ts, desktop: the zoom buttons sit under the frame's measured coverage line
+    (--brief-known-bottom, set by Briefing.tsx), and the legend under the header text measured in its
+    own column (--brief-legend-top; iteration 24 post-release, round 2: the coverage line's bottom
+    alone made it step aside on short laptop screens where the line ends far to its left). The zoom
+    rule repeats the drawer-toggle offset rule's `:has()` selector to outrank it; without it the
+    buttons sat on the frame's title."""
     css = _theatre_css()
     desktop = [r for b in _media_blocks(css, "(min-width: 641px)") for r in _rules(b)]
     zoom = [(sels, decl) for sels, decl in desktop
@@ -529,6 +532,31 @@ def test_an04_the_briefing_zoom_buttons_and_legend_clear_the_measured_coverage_l
     assert any(any(":has(.drawer-toggles" in s for s in sels) and "var(--brief-known-bottom" in decl
                for sels, decl in zoom), "the Briefing zoom rule no longer outranks the drawer-toggle offset rule"
     legend = [decl for sels, decl in _rules(css) if 'html[data-briefing="on"] .map-legend' in sels]
-    assert legend and all(re.search(r"top:\s*max\(72px,\s*var\(--brief-known-bottom", d) for d in legend
-                          if "top:" in d), "the Briefing legend no longer clears the measured coverage line"
-    assert "--brief-known-bottom" in (SRC / "components" / "Briefing.tsx").read_text(encoding="utf-8")
+    assert legend and all(re.search(r"top:\s*var\(--brief-legend-top", d) for d in legend
+                          if "top:" in d), "the Briefing legend no longer clears the measured header text"
+    tsx = (SRC / "components" / "Briefing.tsx").read_text(encoding="utf-8")
+    assert "--brief-known-bottom" in tsx and '"--brief-legend-top"' in tsx
+
+
+@pytest.mark.repo_hygiene
+def test_rt24_the_briefing_buttons_leave_the_attribution_and_the_frame_its_room():
+    """theatre-ux.e2e.ts (iteration 24 post-release, round 2): the buttons covered the map attribution
+    at every size and the caveat at 800x600, where the footer ran off the screen. The attribution is
+    placed beside or above the buttons (--brief-attrib-right / --brief-attrib-bottom), the footer
+    clears both (--brief-foot-clear), and where the map is shorter than the frame needs, the page
+    scrolls (data-brief-fit="scroll", --brief-min-map), all measured by Briefing.tsx."""
+    css = _theatre_css()
+    rules = _rules(css)
+    frame = [decl for sels, decl in rules if 'html[data-briefing="on"] .briefing-frame' in sels]
+    assert any(re.search(r"padding-bottom:\s*max\(54px,\s*var\(--brief-foot-clear", d) for d in frame), \
+        "the briefing footer no longer clears the measured buttons and attribution"
+    corner = [decl for sels, decl in rules if 'html[data-briefing="on"] .maplibregl-ctrl-bottom-right' in sels]
+    assert any("var(--brief-attrib-right" in d and "var(--brief-attrib-bottom" in d for d in corner), \
+        "the attribution stays in the corner under the briefing buttons"
+    shell = [decl for sels, decl in rules if 'html[data-layout][data-brief-fit="scroll"] .shell' in sels]
+    assert any(re.search(r"grid-template-rows:[^;]*minmax\(var\(--brief-min-map", d) for d in shell), \
+        "a briefing frame taller than its map no longer makes the page scroll"
+    tsx = (SRC / "components" / "Briefing.tsx").read_text(encoding="utf-8")
+    for name in ("--brief-attrib-right", "--brief-attrib-bottom", "--brief-foot-clear", "--brief-min-map",
+                 '"data-brief-fit"'):
+        assert name in tsx, f"Briefing.tsx no longer sets {name}"

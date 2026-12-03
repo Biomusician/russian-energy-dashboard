@@ -109,7 +109,13 @@ export function impactSummary(c: WhatsNewImpactChange): string {
   if (c.category !== "impact_record_added" || c.first_release) return "";
   if (c.all_backfill) return "All are historical records found by research: the record catching up, not new events.";
   if (c.all_new_events) return "Events dated within 30 days of first publication.";
-  return "Some are historical records found by research and some are new events; each row says which.";
+  // "Each row says which" only when every row is listed and each one does say which. A row whose
+  // timing is unknown says neither (a missing first_published, RT24-P4), and a capped list hides rows.
+  const items = c.items ?? [];
+  const everyRowSays = items.length > 0 && !c.more
+    && items.every((it) => it.timing === "backfill" || it.timing === "new_event");
+  if (everyRowSays) return "Some are historical records found by research and some are new events; each row says which.";
+  return "Some may be historical records found by research and some new events; a row says which only where its dates establish it.";
 }
 
 export function impactItemText(it: WhatsNewImpactItem, category: string): string {

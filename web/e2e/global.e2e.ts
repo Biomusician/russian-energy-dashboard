@@ -66,6 +66,35 @@ test.describe("global home", () => {
     }
     expect(app.errors).toEqual([]);
   });
+
+  // RT24-P7: the address is the reader's text, not a system's name. "ZZ" stood in the tab title,
+  // the breadcrumb and the page heading, under a subtitle describing a page of records.
+  test("an unknown system id is called an unknown system, never named after the address", async ({ page }) => {
+    for (const q of ["?sys=zz", "?sys=constructor"]) {
+      const raw = q.slice(5);
+      await page.goto(`/${q}`);
+      await expect(page.getByRole("alert")).toContainText("not a monitored country system");
+      await expect(page).toHaveTitle("Energy Disruption Monitor — Unknown system");
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Unknown system");
+      const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
+      await expect(crumbs.locator('[aria-current="page"]')).toHaveText("Unknown system");
+      await expect(page.locator(".ribbon-sub")).toHaveCount(0);
+      await expect(page.getByText("Reported major disruptions")).toHaveCount(0);
+      // The system picker offers the real systems only.
+      const picker = page.getByRole("combobox", { name: "Monitored system" });
+      await expect(picker.locator("option", { hasText: "Canada" })).toHaveCount(1);
+      await expect(picker.locator("option").filter({ hasText: new RegExp(`^${raw}$`, "i") })).toHaveCount(0);
+      await expect(crumbs).not.toContainText(raw, { ignoreCase: true });
+      await expect(page.locator(".page-title")).not.toContainText(raw, { ignoreCase: true });
+    }
+  });
+
+  test("a known system's page still carries its name and subtitle", async ({ app, page }) => {
+    await app.open("?sys=ca");
+    await expect(page).toHaveTitle("Energy Disruption Monitor — Canada");
+    await expect(page.getByRole("navigation", { name: "Breadcrumb" }).locator('[aria-current="page"]')).toHaveText("Canada");
+    await expect(page.locator(".ribbon-sub")).toContainText("Reported major disruptions");
+  });
 });
 
 test.describe("country systems", () => {

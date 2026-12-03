@@ -166,8 +166,29 @@ describe("impact layer wording (iteration 22)", () => {
     const c = { category: "impact_record_added", notes: [] };
     expect(impactSummary({ ...c, all_backfill: true })).toMatch(/the record catching up, not new events/);
     expect(impactSummary({ ...c, all_new_events: true })).toBe("Events dated within 30 days of first publication.");
-    expect(impactSummary({ ...c, all_backfill: false, all_new_events: false })).toMatch(/each row says which/);
+    const mixed = [{ ...item, timing: "backfill" as const }, { ...item, key: "impact-change-02", timing: "new_event" as const }];
+    expect(impactSummary({ ...c, all_backfill: false, all_new_events: false, items: mixed })).toMatch(/each row says which/);
     expect(impactSummary({ ...c, first_release: true, notes: ["First release of the impact layer."] })).toBe("");
+  });
+
+  // RT24-P4 (iteration 24 post-release): twelve rows with first_published null all had timing
+  // "unknown", and the summary still promised "each row says which".
+  it("never says each row says which when a row's timing is unknown, or rows are hidden", () => {
+    const c = { category: "impact_record_added", notes: [], all_backfill: false, all_new_events: false };
+    const known = [{ ...item, timing: "backfill" as const }, { ...item, key: "impact-change-02", timing: "new_event" as const }];
+    const hedged = /a row says which only where its dates establish it/;
+    for (const items of [
+      [{ ...item, timing: "unknown" as const }, { ...item, key: "impact-change-02", timing: "unknown" as const }],
+      [...known, { ...item, key: "impact-change-03", timing: "unknown" as const }],
+      [...known, { ...item, key: "impact-change-03" }],     // no timing at all
+      [],
+    ]) {
+      expect(impactSummary({ ...c, items })).not.toMatch(/each row says which/);
+      expect(impactSummary({ ...c, items })).toMatch(hedged);
+    }
+    expect(impactSummary(c)).toMatch(hedged);
+    // A capped list cannot vouch for the rows it does not show.
+    expect(impactSummary({ ...c, items: known, more: true })).toMatch(hedged);
     expect(impactSummary({ category: "attribution_updated", notes: [] })).toBe("");
   });
 

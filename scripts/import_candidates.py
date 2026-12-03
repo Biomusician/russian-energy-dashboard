@@ -695,10 +695,7 @@ def impact_layer_stale(**paths):
     written here: the impact import is run without writing and its withdrawals are returned."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import import_impacts
-    queue = Path(paths.get("queue") or import_impacts.QUEUE)
-    if not queue.exists():
-        return []            # no impact queue on this machine (CI): nothing can be reconciled
-    return import_impacts.run(write=False, **paths)["withdrawn"]
+    return import_impacts.served_stale(**paths)
 
 
 if __name__ == "__main__":

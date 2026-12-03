@@ -435,114 +435,6 @@
       }
     },
     {
-      "impact_id": "imp-2022-01-irn-fuel_supply-gas-rationing-power-plants",
-      "record_kind": "disruption",
-      "date": "2022-01",
-      "date_precision": "month",
-      "date_end": null,
-      "country_a3": "IRN",
-      "admin1": null,
-      "geographic_precision": "country",
-      "domain": "energy",
-      "sector": "fuel_supply",
-      "technology": "fuel_storage_or_distribution",
-      "cause_family": "supply_shortfall",
-      "contributing_factors": [
-        "natural_hazard"
-      ],
-      "cyber_mechanism": null,
-      "summary": "In January 2022, during a cold spell with high household gas demand, natural-gas deliveries to Iran's power plants were cut back and plants burned fuel oil (mazut) instead.",
-      "effect": "An official of the industry group representing power-plant operators told ILNA that electricity generation needs around 220 million cubic metres of gas a day and that January deliveries had declined to 100 million, and that plants had no choice but to burn mazut, which leads to heavy pollution in urban centres.",
-      "effect_specificity": "quantified",
-      "inclusion_basis": 3,
-      "civilian_service_impact": [
-        {
-          "service": "fuel_supply",
-          "geographic_scope": "national",
-          "affected": {
-            "value": "unknown",
-            "unit": null,
-            "qualifier": null,
-            "source_says": "Electricity generation in Iran needs around 220 million cubic meters of gas per day, while in January deliveries declined to 100 million cubic meters (a remaining delivery level, not a scale affected)"
-          },
-          "duration_text": "January 2022; days not established",
-          "source_refs": [
-            "s1"
-          ]
-        }
-      ],
-      "attribution": {
-        "status": "NOT_APPLICABLE",
-        "actor": null,
-        "actor_type": null,
-        "basis": [],
-        "as_of": null,
-        "statement": null,
-        "competing": [],
-        "source_refs": []
-      },
-      "ai_involvement": {
-        "status": "NONE_REPORTED",
-        "relation": null,
-        "role": null,
-        "as_of": null,
-        "statement": null,
-        "source_refs": []
-      },
-      "dispute": null,
-      "sources": [
-        {
-          "ref": "s1",
-          "url": "https://www.iranintl.com/en/202201214635",
-          "publisher": "Iran International",
-          "date": "2022-01-21",
-          "language": "en",
-          "source_role": "media",
-          "medium": "web",
-          "social": null,
-          "supports": [
-            "occurrence",
-            "effect"
-          ],
-          "opened": true,
-          "derived_claim": "Article dated 21 January 2022: a power-plant operators' group official told ILNA gas deliveries to power plants fell to 100 mcm a day in January against a need of about 220 mcm, and plants burned mazut."
-        },
-        {
-          "ref": "s2",
-          "url": "https://www.spglobal.com/energy/en/news-research/latest-news/electric-power/012322-irans-oil-minister-asks-for-nations-cooperation-after-gas-demand-hit-record-high",
-          "publisher": "S&P Global Commodity Insights",
-          "date": "2022-01-23",
-          "language": "en",
-          "source_role": "specialist_media",
-          "medium": "web",
-          "social": null,
-          "supports": [
-            "occurrence"
-          ],
-          "opened": false,
-          "derived_claim": "NOT OPENED (HTTP 403). Per the search listing: article of 23 January 2022 quoting the oil minister that fuel for power plants and petrochemical and steel industries has to be cut as household consumption rises."
-        }
-      ],
-      "episode_id": null,
-      "episode_basis": null,
-      "publication_policy": "standard",
-      "research_pass": "i22-iran_power",
-      "first_published": "2026-11-20",
-      "review": {
-        "reviewed_at": "2026-11-19",
-        "review_status": "blind_reviewed",
-        "roles": {
-          "evidence": "accept_with_correction",
-          "attribution_source": "accept",
-          "safety": "accept"
-        },
-        "social_check": "not_applicable",
-        "disposition": "corrected",
-        "lead_normalisation": true,
-        "lead_normalisation_at": "2026-11-19"
-      }
-    },
-    {
       "impact_id": "imp-2022-01-mwi-electricity-storm-damage-hydropower-station",
       "record_kind": "disruption",
       "date": "2022-01",
@@ -3444,7 +3336,7 @@
       "episode_basis": null,
       "publication_policy": "standard",
       "research_pass": "i22-na_cyber24",
-      "first_published": null,
+      "first_published": "2026-12-02",
       "review": {
         "reviewed_at": "2026-12-01",
         "review_status": "blind_reviewed",
@@ -5215,7 +5107,7 @@
       "episode_basis": null,
       "publication_policy": "standard",
       "research_pass": "i22-water_health24",
-      "first_published": null,
+      "first_published": "2026-12-02",
       "review": {
         "reviewed_at": "2026-12-01",
         "review_status": "blind_reviewed",
@@ -5800,269 +5692,6 @@
       "episode_basis": null,
       "publication_policy": "standard",
       "research_pass": "i22-telecom_transport",
-      "first_published": "2026-11-20",
-      "review": {
-        "reviewed_at": "2026-11-19",
-        "review_status": "blind_reviewed",
-        "roles": {
-          "evidence": "accept_with_correction",
-          "attribution_source": "accept",
-          "safety": "accept_with_correction"
-        },
-        "social_check": "not_applicable",
-        "disposition": "corrected"
-      }
-    },
-    {
-      "impact_id": "imp-2023-01-14-irn-fuel_supply-gas-shortage-closures",
-      "record_kind": "disruption",
-      "date": "2023-01-14",
-      "date_precision": "day",
-      "date_end": null,
-      "country_a3": "IRN",
-      "admin1": null,
-      "geographic_precision": "country",
-      "domain": "energy",
-      "sector": "fuel_supply",
-      "technology": "fuel_storage_or_distribution",
-      "cause_family": "supply_shortfall",
-      "contributing_factors": [
-        "natural_hazard"
-      ],
-      "cyber_mechanism": null,
-      "summary": "During a cold wave in mid-January 2023 a shortage of natural gas led authorities to close government offices, schools and universities in many provinces over several days, to keep gas flowing to households.",
-      "effect": "On 14 January offices, schools and universities were shut in nine provinces; on 15 January most government offices, universities and schools across the country stayed closed and in one province only one-third of each bank's branches opened. The oil ministry said gas consumption was up 30% on the previous winter. A steel-association board member said steel plants were receiving 15 million cubic metres of gas a day against a need of 40 million and that almost 50% of industry's electricity supply had been cut.",
-      "effect_specificity": "quantified",
-      "inclusion_basis": 5,
-      "civilian_service_impact": [
-        {
-          "service": "municipal_services",
-          "geographic_scope": "national",
-          "affected": {
-            "value": "unknown",
-            "unit": null,
-            "qualifier": null,
-            "source_says": "most government offices, universities and schools across Iran remained closed Sunday"
-          },
-          "duration_text": "closures over several days up to and including 14-15 January 2023; neither the first nor the last day is established by the sources opened",
-          "source_refs": [
-            "s1",
-            "s2"
-          ]
-        },
-        {
-          "service": "fuel_supply",
-          "geographic_scope": "national",
-          "affected": {
-            "value": "unknown",
-            "unit": null,
-            "qualifier": null,
-            "source_says": "the steel industry needs 40 million cubic meters of gas daily, but at present their consumption has reached 15 million cubic meters per day (a remaining level; the shortfall is not stated as a figure)"
-          },
-          "duration_text": "not stated",
-          "source_refs": [
-            "s3"
-          ]
-        }
-      ],
-      "attribution": {
-        "status": "NOT_APPLICABLE",
-        "actor": null,
-        "actor_type": null,
-        "basis": [],
-        "as_of": null,
-        "statement": null,
-        "competing": [],
-        "source_refs": []
-      },
-      "ai_involvement": {
-        "status": "NONE_REPORTED",
-        "relation": null,
-        "role": null,
-        "as_of": null,
-        "statement": null,
-        "source_refs": []
-      },
-      "dispute": null,
-      "sources": [
-        {
-          "ref": "s1",
-          "url": "https://aa.com.tr/en/middle-east/iran-keeps-offices-educational-institutions-shut-amid-winter-gas-shortage/2788480",
-          "publisher": "Anadolu Agency",
-          "date": "2023-01-16",
-          "language": "en",
-          "source_role": "wire",
-          "medium": "web",
-          "social": null,
-          "supports": [
-            "occurrence",
-            "effect"
-          ],
-          "opened": true,
-          "derived_claim": "Dated 16 January 2023: most government offices, universities and schools across Iran 'remained closed Sunday' [15 January; 25 Dey 1401] amid a cold wave and a gas shortage; one-third of bank branches open in one province; oil ministry: consumption up 30%.",
-          "origin": "Anadolu Agency"
-        },
-        {
-          "ref": "s2",
-          "url": "https://www.iranintl.com/en/202301142188",
-          "publisher": "Iran International",
-          "date": "2023-01-14",
-          "language": "en",
-          "source_role": "media",
-          "medium": "web",
-          "social": null,
-          "supports": [
-            "occurrence",
-            "effect"
-          ],
-          "opened": true,
-          "derived_claim": "Dated 14 January 2023: on 'Saturday' [24 Dey 1401] offices, schools and universities were shut in nine provinces because of the gas shortage, after several days of closures."
-        },
-        {
-          "ref": "s3",
-          "url": "https://www.iranintl.com/en/202301155340",
-          "publisher": "Iran International",
-          "date": "2023-01-15",
-          "language": "en",
-          "source_role": "media",
-          "medium": "web",
-          "social": null,
-          "supports": [
-            "effect"
-          ],
-          "opened": true,
-          "derived_claim": "Dated 15 January 2023: a steel manufacturers' association board member told ILNA on 'Sunday' that steel plants got 15 of 40 million cubic metres of gas a day and almost 50% of industrial electricity supply was cut."
-        },
-        {
-          "ref": "s4",
-          "url": "https://www.thenationalnews.com/mena/iran/2023/01/16/thousands-of-iranians-left-without-gas-amid-snow-and-freezing-conditions",
-          "publisher": "The National",
-          "date": "2023-01-16",
-          "language": "en",
-          "source_role": "media",
-          "medium": "web",
-          "social": null,
-          "supports": [
-            "occurrence",
-            "effect"
-          ],
-          "opened": true,
-          "derived_claim": "Dated 16 January 2023: schools, state offices and private businesses closed across one province on 'Sunday'; the president said closing offices was not a suitable solution."
-        }
-      ],
-      "episode_id": "ep-2023-01-irn-winter-gas-shortage",
-      "episode_basis": "Explicit continuation of the same disruption: s1 (Anadolu) describes the nationwide closures and the household gas cuts in one province as parts of the same mid-January 2023 gas shortage.",
-      "publication_policy": "standard",
-      "research_pass": "i22-iran_power",
-      "first_published": "2026-11-20",
-      "review": {
-        "reviewed_at": "2026-11-19",
-        "review_status": "blind_reviewed",
-        "roles": {
-          "evidence": "accept_with_correction",
-          "attribution_source": "accept",
-          "safety": "accept_with_correction"
-        },
-        "social_check": "not_applicable",
-        "disposition": "corrected",
-        "lead_normalisation": true,
-        "lead_normalisation_at": "2026-11-19"
-      }
-    },
-    {
-      "impact_id": "imp-2023-01-14-irn-fuel_supply-household-gas-cuts",
-      "record_kind": "disruption",
-      "date": "2023-01-14",
-      "date_precision": "day",
-      "date_end": null,
-      "country_a3": "IRN",
-      "admin1": null,
-      "geographic_precision": "country",
-      "domain": "energy",
-      "sector": "fuel_supply",
-      "technology": "fuel_storage_or_distribution",
-      "cause_family": "supply_shortfall",
-      "contributing_factors": [
-        "natural_hazard"
-      ],
-      "cyber_mechanism": null,
-      "summary": "In mid-January 2023, during the same cold wave and after a halt in gas imports, household gas supply was cut in several cities of one province.",
-      "effect": "About 90,000 residential users in one province were reported without gas; the national gas company reported significant supply cuts in several cities of that province on 14 January.",
-      "effect_specificity": "quantified",
-      "inclusion_basis": 2,
-      "civilian_service_impact": [
-        {
-          "service": "fuel_supply",
-          "geographic_scope": "regional",
-          "affected": {
-            "value": 90000,
-            "unit": "residential users",
-            "qualifier": "about",
-            "source_says": "about 90,000 residential users"
-          },
-          "duration_text": "not stated",
-          "source_refs": [
-            "s1"
-          ]
-        }
-      ],
-      "attribution": {
-        "status": "NOT_APPLICABLE",
-        "actor": null,
-        "actor_type": null,
-        "basis": [],
-        "as_of": null,
-        "statement": null,
-        "competing": [],
-        "source_refs": []
-      },
-      "ai_involvement": {
-        "status": "NONE_REPORTED",
-        "relation": null,
-        "role": null,
-        "as_of": null,
-        "statement": null,
-        "source_refs": []
-      },
-      "dispute": null,
-      "sources": [
-        {
-          "ref": "s1",
-          "url": "https://www.thenationalnews.com/mena/iran/2023/01/16/thousands-of-iranians-left-without-gas-amid-snow-and-freezing-conditions",
-          "publisher": "The National",
-          "date": "2023-01-16",
-          "language": "en",
-          "source_role": "media",
-          "medium": "web",
-          "social": null,
-          "supports": [
-            "occurrence",
-            "effect"
-          ],
-          "opened": true,
-          "derived_claim": "Dated 16 January 2023: 'about 90,000 residential users' in one province without gas, citing the state broadcaster and a national news agency; gas imports halted 'on Thursday' [12 January]."
-        },
-        {
-          "ref": "s2",
-          "url": "https://aa.com.tr/en/middle-east/iran-keeps-offices-educational-institutions-shut-amid-winter-gas-shortage/2788480",
-          "publisher": "Anadolu Agency",
-          "date": "2023-01-16",
-          "language": "en",
-          "source_role": "wire",
-          "medium": "web",
-          "social": null,
-          "supports": [
-            "occurrence"
-          ],
-          "opened": true,
-          "derived_claim": "Dated 16 January 2023: the National Iranian Gas Company reported significant gas supply cuts in several cities of one province 'on Saturday' [14 January; 24 Dey 1401], after an import halt.",
-          "origin": "Anadolu Agency"
-        }
-      ],
-      "episode_id": "ep-2023-01-irn-winter-gas-shortage",
-      "episode_basis": "Explicit continuation of the same disruption: s2 (Anadolu) describes the nationwide closures and the household gas cuts in one province as parts of the same mid-January 2023 gas shortage.",
-      "publication_policy": "standard",
-      "research_pass": "i22-iran_power",
       "first_published": "2026-11-20",
       "review": {
         "reviewed_at": "2026-11-19",
@@ -6899,7 +6528,7 @@
       "episode_basis": null,
       "publication_policy": "standard",
       "research_pass": "i22-na_cyber24",
-      "first_published": null,
+      "first_published": "2026-12-02",
       "review": {
         "reviewed_at": "2026-12-01",
         "review_status": "blind_reviewed",
@@ -9129,7 +8758,7 @@
       "episode_basis": null,
       "publication_policy": "standard",
       "research_pass": "i22-cert_asia24",
-      "first_published": null,
+      "first_published": "2026-12-02",
       "review": {
         "reviewed_at": "2026-12-01",
         "review_status": "blind_reviewed",
@@ -12810,7 +12439,7 @@
       "episode_basis": null,
       "publication_policy": "standard",
       "research_pass": "i22-water_health24",
-      "first_published": null,
+      "first_published": "2026-12-02",
       "review": {
         "reviewed_at": "2026-12-01",
         "review_status": "blind_reviewed",
@@ -15051,7 +14680,7 @@
       "episode_basis": null,
       "publication_policy": "standard",
       "research_pass": "i22-na_cyber24",
-      "first_published": null,
+      "first_published": "2026-12-02",
       "review": {
         "reviewed_at": "2026-12-01",
         "review_status": "blind_reviewed",
@@ -15665,7 +15294,7 @@
       "episode_basis": null,
       "publication_policy": "standard",
       "research_pass": "i22-water_health24",
-      "first_published": null,
+      "first_published": "2026-12-02",
       "review": {
         "reviewed_at": "2026-12-01",
         "review_status": "blind_reviewed",
@@ -16261,7 +15890,7 @@
       "episode_basis": null,
       "publication_policy": "standard",
       "research_pass": "i22-water_health24",
-      "first_published": null,
+      "first_published": "2026-12-02",
       "review": {
         "reviewed_at": "2026-12-01",
         "review_status": "blind_reviewed",
@@ -17272,7 +16901,7 @@
       "episode_basis": null,
       "publication_policy": "standard",
       "research_pass": "i22-water_health24",
-      "first_published": null,
+      "first_published": "2026-12-02",
       "review": {
         "reviewed_at": "2026-12-01",
         "review_status": "blind_reviewed",
@@ -17524,7 +17153,7 @@
       "episode_basis": null,
       "publication_policy": "standard",
       "research_pass": "i22-water_health24",
-      "first_published": null,
+      "first_published": "2026-12-02",
       "review": {
         "reviewed_at": "2026-12-01",
         "review_status": "blind_reviewed",
@@ -23126,7 +22755,7 @@
       "episode_basis": null,
       "publication_policy": "standard",
       "research_pass": "i22-water_health24",
-      "first_published": null,
+      "first_published": "2026-12-02",
       "review": {
         "reviewed_at": "2026-12-01",
         "review_status": "blind_reviewed",
@@ -25051,7 +24680,7 @@
       "episode_basis": null,
       "publication_policy": "standard",
       "research_pass": "i22-water_health24",
-      "first_published": null,
+      "first_published": "2026-12-02",
       "review": {
         "reviewed_at": "2026-12-01",
         "review_status": "blind_reviewed",

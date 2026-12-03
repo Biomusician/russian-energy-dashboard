@@ -91,6 +91,10 @@ export default function CountryView({ id }: { id: string }) {
   const [entry, setEntry] = useState<ManifestSystem | null>(null);
   const [bundle, setBundle] = useState<CountryBundle | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // The manifest has loaded and does not list this id as a country system (`?sys=zz`). The address
+  // is the reader's text, not a name: shown upper-cased it read as a system called "ZZ" in the
+  // title, the breadcrumb and the page heading (iteration 24 red team, RT24-P7).
+  const [unknown, setUnknown] = useState(false);
   // The tab the address or the reader asked for. `tab`, below, is the one shown: a tab this system
   // does not have (the regional context outside its group) falls back to the country's own record.
   const [askedTab, setTab] = useState<Tab>(() => tabFromSearch(window.location.search) ?? initialTab());
@@ -128,12 +132,16 @@ export default function CountryView({ id }: { id: string }) {
     setBundle(null);
     setEntry(null);
     setError(null);
+    setUnknown(false);
     setRegional(null);
     setListed(null);
     loadManifest()
       .then((m) => {
         const e = m.systems.find((s) => s.id === id && s.kind === "country");
-        if (!e) throw new Error(`"${id}" is not a monitored country system.`);
+        if (!e) {
+          if (!ctl.signal.aborted) setUnknown(true);
+          throw new Error(`"${id}" is not a monitored country system.`);
+        }
         if (ctl.signal.aborted) return null;
         setEntry(e);
         setListed(listedPresence(m, e));
@@ -149,9 +157,11 @@ export default function CountryView({ id }: { id: string }) {
     return () => ctl.abort();
   }, [id]);
 
+  // Before the manifest answers (or when it cannot be loaded) the id is all there is to show.
+  const shownName = entry?.name ?? (unknown ? UNKNOWN_SYSTEM : id.toUpperCase());
   useEffect(() => {
-    document.title = `Energy Disruption Monitor — ${entry?.name ?? id.toUpperCase()}`;
-  }, [entry, id]);
+    document.title = `Energy Disruption Monitor — ${shownName}`;
+  }, [shownName]);
 
   // This country's region names join the global search for the rest of the session: already
   // loaded, so they cost nothing (iteration 21).
@@ -285,7 +295,7 @@ export default function CountryView({ id }: { id: string }) {
   if (error) {
     return (
       <div className="global-page">
-        <CountryHeader name={entry?.name ?? id.toUpperCase()} id={id} />
+        <CountryHeader name={shownName} id={id} unknown={unknown} />
         <main className="global-main">
           <div className="panel" role="alert">
             <h2>This system could not be loaded</h2>
@@ -301,7 +311,7 @@ export default function CountryView({ id }: { id: string }) {
   if (!bundle) {
     return (
       <div className="global-page">
-        <CountryHeader name={entry?.name ?? id.toUpperCase()} id={id} />
+        <CountryHeader name={shownName} id={id} />
         <main className="global-main"><p className="dim" role="status">Loading…</p></main>
       </div>
     );
@@ -655,7 +665,10 @@ function ResearchStatus({ sys }: { sys: CountrySystem }) {
   );
 }
 
-function CountryHeader({ name, id, wholeCountry, attacksWhole, children }: { name: string; id: string; wholeCountry?: boolean; attacksWhole?: boolean; children?: React.ReactNode }) {
+/** The heading for an id the manifest does not list: neutral, never the reader's text as a name. */
+const UNKNOWN_SYSTEM = "Unknown system";
+
+function CountryHeader({ name, id, unknown, wholeCountry, attacksWhole, children }: { name: string; id: string; unknown?: boolean; wholeCountry?: boolean; attacksWhole?: boolean; children?: React.ReactNode }) {
   return (
     <>
     {/* One header per page: the site bar (home, breadcrumb, tools, system picker), then the page's
@@ -666,8 +679,9 @@ function CountryHeader({ name, id, wholeCountry, attacksWhole, children }: { nam
     <div className="page-title">
       <div>
         <h1 className="ribbon-title">{name}</h1>
-        <div className="ribbon-sub">Reported major disruptions{wholeCountry ? ", recorded for the country as a whole"
-          : attacksWhole ? " by first-level region; attacks recorded for the country as a whole" : " by first-level region"}</div>
+        {/* No system, so nothing this page records: the subtitle would describe a page that does not exist. */}
+        {!unknown && <div className="ribbon-sub">Reported major disruptions{wholeCountry ? ", recorded for the country as a whole"
+          : attacksWhole ? " by first-level region; attacks recorded for the country as a whole" : " by first-level region"}</div>}
       </div>
       {children && <div className="head-actions">{children}</div>}
     </div>

@@ -171,6 +171,9 @@ def classify_tests():
 NOT_REPOSITORY_ONLY = {
     "test_pipeline.py::test_complete_means_every_declared_lane_was_executed":
         "'docs/x.md' is a synthetic argument to the coverage function; the test reads no document",
+    "test_iteration24_hotfix.py::test_no_served_impact_record_matches_a_record_held_in_a_country_queue":
+        "reconciles the curated impact corpus, the data being published, against the local country queues; "
+        "it skips wherever the queue is absent (CI and the refresh runner)",
 }
 # Marked tests the classifier cannot see reading the repository, each with the reason the mark holds.
 MARKED_WITHOUT_A_VISIBLE_READ = {

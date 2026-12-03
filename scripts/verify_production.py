@@ -4,14 +4,18 @@ usage:
     .venv\\Scripts\\python.exe scripts\\verify_production.py <sha>
     .venv\\Scripts\\python.exe scripts\\verify_production.py --live     the SHA GitHub says is deployed
 
-Three checks, each with GET requests only, one at a time, no retries:
+Four checks, each with GET requests only, one at a time, no retries:
   1. every file under web/public/data at <sha> is served byte-for-byte (compared by SHA-256);
   2. index.html and every file in web/dist/assets are served byte-for-byte. web/dist must be built
      from a tree whose web/ matches <sha> (the gate's build step does this); if the working tree's
      web/ differs from <sha>, this check is reported as not run rather than guessed;
-  3. paths that must never be public return 404: the candidate queue, its key, data/raw, .git.
+  3. paths that must never be public return 404: the candidate queue, its key, data/raw, .git;
+  4. the served build is a RELEASE build: build_changes.json's lineage mode is "production" (built
+     on main, not a development copy that tells readers so; RT24-P3), and no impact record, attempt
+     or context entry it serves has first_published null ("pending its first release" on something
+     already served; RT24-P4). Counts only, never an id.
 
-Never prints a file's contents, only paths, sizes and verdicts. Exit 0 only if all three pass.
+Never prints a file's contents, only paths, sizes, counts and verdicts. Exit 0 only if all four pass.
 """
 
 import argparse
@@ -127,6 +131,60 @@ def check_private(base, out):
     return not served
 
 
+# (served path, the lists in it that carry first_published)
+FIRST_PUBLISHED = (("data/global/impacts.json", ("records", "attempts")),
+                   ("data/global/regional_context.json", ("entries",)))
+
+
+def release_problems(build_changes, impact_docs):
+    """Why the served payload is not a release build: [problem, ...]. `impact_docs` is
+    {served path: parsed file}. Counts only."""
+    problems = []
+    lineage = (build_changes or {}).get("lineage") or {}
+    mode = lineage.get("mode")
+    if mode != "production":
+        problems.append(f"build_changes.json lineage mode is {mode!r}, not 'production' "
+                        f"(built on {lineage.get('current_branch')!r}): readers are told this is a development copy")
+    for path, keys in FIRST_PUBLISHED:
+        doc = impact_docs.get(path)
+        if doc is None:
+            continue
+        for key in keys:
+            pending = sum(1 for row in doc.get(key) or [] if isinstance(row, dict) and row.get("first_published") is None)
+            if pending:
+                problems.append(f"{path}: {pending} served {key} with first_published null "
+                                "(run scripts/stamp_first_published.py --date <release build date>, then rebuild)")
+    return problems
+
+
+def check_release(base, out):
+    docs = {}
+    for path in ("data/build_changes.json", *(p for p, _ in FIRST_PUBLISHED)):
+        try:
+            status, body = fetch(f"{base}/{path}")
+        except OSError as e:
+            out(f"FAIL  release  {path} not fetched: {type(e).__name__}")
+            return False
+        if status != 200:
+            # A missing impact file is no first_published problem; a missing ledger is no release.
+            if path == "data/build_changes.json":
+                out(f"FAIL  release  {path}: HTTP {status}")
+                return False
+            continue
+        try:
+            docs[path] = json.loads(body.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            out(f"FAIL  release  {path} is not JSON")
+            return False
+    problems = release_problems(docs.pop("data/build_changes.json"), docs)
+    for p in problems:
+        out(f"  NOT-RELEASE {p}")
+    out(f"{'PASS' if not problems else 'FAIL'}  release  "
+        + ("built on the production branch; every served impact item carries first_published" if not problems
+           else f"{len(problems)} problem(s)"))
+    return not problems
+
+
 def main(argv=None, out=print):
     parser = argparse.ArgumentParser(description="Check production serves exactly what a commit contains.")
     parser.add_argument("sha", nargs="?", help="commit to compare with")
@@ -137,7 +195,8 @@ def main(argv=None, out=print):
         parser.error("give a SHA or --live, not both and not neither")
     sha = git("rev-parse", live_sha() if args.live else args.sha).strip()
     out(f"production {args.base} against {sha}")
-    results = [check_data(sha, args.base, out), check_assets(sha, args.base, out), check_private(args.base, out)]
+    results = [check_data(sha, args.base, out), check_assets(sha, args.base, out), check_private(args.base, out),
+               check_release(args.base, out)]
     ok = all(r is not False for r in results)
     out(f"VERIFY {'PASS' if ok else 'FAIL'}" + (" (assets not compared)" if results[1] is None else ""))
     return 0 if ok else 1

@@ -1785,6 +1785,11 @@ ol.stages { list-style: none; margin: 6px 0 0; padding: 0 0 0 12px; }
   line-height: 1.5;
   color: var(--text-dim);
 }
+/* With the title off and nothing between them, the coverage line and the footer are the frame's
+   only items. On a phone the line is hidden, the footer was left as the one item, and
+   `space-between` put it at the top of the frame, over the legend. The auto margin keeps it at the
+   foot; with the line shown it changes nothing. */
+.brief-known-solo + .brief-foot { margin-top: auto; }
 .brief-foot p { margin: 0 0 3px; }
 /* The caveat is the one line most likely to be needed and least likely to be read. It gets
    emphasis rather than footnote treatment. */

@@ -1997,24 +1997,23 @@ ITER22_IMPACT_MUTATIONS = [
      [(II, _text('            if entry["outcome"].startswith("refused"):', '            if False:'))],
      'candidate_matching_a_record_held_from_a_country_system_is_refused'),
     ('impacts import: a threshold hold can be overridden',
-     [(II, _text('            if ruling is None:\n',
-                 '            if ruling is None and kind == "threshold":\n'
-                 '                entry["outcome"] = "allowed: the country threshold does not bind this layer"\n'
-                 '            elif ruling is None:\n'))],
+     [(II, _text('            entry["outcome"] = reconcile_outcome(record, ruled_distinct.get(item["key"]), q)\n',
+                 '            entry["outcome"] = ("allowed: the country threshold does not bind this layer" if kind == "threshold"\n'
+                 '                                else reconcile_outcome(record, ruled_distinct.get(item["key"]), q))\n'))],
      'no_hold_from_a_country_system_can_be_overridden_whatever_it_was_for'),
     ('impacts import: the old override file is read as rulings',
      [(II, _text('    ruled_distinct = read_json(queue / "reconcile_distinct.json") if (queue / "reconcile_distinct.json").exists() else {}',
                  '    ruled_distinct = read_json(queue / "reconcile_allow.json") if (queue / "reconcile_allow.json").exists() else {}'))],
      'no_hold_from_a_country_system_can_be_overridden_whatever_it_was_for'),
     ('impacts import: a ruling that a match is a different event needs no reason',
-     [(II, _text('            elif not reason:', '            elif False:'))],
+     [(II, _text('    if not reason:\n', '    if False:\n'))],
      'ruling_without_a_reason_for_another_record_or_under_a_bare_id_changes_nothing'),
     ('impacts import: a ruling under a bare id is honoured',
-     [(II, _text('            listed = ruled_distinct.get(item["key"]) or []',
-                 '            listed = ruled_distinct.get(item["key"]) or ruled_distinct.get(item["original_id"]) or []'))],
+     [(II, _text('reconcile_outcome(record, ruled_distinct.get(item["key"]), q)',
+                 'reconcile_outcome(record, ruled_distinct.get(item["key"]) or ruled_distinct.get(item["original_id"]), q)'))],
      'ruling_without_a_reason_for_another_record_or_under_a_bare_id_changes_nothing'),
     ('impacts import: an attack record is ruled distinct from a held country record',
-     [(II, _text('            elif G.is_attack(record):', '            elif False:'))],
+     [(II, _text('    if G.is_attack(record):\n        return "refused: an attack', '    if False:\n        return "refused: an attack'))],
      'attack_record_can_never_be_ruled_distinct'),
     ('impacts import: the lead patch need not be accept_with_correction',
      [(II, _text('    if patch.get("verdict") != "accept_with_correction":', '    if False:'))],
@@ -4096,12 +4095,12 @@ ITER23_FIX_MUTATIONS = [
                                               " Nothing finer than a first-level region is published."))],
      "f2_help_never_claims"),
     ("F-5: the stale-impact check reports nothing",
-     [("scripts/import_candidates.py", _text('    return import_impacts.run(write=False, **paths)["withdrawn"]',
+     [("scripts/import_candidates.py", _text('    return import_impacts.served_stale(**paths)',
                                              '    return []'))],
      "held_after_its_impact_twin"),
     ("F-5: the check writes the curated corpus",
-     [("scripts/import_candidates.py", _text('    return import_impacts.run(write=False, **paths)["withdrawn"]',
-                                             '    return import_impacts.run(write=True, **paths)["withdrawn"]'))],
+     [(II, _text('    return run(write=False, **paths)["withdrawn"]',
+                 '    return run(write=True, **paths)["withdrawn"]'))],
      "held_after_its_impact_twin"),
     ("F-5: the country import never asks",
      [("scripts/import_candidates.py", _text('    stale = impact_layer_stale()\n', '    stale = []\n'))],
@@ -4958,7 +4957,7 @@ ITER24_REDTEAM3_MUTATIONS = [
      [(I24RT3_CSS, _text('  html[data-briefing="on"] .shell:has(.drawer-toggles:not(.right) .drawer-btn) .maplibregl-ctrl-top-left,\n', ""))],
      "test_an04_the_briefing_zoom_buttons_and_legend_clear_the_measured_coverage_line"),
     ("I24RT3-71: the Briefing legend sits at a fixed 72 px, under the coverage line's end",
-     [(I24RT3_CSS, _text('.map-legend { top: max(72px, var(--brief-known-bottom, 72px));', ".map-legend { top: 72px;"))],
+     [(I24RT3_CSS, _text('.map-legend { top: var(--brief-legend-top, 72px);', ".map-legend { top: 72px;"))],
      "test_an04_the_briefing_zoom_buttons_and_legend_clear_the_measured_coverage_line"),
     ("I24RT3-72a: the Sources note types its own definition instead of the served one",
      [(I24RT3_TABS, _text("<>They count {cov.numerator_definition}, against", "<>They count oil-sector strikes, against"))],
@@ -4970,6 +4969,64 @@ ITER24_REDTEAM3_MUTATIONS = [
 ]
 MUTATIONS += ITER24_REDTEAM3_MUTATIONS
 TEST_FILES += ("tests/test_iteration24_web_ts.py",)
+
+
+# ---- iteration 24 post-release hotfix (tests/test_iteration24_hotfix.py) ------------------------------
+I24H_IMP = "scripts/import_impacts.py"
+I24H_VP = "scripts/verify_production.py"
+ITER24_HOTFIX_MUTATIONS = [
+    ("I24H-01: a gas pipeline held in a country queue no longer matches a fuel-supply impact record (RT24-P2)",
+     [(I24H_IMP, _text('CLASS_REACHES = {"pipeline_gas": ("fuel_supply",), ', 'CLASS_REACHES = {'))],
+     "oil_or_gas_class_matches or two_days_after_a_held_gas or same_pair_in_a_campaign"),
+    ("I24H-02: a thermal plant's loss no longer reaches district energy",
+     [(I24H_IMP, _text('                 "power_plant_thermal": ("district_energy",)}', "                 }"))],
+     "oil_or_gas_class_matches"),
+    ("I24H-02b: the widening keys on the class's sector, so a refinery matches any fuel-supply record",
+     [(I24H_IMP, _text("    sectors = {mapped[\"sector\"], *CLASS_REACHES.get(asset_class, ())}",
+                       "    sectors = {mapped[\"sector\"], *CLASS_REACHES.get(asset_class, ()),\n"
+                       "               *((\"fuel_supply\",) if mapped[\"sector\"] == \"oil_gas\" else ())}"))],
+     "widening_stops_where_no_supply_link"),
+    ("I24H-03: only what an import brings is reconciled, not a served record from an earlier pass",
+     [(I24H_IMP, _text('            if outcome.startswith("refused"):\n                stale.add(rid)',
+                       '            if False:\n                stale.add(rid)'))],
+     "served_record_no_lane_filed or ruled_a_different_event_with_a_reason"),
+    ("I24H-04: a ruling with no reason lets a served record from an earlier pass stay",
+     [(I24H_IMP, _text("            outcome = reconcile_outcome(r, listed, q)",
+                       '            outcome = "a different event" if listed else reconcile_outcome(r, listed, q)'))],
+     "ruled_a_different_event_with_a_reason"),
+    ("I24H-05: verify_production passes a development-copy build (RT24-P3)",
+     [(I24H_VP, _text('    if mode != "production":', "    if False:"))],
+     "verify_production_fails_a_development_copy or release_check_on_the_served_files"),
+    ("I24H-06: verify_production passes served items pending their first release (RT24-P4)",
+     [(I24H_VP, _text("            if pending:\n", "            if False:\n"))],
+     "verify_production_fails_a_development_copy or release_check_on_the_served_files"),
+    ("I24H-07: verify_production never runs the release check",
+     [(I24H_VP, _text("               check_release(args.base, out)]", "               None]"))],
+     "release_check_on_the_served_files"),
+    ("I24H-08: Help's recovery factor drifts from scoring.json (RT24-P6)",
+     [("web/src/global/help/content.ts", _text("half-life = horizon ÷ 3.3219", "half-life = horizon ÷ 3.32"))],
+     "help_quotes_the_horizon_to_half_life_factor"),
+    # Round 2.
+    ("I24H-09: the daily refresh waits on the first_published stamp again",
+     [("tests/test_iteration24_hotfix.py",
+       _text("@pytest.mark.repo_hygiene\ndef test_a_production_build_serves_no_impact_item_pending_its_first_release",
+             "def test_a_production_build_serves_no_impact_item_pending_its_first_release"))],
+     "daily_refresh_never_waits_on_the_first_published_stamp"),
+    ("I24H-10: a worktree's real-corpus reconcile skips again where the worktree has no queue",
+     [("tests/test_iteration24_hotfix.py", _text("    if git.is_file():\n", "    if False:\n"))],
+     "worktree_reconciles_against_the_main_checkouts_queues"),
+    ("I24H-11: the briefing footer keeps a fixed 54 px and the attribution stays under the buttons",
+     [(I24RT3_CSS, _text("padding-bottom: max(54px, var(--brief-foot-clear, 54px));", "padding-bottom: 54px;"))],
+     "rt24_the_briefing_buttons_leave_the_attribution"),
+    ("I24H-12: the attribution stays in the corner, under the briefing buttons",
+     [(I24RT3_CSS, _text("  right: var(--brief-attrib-right, 0px);\n  bottom: var(--brief-attrib-bottom, 0px);\n", ""))],
+     "rt24_the_briefing_buttons_leave_the_attribution"),
+    ("I24H-13: a briefing frame taller than its map runs off the screen instead of scrolling",
+     [(I24RT3_CSS, _text("grid-template-rows: auto auto minmax(var(--brief-min-map, 340px), 1fr) auto;", ""))],
+     "rt24_the_briefing_buttons_leave_the_attribution"),
+]
+MUTATIONS += ITER24_HOTFIX_MUTATIONS
+TEST_FILES += ("tests/test_iteration24_hotfix.py",)
 
 
 if __name__ == "__main__":

@@ -30,6 +30,10 @@ WHAT IT DOES, in order (docs/GLOBAL_IMPACT_METHODOLOGY.md §12; REVIEW_FORMAT.md
      There is no override. `reconcile_distinct.json` is something else: the lead's statement, with
      a mandatory reason, that a date-and-class match is a DIFFERENT EVENT (a false match). It lifts
      no hold, and an attack record can never use it. `reconcile_allow.json` is no longer read.
+     Every run reconciles the WHOLE curated corpus, a served record kept from an earlier pass
+     included, and withdraws a served record that matches (iteration 24 post-release, RT24-P2).
+     A class matches the sector where its loss reaches users, not only its own: a gas pipeline
+     there matches fuel supply here (`CLASS_REACHES`).
   7. Runs the build's own gate on each record as it will be published, and refuses what it refuses.
   8. Writes `first_published: null` ("pending its first release") on a record or context entry new
      to the curated file: the import never writes its own run date there, because a record is
@@ -56,6 +60,8 @@ ALSO:
     a "duplicate of <lane>/<id>", its accepted addenda go to that surviving record.
   - `--dry-run` reads everything, prints per-lane imported and refused counts with every refusal
     reason, and writes nothing: not the curated files, not the report.
+  - `--check` writes nothing and FAILS if any record the curated file serves now would be withdrawn:
+    above all, one that matches a record held in a country queue. Run it before a release.
 
 The report is printed and written to `<queue>/import_report.json`, which is local and never
 committed: it names candidates, old ids and the country queues' hold reasons.
@@ -790,6 +796,18 @@ def duplicate_groups(items, distinct=()):
 
 # --- reconciling with the country queues -------------------------------------------------------------
 
+# Where the loss of a country class reaches users under ANOTHER sector of this layer. A gas pipeline
+# is oil and gas in the country taxonomy, but the households a cut leaves without gas are fuel supply
+# here: matching on a class's own sector alone let events a country system holds reappear as served
+# fuel-supply impact records (RT24-P2, iteration 24 post-release).
+# The classes that carry oil or gas towards users, and a thermal plant's heat. Not the refinery: its
+# loss reaches users as fuel supply with technology "refinery", which the technology rule matches.
+CLASS_REACHES = {"pipeline_gas": ("fuel_supply",), "pipeline_oil": ("fuel_supply",),
+                 "oil_terminal": ("fuel_supply",), "lng_terminal": ("fuel_supply",),
+                 "gas_processing": ("fuel_supply",), "upstream_production": ("fuel_supply",),
+                 "power_plant_thermal": ("district_energy",)}
+
+
 def _class_matches(asset_class, record):
     """Whether a country record's class and an impact record's sector can describe one event. A
     class the mapping gives no sector (a system-wide event, an upstream field) matches any energy
@@ -797,8 +815,9 @@ def _class_matches(asset_class, record):
     mapped = G.TAXONOMY["asset_class_to_technology"]["map"].get(asset_class)
     if mapped is None or mapped["sector"] is None:
         return record.get("domain") == "energy"
+    sectors = {mapped["sector"], *CLASS_REACHES.get(asset_class, ())}
     # Sector or technology: a fuel terminal is oil and gas there and fuel supply here.
-    return mapped["sector"] == record.get("sector") or (
+    return record.get("sector") in sectors or (
         mapped["technology"] is not None and mapped["technology"] == record.get("technology"))
 
 
@@ -903,6 +922,23 @@ def reconcile_days(record, q):
     if record.get("cause_family") == "cyber" and q.get("cause") == "cyber":
         return RECONCILE_DAYS_CYBER
     return RECONCILE_DAYS
+
+
+def reconcile_outcome(record, listed, q):
+    """What a match with held country record `q` means, given the lead's rulings `listed` for this
+    impact record: refused, unless a ruling with a reason says it is a different event and the record
+    is not an attack. No ruling lifts a hold."""
+    listed = listed or []
+    ruling = next((o for o in (listed if isinstance(listed, list) else [listed])
+                   if isinstance(o, dict) and o.get("country_candidate_id") == q["candidate_id"]), None)
+    reason = str((ruling or {}).get("reason") or "").strip()
+    if ruling is None:
+        return "refused: matches a record held or rejected in the country system's queue"
+    if not reason:
+        return "refused: the ruling that this is a different event gives no reason"
+    if G.is_attack(record):
+        return "refused: an attack record is never ruled distinct from a held country record"
+    return f"a different event, by the lead's ruling: {reason}"
 
 
 # --- the research note -------------------------------------------------------------------------------
@@ -1119,18 +1155,7 @@ def run(queue=QUEUE, curated=G.IMPACTS_CURATED, date=None, country_queues=COUNTR
             # No override, whatever the hold was for: a restriction on publishing an event carries
             # over to this layer. The one thing the lead may say is that the match is FALSE: the
             # country record is a different event. That lifts no hold.
-            listed = ruled_distinct.get(item["key"]) or []
-            ruling = next((o for o in (listed if isinstance(listed, list) else [listed])
-                           if isinstance(o, dict) and o.get("country_candidate_id") == q["candidate_id"]), None)
-            reason = str((ruling or {}).get("reason") or "").strip()
-            if ruling is None:
-                entry["outcome"] = "refused: matches a record held or rejected in the country system's queue"
-            elif not reason:
-                entry["outcome"] = "refused: the ruling that this is a different event gives no reason"
-            elif G.is_attack(record):
-                entry["outcome"] = "refused: an attack record is never ruled distinct from a held country record"
-            else:
-                entry["outcome"] = f"a different event, by the lead's ruling: {reason}"
+            entry["outcome"] = reconcile_outcome(record, ruled_distinct.get(item["key"]), q)
             report["reconcile"].append(entry)
             if entry["outcome"].startswith("refused"):
                 item.setdefault("refused", []).append(
@@ -1192,9 +1217,26 @@ def run(queue=QUEUE, curated=G.IMPACTS_CURATED, date=None, country_queues=COUNTR
         if "refused" in item:
             refuse(item, item["refused"])
     # A record of the curated file that came from this queue and is no longer accepted is withdrawn;
-    # one that came from elsewhere (an earlier pass whose lane is gone) stays as it is.
+    # one that came from elsewhere (an earlier pass whose lane is gone) stays, unless it matches a
+    # record held in a country queue (below).
     kept = {rid: r for rid, r in existing.items() if rid not in known_ids}
-    report["withdrawn"] = sorted(rid for rid in existing if rid in known_ids and rid not in imported)
+    # The reconcile covers the whole served corpus, not only what this run imports: a record kept from
+    # elsewhere that matches a held country record is withdrawn too, on the same terms (RT24-P2). A
+    # ruling for it is filed under its own id, in any lane.
+    stale = set()
+    for rid, r in sorted(kept.items()):
+        listed = [o for k, v in ruled_distinct.items() if k.split("/", 1)[-1] == rid
+                  for o in (v if isinstance(v, list) else [v])]
+        for sid, q in country_matches(r, ctx, queues):
+            outcome = reconcile_outcome(r, listed, q)
+            report["reconcile"].append({"lane": None, "candidate_id": rid, "system_id": sid,
+                                        "country_candidate_id": q["candidate_id"],
+                                        "hold_kind": hold_kind(q, sid, queues(sid)[1], ctx["restricted"]),
+                                        "hold_fields": hold_fields(q), "outcome": outcome})
+            if outcome.startswith("refused"):
+                stale.add(rid)
+    kept = {rid: r for rid, r in kept.items() if rid not in stale}
+    report["withdrawn"] = sorted(rid for rid in existing if (rid in known_ids and rid not in imported) or rid in stale)
     records = sorted({**kept, **imported}.values(), key=lambda r: r["impact_id"])
     # Published side by side and possibly one incident: same country and sector, dates within three
     # days. A warning for the lead to rule on, not a refusal (within one day was refused above).
@@ -1291,6 +1333,15 @@ def run(queue=QUEUE, curated=G.IMPACTS_CURATED, date=None, country_queues=COUNTR
     return report
 
 
+def served_stale(**paths):
+    """Served records the import would now withdraw, over the whole curated corpus: a match with a
+    record held in a country queue, or a record its reviewers no longer accept. Nothing is written.
+    Empty where there is no queue on this machine (CI): nothing can be reconciled there."""
+    if not Path(paths.get("queue") or QUEUE).exists():
+        return []
+    return run(write=False, **paths)["withdrawn"]
+
+
 def drop_unpublished_link_states(link_doc, records, entries):
     """(link file, dropped urls): a withdrawn record's addresses leave the link file with it. The
     build refuses a link state for an address nothing published cites (G.link_problems), so without
@@ -1353,7 +1404,17 @@ def main():
                          "release (null), and scripts/stamp_first_published.py dates it at release")
     ap.add_argument("--dry-run", action="store_true",
                     help="write nothing: print what would be imported per lane and every refusal with its reason")
+    ap.add_argument("--check", action="store_true",
+                    help="write nothing; fail if a record the curated file serves would now be withdrawn, "
+                         "above all one matching a record held in a country queue")
     args = ap.parse_args()
+    if args.check:
+        stale = served_stale()
+        if stale:
+            raise SystemExit(f"import_impacts --check: {len(stale)} served record(s) would be withdrawn: "
+                             + ", ".join(stale) + ". Run scripts/import_impacts.py, then rebuild.")
+        print("import_impacts --check: every served record still passes the reconcile and its review.")
+        return
     report = run(date=args.date, write=not args.dry_run)
     print_report(report)
     if args.dry_run:

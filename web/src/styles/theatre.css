@@ -260,15 +260,47 @@ html[data-briefing="on"] .drawer-toggles { display: none; }
 /* The controls sit on the map, not over the timeline scrubber; the on-screen frame leaves room
    for them. Neither affects the exported image, which is drawn from the frame's data. */
 html[data-briefing="on"] .brief-controls { grid-area: map; bottom: 10px; right: 12px; }
-html[data-briefing="on"] .briefing-frame { padding-bottom: 54px; }
+/* The footer clears the buttons and the map attribution, measured (Briefing.tsx): the attribution
+   sits beside the buttons where it fits and above them where it does not, never under them. */
+html[data-briefing="on"] .briefing-frame { padding-bottom: max(54px, var(--brief-foot-clear, 54px)); }
+html[data-briefing="on"] .maplibregl-ctrl-bottom-right {
+  right: var(--brief-attrib-right, 0px);
+  bottom: var(--brief-attrib-bottom, 0px);
+}
 html[data-briefing="on"] .brief-panel { grid-area: map; }
 /* The legend moves to the top right, under the frame's header, so the footer caveats never sit
    on top of it. "Under the header" is the coverage line's measured bottom, as for the zoom buttons:
    the line (AN-04) runs to 72ch from the left, and from about 640 to 820 px wide (font-dependent)
    a legend at a fixed 72 px covered its end, the after-window count and capacity quantified. A
-   width breakpoint would move with the font; the measurement does not. On a phone the line is
-   hidden, the variable is unset, and the legend keeps 72 px. */
-html[data-briefing="on"] .map-legend { top: max(72px, var(--brief-known-bottom, 72px)); right: 12px; left: auto; bottom: auto; }
+   width breakpoint would move with the font; the measurement does not. Since the second hotfix
+   round only header text in the legend's own column counts (Briefing.tsx): where the coverage line
+   ends well left of the legend, the legend sits beside it, under the headline value, and keeps its
+   room above the caveats on a short laptop screen. */
+html[data-briefing="on"] .map-legend { top: var(--brief-legend-top, 72px); right: 12px; left: auto; bottom: auto; }
+/* Its bottom is the footer's measured top (Briefing.tsx, which sets the attribute): with too little
+   room the key drops its detail rows, as on a phone, and with too little for even the colour scale
+   it steps aside. The caveats are never what gives way. */
+html[data-brief-legend="compact"] .map-legend .legend-detail,
+html[data-brief-legend="compact"] .legend-toggle { display: none; }
+html[data-brief-legend="none"] .map-legend { display: none; }
+/* Working detail of the header gives way in Briefing at every width, as it did on a phone (below):
+   the one-line gloss, which the frame's own caveat restates ("not measured capacity loss"), and the
+   weekly peak row. Between 641 and about 900 px the header took 40% of the screen in CI's wide font,
+   the frame's title, coverage line and caveats had the rest, and the legend had nowhere to go
+   (iteration 24 release). The value, both honesty ratios, the unbenchmarked share and the change
+   chip with its qualifier stay. */
+html[data-briefing="on"] .theatre-ribbon .hl-scale,
+html[data-briefing="on"] .theatre-ribbon .peak-btn { display: none; }
+/* The change chip is one unbroken line, wider than its column from about 640 to 1500 px; it ran on
+   under the empty space below the ratios' text. With the two rows above it gone it ran through that
+   text instead, so here it wraps inside its column, as on a phone. */
+html[data-briefing="on"] .theatre-ribbon .build-delta { white-space: normal; text-align: left; line-height: 1.3; }
+@media (min-width: 641px) and (max-width: 1499px) {
+  /* The sector row is folded behind its toggle here; Briefing drops the toggle (and the row, if
+     it was open), as on a phone (below). From 1500 px the row is part of the header and fits. */
+  html[data-briefing="on"] .theatre-ribbon.show-sectors .ribbon-scroll,
+  html[data-briefing="on"] .ribbon-more-toggle { display: none; }
+}
 
 /* Iteration 24 (UX-06): "Copy view link" joined the tools, and at 1600 px the bar wrapped to a second
    row (31 px less map). Below 1700 px the picker's visible "Monitored system" label gives way, as it
@@ -496,14 +528,15 @@ html[data-briefing="on"] .map-legend { top: max(72px, var(--brief-known-bottom, 
      open); the two honesty lines stay. */
   html[data-briefing="on"] .ribbon-more-toggle,
   html[data-briefing="on"] .theatre-ribbon.show-sectors .ribbon-scroll { display: none; }
-  /* With both honesty lines and the chip's qualifier in the header (24-31), the caveats reached the
-     legend again in the wide font. Briefing drops the header's one-line gloss, which the frame's
-     caveat restates ("not measured capacity loss"), and the weekly peak row. It also drops the zoom
-     buttons, which sat on the frame's title here; pinch zoom still works. The two honesty ratios,
-     the chip and its qualifier stay. */
-  html[data-briefing="on"] .theatre-ribbon .hl-scale,
-  html[data-briefing="on"] .theatre-ribbon .peak-btn,
+  /* Briefing also drops the header's gloss and the weekly peak row, at every width since the
+     iteration-24 release (above). Here it drops the zoom buttons too, which sat on the frame's
+     title; pinch zoom still works. The two honesty ratios, the chip and its qualifier stay. */
   html[data-briefing="on"] .maplibregl-ctrl-top-left { display: none; }
+  /* The three buttons spanned the map's width and sat on the attribution's (i) button in the corner.
+     Set a little tighter they leave it its place beside them (Briefing.tsx places it), down to a
+     375 px phone in the wide font; narrower than that it goes above them. */
+  html[data-briefing="on"] .brief-controls { right: 8px; }
+  html[data-briefing="on"] .brief-controls .drawer-btn { letter-spacing: 0.04em; padding: 5px 7px; }
 }
 
 /* Iteration 21 (a11y): the region search had no focus ring, only a faint border change. */
@@ -529,6 +562,17 @@ html:not([data-briefing="on"]) .mapwrap:has(.maplibregl-ctrl-attrib:not(.maplibr
   html[data-layout] body { height: auto; overflow: visible; }
   html[data-layout] #root { height: auto; min-height: 100vh; }
   html[data-layout] .shell { height: auto; min-height: 100vh; grid-template-rows: auto auto minmax(340px, 1fr) auto; }
+}
+/* The same scroll in Briefing, at any height, when the map is shorter than the frame needs: its
+   title, coverage line, caveats and the key's colour scale (Briefing.tsx measures the need). At
+   800x600 the frame's footer otherwise ran off the screen under the buttons (iteration 24
+   post-release red team). */
+html[data-layout][data-brief-fit="scroll"] { height: auto; overflow-x: hidden; overflow-y: auto; }
+html[data-layout][data-brief-fit="scroll"] body { height: auto; overflow: visible; }
+html[data-layout][data-brief-fit="scroll"] #root { height: auto; min-height: 100vh; }
+html[data-layout][data-brief-fit="scroll"] .shell {
+  height: auto; min-height: 100vh;
+  grid-template-rows: auto auto minmax(var(--brief-min-map, 340px), 1fr) auto;
 }
 
 /* Phone: the scale line keeps its weighting clause for screen readers only, so the header stays
