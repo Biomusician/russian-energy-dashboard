@@ -414,6 +414,11 @@ html[data-briefing="on"] .theatre-ribbon .build-delta { white-space: normal; tex
      chip read "−0.1 since last build · 47 changes" with nothing saying none of them enters the
      index (AN-01 fix round). */
   .theatre-ribbon .build-delta { white-space: normal; text-align: left; line-height: 1.3; }
+  /* Without a qualifier the chip shares the date's row. "DOWN <0.1 SINCE LAST BUILD · 1 CHANGE" (a
+     movement under the published decimal) did not fit there at 390 px in CI's font: the chip took a
+     row of its own and the header passed its cap by 14 px (found on iteration 25, round 3).
+     Untracked, it fits with about 10 px to spare. */
+  .theatre-ribbon .build-delta { letter-spacing: 0; }
   .hl-block .eyebrow { letter-spacing: 0.1em; }
   /* The date and the change since the last build share the first full-width row (when the chip
      carries its AN-01 qualifier it takes a row of its own under the date); the peak, with
