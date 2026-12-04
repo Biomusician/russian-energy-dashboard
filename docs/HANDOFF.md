@@ -54,6 +54,12 @@ The test was measuring the network. Fixed on local `main` (`1be913a`): the test'
 `EDM_FETCH_CACHE_ONLY=1` and read exactly the cached bytes the build read. Until it is pushed, any
 refresh whose build hits a failed fetch that recovers within minutes fails the same way.
 
+**The 4 December refresh succeeded** (`e24f521` on `origin/main`, built on `main`, so production no
+longer reads as a development copy: RT24-P3 cleared on its own). Its CI run (47279867545) failed only
+the two known Briefing checks (CI-24-1), which local `main` fixes. `origin/main` has therefore moved:
+step 1 below (merge it, rebuild on `main`) applies. The served Iran no-widening breach (RT24-P2) and
+the missing first-publication stamps (RT24-P4) stay live until the push.
+
 **To release what is on local `main`** (the owner's step):
 1. `git fetch`. If `origin/main` has moved, merge it, rerun `python -m pipeline.run` and commit the
    payload as "data: ...", so the build is on `main`.
