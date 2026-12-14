@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-07",
+ "checked": "2026-12-14",
  "note": "One automated visit to each cited page. Blocked means the site refused an automated visitor, not that the page is gone; an error is the check failing, not the page. Dead means not found (404, 410, or no such host). Deleted means the page itself says its content was removed. A redirect stays redirected: a citation to a site's home page is a separate, known limitation.",
  "counts": {
   "blocked": 17,
