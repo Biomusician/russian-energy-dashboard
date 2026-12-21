@@ -4,10 +4,10 @@
 > A test (`test_current_state_doc_is_in_sync`) fails if this drifts from the build.
 > Other docs should link here instead of re-quoting these numbers (§2).
 
-- **as_of**: 2026-12-20
-- **Headline ESDI (monitored area)**: 3.58
-- **Uncovered-sector zero-assumption sensitivity**: 3.05
-- **Sector exposures**: refining 7.96, electric_generation 0.01, transmission 1.54, oil_logistics 0.52, gas —, coal —
+- **as_of**: 2026-12-21
+- **Headline ESDI (monitored area)**: 3.53
+- **Uncovered-sector zero-assumption sensitivity**: 3.00
+- **Sector exposures**: refining 7.84, electric_generation 0.01, transmission 1.50, oil_logistics 0.51, gas —, coal —
 
 ## Coverage
 - **Oil-strike benchmark coverage**: 38.0% (116 enumerated oil-sector strikes dated to 2026-06-30 / 305 reported; 37 more recorded after the benchmark's last period, outside the ratio)
@@ -30,8 +30,8 @@
 - **Within-census exposure**: 7.2% (2 of 12 censused plants, 91.91 bcm/y total)
 
 ## Transmission (event-burden, theatre-concentrated)
-- **Headline value**: 1.54 at saturation 8.0
-- **Sensitivity range across saturations**: 0.77–3.07
+- **Headline value**: 1.50 at saturation 8.0
+- **Sensitivity range across saturations**: 0.75–3.00
 - **Top-theatre share**: 54.9% over 2 region(s)
 
 ## Strategic effects (source-backed, observational)
