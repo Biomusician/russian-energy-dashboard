@@ -1,10 +1,11 @@
 {
- "checked": "2026-12-21",
+ "checked": "2026-12-28",
  "note": "One automated visit to each cited page. Blocked means the site refused an automated visitor, not that the page is gone; an error is the check failing, not the page. Dead means not found (404, 410, or no such host). Deleted means the page itself says its content was removed. A redirect stays redirected: a citation to a site's home page is a separate, known limitation.",
  "counts": {
   "blocked": 17,
   "dead": 3,
-  "reachable": 132
+  "error": 1,
+  "reachable": 131
  },
  "link_states": {
   "https://abcnews.com/International/ukrainian-drones-target-moscow-oil-refinery-deadly-attack/story?id=136595832": "reachable",
@@ -98,7 +99,7 @@
   "https://www.clickondetroit.com/business/2022/12/20/explosion-tears-through-russian-gas-pipeline-during-repairs": "reachable",
   "https://www.cnn.com/2025/01/08/europe/ukraine-russia-engels-saratov-oil-depot-drone-intl/index.html": "reachable",
   "https://www.deccanherald.com/world/fire-at-russian-power-plant-takes-two-units-offline-2951341": "reachable",
-  "https://www.eng.kavkaz-uzel.eu/articles/78027": "reachable",
+  "https://www.eng.kavkaz-uzel.eu/articles/78027": "error",
   "https://www.euronews.com/2024/12/23/ukrainian-drones-hit-russias-stalnoi-kon-oil-terminal-for-second-time-in-just-over-a-week": "reachable",
   "https://www.foxnews.com/world/watch-fights-break-out-russian-gas-stations-putin-admits-fuel-shortages": "reachable",
   "https://www.hydrocarbonprocessing.com/news/2025/11/fire-at-belarusian-oil-refinery-naftan-has-been-put-out/": "reachable",

@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-21",
+ "checked": "2026-12-28",
  "note": "One automated visit to each cited page. Blocked means the site refused an automated visitor, not that the page is gone. Redirects to a home page or listing count as gone; redirects to a bot check count as blocked.",
  "by_system": {
   "ca": {
@@ -17,11 +17,11 @@
    "error": 0
   },
   "in": {
-   "reachable": 21,
+   "reachable": 20,
    "redirected": 0,
-   "blocked": 0,
+   "blocked": 2,
    "dead": 4,
-   "error": 1
+   "error": 0
   },
   "iq": {
    "reachable": 3,
@@ -38,8 +38,8 @@
    "error": 1
   },
   "sa": {
-   "reachable": 7,
-   "redirected": 0,
+   "reachable": 6,
+   "redirected": 1,
    "blocked": 0,
    "dead": 0,
    "error": 0
@@ -47,9 +47,9 @@
   "us": {
    "reachable": 176,
    "redirected": 4,
-   "blocked": 10,
+   "blocked": 9,
    "dead": 0,
-   "error": 4
+   "error": 5
   }
  },
  "page_stated_dates": {
@@ -108,6 +108,7 @@
   "https://vocm.com/2025/02/13/newfoundland-transshipment-update/": "2025-02-13",
   "https://www.13abc.com/2023/04/28/production-resumes-cenovus-toledo-refinery-more-than-6-months-after-fatal-fire": "2023-04-28",
   "https://www.albayan.ae/world/arab/2024-08-18-1.4920507": "2024-08-18",
+  "https://www.aleqt.com/الطاقة/توقف-العمليات-التشغيلية-في-عدد-من-منشآت-الطاقة-السعودية-8573": "2026-04-09",
   "https://www.aljarida.com/article/66148": "2024-06-20",
   "https://www.aljarida.com/article/66241": "2024-06-21",
   "https://www.aljarida.com/article/72208": "2024-08-20",
@@ -205,6 +206,7 @@
  },
  "final_addresses": {
   "https://governorreeves.ms.gov/?p=1592": "https://governorreeves.ms.gov/governor-reeves-provides-update-on-severe-winter-weather-3/",
+  "https://www.aleqt.com/الطاقة/توقف-العمليات-التشغيلية-في-عدد-من-منشآت-الطاقة-السعودية-8573": "https://www.aleqt.com/%D8%A7%D9%84%D8%B7%D8%A7%D9%82%D8%A9/%D8%AA%D9%88%D9%82%D9%81-%D8%A7%D9%84%D8%B9%D9%85%D9%84%D9%8A%D8%A7%D8%AA-%D8%A7%D9%84%D8%AA%D8%B4%D8%BA%D9%8A%D9%84%D9%8A%D8%A9-%D9%81%D9%8A-%D8%B9%D8%AF%D8%AF-%D9%85%D9%86-%D9%85%D9%86%D8%B4%D8%A2%D8%AA-%D8%A7%D9%84%D8%B7%D8%A7%D9%82%D8%A9-%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A%D8%A9-1745296",
   "https://www.alraimedia.com/article/1691580": "https://www.alraimedia.com/article/1691580/%D9%85%D8%AD%D9%84%D9%8A%D8%A7%D8%AA/%D8%A3%D8%AE%D8%A8%D8%A7%D8%B1-%D9%85%D8%AD%D9%84%D9%8A%D8%A9/%D8%A7%D9%84%D9%83%D9%87%D8%B1%D8%A8%D8%A7%D8%A1-%D8%B9%D8%AF%D9%85-%D9%82%D8%AF%D8%B1%D8%A9-%D9%85%D8%AD%D8%B7%D8%A7%D8%AA-%D8%A7%D9%84%D8%AA%D9%88%D9%84%D9%8A%D8%AF-%D8%B9%D9%84%D9%89-%D8%A7%D8%B3%D8%AA%D9%8A%D9%81%D8%A7%D8%A1-%D8%A7%D9%84%D8%B7%D9%84%D8%A8-%D9%88%D8%B1%D8%A7%D8%A1-%D8%A7%D9%86%D9%82%D8%B7%D8%A7%D8%B9-%D8%A7%D9%84%D8%AA%D9%8A%D8%A7%D8%B1",
   "https://www.bsee.gov/newsroom/latest-news/statements-and-releases/press-releases/bsee-monitors-gulf-of-mexico-oil-and-75": "https://www.bsee.gov/newsroom/latest-news/statements-and-releases/press-releases/bsee-monitors-gulf-of-mexico-oil-and-76",
   "https://www.entergy.com/?p=3706": "https://www.entergy.com/stormcenter/entergy-hurricane-francine-update-9-12-24-9-a-m",
@@ -306,7 +308,7 @@
   "https://portal.phmsa.dot.gov/PDFGenerator/getPublicReport/ODES_GasTransmission.pdf?RPTID=aWsIEv1nhQZGXIbbq%2FNBEw%3D%3D": "reachable",
   "https://portal.phmsa.dot.gov/PDFGenerator/getPublicReport/ODES_GasTransmission.pdf?RPTID=h8w4kLb%2BVuAGQGY7WhtM%2FA%3D%3D": "reachable",
   "https://portal.phmsa.dot.gov/PDFGenerator/getPublicReport/ODES_GasTransmission.pdf?RPTID=kFGXNN5Q9XBjUkyTGGM7VA%3D%3D": "reachable",
-  "https://portal.phmsa.dot.gov/PDFGenerator/getPublicReport/ODES_GasTransmission.pdf?RPTID=mIcgBdnWQEdiMRAI9H%2FgXw%3D%3D": "reachable",
+  "https://portal.phmsa.dot.gov/PDFGenerator/getPublicReport/ODES_GasTransmission.pdf?RPTID=mIcgBdnWQEdiMRAI9H%2FgXw%3D%3D": "error",
   "https://portal.phmsa.dot.gov/PDFGenerator/getPublicReport/ODES_GasTransmission.pdf?RPTID=ro0or28GcX9Dl%2BeBKo15bQ%3D%3D": "reachable",
   "https://portal.phmsa.dot.gov/PDFGenerator/getPublicReport/ODES_HazLiquid.pdf?rptid=EqqpyuSdNhuTJ59yIlqv2g%3D%3D": "error",
   "https://portal.phmsa.dot.gov/PDFGenerator/getPublicReport/ODES_HazLiquid.pdf?rptid=MDcS4%2B8rp25cN1aX0qOb5Q%3D%3D": "reachable",
@@ -341,8 +343,8 @@
   "https://shafaq.com/en/Iraq/Iraq-s-MoE-attributes-power-outages-to-Iranian-gas-and-electricity-supply-cuts": "reachable",
   "https://spectrumlocalnews.com/nys/buffalo/ap-top-news/2022/08/17/chinese-factories-close-as-drought-hurts-hydropower": "reachable",
   "https://ssessments.com/alwaysfree-severe-weather-disrupts-production-at-three-corpus-christi-texas-refineries": "reachable",
-  "https://theprint.in/economy/reliance-industries-resumes-vessel-ops-at-indian-port-sources/1632369": "error",
-  "https://theprint.in/india/delhi-govt-to-draft-sop-for-faster-response-to-major-power-outages/2822042": "reachable",
+  "https://theprint.in/economy/reliance-industries-resumes-vessel-ops-at-indian-port-sources/1632369": "blocked",
+  "https://theprint.in/india/delhi-govt-to-draft-sop-for-faster-response-to-major-power-outages/2822042": "blocked",
   "https://thestar.com.my/news/world/2024/09/13/china039s-typhoon-hit-regions-see-return-of-normal-life-work": "reachable",
   "https://tradingeconomics.com/china/coal-production-yoy/news/567053": "reachable",
   "https://vocm.com/2025/01/24/whiffen-head-operations-suspended-after-tanker-strikes-wharf/": "reachable",
@@ -356,7 +358,7 @@
   "https://www.albayan.ae/world/arab/2024-08-18-1.4920507": "reachable",
   "https://www.albertamsa.ca/assets/Documents/January-and-April-2024-Event-Report.pdf": "reachable",
   "https://www.albertamsa.ca/assets/Documents/Wholesale-Market-Report-Q1-2026.pdf": "reachable",
-  "https://www.aleqt.com/الطاقة/توقف-العمليات-التشغيلية-في-عدد-من-منشآت-الطاقة-السعودية-8573": "reachable",
+  "https://www.aleqt.com/الطاقة/توقف-العمليات-التشغيلية-في-عدد-من-منشآت-الطاقة-السعودية-8573": "redirected",
   "https://www.aljarida.com/article/66148": "reachable",
   "https://www.aljarida.com/article/66241": "reachable",
   "https://www.aljarida.com/article/72208": "reachable",
@@ -451,7 +453,7 @@
   "https://www.insurancejournal.com/news/international/2025/06/03/826136.htm": "reachable",
   "https://www.jiemian.com/article/7913737.html": "reachable",
   "https://www.kitco.com/news/off-the-wire/2023-05-10/update-1-alberta-producers-restart-oil-and-gas-operations-wildfires": "reachable",
-  "https://www.local3news.com/local-news/update-tva-releases-internal-report-after-rolling-holiday-blackouts/article_c10bfd92-876d-11ed-96bb-5f6ec7f8bbe1.html": "blocked",
+  "https://www.local3news.com/local-news/update-tva-releases-internal-report-after-rolling-holiday-blackouts/article_c10bfd92-876d-11ed-96bb-5f6ec7f8bbe1.html": "reachable",
   "https://www.mainepublic.org/environment-and-outdoors/2023-12-20/for-many-mainers-power-restoration-may-not-come-until-the-end-of-the-week": "reachable",
   "https://www.mainepublic.org/news/2022-12-24/more-than-200-000-central-maine-power-and-versant-customers-across-maine-are-without-power-saturday-morning": "reachable",
   "https://www.marketscreener.com/quote/stock/CONSUMERS-ENERGY-COMPANY-12119/news/Consumers-Energy-Crews-Repairing-Wind-Storm-Damage-and-Restoring-Customers-Through-the-Night-42230322/": "reachable",
