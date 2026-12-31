@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "build_time": "2026-12-30T12:54:03+00:00",
+  "build_time": "2026-12-31T13:11:06+00:00",
   "files": [
     {
       "name": "assets.json",
@@ -9,17 +9,17 @@
     },
     {
       "name": "build_changes.json",
-      "bytes": 5387,
+      "bytes": 7043,
       "optional": false
     },
     {
       "name": "data_quality.json",
-      "bytes": 26937,
+      "bytes": 26936,
       "optional": false
     },
     {
       "name": "explanations_regional.json",
-      "bytes": 106966,
+      "bytes": 106969,
       "optional": false
     },
     {
@@ -54,12 +54,12 @@
     },
     {
       "name": "production_history.json",
-      "bytes": 101666,
+      "bytes": 102238,
       "optional": false
     },
     {
       "name": "recovery_lifecycle.json",
-      "bytes": 109134,
+      "bytes": 109135,
       "optional": false
     },
     {
@@ -74,7 +74,7 @@
     },
     {
       "name": "snapshot.json",
-      "bytes": 300411,
+      "bytes": 300594,
       "optional": false
     },
     {
